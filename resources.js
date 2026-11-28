@@ -272,6 +272,9 @@ function destroyMachine(id){
 	if(window[id] > 0){
 		window[id] -= 1;
 		updateCost();
+		if(recyclingEnabled === true && Game.features){
+			Game.features.recycleRefund(id);
+		}
 	}
 }
 

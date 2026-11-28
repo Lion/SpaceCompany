@@ -18,7 +18,10 @@ Game.settings = (function(){
             gainButtonsHidden: false,
             redDestroyButtons: false,
             hideCompleted: false,
-            theme: 'base',
+            theme: 'nebula',
+            randomEvents: true,
+            lastTab: '#resources',
+            uiV2: true,
             autoSaveInterval: 30 * 1000
         },
         elementCache: {},
@@ -130,8 +133,16 @@ Game.settings = (function(){
             }
         }
 
-        console.log(this.entries.hideCompleted)
+        // One-time switch of older saves to the new default theme
+        if(this.entries.uiV2 !== true){
+            this.entries.theme = 'nebula';
+            this.entries.uiV2 = true;
+        }
+        if(typeof this.entries.randomEvents === 'undefined'){
+            this.entries.randomEvents = true;
+        }
 
+        $('#randomEvents').prop('checked', this.entries.randomEvents);
         $('#formatSelector').val(this.entries.formatter);
         $('#themeSelector').val(this.entries.theme);
         $('#boldEnabled').prop('checked', this.entries.boldEnabled);
@@ -232,6 +243,10 @@ Game.settings = (function(){
             Game.settings.set('saveNotifsEnabled', $(this).is(':checked'));
         });
 
+        $('#randomEvents').change(function(){
+            Game.settings.set('randomEvents', $(this).is(':checked'));
+        });
+
         $('#gainButtonsHidden').change(function(){
             Game.settings.set('gainButtonsHidden', $(this).is(':checked'));
             if(Game.settings.entries.gainButtonsHidden === true){
@@ -313,7 +328,8 @@ Game.settings = (function(){
             return;
         }
 
-        if(this.entries.theme === "base") {
+        $('body').toggleClass('theme-nebula', this.entries.theme === "nebula");
+        if(this.entries.theme === "base" || this.entries.theme === "nebula") {
             element.attr('href', 'lib/bootstrap.min.css');
         } else {
             element.attr('href', 'styles/' + this.entries.theme + '-bootstrap.min.css');

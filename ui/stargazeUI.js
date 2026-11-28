@@ -298,6 +298,7 @@ Game.stargazeUI = (function(){
         $('#swarm_dmGain').text(swarmDM);
 
         DM += wonderDM + sphereDM + researchDM + rankDM + swarmDM;
+        DM = Math.floor(DM * dmHarvest);
         if(Game.stargaze.entries.darkMatter){
             Game.stargaze.entries.darkMatter.current = DM;
             $('#stargazeNavdarkMatter_current').text(DM);

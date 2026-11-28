@@ -297,6 +297,15 @@ Game.stargaze = (function(){
 		}
 	};
 
+	instance.refreshAntimatterCosts = function(){
+		if(!Game.interstellar || !Game.interstellar.antimatter || !Game.interstellarUI || !Game.interstellarUI.antimatterObservers) return;
+		for(var id in Game.interstellar.antimatter.entries){
+			if(Game.interstellarUI.antimatterObservers[id]){
+				Game.interstellar.antimatter.updateCost(id);
+			}
+		}
+	};
+
 	instance.getStargazeData = function(id) {
 		return this.entries[id];
 	};
