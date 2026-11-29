@@ -98,7 +98,8 @@
             if (!Array.isArray(s.buildings[id])) s.buildings[id] = [];
             var nodes = Array.isArray(s.nodes[id]) ? s.nodes[id] : [];
             var want = fresh.nodes[id];
-            if (nodes.length !== want.length) {
+            // (a world with nothing to harvest, like the Galactic Hub, still needs its empty list)
+            if (!Array.isArray(s.nodes[id]) || nodes.length !== want.length) {
                 // The map's layout changed: keep what lines up, refresh the rest
                 s.nodes[id] = want.map(function (n, i) { return nodes[i] && typeof nodes[i].hp === 'number' ? nodes[i] : n; });
             }

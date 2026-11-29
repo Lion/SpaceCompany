@@ -460,11 +460,11 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   // A save from the end of the Earth chapter (version 4, quest 13 was the old ending) carries on
   await ev(() => {
     SC.save(); window.removeEventListener('beforeunload', SC.save); const s = JSON.parse(localStorage.getItem('spaceCompanyRpg')); s.v = 4; s.quest = 13; s.map = 'moon'; s.flags = { talked: true, launched: true };
-    delete s.buildings.venus; delete s.nodes.mars;
+    delete s.buildings.venus; delete s.nodes.mars; delete s.nodes.hub;
     localStorage.clear(); localStorage.setItem('spaceCompanyRpg', JSON.stringify(s));
   });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
-  const mig4 = await ev(() => { const s = game.state(); return s.v === SC.SAVE_VERSION && s.quest === 13 && s.flags.visited_moon && Array.isArray(s.buildings.venus) && s.nodes.mars.length === SC.MAPS.mars.nodes.length && SC.currentQuest().title === 'Moonbase'; });
+  const mig4 = await ev(() => { const s = game.state(); return s.v === SC.SAVE_VERSION && s.quest === 13 && s.flags.visited_moon && Array.isArray(s.buildings.venus) && Array.isArray(s.nodes.hub) && s.nodes.mars.length === SC.MAPS.mars.nodes.length && SC.currentQuest().title === 'Moonbase'; });
   check(mig4, 'a finished Earth chapter save carries on into the inner solar system');
 
   check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
