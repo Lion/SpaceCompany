@@ -40,6 +40,7 @@
     SC.renderResources = function () {
         var root = $('resources'), order = SC.data.resourceOrder, RES = SC.data.resources;
         var shown = order.filter(function (r) { return S.seen[r]; });
+        root.style.display = shown.length ? '' : 'none';   // nothing to show until you've found something
         if (ui.dirtyResources) {
             root.classList.toggle('two-col', shown.length > 8);
             root.classList.toggle('collapsed', collapsed);
@@ -77,9 +78,12 @@
     SC.renderQuest = function () {
         var q = SC.currentQuest(), el = $('quest');
         if (!q) { el.innerHTML = '<h2>Quest</h2><div class="title">Master of the galaxy</div><div class="obj">Keep building, or visit the Overlord at the Galactic Core to ascend and begin a new life with Dark Matter.</div>'; return; }
-        var prog = q.progress ? q.progress() : null;
-        el.innerHTML = '<h2>Quest</h2><div class="title">' + q.title + '</div><div class="obj">' + q.obj() + '</div>' +
-            (prog !== null ? '<div class="bar"><span style="width:' + Math.round(prog * 100) + '%"></span></div>' : '');
+        var prog = q.progress ? q.progress() : null, intro = SC.inPrologue();
+        el.innerHTML = '<h2>' + (intro ? 'Prologue' : 'Quest') + '</h2><div class="title">' + q.title + '</div><div class="obj">' + q.obj() + '</div>' +
+            (prog !== null ? '<div class="bar"><span style="width:' + Math.round(prog * 100) + '%"></span></div>' : '') +
+            (intro ? '<button type="button" class="skip-intro">Skip the intro</button>' : '');
+        var skip = el.querySelector('.skip-intro');
+        if (skip) skip.addEventListener('click', function () { SC.skipPrologue(); });
     };
 
     SC.renderLevel = function () {

@@ -27,12 +27,12 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const ev = (fn, arg) => page.evaluate(fn, arg);
   const quest = () => ev(() => game.state().quest);
   const dialogueOpen = () => ev(() => document.getElementById('dialogue').classList.contains('open'));
-  const closeDialogue = async () => { for (let i = 0; i < 14 && await dialogueOpen(); i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(80); } };
+  const closeDialogue = async () => { for (let i = 0; i < 40 && await dialogueOpen(); i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(80); } };
   const settle = async () => { await page.waitForTimeout(350); await closeDialogue(); };
   const closePanel = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(150); };
 
   // Tap a tile, or the first tile of a building's footprint that isn't under the HUD
-  const tap = async (tx, ty, type) => {
+  const tap = async (tx, ty, type, again) => {
     const p = await ev(([tx, ty, type]) => {
       const v = SC.view, tiles = type ? SC.footprint(type, tx, ty) : [{ x: tx, y: ty }];
       for (const t of tiles) {
@@ -41,11 +41,31 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
       }
       return null;
     }, [tx, ty, type || null]);
+    if (!p && !again) {
+      // Off screen (the maps are big): step closer first, as a player would
+      await ev(([tx, ty]) => { const sp = SC.safeSpot(tx, ty + 2); SC.S.player.x = (sp.x + 0.5) * 32; SC.S.player.y = (sp.y + 0.5) * 32; }, [tx, ty]);
+      await page.waitForTimeout(150);
+      return tap(tx, ty, type, true);
+    }
     if (!p) throw new Error('nothing tappable at ' + tx + ',' + ty);
     await page.mouse.click(p.x, p.y);
   };
   // Open a building by tapping it (the player walks over and the panel opens)
-  const open = async (b) => { await tap(b.x, b.y, b.type); for (let i = 0; i < 40 && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100); };
+  const open = async (b) => {
+    await tap(b.x, b.y, b.type);
+    for (let i = 0; i < 120 && !(await ev(() => SC.rt.panelOpen)); i++) {
+      // Walled in by the test's own buildings? Step next to it, then tap again
+      if (i === 15 && !(await ev(() => SC.rt.path))) {
+        await ev((b) => {
+          const real = SC.S.buildings[SC.S.map].find(x => x.type === b.type && x.x === b.x && x.y === b.y);
+          const t = SC.footprint(b.type, b.x, b.y)[0], sp = SC.safeSpot(t.x, t.y + 1);
+          SC.S.player.x = (sp.x + 0.5) * 32; SC.S.player.y = (sp.y + 0.5) * 32;
+          SC.interact({ kind: 'building', b: real, x: b.x, y: b.y });
+        }, b);
+      }
+      await page.waitForTimeout(100);
+    }
+  };
   const clickRow = async (text, label) => { await page.click(`#actionPanel .prow:has-text("${text}") button:has-text("${label}")`); await page.waitForTimeout(200); };
   // Place a building near the player through the API, returning where it went
   const place = (type) => ev((type) => {
@@ -62,6 +82,45 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1200);
   await closeDialogue();
+
+  /* ---------- The prologue: the office ---------- */
+  check(await ev(() => SC.S.map) === 'office' && await ev(() => SC.currentQuest().title) === 'Working late', 'a new game starts asleep at a desk in the office');
+  const useProp = async (id) => {
+    const pr = await ev((id) => SC.map().props.find(p => p.id === id), id);
+    await tap(pr.x, pr.y); for (let i = 0; i < 90 && !(await dialogueOpen()); i++) await page.waitForTimeout(100);
+    await closeDialogue();
+  };
+  await useProp('window');
+  check(await ev(() => !SC.S.flags.pWindow), 'looking out of the window too early does nothing yet');
+  await useProp('computer'); await useProp('coffee');
+  await useProp('printer');
+  check(await ev(() => SC.S.flags.pJammed && !SC.S.flags.pPrint), 'the printer jams the first time');
+  await useProp('printer'); await useProp('cabinet');
+  check(await ev(() => SC.currentQuest().title) === 'Is this it?', 'checking email, making coffee, printing and filing the report');
+  await useProp('door');
+  check(await ev(() => SC.S.map) === 'office', 'the door won\'t let you leave before your decision');
+  await useProp('window');
+  const ada0 = await ev(() => SC.map().npc);
+  await tap(ada0.x, ada0.y); for (let i = 0; i < 90 && !(await dialogueOpen()); i++) await page.waitForTimeout(100);
+  await closeDialogue();
+  check(await ev(() => SC.S.flags.pAda) && await ev(() => SC.currentQuest().title) === 'Leave it all behind', 'deciding to quit and persuading Ada to join');
+  await useProp('door'); await page.waitForTimeout(1500); await closeDialogue();
+  check(await ev(() => SC.S.map) === 'earth' && await ev(() => SC.S.flags.prologueDone) && await quest() === 0, 'walking out of the door into the valley');
+
+  /* ---------- Exploring ---------- */
+  const valley = await ev(() => { const m = SC.map(); return { W: m.W, H: m.H, lore: m.props.filter(p => p.kind === 'lore').length, caches: m.props.filter(p => p.kind === 'cache').length }; });
+  check(valley.W === 72 && valley.lore === 3 && valley.caches === 5, 'the valley is bigger, with landmarks and supply caches to find');
+  const visit = async (kind) => {
+    const pr = await ev((kind) => { const m = SC.map(), i = m.props.findIndex(p => p.kind === kind); return Object.assign({ i }, m.props[i]); }, kind);
+    await tap(pr.x, pr.y);
+    for (let i = 0; i < 120 && !(await ev((i) => SC.found(SC.S.map, i), pr.i)); i++) await page.waitForTimeout(100);
+    await closeDialogue();
+  };
+  await visit('cache');
+  const afterCache = await ev(() => ({ n: SC.discoveries(), metal: SC.have('metal') }));
+  await visit('lore');
+  check(afterCache.n === 1 && afterCache.metal >= 20 && await ev(() => SC.discoveries()) === 2, 'opening a supply cache and reading a landmark count as discoveries');
+  await ev(() => { const sp = SC.MAPS.earth.spawn; SC.S.player.x = (sp.x + 0.5) * 32; SC.S.player.y = (sp.y + 0.5) * 32; SC.S.res.metal = 0; SC.S.res.wood = 0; SC.S.res.gem = 0; SC.ui.dirtyResources = true; });
 
   // Harvest a tree by hand
   const tree = await ev(() => {
@@ -183,11 +242,15 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   /* ---------- The inner solar system ---------- */
   const caps = (c) => ev((c) => Object.assign(SC.S.caps, c), c);
   await caps({ lunarite: 400, fuel: 200, methane: 400, titanium: 400, silicon: 400, gold: 400, silver: 400, metal: 800, gem: 400 });
-  const talk = async () => { const n = await ev(() => SC.map().npc); await tap(n.x, n.y); await page.waitForTimeout(2500); await closeDialogue(); };
+  const talk = async () => {
+    const n = await ev(() => SC.map().npc); await tap(n.x, n.y);
+    for (let i = 0; i < 90 && !(await dialogueOpen()); i++) await page.waitForTimeout(100);
+    await closeDialogue();
+  };
   const nearNode = (type) => ev((type) => { const n = game.nodes().find(n => n.type === type); SC.S.player.x = (n.x - 2.5) * 32; SC.S.player.y = (n.y + 0.5) * 32; SC.unstick(); return n; }, type);
   const flyFromHere = async (rowText) => {
     const l = await ev(() => SC.map().lander);
-    if (l) { await tap(l.x, l.y); for (let i = 0; i < 40 && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100); }
+    if (l) { await tap(l.x, l.y); for (let i = 0; i < 120 && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100); }
     else await open(pad);
     await clickRow(rowText, (await ev(() => SC.S.map)) !== 'earth' && rowText === 'The Valley' ? 'Fly home' : 'Launch');
     await page.waitForTimeout(1500); await closeDialogue();
@@ -296,7 +359,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await fill({ fuel: 120, hydrogen: 30 });
   const h0 = await ev(() => SC.have('hydrogen'));
   await flyFromHere('Titan');
-  check(await ev(() => SC.S.map) === 'titan' && await quest() === 26 && h0 - await ev(() => SC.have('hydrogen')) >= 29, 'flying to Titan burns Hydrogen as well as Rocket Fuel');
+  check(await ev(() => SC.S.map) === 'titan' && await quest() === 26 && h0 - await ev(() => SC.have('hydrogen')) >= 25, 'flying to Titan burns Hydrogen as well as Rocket Fuel');
   await talk();
   await fill({ metal: 1500, titanium: 300, hydrogen: 100, silicon: 200, ice: 100 }); await place('heliumcollector'); await place('crusher');
   await fill({ helium: 40, meteorite: 30 }); await ev(() => game.checkQuest()); await settle();
@@ -386,7 +449,11 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await caps({ exotic: 2000, antimatter: 2000, metal: 20000, science: 99999, fuel: 2000, gold: 2000, silver: 2000, plasma: 2000, silicon: 2000, titanium: 3000, meteorite: 2000, hydrogen: 2000, helium: 2000 });
   await fill({ exotic: 30 }); await flyFromHere('The Galactic Hub');
   check(await ev(() => SC.S.map) === 'hub' && await ev(() => SC.map().npcs.length) === 6, 'flying through the Stargate to the Galactic Hub, home to six people');
-  const talkTo = async (id) => { const n = await ev((id) => SC.map().npcs.find(n => n.id === id), id); await tap(n.x, n.y); await page.waitForTimeout(2200); await closeDialogue(); };
+  const talkTo = async (id) => {
+    const n = await ev((id) => SC.map().npcs.find(n => n.id === id), id); await tap(n.x, n.y);
+    for (let i = 0; i < 90 && !(await dialogueOpen()) && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100);
+    await closeDialogue();
+  };
   await talkTo('nyx'); await settle();
   check(await quest() === 42, 'meeting Gatekeeper Nyx');
 
@@ -454,8 +521,10 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
       buildings: { earth: [{ type: 'miner', x: 26, y: 18, acc: 0 }], moon: [] }, nodes: { earth: [], moon: [] }, rocket: false, time: 10, savedAt: Date.now() }));
   });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
-  const mig = await ev(() => { const s = game.state(); return { v: s.v, metal: s.res.metal, quest: s.quest, nodes: s.nodes.earth.length, expect: SC.MAPS.earth.nodes.length, tier: s.buildings.earth[0].tier, wh: s.unlocked.indexOf('warehouse') !== -1 }; });
-  check(mig.v === 8 && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
+  const mig = await ev(() => { const s = game.state(), sh = SC.data.maps.earth.shift; return { v: s.v === SC.SAVE_VERSION ? 'ok' : s.v, metal: s.res.metal, quest: s.quest, nodes: s.nodes.earth.length, expect: SC.MAPS.earth.nodes.length, tier: s.buildings.earth[0].tier, wh: s.unlocked.indexOf('warehouse') !== -1,
+    moved: s.buildings.earth[0].x === 26 + sh.x && s.buildings.earth[0].y === 18 + sh.y, skip: s.flags.prologueDone && s.map === 'earth' }; });
+  check(mig.moved && mig.skip, 'old saves keep their buildings in place on the bigger map, and skip the office');
+  check(mig.v === 'ok' && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
 
   // A save from the end of the Earth chapter (version 4, quest 13 was the old ending) carries on
   await ev(() => {

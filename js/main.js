@@ -36,13 +36,18 @@
     };
     window.spike = window.game; // old name, kept for anyone with it bookmarked in the console
 
+    SC.clearUnderBuildings();
     SC.unstick();
     if (SC.applyOfflineProgress()) setTimeout(function () { SC.toast('Your machines kept working while you were away'); }, 400);
 
     // Start once the sprites (and the CC0 atlas, if present) are ready
     Art.ready(function () {
-        // First visit: the Foreman calls you over
-        if (S.quest === 0 && !S.flags.greeted) {
+        // A new game: you wake up at your desk
+        if (!S.flags.prologueDone && !S.flags.woke) {
+            S.flags.woke = true;
+            setTimeout(function () { SC.prologueStart(); }, 600);
+        } else if (S.quest === 0 && !S.flags.greeted && S.map === 'earth') {
+            // First visit: the Foreman calls you over
             S.flags.greeted = true;
             setTimeout(function () { SC.say(SC.data.FOREMAN, ['Over here, boss! Come and see me. I\'m just to your left.']); }, 600);
         }

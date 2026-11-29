@@ -97,6 +97,7 @@
 
         // Regrow harvested nodes
         S.nodes[S.map].forEach(function (n, i) {
+            if (n.gone) return;
             if (n.hp <= 0 && S.time >= n.regrowAt) n.hp = SC.data.nodes[m.nodes[i].type].hp;
         });
 

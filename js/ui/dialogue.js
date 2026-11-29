@@ -26,6 +26,15 @@
         $('dlgWho').textContent = dialogue.who;
         $('dlgMore').textContent = dialogue.queue.length ? 'Continue: Space, Enter or tap' : 'Close: Space, Enter or tap';
     }
+    // Several speakers in a row: [[who, line, look], ...]
+    SC.conversation = function (lines, onDone) {
+        var i = 0;
+        (function next() {
+            if (i >= lines.length) { if (onDone) onDone(); return; }
+            var l = lines[i++];
+            SC.say(l[0], [l[1]], next, l[2]);
+        }());
+    };
     SC.advanceDialogue = function () {
         if (dialogue.shown < dialogue.line.length) dialogue.shown = dialogue.line.length;
         else nextLine();

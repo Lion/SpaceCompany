@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 8;
+    var VERSION = 9;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -21,9 +21,10 @@
     }
 
     function freshState() {
-        var spawn = SC.MAPS.earth.spawn, s = {
+        // A new game starts in the office (the prologue)
+        var spawn = SC.MAPS.office.spawn, s = {
             v: VERSION,
-            map: 'earth',
+            map: 'office',
             player: { x: (spawn.x + 0.5) * SC.TILE, y: (spawn.y + 0.5) * SC.TILE, dir: 'down' },
             res: {}, seen: {}, caps: {}, xp: 0, level: 1,
             quest: 0, flags: {}, research: [],
@@ -32,6 +33,7 @@
             rocket: false,
             forge: {},            // starship parts forged at the Star Forge
             factions: {},         // reputation with each galactic faction
+            found: {},            // landmarks inspected and caches opened, per map
             // Kept across rebirths: Dark Matter, Overlord upgrades and how many lives so far
             meta: { darkMatter: 0, upgrades: {}, rebirths: 0, earned: 0 },
             time: 0,
@@ -87,7 +89,21 @@
             return s;
         },
         // Version 8 (the galaxy): faction reputation and Dark Matter come from normalise()
-        7: function (s) { s.v = 8; return s; }
+        7: function (s) { s.v = 8; return s; },
+        // Version 9 (bigger worlds and the office prologue): maps grew around their centres,
+        // so buildings (and the player) move with them. Existing players skip the prologue.
+        8: function (s) {
+            Object.keys(s.buildings || {}).forEach(function (id) {
+                var sh = SC.data.maps[id] && SC.data.maps[id].shift;
+                if (!sh) return;
+                s.buildings[id].forEach(function (b) { b.x += sh.x; b.y += sh.y; });
+                if (s.map === id && s.player) { s.player.x += sh.x * SC.TILE; s.player.y += sh.y * SC.TILE; }
+            });
+            s.flags = s.flags || {};
+            s.flags.prologueDone = true;
+            s.v = 9;
+            return s;
+        }
     };
 
     // Fill anything missing (new maps, nodes added to a map) from a fresh state
@@ -155,7 +171,27 @@
         var fresh = freshState();
         Object.keys(SC.S).forEach(function (k) { delete SC.S[k]; });
         Object.keys(fresh).forEach(function (k) { SC.S[k] = fresh[k]; });
-        if (meta) { SC.S.meta = meta; applyLifePerks(SC.S); }
+        if (meta) {
+            // A new life skips the office and starts straight in the valley
+            var sp = SC.MAPS.earth.spawn;
+            SC.S.meta = meta; SC.S.map = 'earth'; SC.S.flags.prologueDone = true;
+            SC.S.player = { x: (sp.x + 0.5) * SC.TILE, y: (sp.y + 0.5) * SC.TILE, dir: 'down' };
+            applyLifePerks(SC.S);
+        }
+    };
+
+    // Harvestable things now sitting under a building (after maps grew) are cleared away
+    SC.clearUnderBuildings = function () {
+        Object.keys(SC.MAPS).forEach(function (id) {
+            var bs = SC.S.buildings[id] || [], ns = SC.S.nodes[id] || [];
+            if (!bs.length) return;
+            SC.MAPS[id].nodes.forEach(function (n, i) {
+                if (!ns[i]) return;
+                ns[i].gone = bs.some(function (b) {
+                    return SC.footprint(b.type, b.x, b.y).some(function (t) { return t.x === n.x && t.y === n.y; });
+                });
+            });
+        });
     };
 
     // Overlord upgrades that shape the start of each new life

@@ -174,3 +174,5 @@ button { font: inherit; }
 .dm-row { margin-top: 4px; font-size: 12px; color: var(--ink-2); }
 .strong { font-weight: 700; }
 .level-links { justify-content: space-between; }
+#quest .skip-intro { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+#quest .skip-intro:hover { color: var(--ink); }

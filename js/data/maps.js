@@ -19,10 +19,37 @@
     'use strict';
 
     SC.data.maps = {
+        // The prologue: the office where it all started (and ended). Furniture is fixed
+        // props: 'task' (part of the prologue), 'flavour' (something to say) or 'deco'.
+        office: {
+            name: 'Monday Corp, Floor 12', generator: 'room', W: 18, H: 13, seed: 1,
+            spawn: { x: 4, y: 6 },
+            look: { room: true, sky: '#14141e', dust: 'none' },
+            nodes: [],
+            props: [
+                { x: 4, y: 1, footprint: [2, 1], kind: 'task', id: 'window', sprite: 'window', label: 'Look outside' },
+                { x: 11, y: 1, footprint: [2, 1], kind: 'deco', sprite: 'window' },
+                { x: 8, y: 1, kind: 'flavour', sprite: 'clock', label: 'Look', lines: ['7:43 PM. The clock has said 7:43 PM for about three years.'] },
+                { x: 15, y: 1, kind: 'flavour', sprite: 'poster', label: 'Read', lines: ['A poster of a kitten hanging from a branch. "HANG IN THERE."', 'You have been hanging in there for six years.'] },
+                { x: 3, y: 5, footprint: [2, 1], kind: 'task', id: 'computer', sprite: 'deskMine', label: 'Check email' },
+                { x: 8, y: 5, footprint: [2, 1], kind: 'flavour', sprite: 'desk', label: 'Look', lines: ['Dave\'s desk. A mug that says "World\'s Okayest Employee".'] },
+                { x: 3, y: 9, footprint: [2, 1], kind: 'flavour', sprite: 'desk', label: 'Look', lines: ['An empty desk. Its owner quit last month to "find themselves". Lucky.'] },
+                { x: 8, y: 9, footprint: [2, 1], kind: 'flavour', sprite: 'desk', label: 'Look', lines: ['A sticky note on the monitor: "Synergise the deliverables!!!"'] },
+                { x: 12, y: 6, footprint: [2, 1], kind: 'deco', sprite: 'deskOn' },
+                { x: 15, y: 2, kind: 'task', id: 'coffee', sprite: 'coffee', label: 'Make coffee' },
+                { x: 1, y: 6, kind: 'task', id: 'printer', sprite: 'printer', label: 'Use printer' },
+                { x: 1, y: 9, kind: 'task', id: 'cabinet', sprite: 'cabinet', label: 'File report' },
+                { x: 16, y: 6, kind: 'flavour', sprite: 'cooler', label: 'Drink', lines: ['You drink a paper cup of water. It tastes of paper cup.'] },
+                { x: 1, y: 2, kind: 'deco', sprite: 'plant' },
+                { x: 16, y: 11, kind: 'deco', sprite: 'plant' },
+                { x: 8, y: 12, footprint: [2, 1], kind: 'task', id: 'door', sprite: 'door', label: 'Leave' }
+            ],
+            npc: { x: 14, y: 7, id: 'adaOffice', name: 'Ada', look: 'foreman' }
+        },
         earth: {
             name: 'The Valley', generator: 'island', W: 48, H: 36, seed: 1337,
             spawn: { x: 23, y: 19 }, base: { x: 23, y: 18 }, clearing: { rx: 5, ry: 4 },
-            features: { plaza: { rx: 4.6, ry: 3.2 }, pathEast: true },
+            features: { plaza: { rx: 4.6, ry: 3.2 }, pathEast: true, lakes: 5 },
             nodes: [
                 { type: 'tree',    count: 34, region: function (x, y, W) { return x < W * 0.62; } },
                 { type: 'rock',    count: 18, region: function (x, y, W, H) { return y > H * 0.35; } },
@@ -81,8 +108,8 @@
             look: { ground: 'asteroid', sky: '#03030a', dust: '#b9b3a8', stars: true, craters: 22,
                 blobs: [[13, 15, 8], [24, 12, 6], [33, 17, 7], [43, 13, 7], [24, 21, 5]] },
             nodes: [
-                { type: 'goldrock',   count: 10, region: function (x, y, W) { return x > 18; } },
-                { type: 'silverrock', count: 10, region: function (x, y, W) { return x > 18; } }
+                { type: 'goldrock',   count: 10, region: function (x, y, W) { return x > W * 0.34; } },
+                { type: 'silverrock', count: 10, region: function (x, y, W) { return x > W * 0.34; } }
             ],
             npc: { x: 10, y: 15, id: 'sol', name: 'Prospector Sol', look: 'prospector',
                 intro: ['Well I\'ll be. Visitors! Name\'s Sol. Been prospecting these rocks since before your Foreman was born.',
@@ -124,7 +151,7 @@
             name: 'The Sol Center', generator: 'planet', W: 44, H: 30, seed: 1111,
             spawn: { x: 14, y: 16 }, lander: { x: 14, y: 14 },
             look: { ground: 'station', sky: '#1a0602', dust: '#ffd59a', stars: false, craters: 0, body: 'sun', rect: [3, 4, 31, 25] },
-            nodes: [ { type: 'flare', count: 8, region: function (x, y, W) { return x > 18; } } ],
+            nodes: [ { type: 'flare', count: 8, region: function (x, y, W) { return x > W * 0.42; } } ],
             npc: { x: 11, y: 15, id: 'helios', name: 'Keeper Helios', look: 'keeper',
                 intro: ['Halt. Who goes... oh. A visitor. Forgive me. Nobody has come here for a very long time.',
                     'I am Keeper Helios. This station was built to harvest the Sun itself. Then everyone left.',
@@ -224,4 +251,30 @@
             travel: { cost: { exotic: 100, antimatter: 100 }, flag: 'allied3' }
         }
     };
+
+    /*
+     * Bigger worlds (to explore): each map is scaled up about its centre. Landing
+     * sites, people, asteroid shapes and station decks move with it, harvestable
+     * things scale with the area, and `shift` records how far the landing site
+     * moved so older saves can move their buildings to match (see state.js).
+     */
+    var GROW = { earth: 1.5, moon: 1.4, venus: 1.4, mars: 1.4, belt: 1.4, europa: 1.4, titan: 1.4, sol: 1.3,
+        proxima: 1.4, barnard: 1.4, sirius: 1.4, hub: 1.2, core: 1.4 };
+    function grow(def, k) {
+        var W = def.W, H = def.H, nW = Math.round(W * k), nH = Math.round(H * k);
+        function sx(x) { return (x - W / 2) * k + nW / 2; }
+        function sy(y) { return (y - H / 2) * k + nH / 2; }
+        function pt(p) { if (!p) return p; var o = {}; for (var key in p) o[key] = p[key]; o.x = Math.round(sx(p.x)); o.y = Math.round(sy(p.y)); return o; }
+        var oldSpawn = def.spawn;
+        def.spawn = pt(def.spawn); def.base = pt(def.base); def.lander = pt(def.lander);
+        if (def.npc) def.npc = pt(def.npc);
+        if (def.npcs) def.npcs = def.npcs.map(pt);
+        var look = def.look || {};
+        if (look.blobs) look.blobs = look.blobs.map(function (b) { return [sx(b[0]), sy(b[1]), b[2] * k]; });
+        if (look.rect) look.rect = [Math.round(sx(look.rect[0])), Math.round(sy(look.rect[1])), Math.round(sx(look.rect[2])), Math.round(sy(look.rect[3]))];
+        def.nodes.forEach(function (n) { n.count = Math.round(n.count * k * k); });
+        def.shift = { x: def.spawn.x - oldSpawn.x, y: def.spawn.y - oldSpawn.y };
+        def.W = nW; def.H = nH;
+    }
+    Object.keys(GROW).forEach(function (id) { grow(SC.data.maps[id], GROW[id]); });
 }(SC));
