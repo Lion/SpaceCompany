@@ -8,8 +8,8 @@ The sprites in `atlas.png` / `atlas.js` are cropped from two free asset packs. B
 
 - **Colony sim assets** by Buch
   https://opengameart.org/content/colony-sim-assets (file `colony-db32_0.png`)
-  Used for: the Miner, Lumber Mill, Gem Drill, Lab, Launch Pad and the Moon's ground.
+  Used for: the machines and their upgraded versions (Miner, Lumber Mill, Gem Drill, Woodburner, Small Pump, Lab), the Charcoal Engine, Battery, Warehouse, Chemical Plant, Launch Pad and the Moon's ground.
 
-The rocket, lunar lander, quest marker and birds are drawn in code in `sprites.js`.
+The rocket, lunar lander, solar panel, oil seeps, quest and warning markers, birds, and the Charcoal, Oil, Energy and Rocket Fuel icons are drawn in code in `js/art/sprites.js`.
 
 To rebuild the atlas, download both packs and run `tools/build_atlas.py` (see the instructions at the top of that file).

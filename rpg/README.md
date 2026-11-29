@@ -1,6 +1,15 @@
 # Space Company (RPG)
 
-The top-down 2D RPG version of Space Company, growing from the spike into the full game. You walk a small valley as an engineer, harvest by hand, take quests from Foreman Ada, place machines that keep producing, research rocketry and fly to the Moon.
+The top-down 2D RPG version of Space Company, growing from the spike into the full game. You walk a small valley as an engineer, harvest by hand, take quests from Foreman Ada and build up an industry until you can fly to the Moon.
+
+**The Earth chapter** (about an hour of play):
+- Metal, Wood and Gems by hand and by machine; Charcoal, Oil, Energy, Science and Rocket Fuel as you discover them
+- Storage limits you raise at the Warehouse (each raise costs a full store of that resource)
+- A power grid: Woodburners and Charcoal Engines, then Solar Panels and Batteries. Upgraded machines need power and stop when it runs out
+- Oil seeps on the south coast: a mystery until researched, then collected by hand or by pumps built right next to them
+- A research tree in the Lab, and machines that upgrade in place (Miner to Heavy Drill, Woodburner to Furnace, and so on)
+- Every building opens to show what it makes and uses, whether it's working (a red marker in the world when it isn't), upgrades and demolish
+- A Chemical Plant for Rocket Fuel, a rocket that needs it, and the Moon
 
 The plan is to cover the whole original journey (Earth, the solar system, Dyson spheres, interstellar travel, the galaxy and rebirth) in playable milestones, then replace the classic game at the site root. The classic game will move to `/classic` with saves intact.
 
@@ -38,7 +47,8 @@ Most new content is data, not code:
 
 - **A resource:** add it to `js/data/resources.js` (and to `resourceOrder`).
 - **Something to harvest:** add a node type to `js/data/nodes.js`, then scatter it on a map in `js/data/maps.js`.
-- **A building:** add it to `js/data/buildings.js` with its cost, production, footprint and sprite. If players can use it, give it a `use` and handle that in `actions.js`.
+- **A building:** add it to `js/data/buildings.js` with its cost, footprint and tiers (what each tier makes, uses, needs in power, and costs to upgrade). If it has a special panel section, give it a `use` and add that to `USES` in `actions.js`.
+- **Research:** add it to `js/data/research.js` with its cost, prerequisites and what it unlocks.
 - **A quest:** add it to `js/data/quests.js` in order, with its objective, completion check, what it unlocks and the Foreman's hint.
 - **A map:** add a recipe to `js/data/maps.js`; maps are generated and saved automatically.
 
@@ -54,7 +64,7 @@ Only the sprites used are cropped into `assets/atlas.png`, which is also embedde
 
 ## Tests
 
-`tests/playthrough.js` plays through all current content in a real browser (talking, harvesting, building, the Lab, the Launch Pad, the Moon) and checks saving, reloading and migrating an old save:
+`tests/playthrough.js` plays through all current content in a real browser (harvesting, talking, the build menu, research, storage, power, oil, upgrades, the Chemical Plant, the rocket and the Moon) and checks storage limits, power shortages, offline progress, saving, reloading and migrating old saves:
 
 ```bash
 node rpg/tests/playthrough.js

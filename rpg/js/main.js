@@ -19,6 +19,7 @@
             var q = SC.currentQuest();
             if (ui.dirtyQuest || (q && q.progress)) { SC.renderQuest(); ui.dirtyQuest = false; }
             if (ui.dirtyBuild) { SC.renderBuild(); ui.dirtyBuild = false; }
+            SC.updatePanel();
             SC.checkQuest();
         }
         if (saveTimer > 5) { saveTimer = 0; SC.save(); }

@@ -40,17 +40,21 @@
     SC.interactable = function (e) {
         if (!e) return false;
         if (e.kind === 'node') return S.nodes[S.map][e.i].hp > 0;
-        if (e.kind === 'building') return !!SC.data.buildings[e.b.type].use;
+        if (e.kind === 'building') return true; // every building can be opened
         return true;
     };
     SC.promptFor = function (e) {
-        if (e.kind === 'node') return SC.data.nodes[SC.map().nodes[e.i].type].label;
+        if (e.kind === 'node') {
+            var nd = SC.data.nodes[SC.map().nodes[e.i].type];
+            return nd.requires && !SC.researched(nd.requires) ? nd.lockedLabel || 'Inspect' : nd.label;
+        }
         if (e.kind === 'npc') return 'Talk';
         if (e.kind === 'lander') return 'Fly home';
         var use = SC.data.buildings[e.b.type].use;
         if (use === 'lab') return 'Enter Lab';
+        if (use === 'warehouse') return 'Storage';
         if (use === 'pad') return S.rocket ? 'Launch' : 'Launch Pad';
-        return '';
+        return 'Open ' + SC.tier(e.b).name;
     };
 
     // The thing you would interact with: adjacent, preferring the one you face

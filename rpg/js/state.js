@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 3;
+    var VERSION = 4;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -25,8 +25,8 @@
             v: VERSION,
             map: 'earth',
             player: { x: (spawn.x + 0.5) * SC.TILE, y: (spawn.y + 0.5) * SC.TILE, dir: 'down' },
-            res: {}, seen: {}, xp: 0, level: 1,
-            quest: 0, flags: {},
+            res: {}, seen: {}, caps: {}, xp: 0, level: 1,
+            quest: 0, flags: {}, research: [],
             unlocked: [], unseenUnlocks: [],
             buildings: {}, nodes: {},
             rocket: false,
@@ -42,7 +42,26 @@
         // The spike's saves were version 1 (stored under spaceCompanyRpgSpike.v2)
         1: function (s) { s.v = 2; return s; },
         // Version 3 is the first save of the full game; nothing to change in the data
-        2: function (s) { s.v = 3; return s; }
+        2: function (s) { s.v = 3; return s; },
+        // Version 4 (Earth chapter): storage caps, research, building tiers, a longer quest chain
+        3: function (s) {
+            s.caps = s.caps || {};
+            s.research = s.research || [];
+            for (var m in s.buildings) s.buildings[m].forEach(function (b) { b.tier = b.tier || 0; });
+            // Old chain: 0-4 unchanged, 5 Rocketry, 6 Launch Pad, 7 Liftoff, 8 Moon, 9 done.
+            // Players who had reached Rocketry pick the new Earth chapter up at Storage;
+            // players already on the Moon keep their place.
+            var q = s.quest || 0;
+            if (q >= 5 && q <= 7) {
+                s.quest = 5;
+                if (s.flags && s.flags.rocketry) s.research.push('storage');
+                s.rocket = false; // the rocket now needs fuel and a bigger build
+            } else if (q === 8) s.quest = 12;
+            else if (q >= 9) s.quest = 13;
+            if (s.quest >= 12) s.research = ['storage', 'energy', 'oil', 'machines', 'rocketry'];
+            s.v = 4;
+            return s;
+        }
     };
 
     // Fill anything missing (new maps, nodes added to a map) from a fresh state
@@ -59,6 +78,15 @@
             }
         });
         if (!SC.MAPS[s.map]) s.map = 'earth';
+        // Everything research has unlocked belongs in the build menu (unique buildings only until built)
+        (s.research || []).forEach(function (id) {
+            var R = SC.data.research[id];
+            (R && R.unlocks || []).forEach(function (type) {
+                var built = Object.keys(s.buildings).some(function (m) { return s.buildings[m].some(function (b) { return b.type === type; }); });
+                if (s.unlocked.indexOf(type) === -1 && !(SC.data.buildings[type].unique && built)) s.unlocked.push(type);
+            });
+        });
+        for (var m in s.buildings) s.buildings[m] = s.buildings[m].filter(function (b) { return SC.data.buildings[b.type]; });
         return s;
     }
 

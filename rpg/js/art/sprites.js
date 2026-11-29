@@ -245,7 +245,107 @@ var Art = (function () {
             '.kkk....'
         ],
         birdUp: ['k...k', '.k.k.', '..k..'],
-        birdDown: ['.....', 'kk.kk', '..k..']
+        birdDown: ['.....', 'kk.kk', '..k..'],
+        // Earth chapter additions
+        oilSeep: [
+            '....kkkkkkk.....',
+            '..kkmmmmmmmkk...',
+            '.kmmmmnmmmmmmk..',
+            'kmmmnNmmmmmmmmk.',
+            'kmmmmmmmmmnmmmk.',
+            '.kmmmmmmmmmmmk..',
+            '..kkmmmmmmmkkk..',
+            '....kkkkkkk.....'
+        ],
+        oilSeepDone: [
+            '......kkkk......',
+            '....kkmmmmkk....',
+            '....kmmmmmmk....',
+            '.....kkkkkk.....'
+        ],
+        solar: [
+            '.kkkkkkkkkkkkkk.',
+            'kbBbkbBbkbBbkbBk',
+            'kbbbkbbbkbbbkbbk',
+            'kkkkkkkkkkkkkkkk',
+            'kbBbkbBbkbBbkbBk',
+            'kbbbkbbbkbbbkbbk',
+            'kkkkkkkkkkkkkkkk',
+            '......kMMk......',
+            '......kMMk......',
+            '....kkMnnMkk....',
+            '....kkkkkkkk....'
+        ],
+        alert: [
+            '.kkkkk.',
+            'keeeeek',
+            'keeweek',
+            'keeweek',
+            'keeweek',
+            'keeeeek',
+            'keeweek',
+            '.kkkkk.',
+            '...k...'
+        ],
+        iconCharcoal: [
+            '................',
+            '................',
+            '.....kkkk.......',
+            '...kkmmMMkk.....',
+            '..kmmmMNMmmk....',
+            '..kmmMmmmmmmkk..',
+            '.kmmmmmmmMmmmmk.',
+            '.kmMmmmmmmmmmmk.',
+            '.kmmmmmmMmmmmk..',
+            '..kmmmmmmmmmk...',
+            '...kkmmmmmkk....',
+            '.....kkkkk......',
+            '................'
+        ],
+        iconOil: [
+            '.......kk.......',
+            '......kmmk......',
+            '......kmmk......',
+            '.....kmmmmk.....',
+            '....kmmmmmmk....',
+            '...kmmnmmmmmk...',
+            '...kmnNmmmmmk...',
+            '..kmmnmmmmmmmk..',
+            '..kmmmmmmmmmmk..',
+            '..kmmmmmmmmmmk..',
+            '...kmmmmmmmmk...',
+            '....kkmmmmkk....',
+            '......kkkk......'
+        ],
+        iconEnergy: [
+            '.........kkk....',
+            '........kuuk....',
+            '.......kuyk.....',
+            '......kuyk......',
+            '.....kuyyk......',
+            '....kuyyykkk....',
+            '...kuuuuuuuk....',
+            '....kkkyyyk.....',
+            '......kyyk......',
+            '.....kyyk.......',
+            '.....kyk........',
+            '....kyk.........',
+            '....kk..........'
+        ],
+        iconFuel: [
+            '....kkkkk.......',
+            '....kMMMk.kkk...',
+            '...kkkkkkkkMk...',
+            '..keeeeeeeekk...',
+            '..keEEEEEEek....',
+            '..keEWWWWEek....',
+            '..keEWeeWEek....',
+            '..keEWWWWEek....',
+            '..keEEEEEEek....',
+            '..keeeeeeeek....',
+            '..kEEEEEEEEk....',
+            '..kkkkkkkkkk....'
+        ]
     };
 
     /* ------------------------------------------------------------------ *
@@ -303,6 +403,18 @@ var Art = (function () {
         cache.marker = [fromRows(DEFS.marker)];
         cache.pick = [fromRows(DEFS.pickRaised), fromRows(DEFS.pickDown)];
         cache.bird = [fromRows(DEFS.birdUp), fromRows(DEFS.birdDown)];
+        cache.oil = [fromRows(DEFS.oilSeep), fromRows(DEFS.oilSeep, { n: 'N', N: 'w' })];
+        cache.oilDone = [fromRows(DEFS.oilSeepDone)];
+        cache.solar = [fromRows(DEFS.solar), fromRows(DEFS.solar, { B: 'w' })];
+        cache.alert = [fromRows(DEFS.alert)];
+        // Without the atlas, upgraded and new machines reuse the closest built-in art
+        cache.miner2 = cache.miner; cache.lumber2 = cache.lumber; cache.gemdrill2 = cache.gemdrill; cache.lab2 = cache.lab;
+        cache.woodburner = cache.lumber; cache.woodburner2 = cache.lumber; cache.pump = cache.gemdrill; cache.pump2 = cache.gemdrill;
+        cache.engine = cache.miner; cache.battery = cache.gemdrill; cache.warehouse = cache.lab; cache.chemplant = cache.lab;
+        ['charcoal', 'oil', 'energy', 'fuel'].forEach(function (r) {
+            var key = 'icon' + r.charAt(0).toUpperCase() + r.slice(1);
+            icons[r] = fromRows(DEFS[key]).toDataURL();
+        });
         var sh = document.createElement('canvas'); sh.width = 14; sh.height = 4;
         var sg = sh.getContext('2d'); sg.fillStyle = 'rgba(10,14,30,.28)';
         [[3, 0, 8], [1, 1, 12], [0, 2, 14], [2, 3, 10]].forEach(function (r) { sg.fillRect(r[0], r[1], r[2], 1); });
@@ -626,11 +738,19 @@ var Art = (function () {
         var lun = moonTint(cr);
         cache.lunarite = [lun, sparkle(lun)];
         cache.lunariteDone = [moonTint(crop('pebbles'))];
-        var miner = crop('miner'), lumber = crop('lumber'), drill = crop('gemdrill'), lab = crop('lab');
-        cache.miner = [miner, blink(miner, 22, 4, '#7dff8a')];
-        cache.lumber = [lumber, blink(lumber, 14, 6, '#ffd27a')];
-        cache.gemdrill = [drill, blink(drill, 6, 14, '#8fe6ff')];
-        cache.lab = [lab, blink(lab, 18, 50, '#ff6b6b')];
+        // Machines: each gets a second frame with a small blinking status light
+        var LIGHTS = {
+            miner: [22, 4, '#7dff8a'], miner2: [22, 4, '#8fe6ff'], lumber: [24, 6, '#ffd27a'], lumber2: [24, 6, '#8fe6ff'],
+            gemdrill: [6, 14, '#8fe6ff'], gemdrill2: [6, 14, '#b49cff'], lab: [18, 50, '#ff6b6b'], lab2: [18, 50, '#8fe6ff'],
+            woodburner: [14, 6, '#ff9a3c'], woodburner2: [14, 6, '#ffd27a'], pump: [7, 4, '#7dff8a'], pump2: [7, 4, '#8fe6ff'],
+            engine: [40, 6, '#ffd27a'], battery: [7, 6, '#7dff8a'], warehouse: [40, 8, '#7dff8a'], chemplant: [40, 8, '#ff6b6b']
+        };
+        Object.keys(LIGHTS).forEach(function (name) {
+            var img = crop(name); if (!img) return;
+            var L = LIGHTS[name];
+            cache[name] = [img, blink(img, L[0], L[1], L[2])];
+        });
+        var miner = cache.miner[0], lumber = cache.lumber[0], drill = cache.gemdrill[0], lab = cache.lab[0];
         cache.pad = [crop('pad')];
         cache.shadow = [crop('shadow')];
         var pick = crop('pickaxe');

@@ -1,16 +1,31 @@
 /*
- * Resources. `order` is the order they appear in the HUD once discovered.
+ * Resources.
+ *   cap:   starting storage limit (raise it at the Warehouse); null means no limit
+ *   order: the order they appear in the HUD once discovered
  */
 (function (SC) {
     'use strict';
 
     SC.data.resources = {
-        metal:    { name: 'Metal',    color: '#b8c4d6' },
-        wood:     { name: 'Wood',     color: '#c58b4a' },
-        gem:      { name: 'Gems',     color: '#7ee0ff' },
-        science:  { name: 'Science',  color: '#b69cff' },
-        lunarite: { name: 'Lunarite', color: '#d9e6ff' }
+        metal:    { name: 'Metal',       color: '#b8c4d6', cap: 50 },
+        wood:     { name: 'Wood',        color: '#c58b4a', cap: 50 },
+        gem:      { name: 'Gems',        color: '#7ee0ff', cap: 50 },
+        charcoal: { name: 'Charcoal',    color: '#8a8a96', cap: 50 },
+        oil:      { name: 'Oil',         color: '#5a5f6e', cap: 50 },
+        energy:   { name: 'Energy',      color: '#ffd166', cap: 100 },   // raised by Batteries, not the Warehouse
+        science:  { name: 'Science',     color: '#b69cff', cap: null },
+        fuel:     { name: 'Rocket Fuel', color: '#ff7b6b', cap: 50 },
+        lunarite: { name: 'Lunarite',    color: '#d9e6ff', cap: 50 }
     };
 
-    SC.data.resourceOrder = ['metal', 'wood', 'gem', 'science', 'lunarite'];
+    SC.data.resourceOrder = ['metal', 'wood', 'gem', 'charcoal', 'oil', 'energy', 'science', 'fuel', 'lunarite'];
+
+    // Raising a storage cap at the Warehouse costs a full store of that resource,
+    // plus some Metal for the shelving (as in the classic game). Doubles the cap.
+    SC.data.storageUpgradeCost = function (r, cap) {
+        if (r === 'metal') return { metal: cap };
+        if (r === 'fuel') return { metal: cap, oil: Math.ceil(cap * 0.5) };
+        var cost = {}; cost[r] = cap; cost.metal = Math.ceil(cap * 0.4);
+        return cost;
+    };
 }(SC));

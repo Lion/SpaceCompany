@@ -68,12 +68,25 @@ SPRITES = {
     'icon_gem':      ('ninja', 'Items/Resource/GemPurple.png', None),
     'icon_science':  ('ninja', 'Items/Resource/GemGreen.png', None),
     'icon_lunarite': ('ninja', 'Items/Resource/BarMithril.png', None),
-    # Machines (Colony sim)
-    'miner':     ('colony', None, (64, 170, 32, 46)),
-    'lumber':    ('colony', None, (8, 142, 32, 26)),
-    'gemdrill':  ('colony', None, (376, 57, 32, 47)),
-    'lab':       ('colony', None, (328, 40, 40, 64)),
-    'pad':       ('colony', None, (216, 88, 48, 48)),
+    # Machines (Colony sim). The sheet has grey, blue and green versions of most
+    # machines; tier 1 uses grey and upgraded (tier 2) machines use blue.
+    'miner':       ('colony', None, (64, 170, 32, 46)),
+    'miner2':      ('colony', None, (64, 218, 32, 46)),
+    'lumber':      ('colony', None, (104, 178, 32, 38)),
+    'lumber2':     ('colony', None, (104, 226, 32, 38)),
+    'gemdrill':    ('colony', None, (376, 57, 32, 47)),
+    'gemdrill2':   ('colony', None, (376, 113, 32, 47)),
+    'lab':         ('colony', None, (328, 40, 40, 64)),
+    'lab2':        ('colony', None, (328, 112, 40, 64)),
+    'woodburner':  ('colony', None, (8, 78, 32, 26)),
+    'woodburner2': ('colony', None, (8, 110, 32, 26)),
+    'pump':        ('colony', None, (48, 83, 16, 21)),
+    'pump2':       ('colony', None, (48, 115, 16, 21)),
+    'engine':      ('colony', None, (72, 83, 48, 21)),
+    'battery':     ('colony', None, (128, 113, 16, 23)),
+    'warehouse':   ('colony', None, (8, 176, 48, 40)),
+    'chemplant':   ('colony', None, (8, 224, 48, 40)),
+    'pad':         ('colony', None, (216, 88, 48, 48)),
 }
 
 
