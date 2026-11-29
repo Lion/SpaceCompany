@@ -66,3 +66,23 @@
 .mo-count { text-align: right; font-weight: bold; min-width: 50px; font-variant-numeric: tabular-nums; }
 .mo-actions { text-align: right; white-space: nowrap; }
 .mo-actions .btn { margin-left: 2px; }
+
+/* Progressive discovery (base styles; Nebula refines these) */
+.locked-rung { opacity: .7; }
+.rung { display: flex; align-items: center; gap: 10px; }
+.rung-tier { display: inline-block; min-width: 28px; padding: 1px 5px; border: 1px dashed #999; border-radius: 4px; text-align: center; font-size: 11px; font-weight: bold; }
+.rung-text { display: flex; flex-direction: column; }
+.rung-name { font-weight: bold; }
+.locked-rung.is-next { opacity: 1; }
+.locked-rung.is-next .rung-hint { color: #c77c00; font-weight: bold; }
+.frontier { margin: 10px 0; padding: 8px; border: 1px dashed #bbb; border-radius: 6px; }
+.frontier-head { display: flex; justify-content: space-between; font-weight: bold; font-size: 12px; text-transform: uppercase; margin-bottom: 4px; }
+.frontier-list { list-style: none; margin: 0; padding: 0; }
+.frontier-item { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.frontier-icon img { width: 24px; filter: brightness(0) opacity(.3); }
+.frontier-text { display: flex; flex-direction: column; font-size: 12px; }
+.frontier-item.is-next .frontier-hint { color: #c77c00; font-weight: bold; }
+.new-badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 10px; background: #f0ad4e; color: #fff; font-size: 10px; font-weight: bold; text-transform: uppercase; vertical-align: middle; }
+h3[data-tier]::before { content: attr(data-tier); display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: #337ab7; color: #fff; font-size: 12px; vertical-align: middle; }
+.rung-prereq { display: none; font-size: 12px; opacity: .8; }
+body.research-locked .rung-prereq, .frontier .rung-prereq { display: block; }

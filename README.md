@@ -50,6 +50,10 @@ v0.5.1 in progress
 - Overlord Cult upgrades: Eye of the Overlord, Temporal Echo, Overlord's Blessing, Shadow Storage and Dark Harvest
 - Recycling (Hyacinite): destroying a machine refunds 50% of its cost
 - Space Elevator (Moviton): antimatter machines cost 20% less
+- Progressive discovery: every resource page is a tier ladder (T1–T5), and locked tiers stay visible as rungs that say exactly what unlocks them
+- The resource list ends in an "Undiscovered" frontier showing the next resources to find, how to find them, and how many you have found
+- "New" markers on anything that appears during play, and on the resource it appeared under
+- The game opens on Metal for new players instead of an empty page
 
 
 ### v0.5.1 (includes all V0.5.0.X)

@@ -169,7 +169,8 @@ Game.journey = (function(){
             this.displayedEra = seen;
         }
         this.applyEraText(this.displayedEra);
-        this.setCollapsed(Game.settings.entries.journeyCollapsed === true);
+        // Slim by default so the game itself stays above the fold
+        this.setCollapsed(Game.settings.entries.journeyCollapsed !== false);
 
         var self = this;
         window.addEventListener('resize', function(){ self.resize(); });
@@ -211,11 +212,11 @@ Game.journey = (function(){
         this.setCollapsed(!$('#journey').hasClass('collapsed'));
     };
 
-    instance.setCollapsed = function(collapsed) {
+    instance.setCollapsed = function(collapsed, temporary) {
         $('#journey').toggleClass('collapsed', collapsed);
         $('#journeyToggle').attr('aria-expanded', collapsed ? 'false' : 'true')
             .attr('aria-label', collapsed ? 'Expand journey banner' : 'Collapse journey banner');
-        Game.settings.set('journeyCollapsed', collapsed);
+        if (!temporary) Game.settings.set('journeyCollapsed', collapsed);
         var self = this;
         setTimeout(function(){ self.resize(); }, 320);
     };
@@ -285,8 +286,16 @@ Game.journey = (function(){
         void card.offsetWidth;
         card.classList.add('is-visible');
         clearTimeout(this.titleTimer);
-        this.titleTimer = setTimeout(function(){ card.classList.remove('is-visible'); }, 4600);
-        if ($('#journey').hasClass('collapsed')) this.setCollapsed(false);
+        // Open up for the new chapter, then return to the slim strip if that is how the player had it
+        var self = this;
+        var reCollapse = $('#journey').hasClass('collapsed');
+        if (reCollapse) this.setCollapsed(false, true);
+        this.titleTimer = setTimeout(function(){
+            card.classList.remove('is-visible');
+            if (reCollapse && Game.settings.entries.journeyCollapsed !== false) {
+                setTimeout(function(){ self.setCollapsed(true, true); }, 2500);
+            }
+        }, 4600);
     };
 
     /********************
