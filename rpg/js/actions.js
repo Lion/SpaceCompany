@@ -172,12 +172,43 @@
 
     /* ---------- Travel ---------- */
 
+    // The nearest open tile to (x, y) on the current map that connects to
+    // open ground, so the player never lands inside something and gets stuck
+    SC.safeSpot = function (x, y) {
+        var m = SC.map();
+        function open(tx, ty) {
+            if (tx < 1 || ty < 1 || tx >= m.W - 1 || ty >= m.H - 1 || SC.blocked(tx, ty)) return false;
+            var n = 0;
+            [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { if (!SC.blocked(tx + d[0], ty + d[1])) n++; });
+            return n >= 2;
+        }
+        for (var r = 0; r < Math.max(m.W, m.H); r++) {
+            for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
+                if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+                if (open(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+            }
+        }
+        return { x: x, y: y };
+    };
+
+    // If a save left the player standing inside something, move them out
+    SC.unstick = function () {
+        var p = SC.playerTile();
+        if (!SC.blocked(p.x, p.y)) return;
+        var sp = SC.safeSpot(p.x, p.y);
+        S.player.x = (sp.x + 0.5) * TILE; S.player.y = (sp.y + 0.5) * TILE;
+    };
+
     SC.travel = function (to, after) {
         var fade = SC.$('fade');
         fade.classList.add('on');
         setTimeout(function () {
             S.map = to;
             var sp = SC.MAPS[to].spawn;
+            // Coming home, land beside the launch pad (just in front of it)
+            var pad = (S.buildings[to] || []).filter(function (b) { return b.type === 'pad'; })[0];
+            if (pad) sp = { x: pad.x, y: pad.y + 1 };
+            sp = SC.safeSpot(sp.x, sp.y);
             S.player.x = (sp.x + 0.5) * TILE; S.player.y = (sp.y + 0.5) * TILE; S.player.dir = 'down';
             rt.path = null; rt.action = null; rt.buildMode = null;
             SC.toast(SC.MAPS[to].name);

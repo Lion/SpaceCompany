@@ -178,6 +178,15 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await fill({ lunarite: 10 }); await ev(() => game.checkQuest()); await page.waitForTimeout(400); await closeDialogue();
   check(await quest() === 13, 'finishing the Moon quest');
 
+  // Flying home lands the player in the open beside the launch pad, even if
+  // the spawn point has been built over
+  await ev(() => { const b = SC.S.buildings.earth; const sp = SC.MAPS.earth.spawn; b.push({ type: 'warehouse', x: sp.x - 1, y: sp.y, acc: 0, tier: 0 }); });
+  await ev(() => SC.travel('earth')); await page.waitForTimeout(1300);
+  const home = await ev(() => { const p = SC.playerTile(), pad = SC.S.buildings.earth.find(b => b.type === 'pad');
+    return SC.S.map === 'earth' && !SC.blocked(p.x, p.y) && Math.abs(p.x - pad.x) <= 3 && Math.abs(p.y - pad.y) <= 3; });
+  check(home, 'flying home lands beside the launch pad, in the open');
+  await ev(() => { SC.S.buildings.earth.pop(); SC.travel('moon'); }); await page.waitForTimeout(1300);
+
   // Offline progress uses the same production rules
   const offline = await ev(() => {
     const before = SC.have('metal'); SC.S.res.energy = 100; SC.S.res.metal = 0; SC.S.savedAt = Date.now() - 60000;
