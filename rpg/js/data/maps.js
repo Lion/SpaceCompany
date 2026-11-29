@@ -131,6 +131,51 @@
                 unlocks: ['heater', 'dyson'],
                 idle: 'The Sun has burned for four and a half billion years. It can spare a little for us.' },
             travel: { cost: { fuel: 150, hydrogen: 60, helium: 30 }, research: 'sol' }
+        },
+
+        /* ---------- Other stars (the starship gets you here) ---------- */
+        proxima: {
+            name: 'Proxima b', generator: 'planet', W: 48, H: 32, seed: 4243, interstellar: true,
+            spawn: { x: 24, y: 17 }, lander: { x: 24, y: 15 },
+            look: { ground: 'proxima', sky: '#12040a', dust: '#ff9a8a', stars: true, craters: 14,
+                body: { color: [255, 120, 90], core: [255, 200, 170], r: 70, x: 'left', y: 'top' } },
+            nodes: [ { type: 'exotic', count: 12 } ],
+            npc: { x: 21, y: 16, id: 'ooli', name: 'Envoy Ooli', look: 'envoy',
+                intro: ['Greetings, small traveller! You are the first visitors from the yellow star. I am Ooli, envoy of the People of the Red Sun.',
+                    'You seek the green glowing stones? Exotic Matter. It bends space a little. We use it for everything.',
+                    'Take these plans: an Extractor to pull it from the ground, and a Beacon. Build the Beacon and this world will welcome your company.'],
+                unlocks: ['extractor', 'beaconProxima'],
+                idle: 'Our sun never sets here. One side always day, one side always night. You get used to it.' },
+            travel: { cost: { antimatter: 40 }, research: 'proxima' }
+        },
+        barnard: {
+            name: 'Barnard\'s World', generator: 'planet', W: 48, H: 32, seed: 6060, interstellar: true,
+            spawn: { x: 24, y: 17 }, lander: { x: 24, y: 15 },
+            look: { ground: 'barnard', sky: '#03040a', dust: '#a8b8ff', stars: true, craters: 18,
+                blobs: [[16, 16, 10], [30, 13, 8], [38, 20, 7], [24, 23, 6]],
+                body: { color: [200, 70, 60], core: [255, 150, 120], r: 30, x: 'right', y: 'top' } },
+            nodes: [ { type: 'exotic', count: 12 }, { type: 'icecrystal', count: 8 } ],
+            npc: { x: 27, y: 16, id: 'watcher', name: 'The Watcher', look: 'watcher',
+                intro: ['...You can see me? Few can. I have watched this cold world for a very long time.',
+                    'Barnard\'s Star is old and dim, but it has seen everything. The Exotic Matter here runs deep.',
+                    'Raise your Beacon, traveller. Its light will feed your fires: Plasma and Antimatter will come easier.'],
+                unlocks: ['beaconBarnard'],
+                idle: 'I watched your rocket leave Earth, you know. It was very small.' },
+            travel: { cost: { antimatter: 60 }, research: 'barnard' }
+        },
+        sirius: {
+            name: 'Sirius Prime', generator: 'planet', W: 50, H: 32, seed: 9999, interstellar: true,
+            spawn: { x: 25, y: 17 }, lander: { x: 25, y: 15 },
+            look: { ground: 'sirius', sky: '#060a1c', dust: '#e8f0ff', stars: true, craters: 8,
+                body: { color: [170, 210, 255], core: [255, 255, 255], r: 90, x: 'right', y: 'bottom', twin: true } },
+            nodes: [ { type: 'exotic', count: 14 }, { type: 'meteor', count: 6 } ],
+            npc: { x: 22, y: 16, id: 'ember', name: 'Ember', look: 'ember',
+                intro: ['Hello, hello! A visitor! I am Ember. I was born in the light of Sirius, the brightest star you can see from home.',
+                    'Twin stars, brilliant days and plenty of Exotic Matter. Everyone thinks so fast here.',
+                    'Here: plans for a Beacon. With Sirius on your side your scientists will think twice as fast!'],
+                unlocks: ['beaconSirius'],
+                idle: 'Do you ever look up and wonder who is looking back? I do. All the time.' },
+            travel: { cost: { antimatter: 100 }, research: 'sirius' }
         }
     };
 }(SC));

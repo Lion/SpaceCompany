@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 6;
+    var VERSION = 7;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -30,6 +30,7 @@
             unlocked: [], unseenUnlocks: [],
             buildings: {}, nodes: {},
             rocket: false,
+            forge: {},            // starship parts forged at the Star Forge
             time: 0,
             savedAt: Date.now()
         };
@@ -72,7 +73,16 @@
         },
         // Version 6 (outer solar system): new worlds come from normalise(). Players who
         // finished the inner solar system (quest 22) carry on with the Jupiter Expedition.
-        5: function (s) { s.v = 6; return s; }
+        5: function (s) { s.v = 6; return s; },
+        // Version 7 (interstellar): starship parts. Players who finished the Dyson Sphere
+        // (quest 32) carry on with Antimatter.
+        6: function (s) {
+            s.flags = s.flags || {};
+            if ((s.quest || 0) >= 32) s.flags.dysonSphere = true;
+            s.forge = s.forge || {};
+            s.v = 7;
+            return s;
+        }
     };
 
     // Fill anything missing (new maps, nodes added to a map) from a fresh state

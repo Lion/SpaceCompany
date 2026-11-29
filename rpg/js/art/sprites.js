@@ -462,6 +462,57 @@ var Art = (function () {
         });
     }
 
+    // Interstellar: nodes and machines recoloured from existing art, and code-drawn
+    // beacons, the Stargate and the starship as it's built
+    function deriveStarArt() {
+        function each(name, lo, hi) { return (cache[name] || []).map(function (f) { return colorize(f, lo, hi); }); }
+        function canvas(w, h, draw) { var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d'); draw(function (x, y, ww, hh, col) { g.fillStyle = col; g.fillRect(x, y, ww, hh); }, g); return c; }
+        cache.exoticnode = each('crystal', '#08402e', '#b0ffe8'); cache.exoticnodeDone = each('crystalDone', '#08402e', '#70d8b8');
+        cache.amdrive = each('engine', '#3a0830', '#ffa0e8'); cache.amdrive2 = each('engine', '#4a0a40', '#ffd8f6');
+        cache.starforge = each('wonder_energy', '#3a1000', '#ffc080');
+        cache.extractor = each('skimmer', '#063a2a', '#a0ffe0'); cache.extractor2 = each('skimmer2', '#063a2a', '#d8fff4');
+        // Beacons: a mast with a light that pulses in the system's colour
+        [['beacon', '#ff7a64'], ['beacon2', '#8caaff'], ['beacon3', '#e8f4ff']].forEach(function (bc) {
+            cache[bc[0]] = [0, 1].map(function (f) {
+                return canvas(16, 44, function (px) {
+                    px(4, 38, 8, 6, '#3a404c'); px(5, 39, 6, 4, '#7c8494');
+                    px(7, 8, 2, 30, '#9aa2b4'); px(6, 8, 1, 30, '#3a404c'); px(9, 8, 1, 30, '#3a404c');
+                    px(3, 16, 10, 1, '#9aa2b4'); px(4, 26, 8, 1, '#9aa2b4');
+                    px(5, 2, 6, 6, '#3a404c'); px(6, 3, 4, 4, f ? '#ffffff' : bc[1]);
+                    if (f) { px(4, 4, 1, 2, bc[1]); px(11, 4, 1, 2, bc[1]); px(7, 1, 2, 1, bc[1]); }
+                });
+            });
+        });
+        // The Stargate: a ring on a base, with a swirl inside that turns
+        cache.stargate = [0, 1].map(function (f) {
+            return canvas(64, 64, function (px) {
+                px(4, 52, 56, 12, '#3a404c'); px(6, 54, 52, 8, '#7c8494');
+                var cx = 32, cy = 28;
+                for (var y = -26; y <= 26; y++) for (var x = -26; x <= 26; x++) {
+                    var dd = Math.sqrt(x * x + y * y);
+                    if (dd > 26) continue;
+                    if (dd > 21) { px(cx + x, cy + y, 1, 1, dd > 25 ? '#20242c' : (Math.atan2(y, x) * 4 + f) % 1.5 < 0.3 ? '#5ff0c8' : '#6a7284'); continue; }
+                    var ang = Math.atan2(y, x) + dd / 6 + f * 0.6;
+                    var w = Math.sin(ang * 3) * 0.5 + 0.5;
+                    px(cx + x, cy + y, 1, 1, w > 0.75 ? '#c8fff0' : w > 0.4 ? '#5ff0c8' : '#1a6a5a');
+                }
+            });
+        });
+        // The starship, more complete with each part (1 to 4)
+        [1, 2, 3, 4].forEach(function (parts) {
+            cache['starship' + parts] = [0, 1].map(function (f) {
+                return canvas(28, 40, function (px) {
+                    // hull
+                    px(11, 2, 6, 2, '#c8d0dc'); px(9, 4, 10, 4, '#c8d0dc'); px(8, 8, 12, 22, '#aab4c4'); px(8, 8, 1, 22, '#7c8494'); px(19, 8, 1, 22, '#7c8494');
+                    px(4, 22, 4, 10, '#8a94a6'); px(20, 22, 4, 10, '#8a94a6'); px(10, 30, 8, 2, '#5a6070');
+                    if (parts >= 2) { px(6, 12, 2, 12, '#5ff0c8'); px(20, 12, 2, 12, '#5ff0c8'); px(12, 6, 4, 2, '#5ff0c8'); }
+                    if (parts >= 3) { px(11, 32, 6, 2, '#ff6bd6'); px(12, 34, 4, f ? 5 : 3, '#ffb0ec'); px(13, 34, 2, f ? 6 : 4, '#ffffff'); }
+                    if (parts >= 4) { px(12, 12, 4, 3, '#3fa9f5'); px(13, 12, 1, 1, '#bfe6ff'); px(9, 18, 1, 1, f ? '#ffd27a' : '#7dff8a'); px(18, 18, 1, 1, f ? '#7dff8a' : '#ffd27a'); }
+                });
+            });
+        });
+    }
+
     function build() {
         cache.tree = [fromRows(DEFS.tree), fromRows(shiftRows(DEFS.tree, 9, 1))];
         cache.stump = [fromRows(DEFS.stump)];
@@ -497,6 +548,7 @@ var Art = (function () {
         cache.astminer = cache.astminer2 = cache.miner;
         deriveSpaceNodes();
         deriveOuterArt();
+        deriveStarArt();
         ['charcoal', 'oil', 'energy', 'fuel'].forEach(function (r) {
             var key = 'icon' + r.charAt(0).toUpperCase() + r.slice(1);
             icons[r] = fromRows(DEFS[key]).toDataURL();
@@ -515,6 +567,9 @@ var Art = (function () {
         diver:      { suit: '#3f8fbf', suitDark: '#2c6a90', helmet: '#9fd8f0', helmetShade: '#6fb0cc', visor: '#1a3a5a', shine: '#e0f6ff', pack: '#2c6a90', legs: '#24506c', boots: '#1a1c2c' },
         professor:  { suit: '#5a3a7a', suitDark: '#40285a', helmet: '#f0c9a0', helmetShade: '#d9a97c', face: true, hat: '#c89ae0', hatDark: '#9a6ab4', pack: '#40285a', legs: '#2a2040', boots: '#1a1c2c' },
         keeper:     { suit: '#7a8278', suitDark: '#5a6058', helmet: '#9aa298', helmetShade: '#7a8278', visor: '#20242a', shine: '#c8d0c4', pack: '#5a6058', legs: '#4a5048', boots: '#1a1c2c' },
+        envoy:      { suit: '#5aa04a', suitDark: '#3e7a32', helmet: '#7ac05a', helmetShade: '#5aa04a', visor: '#f4f4d0', shine: '#ffffff', pack: '#3e7a32', legs: '#2e5a26', boots: '#1a1c2c' },
+        watcher:    { suit: '#bfe6ff', suitDark: '#8fc6ea', helmet: '#e0f4ff', helmetShade: '#bfe6ff', visor: '#3a5a8a', shine: '#ffffff', pack: '#8fc6ea', legs: '#8fc6ea', boots: '#6fa6ca' },
+        ember:      { suit: '#ff7a3a', suitDark: '#d0501a', helmet: '#ffb04a', helmetShade: '#ff7a3a', visor: '#5a1a0a', shine: '#fff0a0', pack: '#d0501a', legs: '#b0400a', boots: '#5a1a0a' },
         robot:      { suit: '#8f9a8c', suitDark: '#6b756a', helmet: '#b9c2b5', helmetShade: '#8f9a8c', visor: '#e0454f', shine: '#ffb3b8', pack: '#6b756a', legs: '#5a6159', boots: '#2a2e2a' },
         scientist:  { suit: '#7a5230', suitDark: '#5a3a20', helmet: '#e7b48a', helmetShade: '#c98f63', face: true, hat: '#f2efe6', hatDark: '#c9c4b5', pack: '#5a3a20', legs: '#3a2a20', boots: '#1a1c2c' },
         commander:  { suit: '#d9a441', suitDark: '#a87a2a', helmet: '#8a5a3a', helmetShade: '#6a422a', face: true, hat: '#e0454f', hatDark: '#a83038', pack: '#a87a2a', legs: '#4a3a2a', boots: '#1a1c2c' },
@@ -639,6 +694,9 @@ var Art = (function () {
         asteroid: { shades: ['#6e665e', '#69615a', '#736b63'], speck: '#58514b', edge: '#3a3530' },
         ice:      { shades: ['#cfe8f4', '#c8e2ef', '#d8eef8'], speck: '#a8cfe2', edge: '#6f9ab4' },
         titan:    { shades: ['#8a5a2e', '#84552b', '#906032'], speck: '#6e4422', edge: '#4a2c14' },
+        proxima:  { shades: ['#8a4a4a', '#844646', '#904e4e'], speck: '#6e3838', edge: '#4a2020' },
+        barnard:  { shades: ['#4a5a8a', '#465684', '#4e5e90'], speck: '#38446e', edge: '#20284a' },
+        sirius:   { shades: ['#d8dcf0', '#d2d6ea', '#dee2f6'], speck: '#b8bcd8', edge: '#7a80a8' },
         station:  { shades: ['#7c8494', '#788090', '#80889a'], speck: '#646c7c', edge: '#3a404c' }
     };
     Object.keys(TEXTURES).forEach(function (k) {
@@ -646,9 +704,29 @@ var Art = (function () {
     });
 
     function bakeTerrain(map) {
+        // A star: a bright disc with a soft glow of its own colour
+        function paintStar(bx, by, br, color, core) {
+            var glowR = br * 0.5 + 12;
+            for (var y = Math.max(0, Math.floor(by - br - glowR)); y < Math.min(H, by + br + glowR); y++) for (var x = Math.max(0, Math.floor(bx - br - glowR)); x < Math.min(W, bx + br + glowR); x++) {
+                var i = (y * W + x) * 4;
+                if (d[i + 3] === 255) continue;
+                var dist = Math.hypot(x - bx, y - by);
+                if (dist < br) set(x, y, dist > br - 4 ? color : core);
+                else if (dist < br + glowR) { var g = 1 - (dist - br) / glowR; set(x, y, color, Math.floor(255 * g * g)); }
+            }
+        }
         // A planet or the Sun hanging in the sky, painted only where there is no ground
         function paintBody(kind) {
-            var bx, by, br;
+            var bx, by, br, star = null;
+            if (typeof kind === 'object') {
+                // Another star: { color, core, r, x: left|right, y: top|middle|bottom, twin }
+                star = kind; br = kind.r;
+                bx = kind.x === 'left' ? br * 0.4 : W - br * 0.4;
+                by = kind.y === 'top' ? br * 0.4 : kind.y === 'bottom' ? H - br * 0.4 : H / 2;
+                paintStar(bx, by, br, kind.color, kind.core);
+                if (kind.twin) paintStar(bx - br * 2.2 * (kind.x === 'left' ? -1 : 1), by - br * 1.1, Math.round(br * 0.28), [255, 240, 220], [255, 255, 255]);
+                return;
+            }
             if (kind === 'jupiter') { bx = W - 90; by = 70; br = 56; }
             else { bx = W + 30; by = H / 2; br = 130; }   // the Sun, filling the right-hand sky
             for (var y = Math.max(0, by - br - 40); y < Math.min(H, by + br + 40); y++) for (var x = Math.max(0, bx - br - 40); x < Math.min(W, bx + br + 40); x++) {
@@ -910,7 +988,7 @@ var Art = (function () {
         cache.deco = [0, 1, 2, 3].map(function (k) { return crop('deco_' + k); }).filter(Boolean);
         sheets.player = crop('player'); sheets.foreman = crop('foreman');
         portraits.foreman = crop('portrait');
-        ['robot', 'scientist', 'commander', 'prospector', 'diver', 'professor', 'keeper'].forEach(function (look) {
+        ['robot', 'scientist', 'commander', 'prospector', 'diver', 'professor', 'keeper', 'envoy', 'watcher', 'ember'].forEach(function (look) {
             var sh = crop(look); if (sh) sheets[look] = sh;
             var face = crop('portrait_' + look); if (face) portraits[look] = face;
         });
@@ -920,11 +998,14 @@ var Art = (function () {
             icons.hydrogen = colorize(gemIcon, '#103a50', '#c8f4ff').toDataURL();
             icons.helium = colorize(gemIcon, '#4a1040', '#ffd0f0').toDataURL();
             icons.plasma = colorize(gemIcon, '#601800', '#ffd080').toDataURL();
+            icons.antimatter = colorize(gemIcon, '#4a0838', '#ffc8f0').toDataURL();
+            icons.exotic = colorize(gemIcon, '#063a2a', '#b8ffea').toDataURL();
         }
         if (rockIcon) icons.meteorite = colorize(rockIcon, '#1e1030', '#d0b0ff').toDataURL();
         cache.dysonPlate = crop('dyson');
         deriveSpaceNodes();
         deriveOuterArt();
+        deriveStarArt();
 
         var grassTiles = tiles('grass'), sandTiles = tiles('sand'), dirtTiles = tiles('dirt'), moonTiles = tiles('moon');
         if (grassTiles.length) { TEXTURES.grass.tiles = grassTiles; TEXTURES.grass.edgeRgb = edgeOf(grassTiles[0], 0.62); }
@@ -950,6 +1031,9 @@ var Art = (function () {
         if (moonTiles.length) {
             TEXTURES.ice.tiles = recolour(moonTiles, '#5a88a4', '#f4fcff'); TEXTURES.ice.noise = true; TEXTURES.ice.edgeRgb = edgeOf(TEXTURES.ice.tiles[0], 0.6);
             TEXTURES.titan.tiles = recolour(moonTiles, '#2e180a', '#b07840'); TEXTURES.titan.noise = true; TEXTURES.titan.edgeRgb = edgeOf(TEXTURES.titan.tiles[0], 0.55);
+            [['proxima', '#2a0c14', '#c8706a'], ['barnard', '#0a1028', '#7888c0'], ['sirius', '#4a4e68', '#f6f8ff']].forEach(function (t) {
+                var T = TEXTURES[t[0]]; T.tiles = recolour(moonTiles, t[1], t[2]); T.noise = true; T.edgeRgb = edgeOf(T.tiles[0], 0.55);
+            });
         }
         var stationTiles = tiles('station');
         if (stationTiles.length) { TEXTURES.station.tiles = stationTiles; TEXTURES.station.noise = true; TEXTURES.station.edgeRgb = [40, 44, 54]; }

@@ -16,30 +16,55 @@
         setTimeout(function () { el.remove(); }, 3300);
     };
 
+    /*
+     * The resource panel: one fixed-width row per discovered resource (icon, name,
+     * amount, a trend arrow) with a thin bar showing how full its storage is.
+     * Every column has a fixed width, so nothing shifts as numbers change.
+     * It can be collapsed to just its header (it starts that way on phones).
+     */
+    var COLLAPSE_KEY = 'spaceCompanyRpg.resourcesCollapsed';
+    var collapsed = (function () {
+        try { var v = localStorage.getItem(COLLAPSE_KEY); if (v !== null) return v === '1'; } catch (e) { /* ignore */ }
+        return window.innerWidth < 640;
+    }());
+    function amount(n) {
+        if (n >= 1e6) return (Math.floor(n / 1e5) / 10) + 'M';
+        if (n >= 1e4) return (Math.floor(n / 100) / 10) + 'k';
+        return U.fmt(n);
+    }
     SC.renderResources = function () {
         var root = $('resources'), order = SC.data.resourceOrder, RES = SC.data.resources;
+        var shown = order.filter(function (r) { return S.seen[r]; });
         if (ui.dirtyResources) {
-            var shown = order.filter(function (r) { return S.seen[r]; });
-            // Once there are lots of resources, chips drop their names (still on hover) to stay out of the way
-            root.classList.toggle('compact', shown.length > 9);
-            root.innerHTML = shown.map(function (r) {
-                var ico = Art.icon(r);
-                return '<span class="res panel" id="res_' + r + '" title="' + RES[r].name + '">' + (ico ? '<img class="res-icon" src="' + ico + '" alt="' + RES[r].name + '">' : '<i style="background:' + RES[r].color + '"></i>') +
-                    '<span class="res-name">' + RES[r].name + '</span> <span id="resv_' + r + '"></span><small id="resr_' + r + '"></small></span>';
-            }).join('');
+            root.classList.toggle('two-col', shown.length > 8);
+            root.classList.toggle('collapsed', collapsed);
+            root.innerHTML = '<button type="button" class="res-head" aria-expanded="' + !collapsed + '">Resources <span aria-hidden="true">' + (collapsed ? '▸' : '▾') + '</span></button>' +
+                '<div class="res-grid">' + shown.map(function (r) {
+                    var ico = Art.icon(r);
+                    return '<div class="res" id="res_' + r + '">' +
+                        (ico ? '<img class="res-icon" src="' + ico + '" alt="">' : '<i style="background:' + RES[r].color + '"></i>') +
+                        '<span class="res-name">' + (RES[r].short || RES[r].name) + '</span>' +
+                        '<span class="res-val" id="resv_' + r + '"></span><span class="res-trend" id="resr_' + r + '"></span>' +
+                        '<span class="res-bar"><span id="resb_' + r + '" style="background:' + RES[r].color + '"></span></span></div>';
+                }).join('') + '</div>';
+            root.querySelector('.res-head').addEventListener('click', function () {
+                collapsed = !collapsed;
+                try { localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0'); } catch (e) { /* ignore */ }
+                ui.dirtyResources = true; SC.renderResources();
+            });
             ui.dirtyResources = false;
         }
-        order.forEach(function (r) {
-            if (!S.seen[r]) return;
-            var cap = SC.cap(r);
-            $('resv_' + r).textContent = U.fmt(SC.have(r)) + (cap < Infinity ? ' / ' + U.fmt(cap) : '');
-            $('res_' + r).classList.toggle('full', cap < Infinity && SC.isFull(r));
-            var rate = SC.rateOf(r), rateEl = $('resr_' + r);
-            rateEl.textContent = Math.abs(rate) >= 0.05 ? (rate > 0 ? '+' : '') + U.fmt(rate) + '/s' : '';
-            rateEl.classList.toggle('neg', rate < -0.05);
-            if (ui.pulse[r] && !SC.reducedMotion) {
-                var el = $('res_' + r); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-            }
+        if (collapsed) { ui.pulse = {}; return; }
+        shown.forEach(function (r) {
+            var cap = SC.cap(r), have = SC.have(r), rate = SC.rateOf(r), full = cap < Infinity && SC.isFull(r);
+            var row = $('res_' + r);
+            $('resv_' + r).textContent = amount(have);
+            row.classList.toggle('full', full);
+            $('resb_' + r).style.width = cap < Infinity ? Math.min(100, have / cap * 100).toFixed(1) + '%' : '0';
+            var tr = $('resr_' + r), dir = rate >= 0.05 ? 'up' : rate <= -0.05 ? 'down' : '';
+            if (tr.dataset.dir !== dir) { tr.dataset.dir = dir; tr.textContent = dir === 'up' ? '▲' : dir === 'down' ? '▼' : ''; }
+            row.title = RES[r].name + ': ' + U.fmt(have) + (cap < Infinity ? ' / ' + U.fmt(cap) : '') + (dir ? ' (' + (rate > 0 ? '+' : '') + U.fmt(rate) + '/s)' : '') + (full ? ' · storage full' : '');
+            if (ui.pulse[r] && !SC.reducedMotion) { row.classList.remove('pop'); void row.offsetWidth; row.classList.add('pop'); }
         });
         ui.pulse = {};
     };

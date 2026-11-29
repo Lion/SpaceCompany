@@ -221,6 +221,52 @@
                 { name: 'Dyson Sphere', sprite: 'dyson3', animSpeed: 3, produce: { energy: 250 }, segments: 25 }
             ]
         },
+        /* ---------- Interstellar ---------- */
+        amdrive: {
+            desc: 'Smashes Plasma and Ice together into Antimatter. Very hungry for power.', cost: { metal: 1000, titanium: 200, meteorite: 60 }, footprint: [3, 1], maps: ['sol'],
+            glow: 'rgba(255,110,214,A)', glowRadius: 64,
+            tiers: [
+                { name: 'Antimatter Drive', sprite: 'amdrive', animSpeed: 8, consume: { plasma: 0.2, ice: 0.5 }, produce: { antimatter: 0.1 }, power: 15 },
+                { name: 'Antimatter Reactor', sprite: 'amdrive2', animSpeed: 12, consume: { plasma: 0.6, ice: 1.5 }, produce: { antimatter: 0.4 }, power: 40,
+                  upgradeCost: { titanium: 300, meteorite: 120, exotic: 30 }, requires: 'containment' }
+            ]
+        },
+        starforge: {
+            desc: 'A shipyard hot enough to forge a starship. Open it to build the ship, part by part.', cost: { metal: 2000, titanium: 400, meteorite: 150, plasma: 50 },
+            footprint: [4, 3], maps: ['sol'], unique: true, use: 'forge', glow: 'rgba(255,170,90,A)', glowRadius: 90,
+            tiers: [ { name: 'Star Forge', sprite: 'starforge', animSpeed: 3 } ]
+        },
+        extractor: {
+            desc: 'Pulls Exotic Matter out of alien ground. Works on any world around another star.', cost: { metal: 1200, titanium: 200, antimatter: 10 }, footprint: [1, 1],
+            maps: ['proxima', 'barnard', 'sirius'], glow: 'rgba(95,240,200,A)', glowRadius: 50,
+            tiers: [
+                { name: 'Exotic Extractor', sprite: 'extractor', animSpeed: 4, produce: { exotic: 0.15 }, power: 5 },
+                { name: 'Exotic Siphon', sprite: 'extractor2', animSpeed: 7, produce: { exotic: 0.6 }, power: 15,
+                  upgradeCost: { titanium: 300, antimatter: 30, exotic: 40 }, requires: 'containment' }
+            ]
+        },
+        // Beacons claim a star system for the company; each one boosts production everywhere
+        beaconProxima: {
+            desc: 'Claims Alpha Centauri. Titanium, Silicon, Gold and Silver come in 50% faster everywhere.', cost: { metal: 2000, exotic: 40, antimatter: 20 },
+            footprint: [1, 1], maps: ['proxima'], unique: true, bonus: { titanium: 1.5, silicon: 1.5, gold: 1.5, silver: 1.5 }, glow: 'rgba(255,120,100,A)', glowRadius: 70,
+            tiers: [ { name: 'Alpha Centauri Beacon', sprite: 'beacon', animSpeed: 2 } ]
+        },
+        beaconBarnard: {
+            desc: 'Claims Barnard\'s Star. Plasma and Antimatter come in 50% faster everywhere.', cost: { metal: 2500, exotic: 60, antimatter: 30 },
+            footprint: [1, 1], maps: ['barnard'], unique: true, bonus: { plasma: 1.5, antimatter: 1.5 }, glow: 'rgba(140,170,255,A)', glowRadius: 70,
+            tiers: [ { name: 'Barnard\'s Beacon', sprite: 'beacon2', animSpeed: 2 } ]
+        },
+        beaconSirius: {
+            desc: 'Claims Sirius. Science comes in twice as fast, and Energy 50% faster.', cost: { metal: 3000, exotic: 80, antimatter: 40 },
+            footprint: [1, 1], maps: ['sirius'], unique: true, bonus: { science: 2, energy: 1.5 }, glow: 'rgba(220,240,255,A)', glowRadius: 70,
+            tiers: [ { name: 'Sirius Beacon', sprite: 'beacon3', animSpeed: 2 } ]
+        },
+        stargate: {
+            desc: 'A ring that folds space. Where it leads, nobody knows yet.', cost: { exotic: 200, antimatter: 100, meteorite: 300, titanium: 1000 },
+            footprint: [4, 3], maps: ['sol'], unique: true, glow: 'rgba(95,240,200,A)', glowRadius: 110,
+            tiers: [ { name: 'Stargate', sprite: 'stargate', animSpeed: 4 } ]
+        },
+
         // Wonders: huge one-off buildings on Earth that boost production everywhere
         preciousWonder: {
             desc: 'A monument of Gold and Gems. Gems, Gold and Silver come in 50% faster everywhere.', cost: { gem: 400, gold: 150, silver: 150, metal: 800 },

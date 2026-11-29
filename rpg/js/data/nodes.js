@@ -29,6 +29,7 @@
         silverrock: { label: 'Mine silver', gives: 'silver',   hp: 3, regrow: 45, sprite: 'silverrock', spriteDone: 'silverrockDone', sparkle: true },
         icecrystal: { label: 'Chip ice',    gives: 'ice',      hp: 4, regrow: 35, sprite: 'icecrystal', spriteDone: 'icecrystalDone', sparkle: true },
         flare:      { label: 'Collect plasma', gives: 'plasma', hp: 2, regrow: 60, sprite: 'flare', spriteDone: 'flareDone', sparkle: true },
+        exotic:     { label: 'Harvest exotic matter', gives: 'exotic', hp: 3, regrow: 70, sprite: 'exoticnode', spriteDone: 'exoticnodeDone', sparkle: true },
         meteor:     { label: 'Break meteorite', gives: 'meteorite', hp: 3, regrow: 60, sprite: 'meteor', spriteDone: 'meteorDone', sparkle: true }
     };
 }(SC));

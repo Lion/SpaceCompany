@@ -83,6 +83,31 @@
         sol: {
             name: 'Sol Center', cost: { science: 2500, helium: 60, meteorite: 30 }, requires: ['saturn'], requiresFlag: 'visited_titan',
             desc: 'Plot a course for the Sol Center, the old research station right next to the Sun.'
+        },
+        // Interstellar. These appear once the Dyson Sphere is complete.
+        antimatter: {
+            name: 'Antimatter', cost: { science: 3000, plasma: 40 }, requires: ['sol'], requiresFlag: 'dysonSphere', unlocks: ['amdrive'],
+            desc: 'Make Antimatter from Plasma and Ice at the Sol Center. The only fuel that can cross the gap between stars.'
+        },
+        starForge: {
+            name: 'The Star Forge', cost: { science: 3500, antimatter: 20 }, requires: ['antimatter'], unlocks: ['starforge'],
+            desc: 'Plans for a shipyard at the Sol Center that can build a starship.'
+        },
+        proxima: {
+            name: 'Alpha Centauri', cost: { science: 4000, antimatter: 30 }, requires: ['starForge'], requiresFlag: 'starship',
+            desc: 'Plot a course for Proxima b, around the nearest star to the Sun.'
+        },
+        containment: {
+            name: 'Antimatter Containment', cost: { science: 4500, exotic: 30 }, requires: ['proxima'], requiresFlag: 'visited_proxima',
+            desc: 'Upgrade Antimatter Drives into Reactors, and Exotic Extractors into Siphons.'
+        },
+        barnard: {
+            name: 'Barnard\'s Star', cost: { science: 5000, exotic: 40 }, requires: ['proxima'], requiresFlag: 'visited_proxima',
+            desc: 'Plot a course for Barnard\'s Star, a dim red star six light years away.'
+        },
+        sirius: {
+            name: 'Sirius', cost: { science: 6000, exotic: 60 }, requires: ['barnard'], requiresFlag: 'visited_barnard',
+            desc: 'Plot a course for Sirius, the brightest star in Earth\'s night sky.'
         }
     };
 
@@ -91,6 +116,13 @@
         // The finale of the inner solar system: a ship that can reach the outer planets
         wanderer: { name: 'The Wanderer', cost: { titanium: 80, silicon: 60, gold: 40, silver: 40, fuel: 80 } },
         // One piece of the Dyson structure, added at the Dyson Assembly on the Sol Center
-        dysonSegment: { name: 'Dyson Segment', cost: { titanium: 40, silicon: 30, gold: 10, ice: 20, plasma: 4 } }
+        dysonSegment: { name: 'Dyson Segment', cost: { titanium: 40, silicon: 30, gold: 10, ice: 20, plasma: 4 } },
+        // The starship, forged part by part at the Star Forge
+        starship: [
+            { id: 'hull',    name: 'Hull',             desc: 'Meteorite plating over a Titanium frame.', cost: { titanium: 400, meteorite: 120 } },
+            { id: 'shields', name: 'Shields',          desc: 'Keeps the dust between stars from tearing her apart.', cost: { silicon: 300, gold: 150, plasma: 40 } },
+            { id: 'engine',  name: 'Antimatter Engine', desc: 'The only engine that can reach another star in one lifetime.', cost: { antimatter: 40, helium: 200, titanium: 200 } },
+            { id: 'nav',     name: 'Star Charts',      desc: 'A navigation computer with a map of the nearest stars.', cost: { silicon: 200, silver: 200, science: 1500 } }
+        ]
     };
 }(SC));

@@ -414,13 +414,131 @@
             done: function () { var b = SC.dyson(); return !!b && (b.segments || 0) >= 25; },
             hint: 'Upgraded machines (Deep Space Machines at the Lab) will keep up with the segments much better.',
             complete: function () {
+                SC.S.flags.dysonSphere = true;
                 SC.say(FOREMAN, ['A Dyson Sphere. We\'ve wrapped the Sun, boss.', 'There\'s nowhere left to go in this solar system. Next stop: the stars.',
-                    'That\'s as far as the game goes for now. Thanks for playing!'], function () { SC.showEnd(); });
+                    'Rocket Fuel won\'t get us there. Research Antimatter at the Lab.']);
+            }
+        },
+
+        /* ---------- Interstellar ---------- */
+        {
+            title: 'Beyond the Sun',
+            list: function () { return [['Research Antimatter', researched('antimatter')], ['Build an Antimatter Drive at the Sol Center', count('amdrive') > 0], ['Store 20 Antimatter', have('antimatter') >= 20]]; },
+            obj: function () { return steps(this.list()) + (count('amdrive') ? '<br>' + upTo('antimatter', 20) + '/20 Antimatter' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Antimatter Drives need Plasma, Ice and a huge amount of power. The Dyson Sphere can cover it.',
+            complete: function () {
+                SC.say('Keeper Helios', ['Antimatter. The builders of this station dreamed of it.', 'There is one more set of plans they left behind: the Star Forge. Research it, and we will build a ship for the stars.'], null, 'keeper');
+            }
+        },
+        {
+            title: 'The Star Forge',
+            list: function () { return [['Research the Star Forge', researched('starForge')], ['Build the Star Forge at the Sol Center', count('starforge') > 0]]; },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'The Star Forge needs a 4 by 3 space on the deck.',
+            complete: function () {
+                SC.say('Keeper Helios', ['The forge is lit. Feel that heat.', 'Open it to build the ship: a Hull, Shields, an Antimatter Engine and Star Charts.'], null, 'keeper');
+            }
+        },
+        {
+            title: 'A ship for the stars',
+            list: function () {
+                return SC.data.projects.starship.map(function (p) { return ['Forge the ' + p.name, !!(SC.S.forge || {})[p.id]]; });
+            },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Each part is forged at the Star Forge. Some of them cost more than you can store, so check the Warehouse.',
+            complete: function () {
+                SC.S.flags.starship = true;
+                SC.say(FOREMAN, ['She\'s finished. A starship, boss. Built by a company that started in one field.',
+                    'The nearest star is Alpha Centauri. Research the course at the Lab. The flight burns Antimatter.']);
+            }
+        },
+        {
+            title: 'The nearest star',
+            list: function () { return [['Research Alpha Centauri', researched('proxima')], ['Fly to Proxima b', visited('proxima')]]; },
+            obj: function () { return steps(this.list()) + (researched('proxima') ? '<br>The flight burns ' + SC.util.costText(SC.travelCost('proxima')) + '.' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Interstellar flights burn Antimatter. Keep the Drives running.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['...ss...boss? The signal takes four years to... never mind, the Keeper rigged something up.',
+                    'Somebody\'s waving at you. Somebody green. Go and say hello. Politely!']);
+            }
+        },
+        {
+            title: 'First contact',
+            list: function () {
+                return [['Talk to Envoy Ooli', met('ooli')], ['Build an Exotic Extractor', count('extractor') > 0], ['Store 20 Exotic Matter', have('exotic') >= 20]];
+            },
+            obj: function () { return steps(this.list()) + (met('ooli') ? '<br>' + upTo('exotic', 20) + '/20 Exotic Matter' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'The glowing green stones are Exotic Matter. Extractors need power, even out here.',
+            complete: function () {
+                SC.say('Envoy Ooli', ['You learn our ways quickly! Now raise your Beacon, and Alpha Centauri will know your name.'], null, 'envoy');
+            }
+        },
+        {
+            title: 'Staking a claim',
+            obj: function () { return 'Build the Alpha Centauri Beacon on Proxima b.'; },
+            done: function () { return count('beaconProxima') > 0; },
+            hint: 'Each Beacon boosts production everywhere, like a Wonder.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['Our first star system! Titanium and Silicon are pouring in.',
+                    'There are more stars out there, boss. Barnard\'s Star is next. Research it at the Lab.',
+                    'And Antimatter Containment, if you want those Drives to keep up.']);
+            }
+        },
+        {
+            title: 'The dim star',
+            list: function () {
+                return [['Research Barnard\'s Star', researched('barnard')], ['Fly to Barnard\'s World', visited('barnard')], ['Talk to whoever is out there', met('watcher')], ['Build Barnard\'s Beacon', count('beaconBarnard') > 0]];
+            },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Barnard\'s World is cold and quiet. Look for someone near the landing site.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['Two stars claimed. Plasma and Antimatter are coming in faster than ever.',
+                    'One more nearby: Sirius, the brightest star in our sky. Research the course.']);
+            }
+        },
+        {
+            title: 'The brightest star',
+            list: function () {
+                return [['Research Sirius', researched('sirius')], ['Fly to Sirius Prime', visited('sirius')], ['Talk to Ember', met('ember')], ['Build the Sirius Beacon', count('beaconSirius') > 0]];
+            },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Sirius is the furthest yet: 100 Antimatter.',
+            complete: function () {
+                SC.unlock('stargate');
+                SC.say('Radio: ' + FOREMAN, ['Three stars, boss. Three!',
+                    'Ember sent us something. Plans for a Stargate: a ring that folds space. Helios says it has to be built at the Sol Center.',
+                    'It needs a mountain of Exotic Matter.']);
+            }
+        },
+        {
+            title: 'The Stargate',
+            obj: function () { return 'Build the Stargate at the Sol Center (' + SC.util.costText(SC.data.buildings.stargate.cost) + ').'; },
+            done: function () { return count('stargate') > 0; },
+            hint: 'That\'s more than we can store of almost everything. Raise the limits at the Warehouse first.',
+            complete: function () {
+                SC.S.flags.stargate = true;
+                SC.say('Keeper Helios', ['It\'s open. I can see... other stars. Thousands of them.', 'The galaxy is waiting, traveller.'], function () {
+                    SC.say(FOREMAN, ['A Stargate. From one field to the doorway of the galaxy.', 'That\'s as far as the game goes for now. Thanks for playing!'], function () { SC.showEnd(); });
+                }, 'keeper');
             }
         }
     ];
 
     SC.data.quests = Q;
     // Named positions in the chain, so code can refer to quests without counting
-    SC.data.questIndex = { lab: 4, launch: 11, moon: 12, moonbase: 13, venus: 14, mars: 17, belt: 19, wanderer: 21, europa: 22, wonders: 24, titan: 25, sol: 28, dyson: 30, end: 32 };
+    SC.data.questIndex = { lab: 4, launch: 11, moon: 12, moonbase: 13, venus: 14, mars: 17, belt: 19, wanderer: 21, europa: 22, wonders: 24, titan: 25, sol: 28, dyson: 30, interstellar: 32, starship: 34, proxima: 35, stargate: 40, end: 41 };
 }(SC));

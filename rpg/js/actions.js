@@ -143,6 +143,22 @@
 
     // Extra sections for buildings with a special use
     var USES = {
+        forge: function (b, rows) {
+            rows.push({ heading: 'Starship' });
+            SC.data.projects.starship.forEach(function (P) {
+                if (S.forge[P.id]) { rows.push({ html: '<p class="muted small">✓ ' + P.name + ' forged</p>' }); return; }
+                rows.push({
+                    title: P.name,
+                    live: function () { return P.desc + '<br>Costs ' + costHtml(P.cost) + capNote(P.cost); },
+                    button: { label: 'Forge', primary: true, enabled: function () { return SC.canAfford(P.cost); }, run: function () {
+                        if (!SC.canAfford(P.cost)) return;
+                        SC.spend(P.cost); S.forge[P.id] = true; SC.addXp(15); SC.toast(P.name + ' forged');
+                        SC.ui.dirtyQuest = true; SC.checkQuest(); refresh();
+                    } }
+                });
+            });
+            if (S.flags.starship) rows.push({ html: '<p class="muted small">The starship is ready. Fly her from any rocket or launch pad once a course is researched.</p>' });
+        },
         dyson: function (b, rows) {
             var P = SC.data.projects.dysonSegment, tiers = SC.data.buildings.dyson.tiers;
             var next = tiers.filter(function (t) { return t.segments > (b.segments || 0); })[0];
@@ -234,7 +250,10 @@
     };
     // What a flight costs: Rocket Fuel, and further out other propellants too
     SC.travelCost = function (id) {
-        var T = SC.data.maps[id].travel;
+        var here = SC.data.maps[S.map], there = SC.data.maps[id];
+        // Coming back from another star costs what it took to get there (home is always free)
+        if (here.interstellar && !there.interstellar && id !== 'earth') return SC.travelCost(S.map);
+        var T = there.travel;
         if (T.cost) return T.cost;
         return T.fuel ? { fuel: T.fuel } : {};
     };
