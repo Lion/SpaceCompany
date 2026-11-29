@@ -43,18 +43,19 @@ v0.5.1 in progress
 
 - New default "Nebula" interface: dark mission-control theme with a consistent type scale, colour tokens, focus states and a reduced-motion mode (the old look is still available as "Classic" in Graphics Options)
 - The Journey: an animated banner that follows your company from a single small planet out to the Moon, the inner and outer planets, the Sun, the stars, the galaxy and finally the wider universe, with a chapter card and "next objective" for every era
-- Machines tab: a discovery board with one line per resource and one slot per machine tier; built machines fill their slot (count, base input/output, +1 / +10 / Max / -1), locked ones stay as empty slots saying what unlocks them
+- Machines tab: every machine you can build in one place, one line per discovered resource, with count, base input/output and +1 / +10 / Max / -1. Machines appear only once unlocked
 - Buy x10, x100 and Max buttons on every machine
 - Random events (meteor showers, supply drops, solar flares, scientific breakthroughs), which can be turned off in Graphics Options
 - The game now reopens on the tab you were last using
 - Overlord Cult upgrades: Eye of the Overlord, Temporal Echo, Overlord's Blessing, Shadow Storage and Dark Harvest
 - Recycling (Hyacinite): destroying a machine refunds 50% of its cost
 - Space Elevator (Moviton): antimatter machines cost 20% less
-- Progressive discovery: every resource page is a tier ladder (T1–T5), and locked tiers stay visible as rungs that say exactly what unlocks them
-- The resource list ends in an "Undiscovered" frontier showing the next resources to find, how to find them, and how many you have found
+- Progressive discovery: things appear only once they are accessible, with no locked placeholders; machines on tiered resources show their tier (T1–T5)
 - "New" markers on anything that appears during play, and on the resource it appeared under
 - The game opens on Metal for new players instead of an empty page, and Research opens on Technologies
-- Research tab: a "Coming up" list of locked technologies and what reveals them, a researched count, and a record of everything researched
+- Research tab: a record of everything you have researched
+- The journey banner's milestone track shows only the eras you have reached, plus one unknown step
+- Fixed the efficiency researches (Resource, Science, Energy, Battery) not appearing until an unrelated research or a reload refreshed the list
 
 
 ### v0.5.1 (includes all V0.5.0.X)

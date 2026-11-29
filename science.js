@@ -110,10 +110,10 @@ function updateResourceEfficiencyDisplay() {
 	}
 
 	if(tech.unlocked === false) {
-		tech.getBodyElement().class = 'hidden';
+		tech.getBodyElement().addClass('hidden');
 		return;
 	} else {
-		tech.getBodyElement().class = '';
+		tech.getBodyElement().removeClass('hidden');
 	}
 
 	var cost = getCost(tech.cost['science'], tech.current);
@@ -135,10 +135,10 @@ function updateEnergyEfficiencyDisplay() {
 	}
 
 	if(tech.unlocked === false) {
-		tech.getBodyElement().className = 'hidden';
+		tech.getBodyElement().addClass('hidden');
 		return;
 	} else {
-		tech.getBodyElement().className= '';
+		tech.getBodyElement().removeClass('hidden');
 	}
 
 	var cost = getCost(tech.cost['science'], tech.current);
@@ -161,10 +161,10 @@ function updateScienceEfficiencyDisplay() {
 	}
 
 	if(tech.unlocked === false) {
-		tech.getBodyElement().className = 'hidden';
+		tech.getBodyElement().addClass('hidden');
 		return;
 	} else {
-		tech.getBodyElement().className = '';
+		tech.getBodyElement().removeClass('hidden');
 	}
 
 	var cost = getCost(tech.cost['science'], tech.current);
@@ -182,10 +182,10 @@ function updateBatteryEfficiencyDisplay() {
 	}
 
 	if(tech.unlocked === false) {
-		tech.getBodyElement().className = 'hidden';
+		tech.getBodyElement().addClass('hidden');
 		return;
 	} else {
-		tech.getBodyElement().className = '';
+		tech.getBodyElement().removeClass('hidden');
 	}
 
 	var cost = getCost(tech.cost['science'], tech.current);

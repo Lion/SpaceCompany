@@ -197,9 +197,14 @@ Game.journey = (function(){
         $('#journeyBlurb').text(e.blurb);
         this.updateObjective();
         document.body.style.setProperty('--era-hue', e.hue);
+        // Only eras already reached are named; the next one is a single unknown step
         $('#journeyTrack .jt-node').each(function(){
             var n = parseInt(this.getAttribute('data-era'), 10);
-            this.className = 'jt-node' + (n < era ? ' done' : '') + (n === era ? ' current' : '');
+            var isNext = n === era + 1;
+            this.className = 'jt-node' + (n < era ? ' done' : '') + (n === era ? ' current' : '') + (isNext ? ' unknown' : '');
+            this.style.display = n > era + 1 ? 'none' : '';
+            this.setAttribute('title', isNext ? 'Undiscovered' : ERAS[n].chapter + ': ' + ERAS[n].title);
+            $(this).find('.jt-label').text(isNext ? '?' : ERAS[n].short);
         });
     };
 

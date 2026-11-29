@@ -168,17 +168,13 @@ Game.features = (function(){
 
     // Discovery order of resources (falls back to page order if discovery.js is absent)
     function resourceOrder(machines) {
-        var order = Game.discovery && Game.discovery.RESOURCE_ORDER ? Game.discovery.RESOURCE_ORDER.map(function(r){ return r.id; }) : [];
+        var order = Game.discovery && Game.discovery.RESOURCE_ORDER ? Game.discovery.RESOURCE_ORDER.slice() : [];
         machines.forEach(function(m){ if (order.indexOf(m.resource) === -1) order.push(m.resource); });
         return order;
     }
 
-    function lockSvg() {
-        return '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
-    }
-
-    // The Machines tab is a discovery board: one line per resource, one slot per machine tier.
-    // Owned machines fill their slot; locked ones stay as empty slots saying what unlocks them.
+    // The Machines tab: one line per discovered resource, one card per machine you can build.
+    // Machines only appear once they are unlocked; nothing locked is shown in advance.
     instance.buildOverview = function() {
         var root = document.getElementById('machineOverview');
         if (!root) return;
@@ -193,7 +189,7 @@ Game.features = (function(){
         var html = [];
         html.push('<div class="mo-header">');
         html.push('<h2>Machines</h2>');
-        html.push('<p class="text-muted">Every machine slot in your empire. Fill the empty ones to grow.</p>');
+        html.push('<p class="text-muted">Every machine you can build, in one place.</p>');
         html.push('<div class="mo-summary" id="moSummary"></div>');
         html.push('</div>');
         html.push('<div class="mo-board">');
@@ -207,15 +203,15 @@ Game.features = (function(){
             html.push('<section class="mo-line" id="mo_line_' + res + '">');
             html.push('<div class="mo-res">' + (icon ? '<img src="' + icon + '" alt="">' : '') +
                 '<div><div class="mo-title">' + (resourceLabels[res] || capitalise(res)) + '</div>' +
-                '<div class="mo-rate" id="mo_rate_' + res + '"></div>' +
-                '<div class="mo-found" id="mo_found_' + res + '"></div></div></div>');
-            html.push('<div class="mo-slots" style="--slots:' + Math.max(5, list.length) + '">');
+                '<div class="mo-rate" id="mo_rate_' + res + '"></div></div></div>');
+            html.push('<div class="mo-slots">');
             for (var k = 0; k < list.length; k++) {
                 var mm = list[k];
                 var t = mm.row.id.match(/Tier(\d)$/);
-                mm.tier = t ? 'T' + t[1] : (tiered ? 'T1' : String(k + 1));
+                // Only resources whose machines really are tiers get a tier label
+                mm.tier = t ? 'T' + t[1] : (tiered ? 'T1' : '');
                 html.push('<div class="mo-slot" id="mo_slot_' + mm.id + '">');
-                html.push('<div class="mo-slot-top"><span class="mo-tier">' + mm.tier + '</span><span class="mo-count" id="mo_count_' + mm.id + '">0</span></div>');
+                html.push('<div class="mo-slot-top">' + (mm.tier ? '<span class="mo-tier">' + mm.tier + '</span>' : '<span></span>') + '<span class="mo-count" id="mo_count_' + mm.id + '">0</span></div>');
                 html.push('<div class="mo-open">');
                 html.push('<div class="mo-name">' + mm.name + '</div>');
                 html.push('<div class="mo-io" id="mo_io_' + mm.id + '"></div>');
@@ -226,12 +222,10 @@ Game.features = (function(){
                     '<button class="btn btn-primary btn-xs" onclick="Game.features.buyMany(\'' + mm.fnName + '\', \'' + mm.id + '\', \'max\')" title="Buy as many as you can afford">Max</button>' +
                     '</div>');
                 html.push('</div>');
-                html.push('<div class="mo-closed"><div class="mo-name">??? </div><div class="mo-hint">' + lockSvg() + ' <span id="mo_hint_' + mm.id + '"></span></div></div>');
                 html.push('</div>');
             }
             html.push('</div></section>');
         }
-        html.push('<div class="mo-undiscovered" id="moUndiscovered"></div>');
         html.push('</div>');
         root.innerHTML = html.join('');
         this.overviewBuilt = true;
@@ -242,26 +236,18 @@ Game.features = (function(){
         var pane = document.getElementById('machineTab');
         if (!pane || !pane.classList.contains('active')) return;
 
-        var owned = 0, open = 0, total = this.machines.length, hiddenResources = 0;
-        var perRes = {};
+        var owned = 0;
+        var lineVisible = {};
         for (var i = 0; i < this.machines.length; i++) {
             var m = this.machines[i];
             var slot = document.getElementById('mo_slot_' + m.id);
             if (!slot) continue;
             var nav = document.getElementById(m.resource + 'Nav');
-            var discovered = !(nav && nav.classList.contains('hidden'));
-            var locked = !discovered || m.row.classList.contains('hidden');
-            var stats = perRes[m.resource] = perRes[m.resource] || { open: 0, total: 0, discovered: discovered };
-            stats.total++;
-            slot.classList.toggle('is-locked', locked);
-            slot.classList.toggle('is-new', !locked && m.row.classList.contains('is-new'));
-            if (locked) {
-                var hintEl = document.getElementById('mo_hint_' + m.id);
-                var hint = Game.discovery ? Game.discovery.hintFor(m.row.id || m.id) : 'Keep progressing';
-                if (hintEl && hintEl.textContent !== hint) hintEl.textContent = hint;
-                continue;
-            }
-            stats.open++; open++;
+            var available = !(nav && nav.classList.contains('hidden')) && !m.row.classList.contains('hidden');
+            slot.style.display = available ? '' : 'none';
+            if (!available) continue;
+            lineVisible[m.resource] = true;
+            slot.classList.toggle('is-new', m.row.classList.contains('is-new'));
 
             var count = window[m.id] || 0;
             owned += count;
@@ -279,33 +265,24 @@ Game.features = (function(){
             if (ioEl.innerHTML !== ioHtml) ioEl.innerHTML = ioHtml;
         }
 
-        for (var res in perRes) {
-            var line = document.getElementById('mo_line_' + res);
-            if (!line) continue;
-            var st = perRes[res];
-            line.style.display = st.discovered ? '' : 'none';
-            if (!st.discovered) { hiddenResources++; continue; }
+        var lines = document.querySelectorAll('#machineOverview .mo-line');
+        for (var l = 0; l < lines.length; l++) {
+            var res = lines[l].id.replace('mo_line_', '');
+            lines[l].style.display = lineVisible[res] ? '' : 'none';
+            if (!lineVisible[res]) continue;
             var rate = window[res + 'ps'];
             var rateEl = document.getElementById('mo_rate_' + res);
             if (rateEl && typeof rate === 'number') {
                 rateEl.textContent = (rate >= 0 ? '+' : '') + fmt(rate) + '/s';
                 rateEl.className = 'mo-rate ' + (rate < 0 ? 'neg' : 'pos');
             }
-            var foundEl = document.getElementById('mo_found_' + res);
-            if (foundEl) foundEl.textContent = st.open + ' / ' + st.total + ' unlocked';
         }
 
         var summary = document.getElementById('moSummary');
         if (summary) {
-            summary.innerHTML = '<span><b>' + open + ' / ' + total + '</b> machines unlocked</span>' +
-                '<span><b>' + fmt(owned) + '</b> built</span>' +
+            summary.innerHTML = '<span><b>' + fmt(owned) + '</b> machines built</span>' +
                 '<span><b>' + fmt(energyps) + '</b> net energy/s</span>' +
                 '<span><b>' + fmt(scienceps) + '</b> science/s</span>';
-        }
-        var und = document.getElementById('moUndiscovered');
-        if (und) {
-            und.innerHTML = hiddenResources > 0 ? lockSvg() + ' ' + hiddenResources + ' more resource' + (hiddenResources === 1 ? '' : 's') + ' to discover, each with its own machines.' : '';
-            und.style.display = hiddenResources > 0 ? '' : 'none';
         }
     };
 

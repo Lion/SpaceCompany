@@ -446,8 +446,7 @@ body.theme-nebula .mo-count { color: var(--text); font-size: 15px; }
 
 /* =====================================================================
    Progressive discovery
-   The list itself is the progression: owned things read as items you
-   have, locked things stay in place as rungs that say what unlocks them.
+   Things appear only once they are accessible; new things are marked.
    ===================================================================== */
 
 /* Owned items carry weight: a tier marker and a prominent count */
@@ -460,51 +459,11 @@ body.theme-nebula h3[data-tier]::before {
 	color: var(--accent-ink); background: var(--accent);
 }
 
-/* Locked rungs */
-body.theme-nebula .tab-content .tab-pane .container > .table:not(.table-hover) > tbody > tr.locked-rung > td {
-	padding: var(--s2) var(--s6); background: oklch(0.17 0.03 268);
-}
-body.theme-nebula .rung { display: flex; align-items: center; gap: var(--s3); color: var(--text-3); }
-body.theme-nebula .rung-tier {
-	display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 6px; border-radius: 6px;
-	font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
-	border: 1px dashed var(--line-strong); color: var(--text-3);
-}
-body.theme-nebula .rung-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s3); }
-body.theme-nebula .rung-name { font-size: 14px; font-weight: 600; color: var(--text-3); }
-body.theme-nebula .rung-unknown { letter-spacing: 0.15em; margin-left: 2px; }
-body.theme-nebula .rung-hint { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-3); }
-body.theme-nebula .lock-icon { flex: none; opacity: .8; }
-
-/* The next unlock on a page is the one to aim for */
-body.theme-nebula .tab-content .tab-pane .container > .table:not(.table-hover) > tbody > tr.locked-rung.is-next > td {
-	padding-top: var(--s4); padding-bottom: var(--s4); background: oklch(0.83 0.14 75 / 0.06);
-}
-body.theme-nebula .locked-rung.is-next .rung-tier { border-color: var(--reward); color: var(--reward); border-style: dashed; }
-body.theme-nebula .locked-rung.is-next .rung-name { color: var(--text); font-size: 16px; }
-body.theme-nebula .locked-rung.is-next .rung-hint { color: var(--reward); font-size: 14px; font-weight: 600; flex-basis: 100%; }
-body.theme-nebula .locked-rung.is-next .rung-text { flex-direction: column; align-items: flex-start; }
-
-/* Sidebar frontier: what is still out there */
-body.theme-nebula .frontier {
-	margin-top: var(--s3); border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: var(--s3) var(--s3) var(--s2);
-}
 body.theme-nebula .frontier-head {
 	display: flex; justify-content: space-between; align-items: baseline; padding: 0 var(--s1) var(--s2);
 	font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3);
 }
 body.theme-nebula .frontier-count { letter-spacing: 0.02em; text-transform: none; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
-body.theme-nebula .frontier-list { list-style: none; margin: 0; padding: 0; }
-body.theme-nebula .frontier-item { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s1); border-top: 1px solid var(--line); }
-body.theme-nebula .frontier-item:first-child { border-top: none; }
-body.theme-nebula .frontier-icon { flex: none; width: 30px; display: grid; place-items: center; }
-body.theme-nebula .frontier-icon img { width: 26px; height: auto; filter: brightness(0) invert(0.35) !important; }
-body.theme-nebula .frontier-text { display: flex; flex-direction: column; line-height: 1.35; }
-body.theme-nebula .frontier-name { font-weight: 600; letter-spacing: 0.15em; color: var(--text-3); }
-body.theme-nebula .frontier-hint { font-size: 13px; color: var(--text-3); }
-body.theme-nebula .frontier-item.is-next .frontier-hint { color: var(--reward); font-weight: 600; }
-body.theme-nebula .frontier-item.is-next .frontier-name { color: var(--text-2); }
-body.theme-nebula .frontier-done { padding: var(--s2) var(--s1); color: var(--text-2); font-size: 13px; }
 
 /* New things */
 body.theme-nebula .new-badge {
@@ -518,12 +477,6 @@ body.theme-nebula #resourceNavParent tr.has-new td:nth-child(2) span::after {
 	border-radius: 50%; background: var(--reward);
 }
 
-@media (max-width: 900px) {
-	body.theme-nebula .tab-content .tab-pane .container > .table:not(.table-hover) > tbody > tr.locked-rung > td { padding-left: var(--s4); padding-right: var(--s4); }
-}
-body.theme-nebula .rung-prereq { color: var(--text-3); font-size: 12px; flex-basis: 100%; }
-body.theme-nebula .locked-rung:not(.is-next) .rung-prereq { display: none; }
-
 /* ---------- Machines board ---------- */
 body.theme-nebula .mo-board { gap: var(--s3); }
 body.theme-nebula .mo-line {
@@ -531,7 +484,7 @@ body.theme-nebula .mo-line {
 	padding: var(--s4); box-shadow: var(--shadow);
 }
 body.theme-nebula .mo-title { font-family: "Orbitron", sans-serif; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: 0.03em; }
-body.theme-nebula .mo-found { color: var(--text-3); font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
 body.theme-nebula .mo-slot {
 	background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
 	padding: var(--s3); min-height: 116px;
@@ -547,40 +500,22 @@ body.theme-nebula .mo-io { font-size: 12px; line-height: 1.4; color: var(--text-
 body.theme-nebula .mo-actions { padding-top: var(--s2); }
 body.theme-nebula .mo-actions .btn-xs { min-height: 26px; padding: 2px 7px; }
 
-/* Empty slots: the part of the empire still to build */
-body.theme-nebula .mo-slot.is-locked { background: transparent; border: 1px dashed var(--line-strong); box-shadow: none; }
-body.theme-nebula .mo-slot.is-locked .mo-tier { background: transparent; color: var(--text-3); border: 1px dashed var(--line-strong); }
-body.theme-nebula .mo-slot.is-locked .mo-name { color: var(--text-3); letter-spacing: 0.15em; }
-body.theme-nebula .mo-hint { display: flex; gap: 6px; align-items: flex-start; color: var(--text-3); font-size: 12px; line-height: 1.4; margin-top: var(--s1); }
-body.theme-nebula .mo-hint svg { flex: none; margin-top: 2px; }
-/* The first empty slot on each line is the next goal */
-body.theme-nebula .mo-slot:not(.is-locked) + .mo-slot.is-locked { border-color: var(--reward); background: oklch(0.83 0.14 75 / 0.06); }
-body.theme-nebula .mo-slot:not(.is-locked) + .mo-slot.is-locked .mo-tier { color: var(--reward); border-color: var(--reward); }
-body.theme-nebula .mo-slot:not(.is-locked) + .mo-slot.is-locked .mo-hint { color: var(--reward); font-weight: 600; }
 body.theme-nebula .mo-slot.is-new .mo-name::after {
 	content: "New"; display: inline-block; vertical-align: 2px; margin-left: 6px; padding: 0 6px; border-radius: 999px;
 	font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: oklch(0.22 0.05 70); background: var(--reward);
 }
-body.theme-nebula .mo-undiscovered {
-	display: flex; gap: var(--s2); align-items: center; color: var(--text-3);
-	border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: var(--s4);
-}
 
-/* ---------- Research: coming up / researched ---------- */
-body.theme-nebula .tech-frontier {
-	margin-top: var(--s4); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--radius);
+/* ---------- Research: record of what you have researched ---------- */
+body.theme-nebula .tech-record {
+	margin-top: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
 	padding: var(--s4) var(--s5);
 }
-body.theme-nebula .tech-frontier .frontier-head { padding: 0 0 var(--s2); }
-body.theme-nebula .tech-coming .rung { padding: var(--s3) 0; border-top: 1px solid var(--line); }
-body.theme-nebula .tech-coming .rung:first-child { border-top: none; }
-body.theme-nebula .tech-coming .rung.is-next .rung-tier { border-color: var(--reward); color: var(--reward); }
-body.theme-nebula .tech-coming .rung.is-next .rung-name { color: var(--text); }
-body.theme-nebula .tech-coming .rung.is-next .rung-hint { color: var(--reward); font-weight: 600; }
-body.theme-nebula .tech-coming .rung-text { flex-direction: column; align-items: flex-start; }
-body.theme-nebula .tech-done-head { margin-top: var(--s3); padding-top: var(--s3) !important; border-top: 1px solid var(--line); }
+body.theme-nebula .tech-record .frontier-head { padding: 0 0 var(--s2); }
+
 body.theme-nebula .tech-done li { border-color: var(--line-strong); color: var(--text-2); background: var(--surface-2); padding: 3px 10px; }
-body.theme-nebula .tech-none { color: var(--text-3); margin: 0 0 var(--s2); }
+
 @media (max-width: 900px) {
 	body.theme-nebula .mo-slot { min-height: 0; }
 }
+body.theme-nebula .jt-node.unknown .jt-dot { border-style: dashed; }
+body.theme-nebula .jt-node.unknown .jt-label { letter-spacing: 0.1em; }
