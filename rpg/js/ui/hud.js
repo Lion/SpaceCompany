@@ -18,7 +18,7 @@
 
     /*
      * The resource panel: one fixed-width row per discovered resource (icon, name,
-     * amount, a trend arrow) with a thin bar showing how full its storage is.
+     * amount, rate per second) with a thin bar showing how full its storage is.
      * Every column has a fixed width, so nothing shifts as numbers change.
      * It can be collapsed to just its header (it starts that way on phones).
      */
@@ -27,6 +27,11 @@
         try { var v = localStorage.getItem(COLLAPSE_KEY); if (v !== null) return v === '1'; } catch (e) { /* ignore */ }
         return window.innerWidth < 640;
     }());
+    // Rate per second, compact enough for a fixed-width column
+    function rateText(v) {
+        var a = Math.abs(v), t = a >= 1000 ? (Math.floor(a / 100) / 10) + 'k' : a >= 10 ? Math.round(a).toString() : (Math.round(a * 10) / 10).toString();
+        return (v > 0 ? '+' : '−') + t + '/s';
+    }
     function amount(n) {
         if (n >= 1e6) return (Math.floor(n / 1e5) / 10) + 'M';
         if (n >= 1e4) return (Math.floor(n / 100) / 10) + 'k';
@@ -62,7 +67,7 @@
             row.classList.toggle('full', full);
             $('resb_' + r).style.width = cap < Infinity ? Math.min(100, have / cap * 100).toFixed(1) + '%' : '0';
             var tr = $('resr_' + r), dir = rate >= 0.05 ? 'up' : rate <= -0.05 ? 'down' : '';
-            if (tr.dataset.dir !== dir) { tr.dataset.dir = dir; tr.textContent = dir === 'up' ? '▲' : dir === 'down' ? '▼' : ''; }
+            tr.dataset.dir = dir; tr.textContent = dir ? rateText(rate) : '';
             row.title = RES[r].name + ': ' + U.fmt(have) + (cap < Infinity ? ' / ' + U.fmt(cap) : '') + (dir ? ' (' + (rate > 0 ? '+' : '') + U.fmt(rate) + '/s)' : '') + (full ? ' · storage full' : '');
             if (ui.pulse[r] && !SC.reducedMotion) { row.classList.remove('pop'); void row.offsetWidth; row.classList.add('pop'); }
         });
