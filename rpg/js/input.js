@@ -1,0 +1,49 @@
+/*
+ * Keyboard, mouse and touch input.
+ */
+(function (SC) {
+    'use strict';
+
+    var rt = SC.rt, $ = SC.$;
+
+    window.addEventListener('keydown', function (e) {
+        if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+        rt.keys[e.code] = true;
+        if (SC.dialogue.open && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) { e.preventDefault(); SC.advanceDialogue(); return; }
+        if (e.code === 'Escape') { rt.buildMode = null; SC.toggleBuildMenu(false); SC.closePanel(); return; }
+        if (rt.panelOpen) return;
+        if (e.code === 'KeyB' && $('buildBtn').style.display !== 'none') { SC.toggleBuildMenu(); return; }
+        if ((e.code === 'KeyE' || e.code === 'Space') && !rt.buildMode) { e.preventDefault(); SC.interact(SC.nearbyTarget()); }
+        if (/^Arrow/.test(e.code)) e.preventDefault();
+    });
+    window.addEventListener('keyup', function (e) { rt.keys[e.code] = false; });
+    window.addEventListener('blur', function () { Object.keys(rt.keys).forEach(function (k) { rt.keys[k] = false; }); });
+
+    var canvas = SC.canvas;
+    canvas.addEventListener('pointermove', function (e) {
+        var t = SC.toTile(e.clientX, e.clientY); SC.mouse.tx = t.x; SC.mouse.ty = t.y;
+    });
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); rt.buildMode = null; });
+    canvas.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'touch') rt.touchUsed = true;
+        if (SC.dialogue.open) { SC.advanceDialogue(); return; }
+        if (rt.panelOpen) return;
+        SC.toggleBuildMenu(false);
+        var t = SC.toTile(e.clientX, e.clientY); SC.mouse.tx = t.x; SC.mouse.ty = t.y;
+        if (rt.buildMode) {
+            if (SC.placeBuilding(rt.buildMode, t.x, t.y)) rt.buildMode = null;
+            return;
+        }
+        var p = SC.playerTile();
+        var target = SC.entityAt(t.x, t.y);
+        if (target && SC.interactable(target)) {
+            if (Math.abs(target.x - p.x) <= 1 && Math.abs(target.y - p.y) <= 1) { SC.interact(target); return; }
+            rt.path = SC.findPath(p.x, p.y, function (x, y) { return Math.abs(x - target.x) <= 1 && Math.abs(y - target.y) <= 1; });
+            rt.pathTarget = rt.path ? target : null;
+        } else if (!SC.blocked(t.x, t.y)) {
+            rt.path = SC.findPath(p.x, p.y, function (x, y) { return x === t.x && y === t.y; });
+            rt.pathTarget = null;
+        }
+        rt.action = null;
+    });
+}(SC));
