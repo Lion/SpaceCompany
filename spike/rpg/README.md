@@ -21,9 +21,23 @@ Open `spike/rpg/index.html` in a browser (double-click it, or serve the repo wit
 
 The quest chain takes a few minutes and ends on the Moon.
 
+## Art
+
+All art is placeholder pixel art made in code, in `sprites.js`:
+
+- **Sprites** (trees, rocks, crystals, machines, the rocket, the lander) are 16px-grid pixel grids drawn against one fixed palette, built into canvases once at load.
+- **Characters** are assembled pixel by pixel with a 4-frame walk cycle in each direction, and outlined automatically.
+- **Terrain** is drawn once per map: sand, grass and a dirt plaza/path blend with smooth, slightly irregular edges, with surf along the beach, craters on the Moon and Earth in the Moon's sky.
+- **Rendering** uses a whole-number pixel scale and a camera snapped to the pixel grid, so the art stays crisp.
+- **Atmosphere:** swaying trees, sparkling crystals, animated water, a day/night cycle on Earth with lit buildings and fireflies at night, birds by day and drifting pollen or Moon dust. All of it stops under reduced motion.
+
+### Swapping in real art
+
+The game only asks `sprites.js` for things by name: `Art.get(name, frame)`, `Art.character(look, direction, frame)` and `Art.bakeTerrain(map)`. To use a real sprite sheet (a free pack or commissioned art), load the PNG and have those functions return regions of it. The game logic doesn't need to change. Sprites are 16px per tile, drawn bottom-centred on their tile.
+
 ## Not in scope
 
-Art, sound, balance, the main game's full content, and sharing a save with it. Everything is drawn with canvas shapes so it can be thrown away or grown without asset work.
+Sound, balance, the main game's full content, and sharing a save with it.
 
 ## Debugging
 

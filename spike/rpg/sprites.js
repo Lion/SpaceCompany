@@ -1,0 +1,529 @@
+/*
+ * sprites.js
+ * Pixel-art for the RPG spike, built at load time into canvases.
+ *
+ * Everything is drawn on a 16px grid against one fixed palette, then the
+ * game draws these canvases at a whole-number scale so pixels stay crisp.
+ * To swap in real art later, replace Art.get(name, frame) with lookups into
+ * a PNG sprite sheet: the game only ever asks for a named sprite and frame.
+ */
+var Art = (function () {
+    'use strict';
+
+    var ART = 16; // art pixels per tile
+
+    /* ------------------------------------------------------------------ *
+     * Palette (one per letter, shared by every sprite)
+     * ------------------------------------------------------------------ */
+    var PAL = {
+        k: '#1a1c2c',
+        g: '#2a6b35', G: '#3f9046', h: '#62b85a', H: '#8fd46b',
+        t: '#6b3f22', T: '#8f5a2e', D: '#c08a52',
+        r: '#4f5566', R: '#7a8296', s: '#a7afc0', S: '#cfd5e0',
+        o: '#c9813a', O: '#f0b45a',
+        c: '#2fb8e8', C: '#8fe6ff', v: '#7b5cd6', P: '#b49cff', w: '#ffffff',
+        l: '#aebbd8', L: '#e4ecff', q: '#7d8bb0', Q: '#c0cbe6',
+        m: '#3c4150', M: '#5f6678', n: '#8d95a8', N: '#c3c9d6',
+        y: '#e7a83a', Y: '#b97a22', u: '#f6d27a',
+        b: '#2f6aa8', B: '#5fb6ff',
+        e: '#c94a3f', E: '#8e2f2a',
+        W: '#f1f4f8', X: '#c8d0dc',
+        p: '#4b3f7a', z: '#6a5aa8',
+        f: '#ffe38a',
+        a: '#9aa0aa', A: '#b8bec7', j: '#f2c14e'
+    };
+
+    /* ------------------------------------------------------------------ *
+     * Sprite definitions (rows of palette letters, '.' is transparent)
+     * ------------------------------------------------------------------ */
+    var DEFS = {
+        tree: [
+            '......kkkk......',
+            '....kkhhGGkk....',
+            '...khHhGGGGGk...',
+            '..khHhGGGGGGgk..',
+            '..khhGGGGhGGgk..',
+            '.khhGGGGhhGGGgk.',
+            '.khGGGGGGGGGggk.',
+            '.kGGGhGGGGGGggk.',
+            '.kgGGhhGGGGgggk.',
+            '.kgGGGGGGGgggk..',
+            '..kgGGGGgggggk..',
+            '..kggggggggggk..',
+            '...kkggggggkk...',
+            '.....kkkkkk.....',
+            '......ktTk......',
+            '......ktTk......',
+            '......ktTk......',
+            '.....kttTDk.....',
+            '.....kkkkkk.....'
+        ],
+        stump: [
+            '.....kkkkkk.....',
+            '....kDDDDDDk....',
+            '....ktDtTDtk....',
+            '....kttTTttk....',
+            '.....kkkkkk.....'
+        ],
+        rock: [
+            '......kkkk......',
+            '....kksssRkk....',
+            '...ksSsRRRRRk...',
+            '..ksssRRRoRRRk..',
+            '..ksRRRRROORRk..',
+            '.kRRRoRRRRRRRrk.',
+            '.kRRROORRRRRrrk.',
+            '.kRRRRRRRoRrrrk.',
+            '.krRRRRRRRrrrrk.',
+            '..krrrrrrrrrrk..',
+            '...kkkkkkkkkk...'
+        ],
+        rockDone: [
+            '.....kkkkkk.....',
+            '...kkRRRRRRkk...',
+            '..kRRRoRRRrrrk..',
+            '...kkkkkkkkkk...'
+        ],
+        crystal: [
+            '.......kk.......',
+            '......kCwk......',
+            '......kCck......',
+            '..kk..kCck......',
+            '.kvPk.kCcck.kk..',
+            '.kvPk.kCcck.kvk.',
+            '.kvPkkCccck.kPvk',
+            '.kvvPkCcccckkPvk',
+            '..kvPkCcccckPvk.',
+            '..kvvkCccccPvvk.',
+            '...kkkkkkkkkkk..'
+        ],
+        crystalDone: [
+            '....kk...kk.....',
+            '...kvvk.kcck....',
+            '...kkkkkkkkk....'
+        ],
+        miner: [
+            '......kkkk......',
+            '......kuyk......',
+            '......kyYk......',
+            '......kyYk......',
+            '......kyYk......',
+            '.....kkyYkk.....',
+            '....kNnnnnNk....',
+            '...kMMMMMMMMk...',
+            '..kNNNNNNNNNNk..',
+            '..knnnnnnnnnnk..',
+            '..kMMbBBbMMMMk..',
+            '..kMMbbbbMMMMk..',
+            '..kmmmmmmmmmmk..',
+            '..kmmyymmmyymk..',
+            '..kkkkkkkkkkkk..'
+        ],
+        drillBit: [
+            'kNNk',
+            'kNnk',
+            '.kk.'
+        ],
+        lumber: [
+            '.......kk.......',
+            '.....kkeekk.....',
+            '...kkeeeeeekk...',
+            '..keeEeeeeEeek..',
+            '.kEEEEEEEEEEEEk.',
+            '.kkkkkkkkkkkkkk.',
+            '..kDDDDDDDDDDk..',
+            '..kDtDDDDkkkDk..',
+            '..kDtDDDkNmNkk..',
+            '..kDDDDDkmNmk...',
+            '..kTTTTTkNmNk...',
+            '..kTTTTTTkkkTk..',
+            '..kkkkkkkkkkkk..'
+        ],
+        gemdrill: [
+            '.......kk.......',
+            '......kCwk......',
+            '......kcCk......',
+            '.......kk.......',
+            '.....kkkkkk.....',
+            '....kzzzzzzk....',
+            '...kzPzzzzzpk...',
+            '...kzzzzzzzpk...',
+            '..kNNNNNNNNNNk..',
+            '..kmmmmmmmmmmk..',
+            '..kmmcCmmcCmmk..',
+            '..kmmmmmmmmmmk..',
+            '..kkkkkkkkkkkk..'
+        ],
+        lab: [
+            '.......kk.......',
+            '.....kkkkkk.....',
+            '....kWWWWWXk....',
+            '...kWWBBBWWXk...',
+            '..kWWBBBBBWWXk..',
+            '..kWWWBBBWWWXk..',
+            '.kkkkkkkkkkkkkk.',
+            '.kWWWWWWWWWWWXk.',
+            '.kWWkkkkWWWWWXk.',
+            '.kWWkbbkWWBBWXk.',
+            '.kWWkbbkWWBBWXk.',
+            '.kXXkbbkXXXXXXk.',
+            '.kkkkkkkkkkkkkk.'
+        ],
+        pad: [
+            'kkkkkkkkkkkkkkkk',
+            'kAAAAAAAAAAAAAAk',
+            'kAaaaaaaaaaaaaAk',
+            'kAaaaaAAAAaaaaAk',
+            'kAaaaaAaaAaaaaAk',
+            'kAaaaaAAAAaaaaAk',
+            'kAaaaaaaaaaaaaAk',
+            'kjjaajjaajjaajjk',
+            'kkkkkkkkkkkkkkkk'
+        ],
+        rocket: [
+            '.....kk.....',
+            '....keek....',
+            '...keeeek...',
+            '...kWWWWk...',
+            '..kWWWWWXk..',
+            '..kWWBBWXk..',
+            '..kWBBBBXk..',
+            '..kWWBBWXk..',
+            '..kWWWWWXk..',
+            '..kWWWWWXk..',
+            '..kWWeeWXk..',
+            '..kWWWWWXk..',
+            '..kWWWWWXk..',
+            '.kekWWWWkek.',
+            'keekWWWWkeek',
+            'keekXXXXkeek',
+            'kekkkkkkkkek',
+            '...kyuuyk...',
+            '....kyyk....',
+            '.....kk.....'
+        ],
+        lander: [
+            '......kkkk......',
+            '.....keeeek.....',
+            '....kWWWWWWk....',
+            '...kWWBBBBWXk...',
+            '...kWBBBBBWXk...',
+            '...kXXXXXXXXk...',
+            '..kkNNNNNNNNkk..',
+            '..kn.kkkkkk.nk..',
+            '.kn..........nk.',
+            'kkk..........kkk'
+        ],
+        marker: [
+            '.kkkkk.',
+            'kuuuuuk',
+            'kuukuuk',
+            'kuukuuk',
+            'kuukuuk',
+            'kuuuuuk',
+            'kuukuuk',
+            '.kkkkk.',
+            '...k...'
+        ],
+        pickRaised: [
+            '.kkkk...',
+            'kNNNNk..',
+            '.kkTk...',
+            '...kTk..',
+            '....kTk.',
+            '.....kk.'
+        ],
+        pickDown: [
+            '....kk..',
+            '...kTk..',
+            '..kTk...',
+            '.kTk....',
+            'kNNk....',
+            'kNNNk...',
+            '.kkk....'
+        ],
+        birdUp: ['k...k', '.k.k.', '..k..'],
+        birdDown: ['.....', 'kk.kk', '..k..']
+    };
+
+    /* ------------------------------------------------------------------ *
+     * Building canvases
+     * ------------------------------------------------------------------ */
+    var cache = {};
+
+    function fromRows(rows, swap) {
+        var w = 0; rows.forEach(function (r) { w = Math.max(w, r.length); });
+        var c = document.createElement('canvas'); c.width = w; c.height = rows.length;
+        var g = c.getContext('2d');
+        for (var y = 0; y < rows.length; y++) {
+            for (var x = 0; x < rows[y].length; x++) {
+                var ch = rows[y][x];
+                if (swap && swap[ch]) ch = swap[ch];
+                if (ch === '.' || ch === ' ' || !PAL[ch]) continue;
+                g.fillStyle = PAL[ch]; g.fillRect(x, y, 1, 1);
+            }
+        }
+        return c;
+    }
+
+    function shiftRows(rows, upTo, dx) {
+        return rows.map(function (r, i) {
+            if (i > upTo) return r;
+            return dx > 0 ? ('.'.repeat(dx) + r).slice(0, r.length) : (r + '.'.repeat(-dx)).slice(-dx);
+        });
+    }
+
+    function stack(base, top, ox, oy, h) {
+        var c = document.createElement('canvas'); c.width = base.width; c.height = h || base.height;
+        var g = c.getContext('2d'); g.drawImage(base, 0, 0); g.drawImage(top, ox, oy);
+        return c;
+    }
+
+    function build() {
+        cache.tree = [fromRows(DEFS.tree), fromRows(shiftRows(DEFS.tree, 9, 1))];
+        cache.stump = [fromRows(DEFS.stump)];
+        cache.rock = [fromRows(DEFS.rock)];
+        cache.rockDone = [fromRows(DEFS.rockDone)];
+        cache.crystal = [fromRows(DEFS.crystal), fromRows(DEFS.crystal, { c: 'C', C: 'w' })];
+        cache.crystalDone = [fromRows(DEFS.crystalDone)];
+        var lun = { c: 'l', C: 'L', v: 'q', P: 'Q' };
+        cache.lunarite = [fromRows(DEFS.crystal, lun), fromRows(DEFS.crystal, { c: 'L', C: 'w', v: 'q', P: 'Q' })];
+        cache.lunariteDone = [fromRows(DEFS.crystalDone, lun)];
+        var minerBase = fromRows(DEFS.miner), bit = fromRows(DEFS.drillBit);
+        cache.miner = [stack(minerBase, bit, 6, 14, 18), stack(minerBase, bit, 6, 15, 18)];
+        cache.lumber = [fromRows(DEFS.lumber), fromRows(DEFS.lumber, { N: 'm', m: 'N' })];
+        cache.gemdrill = [fromRows(DEFS.gemdrill), fromRows(DEFS.gemdrill, { c: 'C', C: 'w' })];
+        var labRows = DEFS.lab.slice(); labRows[0] = '.......ee.......';
+        cache.lab = [fromRows(DEFS.lab), fromRows(labRows)];
+        cache.pad = [fromRows(DEFS.pad)];
+        cache.rocket = [fromRows(DEFS.rocket), fromRows(DEFS.rocket, { y: 'u', u: 'y' })];
+        cache.lander = [fromRows(DEFS.lander)];
+        cache.marker = [fromRows(DEFS.marker)];
+        cache.pick = [fromRows(DEFS.pickRaised), fromRows(DEFS.pickDown)];
+        cache.bird = [fromRows(DEFS.birdUp), fromRows(DEFS.birdDown)];
+        var sh = document.createElement('canvas'); sh.width = 14; sh.height = 4;
+        var sg = sh.getContext('2d'); sg.fillStyle = 'rgba(10,14,30,.28)';
+        [[3, 0, 8], [1, 1, 12], [0, 2, 14], [2, 3, 10]].forEach(function (r) { sg.fillRect(r[0], r[1], r[2], 1); });
+        cache.shadow = [sh];
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Characters: drawn pixel by pixel, then outlined automatically
+     * ------------------------------------------------------------------ */
+    var LOOKS = {
+        player:  { suit: '#e9853a', suitDark: '#b9652a', helmet: '#f1f4f8', helmetShade: '#c8d0dc', visor: '#3fa9f5', shine: '#bfe6ff', pack: '#8a5a3a', legs: '#5a3a2a', boots: '#2a1f1a' },
+        foreman: { suit: '#3a6ea5', suitDark: '#2c5584', helmet: '#f0c9a0', helmetShade: '#d9a97c', face: true, hat: '#f2c14e', hatDark: '#c8952a', pack: '#2c5584', legs: '#2a3550', boots: '#1a1c2c' }
+    };
+
+    function outline(c) {
+        var g = c.getContext('2d'), w = c.width, h = c.height;
+        var d = g.getImageData(0, 0, w, h), px = d.data, out = new Uint8ClampedArray(px);
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+            var i = (y * w + x) * 4;
+            if (px[i + 3]) continue;
+            var near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(function (o) {
+                var nx = x + o[0], ny = y + o[1];
+                return nx >= 0 && ny >= 0 && nx < w && ny < h && px[(ny * w + nx) * 4 + 3] > 0;
+            });
+            if (near) { out[i] = 26; out[i + 1] = 28; out[i + 2] = 44; out[i + 3] = 255; }
+        }
+        d.data.set(out); g.putImageData(d, 0, 0);
+        return c;
+    }
+
+    function character(lookName, dir, frame) {
+        var key = lookName + dir + frame;
+        if (cache[key]) return cache[key];
+        var L = LOOKS[lookName];
+        var c = document.createElement('canvas'); c.width = 16; c.height = 20;
+        var g = c.getContext('2d');
+        function px(x, y, col, w, h) { g.fillStyle = col; g.fillRect(x, y, w || 1, h || 1); }
+        var lift = (frame === 1 || frame === 3) ? 1 : 0;   // body rises mid-stride
+        var side = dir === 'left' || dir === 'right';
+        var oy = 2 - lift;
+
+        // Legs (stay planted)
+        if (!side) {
+            var lUp = frame === 1, rUp = frame === 3;
+            px(5, 14, L.legs, 2, lUp ? 2 : 3); px(5, lUp ? 16 : 17, L.boots, 2, 1);
+            px(9, 14, L.legs, 2, rUp ? 2 : 3); px(9, rUp ? 16 : 17, L.boots, 2, 1);
+        } else {
+            var stride = frame === 1 ? 1 : frame === 3 ? -1 : 0;
+            px(6 - stride, 14, L.legs, 2, 3); px(6 - stride, 17, L.boots, 2, 1);
+            px(8 + stride, 14, L.legs, 2, 3); px(8 + stride, 17, L.boots, 2, 1);
+        }
+
+        // Backpack behind the body
+        if (dir === 'left') px(11, 7 + oy, L.pack, 2, 4);
+        if (dir === 'right') px(3, 7 + oy, L.pack, 2, 4);
+
+        // Body
+        px(4, 7 + oy, L.suit, 8, 5);
+        px(11, 7 + oy, L.suitDark, 1, 5); px(4, 11 + oy, L.suitDark, 8, 1);
+        if (dir === 'down') px(6, 8 + oy, '#f2c14e');
+        if (dir === 'up') px(5, 7 + oy, L.pack, 6, 4);
+
+        // Arms
+        var swing = frame === 1 ? 1 : frame === 3 ? -1 : 0;
+        if (!side) {
+            px(3, 7 + oy + swing, L.suitDark, 1, 4);
+            px(12, 7 + oy - swing, L.suitDark, 1, 4);
+        } else {
+            px(dir === 'left' ? 7 - swing : 8 + swing, 8 + oy, L.suitDark, 1, 4);
+        }
+
+        // Head / helmet
+        var hy = oy - 1;
+        px(6, hy, L.helmet, 4, 1); px(5, hy + 1, L.helmet, 6, 1); px(4, hy + 2, L.helmet, 8, 4); px(5, hy + 6, L.helmet, 6, 1);
+        px(10, hy + 1, L.helmetShade, 1, 1); px(11, hy + 2, L.helmetShade, 1, 4); px(10, hy + 6, L.helmetShade, 1, 1);
+
+        if (L.face) {
+            // Open face with a hard hat
+            px(3, hy, L.hat, 10, 1); px(4, hy - 1, L.hat, 8, 1); px(5, hy - 2, L.hat, 6, 1); px(3, hy + 1, L.hatDark, 10, 1);
+            if (dir === 'down') { px(6, hy + 3, '#1a1c2c'); px(9, hy + 3, '#1a1c2c'); px(7, hy + 5, '#b5735a', 2, 1); }
+            if (dir === 'left') px(5, hy + 3, '#1a1c2c');
+            if (dir === 'right') px(10, hy + 3, '#1a1c2c');
+        } else {
+            if (dir === 'down') { px(5, hy + 2, L.visor, 6, 3); px(6, hy + 2, L.shine, 2, 1); }
+            if (dir === 'left') { px(4, hy + 2, L.visor, 4, 3); px(4, hy + 2, L.shine, 1, 1); }
+            if (dir === 'right') { px(8, hy + 2, L.visor, 4, 3); px(10, hy + 2, L.shine, 1, 1); }
+            if (dir === 'up') { px(9, hy - 2, '#8d95a8', 1, 2); px(9, hy - 3, '#e05a4f'); }
+        }
+
+        cache[key] = outline(c);
+        return cache[key];
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Terrain: drawn once per map, with smooth organic edges
+     * ------------------------------------------------------------------ */
+
+    function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+    function hash(x, y, s) {
+        var h = (x * 374761393 + y * 668265263 + (s || 0) * 982451653) | 0;
+        h = (h ^ (h >>> 13)) * 1274126177;
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+    }
+    function vnoise(x, y, s) {
+        var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+        var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+        var a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+        return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+    }
+
+    var TEXTURES = {
+        sand:     { shades: ['#e1c98b', '#dcc283', '#e6d197'], speck: '#cdb276', edge: '#b8955a' },
+        grass:    { shades: ['#469746', '#4b9d4b', '#51a450'], speck: '#62b45a', edge: '#2f6b3a' },
+        dirt:     { shades: ['#a57648', '#9f7044', '#ab7c4d'], speck: '#8c6038', edge: '#7a5434' },
+        regolith: { shades: ['#8c8e98', '#888a94', '#90929c'], speck: '#767882', edge: '#5a5c66' }
+    };
+    Object.keys(TEXTURES).forEach(function (k) {
+        var t = TEXTURES[k]; t.rgb = t.shades.map(hex); t.speckRgb = hex(t.speck); t.edgeRgb = hex(t.edge);
+    });
+
+    function bakeTerrain(map) {
+        var W = map.W * ART, H = map.H * ART;
+        var c = document.createElement('canvas'); c.width = W; c.height = H;
+        var g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+        function set(x, y, rgb, a) {
+            var i = (y * W + x) * 4; d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = a === undefined ? 255 : a;
+        }
+        function texel(tex, x, y) {
+            var n = vnoise(x / 7, y / 7, 11) * 0.7 + vnoise(x / 2.5, y / 2.5, 12) * 0.3;
+            if (hash(x, y, 5) > 0.988) return tex.speckRgb;
+            return tex.rgb[n < 0.4 ? 0 : n < 0.62 ? 1 : 2];
+        }
+        var layers = map.id === 'moon'
+            ? [{ tex: TEXTURES.regolith, has: function (t) { return t === 10; } }]
+            : [{ tex: TEXTURES.sand,  has: function (t) { return t === 0 || t === 2 || t === 3; } },
+               { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3; } },
+               { tex: TEXTURES.dirt,  has: function (t) { return t === 3; } }];
+
+        // Each layer's outline comes from a smoothed membership field with a little
+        // wobble, so shapes are rounded and organic instead of following tile steps.
+        function sm(t) { return t * t * (3 - 2 * t); }
+        layers.forEach(function (layer, li) {
+            function inL(x, y) {
+                x = Math.max(0, Math.min(map.W - 1, x)); y = Math.max(0, Math.min(map.H - 1, y));
+                return layer.has(map.tiles[y][x]) ? 1 : 0;
+            }
+            var mask = new Uint8Array(W * H);
+            for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+                var u = (x + 0.5) / ART - 0.5, v = (y + 0.5) / ART - 0.5;
+                var tx = Math.floor(u), ty = Math.floor(v), fx = sm(u - tx), fy = sm(v - ty);
+                var f = inL(tx, ty) * (1 - fx) * (1 - fy) + inL(tx + 1, ty) * fx * (1 - fy) + inL(tx, ty + 1) * (1 - fx) * fy + inL(tx + 1, ty + 1) * fx * fy;
+                f += (vnoise(x / 6, y / 6, 30 + li) - 0.5) * 0.32;
+                if (f > 0.5) mask[y * W + x] = 1;
+            }
+            for (var y2 = 0; y2 < H; y2++) for (var x2 = 0; x2 < W; x2++) {
+                var id = y2 * W + x2;
+                if (mask[id]) {
+                    var edge = (x2 > 0 && !mask[id - 1]) || (x2 < W - 1 && !mask[id + 1]) || (y2 > 0 && !mask[id - W]) || (y2 < H - 1 && !mask[id + W]);
+                    set(x2, y2, edge ? layer.tex.edgeRgb : texel(layer.tex, x2, y2));
+                } else if (li === 0 && map.id !== 'moon') {
+                    // Surf along the beach
+                    var near = (x2 > 0 && mask[id - 1]) || (x2 < W - 1 && mask[id + 1]) || (y2 > 0 && mask[id - W]) || (y2 < H - 1 && mask[id + W]);
+                    if (near) set(x2, y2, [226, 241, 255], 200);
+                }
+            }
+        });
+
+        // Small details on open ground
+        var deco = map.id === 'moon' ? [] : [['#6cc05a', 1, 2], ['#f4d35e', 1, 1], ['#f2f2e9', 1, 1], ['#e88fb0', 1, 1]];
+        for (var ty2 = 1; ty2 < map.H - 1; ty2++) for (var tx2 = 1; tx2 < map.W - 1; tx2++) {
+            var t2 = map.tiles[ty2][tx2], r = hash(tx2, ty2, 21);
+            if (map.id !== 'moon' && t2 === 0 && r > 0.55) {
+                var pick = deco[Math.floor(hash(tx2, ty2, 22) * deco.length)], rgb = hex(pick[0]);
+                var dx = tx2 * ART + 3 + Math.floor(hash(tx2, ty2, 23) * 10), dy = ty2 * ART + 3 + Math.floor(hash(tx2, ty2, 24) * 10);
+                if (pick[2] === 2) { set(dx, dy, rgb); set(dx + 2, dy, rgb); set(dx + 1, dy - 1, rgb); }
+                else { set(dx, dy, rgb); if (r > 0.8) set(dx + 3, dy + 2, rgb); }
+            }
+            if (t2 === 3 && r > 0.6) { var p = hex('#7f5a3a'); set(tx2 * ART + 4 + Math.floor(r * 8), ty2 * ART + 6 + Math.floor(hash(tx2, ty2, 25) * 6), p); }
+        }
+
+        // Moon: craters, stars in space, and Earth hanging in the sky
+        if (map.id === 'moon') {
+            (map.craters || []).forEach(function (cr) {
+                var cx = cr.x * ART, cy = cr.y * ART, rx = cr.r * ART, ry = cr.r * ART * 0.7;
+                for (var y = Math.floor(cy - ry - 2); y <= cy + ry + 2; y++) for (var x = Math.floor(cx - rx - 2); x <= cx + rx + 2; x++) {
+                    if (x < 0 || y < 0 || x >= W || y >= H) continue;
+                    var i = (y * W + x) * 4; if (!d[i + 3]) continue;
+                    var dd = Math.pow((x - cx) / rx, 2) + Math.pow((y - cy) / ry, 2);
+                    var shade = null;
+                    if (dd < 1) shade = (dd > 0.72 && y > cy) ? hex('#5e606a') : (dd > 0.72 && y < cy ? hex('#a9abb4') : hex('#757780'));
+                    else if (dd < 1.18 && y < cy) shade = hex('#a3a5ae');
+                    if (shade) set(x, y, shade);
+                }
+            });
+            for (var s = 0; s < W * H / 60; s++) {
+                var sx2 = Math.floor(hash(s, 1, 31) * W), sy2 = Math.floor(hash(s, 2, 31) * H);
+                if (!d[(sy2 * W + sx2) * 4 + 3]) set(sx2, sy2, hash(s, 3, 31) > 0.8 ? [255, 236, 200] : [220, 228, 255], 120 + Math.floor(hash(s, 4, 31) * 135));
+            }
+            var ex = W - 46, ey = H - 46, er = 22;
+            for (var y3 = ey - er - 1; y3 <= ey + er + 1; y3++) for (var x3 = ex - er - 1; x3 <= ex + er + 1; x3++) {
+                if (x3 < 0 || y3 < 0 || x3 >= W || y3 >= H || d[(y3 * W + x3) * 4 + 3] === 255) continue;
+                var dist = Math.sqrt(Math.pow(x3 - ex, 2) + Math.pow(y3 - ey, 2));
+                if (dist > er + 0.5) continue;
+                var land = vnoise(x3 / 6, y3 / 6, 44) > 0.56, cloud = vnoise(x3 / 4 + 9, y3 / 3, 45) > 0.68;
+                var col = cloud ? [236, 244, 255] : land ? [74, 158, 84] : [47, 111, 174];
+                if (dist > er - 0.6) col = [26, 28, 44];
+                else if (x3 - ex + (y3 - ey) * 0.3 > er * 0.35) col = col.map(function (v) { return Math.floor(v * 0.45); });
+                set(x3, y3, col);
+            }
+        }
+
+        g.putImageData(img, 0, 0);
+        return c;
+    }
+
+    build();
+
+    return {
+        ART: ART,
+        PAL: PAL,
+        get: function (name, frame) { var f = cache[name]; return f ? f[(frame || 0) % f.length] : null; },
+        frames: function (name) { return cache[name] ? cache[name].length : 0; },
+        character: character,
+        bakeTerrain: bakeTerrain
+    };
+}());

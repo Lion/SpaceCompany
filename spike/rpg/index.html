@@ -69,7 +69,7 @@
 			padding: 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); cursor: pointer; }
 		.bm-item:hover:not(:disabled), .bm-item:focus-visible { background: var(--panel-2); border-color: var(--line); }
 		.bm-item:disabled { cursor: not-allowed; opacity: .55; }
-		.bm-item canvas { width: 38px; height: 38px; border-radius: 6px; background: oklch(0.30 0.06 150); }
+		.bm-item canvas { width: 38px; height: 38px; border-radius: 6px; background: oklch(0.30 0.06 150); image-rendering: pixelated; }
 		.bm-name { font-weight: 700; font-size: 14px; }
 		.bm-desc { font-size: 12px; color: var(--ink-2); }
 		.bm-cost { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
@@ -80,7 +80,7 @@
 		#dialogue { left: 50%; bottom: 16px; transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); display: none;
 			grid-template-columns: 72px 1fr; gap: 14px; padding: 14px 16px; cursor: pointer; }
 		#dialogue.open { display: grid; }
-		#dialogue canvas { width: 72px; height: 72px; border-radius: 8px; background: var(--panel-2); }
+		#dialogue canvas { width: 72px; height: 72px; border-radius: 8px; background: var(--panel-2); image-rendering: pixelated; }
 		#dialogue .who { font-family: "Orbitron", sans-serif; font-size: 13px; color: var(--reward); letter-spacing: .04em; }
 		#dialogue .text { margin-top: 4px; font-size: 15px; line-height: 1.5; min-height: 46px; }
 		#dialogue .more { margin-top: 6px; font-size: 12px; color: var(--ink-3); }
@@ -101,18 +101,17 @@
 			box-shadow: var(--shadow); animation: toast 3.2s cubic-bezier(.16,1,.3,1) forwards; }
 		@keyframes toast { 0% { opacity: 0; transform: translateY(-8px); } 10% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
 
-		#help { position: fixed; right: 12px; top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; gap: 6px; }
-		#help .btn { padding: 6px 10px; font-size: 12px; font-weight: 600; }
+		#level .restart { margin-top: 6px; padding: 0; border: none; background: none; color: var(--ink-3); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+		#level .restart:hover { color: var(--ink); }
 
 		/* Fade for travel */
 		#fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .9s ease; z-index: 20; }
 		#fade.on { opacity: 1; }
 
 		@media (max-width: 640px) {
-			#quest { width: calc(100vw - 24px); top: auto; bottom: 64px; right: 12px; }
+			#quest { width: calc(100vw - 24px); top: auto; bottom: 96px; right: 12px; }
 			#resources { max-width: calc(100vw - 24px); }
 			#level { min-width: 0; }
-			#help { top: 40%; transform: none; }
 			#dialogue { grid-template-columns: 56px 1fr; }
 			#dialogue canvas { width: 56px; height: 56px; }
 		}
@@ -138,11 +137,9 @@
 	</div>
 	<div id="actionPanel" class="hud panel" role="dialog"></div>
 	<div id="toasts" class="hud"></div>
-	<div id="help">
-		<button class="btn" type="button" id="resetBtn" title="Start the spike over">Restart</button>
-	</div>
 	<div id="fade"></div>
 
+	<script src="sprites.js"></script>
 	<script src="game.js"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
     'use strict';
 
     var TILE = 32;
-    var SAVE_KEY = 'spaceCompanyRpgSpike.v1';
+    var SAVE_KEY = 'spaceCompanyRpgSpike.v2';
     var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* ------------------------------------------------------------------ *
@@ -73,7 +73,7 @@
      * Maps
      * ------------------------------------------------------------------ */
 
-    // Tile kinds: 0 grass, 1 water, 2 sand, 10 regolith, 11 space (edge of the Moon)
+    // Tile kinds: 0 grass, 1 water, 2 sand, 3 dirt, 10 regolith, 11 space (edge of the Moon)
     function buildEarth() {
         var W = 48, H = 36, tiles = [], r = rng(1337);
         for (var y = 0; y < H; y++) {
@@ -86,6 +86,15 @@
         }
         var map = { id: 'earth', name: 'The Valley', W: W, H: H, tiles: tiles, nodes: [], spawn: { x: 23, y: 19 } };
         var cx = 23, cy = 18;
+        // A dirt plaza around the base, and a path east that hints at where the crystals are
+        for (var py = 0; py < H; py++) for (var px = 0; px < W; px++) {
+            if (tiles[py][px] === 0 && Math.pow((px - cx) / 4.6, 2) + Math.pow((py - cy) / 3.2, 2) < 1) tiles[py][px] = 3;
+        }
+        for (var qx = cx + 4; qx < W - 4; qx++) {
+            var qy = Math.round(cy + Math.sin(qx * 0.45) * 1.6);
+            if (tiles[qy][qx] === 0) tiles[qy][qx] = 3;
+            if (tiles[qy + 1] && tiles[qy + 1][qx] === 0 && qx % 3 === 0) tiles[qy + 1][qx] = 3;
+        }
         function free(x, y) {
             if (tiles[y][x] !== 0) return false;
             if (Math.abs(x - cx) < 5 && Math.abs(y - cy) < 4) return false;
@@ -297,7 +306,7 @@
         if (x < 0 || y < 0 || x >= m.W || y >= m.H) return -1;
         return m.tiles[y][x];
     }
-    function walkableTile(t) { return t === 0 || t === 2 || t === 10; }
+    function walkableTile(t) { return t === 0 || t === 2 || t === 3 || t === 10; }
     function entityAt(x, y) {
         var m = map();
         for (var i = 0; i < m.nodes.length; i++) if (m.nodes[i].x === x && m.nodes[i].y === y) return { kind: 'node', i: i, x: x, y: y };
@@ -561,188 +570,242 @@
 
     /* ------------------------------------------------------------------ *
      * Rendering
+     * World units are 32 per tile; art is 16px per tile, so one art pixel
+     * is 2 world units. The camera scale is chosen so one art pixel is a
+     * whole number of device pixels, which keeps the pixel art crisp.
      * ------------------------------------------------------------------ */
 
     var canvas = document.getElementById('world');
     var ctx = canvas.getContext('2d');
     var view = { w: 0, h: 0, dpr: 1, scale: 1, camX: 0, camY: 0 };
     var mouse = { x: 0, y: 0, tx: -1, ty: -1, inside: false };
+    var terrain = {};          // baked terrain canvas per map
+    var deepWater = {};        // per map: tiles fully surrounded by water
+    var DAY_LENGTH = 240;      // seconds for a full day on Earth
+    var SPRITE_FOR = { miner: 'miner', lumber: 'lumber', gemdrill: 'gemdrill', lab: 'lab', pad: 'pad' };
+    var ambient = { birds: [], nextBird: 8, motes: [] };
 
     function resize() {
         view.dpr = Math.min(window.devicePixelRatio || 1, 2);
         view.w = window.innerWidth; view.h = window.innerHeight;
-        // Zoom in on small screens less, so more of the world fits
-        view.scale = view.w < 640 ? 1.25 : 1.6;
+        var cssPerArt = view.w < 640 ? 2.5 : 3;
+        var artPx = Math.max(2, Math.round(view.dpr * cssPerArt));
+        view.scale = artPx / (2 * view.dpr);
         canvas.width = Math.round(view.w * view.dpr); canvas.height = Math.round(view.h * view.dpr);
     }
     window.addEventListener('resize', resize);
     resize();
 
     function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
-    function circle(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
-    function poly(pts, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fill(); }
-    function shadow(x, y, w) { ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.35, 0, 0, Math.PI * 2); ctx.fill(); }
 
-    function drawTile(t, x, y, px, py, time) {
-        var v = hash(x, y, 7);
-        if (t === 0) {
-            rect(px, py, TILE + 0.6, TILE + 0.6, v < 0.33 ? '#4f9a4a' : v < 0.66 ? '#54a24e' : '#4a9445');
-            if (v > 0.8) { rect(px + 8, py + 10, 2, 4, '#6fbf5e'); rect(px + 20, py + 20, 2, 3, '#6fbf5e'); }
-            if (v > 0.93) { circle(px + 14, py + 16, 2, '#f2d36b'); }
-        } else if (t === 2) {
-            rect(px, py, TILE + 0.6, TILE + 0.6, v < 0.5 ? '#d9c38c' : '#d2bb83');
-        } else if (t === 1) {
-            rect(px, py, TILE + 0.6, TILE + 0.6, '#2d6fa8');
-            var w = Math.sin(time * 1.5 + x * 0.7 + y * 0.4);
-            if (w > 0.6) rect(px + 6, py + 12 + w * 3, 12, 2, '#5b9bd1');
-        } else if (t === 10) {
-            rect(px, py, TILE + 0.6, TILE + 0.6, v < 0.33 ? '#8d8f98' : v < 0.66 ? '#868892' : '#93959e');
-            if (v > 0.85) circle(px + 10 + v * 10, py + 18, 2, '#6f717a');
-        } else if (t === 11) {
-            rect(px, py, TILE + 0.6, TILE + 0.6, '#05060f');
-            if (v > 0.8) rect(px + v * 28, py + hash(x, y, 2) * 28, 1.5, 1.5, 'rgba(255,255,255,.8)');
-        }
+    // Draw a sprite with its bottom edge on a tile's bottom, centred horizontally
+    function drawOnTile(img, tx, ty, lift) {
+        if (!img) return;
+        var ax = tx * 16 + Math.floor((16 - img.width) / 2), ay = ty * 16 + 15 - img.height - (lift || 0);
+        ctx.drawImage(img, ax * 2, ay * 2, img.width * 2, img.height * 2);
+    }
+    function drawShadow(tx, ty) {
+        var sh = Art.get('shadow');
+        ctx.drawImage(sh, (tx * 16 + 1) * 2, (ty * 16 + 12) * 2, sh.width * 2, sh.height * 2);
     }
 
-    function drawNode(n, st, px, py, time) {
-        var cx = px + 16;
-        if (n.type === 'tree') {
-            if (st.hp <= 0) { shadow(cx, py + 26, 8); rect(px + 12, py + 20, 8, 7, '#7a4a22'); rect(px + 12, py + 20, 8, 2, '#a0703e'); return; }
-            shadow(cx, py + 28, 11);
-            rect(px + 13, py + 16, 6, 13, '#7a4a22');
-            circle(cx, py + 10, 12, '#2f7a34'); circle(cx - 6, py + 14, 8, '#2f7a34'); circle(cx + 6, py + 14, 8, '#2a6e2f');
-            circle(cx - 3, py + 6, 6, '#3f9645');
-        } else if (n.type === 'rock') {
-            if (st.hp <= 0) { shadow(cx, py + 26, 8); poly([px + 9, py + 27, px + 13, py + 22, px + 21, py + 22, px + 24, py + 27], '#6c7280'); return; }
-            shadow(cx, py + 27, 12);
-            poly([px + 4, py + 27, px + 8, py + 13, px + 16, py + 7, px + 25, py + 11, px + 29, py + 27], '#7d8494');
-            poly([px + 8, py + 13, px + 16, py + 7, px + 25, py + 11, px + 18, py + 15], '#9aa1b0');
-            rect(px + 11, py + 18, 3, 3, '#d9a25b'); rect(px + 20, py + 21, 3, 2, '#d9a25b'); rect(px + 17, py + 13, 2, 2, '#e9c27c');
-        } else if (n.type === 'crystal' || n.type === 'lunarite') {
-            var a = n.type === 'crystal' ? ['#5fd4ff', '#9b7bff', '#d6f6ff'] : ['#c9d7f2', '#9fb0d6', '#ffffff'];
-            if (st.hp <= 0) { shadow(cx, py + 26, 7); poly([px + 11, py + 27, px + 14, py + 21, px + 18, py + 23, px + 21, py + 27], a[1]); return; }
-            shadow(cx, py + 27, 11);
-            var g = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(time * 2 + n.x);
-            ctx.globalAlpha = 0.25 + g * 0.2; circle(cx, py + 16, 13, a[0]); ctx.globalAlpha = 1;
-            poly([px + 7, py + 27, px + 9, py + 14, px + 13, py + 27], a[1]);
-            poly([px + 12, py + 27, px + 16, py + 4, px + 21, py + 27], a[0]);
-            poly([px + 19, py + 27, px + 24, py + 12, px + 26, py + 27], a[1]);
-            poly([px + 15, py + 10, px + 16, py + 4, px + 17, py + 10], a[2]);
-        }
+    function darkness() {
+        if (S.map !== 'earth' || reducedMotion) return 0;
+        var phase = (S.time % DAY_LENGTH) / DAY_LENGTH;
+        var light = 0.5 + 0.5 * Math.cos(phase * Math.PI * 2);
+        return clamp((0.42 - light) / 0.42, 0, 1) * 0.6;
     }
 
-    function drawBuilding(b, px, py, time) {
-        var cx = px + 16, t = reducedMotion ? 0 : time;
-        shadow(cx, py + 28, 14);
-        if (b.type === 'miner') {
-            rect(px + 4, py + 18, 24, 11, '#5a5f6b'); rect(px + 4, py + 18, 24, 3, '#767c8a');
-            rect(px + 13, py + 2, 6, 18, '#e3a03a'); rect(px + 10, py + 2, 12, 3, '#c9842a');
-            var d = Math.sin(t * 6) * 2; rect(px + 14, py + 22 + d, 4, 8, '#c7ccd6');
-        } else if (b.type === 'lumber') {
-            rect(px + 4, py + 14, 24, 15, '#8a5a2c'); poly([px + 2, py + 15, px + 16, py + 4, px + 30, py + 15], '#a8423a');
-            ctx.save(); ctx.translate(px + 24, py + 22); ctx.rotate(t * 4);
-            circle(0, 0, 5, '#cfd5df'); rect(-1, -5, 2, 10, '#8b93a3'); ctx.restore();
-        } else if (b.type === 'gemdrill') {
-            rect(px + 6, py + 16, 20, 13, '#4b3f7a'); rect(px + 6, py + 16, 20, 3, '#6a5aa8');
-            var bob = Math.sin(t * 3) * 2;
-            poly([px + 12, py + 14 + bob, px + 16, py + 3 + bob, px + 20, py + 14 + bob], '#5fd4ff');
-        } else if (b.type === 'lab') {
-            rect(px + 3, py + 16, 26, 13, '#dfe6ef'); circle(cx, py + 16, 11, '#f2f6fb'); rect(px + 3, py + 16, 26, 2, '#c5cfdc');
-            rect(px + 12, py + 20, 8, 9, '#3a6ea5'); circle(cx, py + 12, 4, '#7fd0ff');
-            if (Math.sin(t * 3) > 0) circle(cx, py + 4, 2, '#ff6b6b');
-        } else if (b.type === 'pad') {
-            rect(px + 1, py + 8, 30, 22, '#9aa0aa'); for (var i = 0; i < 4; i++) rect(px + 2 + i * 8, py + 27, 4, 3, '#f2c14e');
-            rect(px + 1, py + 8, 30, 2, '#b8bec7');
-            if (S.rocket) {
-                rect(px + 12, py - 26, 8, 40, '#f4f6fa'); poly([px + 12, py - 26, px + 16, py - 36, px + 20, py - 26], '#e05a4f');
-                poly([px + 12, py + 6, px + 6, py + 14, px + 12, py + 12], '#e05a4f'); poly([px + 20, py + 6, px + 26, py + 14, px + 20, py + 12], '#e05a4f');
-                circle(cx, py - 14, 3, '#5fb6ff');
+    function isDeep(m, x, y) {
+        if (!deepWater[m.id]) {
+            var grid = [];
+            for (var yy = 0; yy < m.H; yy++) { grid.push([]); for (var xx = 0; xx < m.W; xx++) {
+                var deep = m.tiles[yy][xx] === 1;
+                for (var oy = -2; oy <= 2 && deep; oy++) for (var ox = -2; ox <= 2 && deep; ox++) {
+                    var t = (m.tiles[yy + oy] || [])[xx + ox];
+                    if (t !== undefined && t !== 1) deep = false;
+                }
+                grid[yy].push(deep);
+            } }
+            deepWater[m.id] = grid;
+        }
+        return deepWater[m.id][y][x];
+    }
+
+    function nodeSprite(n, st, time, i) {
+        var done = st.hp <= 0;
+        if (n.type === 'tree') return done ? Art.get('stump') : Art.get('tree', reducedMotion ? 0 : Math.floor(time * 0.9 + i * 0.37) % 2);
+        if (n.type === 'rock') return Art.get(done ? 'rockDone' : 'rock');
+        var sparkle = !reducedMotion && Math.sin(time * 2.5 + i * 1.7) > 0.92 ? 1 : 0;
+        return Art.get(done ? n.type + 'Done' : n.type, sparkle);
+    }
+
+    function buildingFrame(type, time) {
+        if (reducedMotion) return 0;
+        var speed = { miner: 5, lumber: 7, gemdrill: 2, lab: 1.3, pad: 0 }[type] || 0;
+        return Math.floor(time * speed) % 2;
+    }
+
+    function drawBuildingSprite(b, time, alpha) {
+        if (alpha !== undefined) ctx.globalAlpha = alpha;
+        drawOnTile(Art.get(SPRITE_FOR[b.type], buildingFrame(b.type, time)), b.x, b.y, b.type === 'pad' ? 1 : 0);
+        if (b.type === 'pad' && S.rocket && alpha === undefined) {
+            var r = Art.get('rocket', reducedMotion ? 0 : Math.floor(time * 8) % 2);
+            ctx.drawImage(r, (b.x * 16 + 2) * 2, (b.y * 16 - 9) * 2, r.width * 2, r.height * 2);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    function updateAmbient(dt, m) {
+        if (reducedMotion) { ambient.birds = []; ambient.motes = []; return; }
+        if (m.id === 'earth' && darkness() < 0.2) {
+            ambient.nextBird -= dt;
+            if (ambient.nextBird <= 0) {
+                ambient.nextBird = 18 + Math.random() * 22;
+                var y = (4 + Math.random() * (m.H - 8)) * TILE, dir = Math.random() < 0.5 ? 1 : -1;
+                for (var i = 0; i < 3; i++) ambient.birds.push({ x: dir > 0 ? -40 - i * 18 : m.W * TILE + 40 + i * 18, y: y + (i % 2) * 12 - i * 4, vx: dir * (70 + Math.random() * 10), t: Math.random() });
             }
         }
+        ambient.birds.forEach(function (b) { b.x += b.vx * dt; b.t += dt; });
+        ambient.birds = ambient.birds.filter(function (b) { return b.x > -80 && b.x < m.W * TILE + 80; });
+        // Drifting pollen by day / dust on the Moon
+        while (ambient.motes.length < 18) ambient.motes.push({ x: view.camX + Math.random() * (view.w / view.scale), y: view.camY + Math.random() * (view.h / view.scale), t: Math.random() * 10, s: 0.5 + Math.random() });
+        ambient.motes.forEach(function (p) { p.t += dt; p.x += Math.sin(p.t * 0.8) * 6 * dt + 4 * dt; p.y += Math.cos(p.t * 0.6) * 4 * dt; });
+        ambient.motes = ambient.motes.filter(function (p) {
+            return p.x > view.camX - 20 && p.x < view.camX + view.w / view.scale + 20 && p.y > view.camY - 20 && p.y < view.camY + view.h / view.scale + 20;
+        });
     }
 
-    function drawPerson(x, y, dir, moving, time, palette, swing) {
-        var bob = moving && !reducedMotion ? Math.abs(Math.sin(time * 10)) * 2 : 0;
-        var step = moving && !reducedMotion ? Math.sin(time * 10) * 3 : 0;
-        shadow(x, y + 12, 9);
-        rect(x - 6, y + 3, 4, 9 + (step > 0 ? -1 : 0), palette.legs); rect(x + 2, y + 3, 4, 9 + (step < 0 ? -1 : 0), palette.legs);
-        rect(x - 7, y - 8 - bob, 14, 13, palette.suit);
-        if (dir === 'up') rect(x - 5, y - 7 - bob, 10, 8, palette.pack);
-        rect(x - 6, y - 20 - bob, 12, 12, palette.helmet);
-        if (dir === 'down') rect(x - 4, y - 16 - bob, 8, 5, palette.visor);
-        if (dir === 'left') rect(x - 6, y - 16 - bob, 5, 5, palette.visor);
-        if (dir === 'right') rect(x + 1, y - 16 - bob, 5, 5, palette.visor);
-        if (palette.hat) rect(x - 7, y - 22 - bob, 14, 4, palette.hat);
-        if (swing !== undefined) {
-            var ang = -1.2 + Math.sin(swing * Math.PI) * 1.8, side = dir === 'left' ? -1 : 1;
-            ctx.save(); ctx.translate(x + 6 * side, y - 4 - bob); ctx.rotate(ang * side);
-            rect(-1, -12, 2, 12, '#8a5a2c'); rect(-5, -13, 10, 3, '#c7ccd6'); ctx.restore();
-        }
-    }
-    var PLAYER_LOOK = { suit: '#e9853a', legs: '#5a3a2a', helmet: '#f1f3f7', visor: '#5fd4ff', pack: '#b9652a' };
-    var FOREMAN_LOOK = { suit: '#3a6ea5', legs: '#2a3550', helmet: '#f0c9a0', visor: '#3a2a20', pack: '#2c5584', hat: '#f2c14e' };
-
+    var lastRender = 0;
     function render(time) {
         var m = map();
+        var dt = Math.min(0.1, time - (lastRender || time)); lastRender = time;
         var s = view.scale, vw = view.w / s, vh = view.h / s;
         var mw = m.W * TILE, mh = m.H * TILE;
+        var k = view.dpr * s;
         view.camX = mw < vw ? (mw - vw) / 2 : clamp(S.player.x - vw / 2, 0, mw - vw);
         view.camY = mh < vh ? (mh - vh) / 2 : clamp(S.player.y - vh / 2, 0, mh - vh);
+        // Snap the camera to whole art pixels so nothing shimmers while walking
+        view.camX = Math.round(view.camX / 2) * 2; view.camY = Math.round(view.camY / 2) * 2;
 
-        ctx.setTransform(view.dpr * s, 0, 0, view.dpr * s, -view.camX * view.dpr * s, -view.camY * view.dpr * s);
-        ctx.fillStyle = m.id === 'moon' ? '#05060f' : '#2d6fa8';
-        ctx.fillRect(view.camX, view.camY, vw, vh);
+        ctx.setTransform(k, 0, 0, k, -Math.round(view.camX * k), -Math.round(view.camY * k));
+        ctx.imageSmoothingEnabled = false;
 
+        // Water (Earth) or space (Moon) underneath the baked terrain
+        ctx.fillStyle = m.id === 'moon' ? '#05060f' : '#2f6fae';
+        ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
         var x0 = Math.max(0, Math.floor(view.camX / TILE)), y0 = Math.max(0, Math.floor(view.camY / TILE));
         var x1 = Math.min(m.W - 1, Math.ceil((view.camX + vw) / TILE)), y1 = Math.min(m.H - 1, Math.ceil((view.camY + vh) / TILE));
-        for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) drawTile(m.tiles[y][x], x, y, x * TILE, y * TILE, time);
+        if (m.id === 'earth') {
+            for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+                if (m.tiles[y][x] !== 1) continue;
+                if (isDeep(m, x, y)) rect(x * TILE, y * TILE, TILE, TILE, '#2a64a0');
+                var hsh = hash(x, y, 4), off = reducedMotion ? 4 : Math.floor(time * 2.5 + hsh * 16) % 16;
+                rect(x * TILE + off * 2, y * TILE + (3 + Math.floor(hsh * 9)) * 2, 6, 2, '#5f9fdc');
+                if (hsh > 0.5) rect(x * TILE + ((off + 8) % 16) * 2, y * TILE + (10 + Math.floor(hsh * 4)) * 2, 4, 2, '#4f8fcf');
+            }
+        }
+        if (!terrain[m.id]) terrain[m.id] = Art.bakeTerrain(m);
+        var sx = Math.max(0, Math.floor(view.camX / 2)), sy = Math.max(0, Math.floor(view.camY / 2));
+        var sw = Math.min(terrain[m.id].width - sx, Math.ceil(vw / 2) + 2), sh = Math.min(terrain[m.id].height - sy, Math.ceil(vh / 2) + 2);
+        if (sw > 0 && sh > 0) ctx.drawImage(terrain[m.id], sx, sy, sw, sh, sx * 2, sy * 2, sw * 2, sh * 2);
 
-        if (m.craters) m.craters.forEach(function (c) {
-            ctx.fillStyle = 'rgba(40,42,50,.35)'; ctx.beginPath(); ctx.ellipse(c.x * TILE, c.y * TILE, c.r * TILE, c.r * TILE * 0.7, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = 'rgba(200,202,210,.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(c.x * TILE, c.y * TILE - 2, c.r * TILE, c.r * TILE * 0.7, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
-        });
-
-        // Base clearing marker on Earth
-        if (m.id === 'earth') { ctx.fillStyle = 'rgba(214,190,130,.35)'; ctx.beginPath(); ctx.ellipse(23 * TILE, 18 * TILE, 4.5 * TILE, 3 * TILE, 0, 0, Math.PI * 2); ctx.fill(); }
-
-        // Y-sorted drawables
+        // Y-sorted world objects
         var list = [];
-        m.nodes.forEach(function (n, i) { list.push({ y: n.y * TILE + 28, draw: function () { drawNode(n, S.nodes[S.map][i], n.x * TILE, n.y * TILE, time); } }); });
-        S.buildings[S.map].forEach(function (b) { list.push({ y: b.y * TILE + 28, draw: function () { drawBuilding(b, b.x * TILE, b.y * TILE, time); } }); });
+        m.nodes.forEach(function (n, i) {
+            var st = S.nodes[S.map][i];
+            list.push({ y: n.y * TILE + 28, draw: function () { drawShadow(n.x, n.y); drawOnTile(nodeSprite(n, st, time, i), n.x, n.y); } });
+        });
+        S.buildings[S.map].forEach(function (b) {
+            list.push({ y: b.y * TILE + 28, draw: function () { if (b.type !== 'pad') drawShadow(b.x, b.y); drawBuildingSprite(b, time); } });
+        });
         if (m.npc) list.push({ y: m.npc.y * TILE + 28, draw: function () {
-            var nx = (m.npc.x + 0.5) * TILE, ny = (m.npc.y + 0.5) * TILE;
-            drawPerson(nx, ny, 'down', false, time, FOREMAN_LOOK);
-            if (S.quest === 0) { // quest marker
-                var b = reducedMotion ? 0 : Math.sin(time * 4) * 2;
-                rect(nx - 6, ny - 44 + b, 12, 14, '#f2c14e'); rect(nx - 1, ny - 41 + b, 2, 6, '#3a2a10'); rect(nx - 1, ny - 34 + b, 2, 2, '#3a2a10');
+            var img = Art.character('foreman', 'down', 0);
+            var ax = m.npc.x * 16, ay = m.npc.y * 16 + 15 - 19;
+            drawShadow(m.npc.x, m.npc.y);
+            ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
+            if (S.quest === 0) {
+                var bob = reducedMotion ? 0 : (Math.sin(time * 4) > 0 ? 1 : 0);
+                var mk = Art.get('marker');
+                ctx.drawImage(mk, (ax + 5) * 2, (ay - 11 - bob) * 2, mk.width * 2, mk.height * 2);
             }
         } });
-        if (m.lander) list.push({ y: m.lander.y * TILE + 28, draw: function () {
-            var lx = m.lander.x * TILE, ly = m.lander.y * TILE;
-            shadow(lx + 16, ly + 28, 14);
-            rect(lx + 6, ly + 8, 20, 14, '#d8dde6'); rect(lx + 10, ly + 11, 12, 6, '#5fb6ff');
-            rect(lx + 3, ly + 20, 3, 9, '#b8bec7'); rect(lx + 26, ly + 20, 3, 9, '#b8bec7'); rect(lx + 1, ly + 28, 7, 2, '#b8bec7'); rect(lx + 24, ly + 28, 7, 2, '#b8bec7');
-            poly([lx + 6, ly + 8, lx + 16, ly + 1, lx + 26, ly + 8], '#e9853a');
+        if (m.lander) list.push({ y: m.lander.y * TILE + 28, draw: function () { drawShadow(m.lander.x, m.lander.y); drawOnTile(Art.get('lander'), m.lander.x, m.lander.y); } });
+
+        var frame = S.player.moving && !reducedMotion ? Math.floor(time * 8) % 4 : 0;
+        list.push({ y: S.player.y + 12, draw: function () {
+            var img = Art.character('player', S.player.dir, frame);
+            var ax = Math.round(S.player.x / 2) - 8, ay = Math.round((S.player.y + 11) / 2) - 18;
+            var shd = Art.get('shadow');
+            ctx.drawImage(shd, (ax + 1) * 2, (ay + 16) * 2, shd.width * 2, shd.height * 2);
+            ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
+            if (action) {
+                var pick = Art.get('pick', action.t / action.dur < 0.55 ? 0 : 1);
+                var left = S.player.dir === 'left' || S.player.dir === 'up';
+                ctx.save();
+                ctx.translate((ax + (left ? 4 : 12)) * 2, (ay + 6) * 2);
+                if (left) ctx.scale(-1, 1);
+                ctx.drawImage(pick, 0, 0, pick.width * 2, pick.height * 2);
+                ctx.restore();
+            }
         } });
-        var swing = action ? (action.t / action.dur) : undefined;
-        list.push({ y: S.player.y + 12, draw: function () { drawPerson(S.player.x, S.player.y, S.player.dir, S.player.moving, time, PLAYER_LOOK, swing); } });
         list.sort(function (a, b) { return a.y - b.y; });
         list.forEach(function (d) { d.draw(); });
 
+        // Birds (with their shadows on the ground)
+        updateAmbient(dt, m);
+        ambient.birds.forEach(function (b) {
+            var img = Art.get('bird', Math.floor(b.t * 6) % 2);
+            ctx.globalAlpha = 0.25; rect(Math.round(b.x / 2) * 2 + 2, Math.round((b.y + 60) / 2) * 2, 6, 2, '#0a0e1e'); ctx.globalAlpha = 1;
+            ctx.save(); ctx.translate(Math.round(b.x / 2) * 2, Math.round(b.y / 2) * 2);
+            if (b.vx < 0) ctx.scale(-1, 1);
+            ctx.drawImage(img, 0, 0, img.width * 2, img.height * 2); ctx.restore();
+        });
+
+        // Night: darken the world, then add warm lights
+        var dark = darkness();
+        if (dark > 0.01) {
+            ctx.fillStyle = 'rgba(12, 18, 52,' + dark.toFixed(3) + ')';
+            ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
+            ctx.globalCompositeOperation = 'lighter';
+            function glow(x, y, r, col, a) {
+                var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+                g.addColorStop(0, col.replace('A', (a * dark).toFixed(3))); g.addColorStop(1, col.replace('A', '0'));
+                ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+            }
+            S.buildings.earth.forEach(function (b) {
+                var bx = (b.x + 0.5) * TILE, by = (b.y + 0.4) * TILE;
+                glow(bx, by, b.type === 'lab' ? 70 : 52, b.type === 'lab' ? 'rgba(120,190,255,A)' : 'rgba(255,190,110,A)', b.type === 'lab' ? 0.75 : 0.6);
+            });
+            glow(S.player.x, S.player.y - 8, 60, 'rgba(255,235,190,A)', 0.55);
+            // Fireflies near trees
+            m.nodes.forEach(function (n, i) {
+                if (n.type !== 'tree' || i % 3) return;
+                var fx = (n.x + 0.5) * TILE + Math.sin(time * 0.7 + i) * 18, fy = n.y * TILE + Math.cos(time * 0.9 + i * 2) * 12;
+                if (Math.sin(time * 3 + i * 5) > 0.2) { glow(fx, fy, 10, 'rgba(255,240,140,A)', 1.4); rect(Math.round(fx / 2) * 2, Math.round(fy / 2) * 2, 2, 2, 'rgba(255,245,170,' + dark.toFixed(2) + ')'); }
+            });
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // Pollen by day, dust on the Moon
+        ambient.motes.forEach(function (p) {
+            ctx.globalAlpha = (m.id === 'moon' ? 0.35 : 0.55) * (1 - dark);
+            rect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, 2, 2, m.id === 'moon' ? '#c9ccd6' : '#f6f1c8');
+        });
+        ctx.globalAlpha = 1;
+
         // Harvest progress
         if (action) {
-            var n = m.nodes[action.i];
-            rect(n.x * TILE + 4, n.y * TILE - 6, 24, 4, 'rgba(0,0,0,.5)');
-            rect(n.x * TILE + 4, n.y * TILE - 6, 24 * (action.t / action.dur), 4, '#ffd27a');
+            var nd = m.nodes[action.i];
+            rect(nd.x * TILE + 4, nd.y * TILE - 8, 24, 4, 'rgba(10,14,30,.75)');
+            rect(nd.x * TILE + 4, nd.y * TILE - 8, Math.round(24 * (action.t / action.dur) / 2) * 2, 4, '#ffd27a');
         }
 
         // Build ghost
         if (buildMode && mouse.tx >= 0) {
             var p = playerTile();
             var ok = !blocked(mouse.tx, mouse.ty) && tileAt(mouse.tx, mouse.ty) !== 2 && !(p.x === mouse.tx && p.y === mouse.ty);
-            ctx.globalAlpha = 0.6;
-            drawBuilding({ type: buildMode }, mouse.tx * TILE, mouse.ty * TILE, time);
-            ctx.globalAlpha = 1;
+            drawBuildingSprite({ type: buildMode, x: mouse.tx, y: mouse.ty }, time, 0.65);
             ctx.strokeStyle = ok ? '#7dffb0' : '#ff6b7a'; ctx.lineWidth = 2;
             ctx.strokeRect(mouse.tx * TILE + 1, mouse.ty * TILE + 1, TILE - 2, TILE - 2);
         }
@@ -752,9 +815,10 @@
         if (tgt) {
             var label = (touchUsed ? 'Tap · ' : 'E · ') + promptFor(tgt);
             ctx.font = '600 9px "Exo 2", system-ui, sans-serif';
-            var w = ctx.measureText(label).width + 10, lx = tgt.x * TILE + 16 - w / 2, ly = tgt.y * TILE - 16;
-            if (tgt.kind === 'building' && tgt.b.type === 'pad' && S.rocket) ly -= 36;
-            rect(lx, ly, w, 13, 'rgba(10,14,30,.85)');
+            var w = ctx.measureText(label).width + 10, lx = tgt.x * TILE + 16 - w / 2, ly = tgt.y * TILE - 20;
+            if (tgt.kind === 'node' && map().nodes[tgt.i].type === 'tree') ly -= 8;
+            if (tgt.kind === 'building' && tgt.b.type === 'pad' && S.rocket) ly -= 30;
+            rect(lx, ly, w, 13, 'rgba(10,14,30,.88)');
             ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(label, lx + 5, ly + 7);
         }
 
@@ -762,7 +826,7 @@
         ctx.font = '700 10px "Exo 2", system-ui, sans-serif'; ctx.textAlign = 'center';
         floaters.forEach(function (f) {
             ctx.globalAlpha = 1 - f.t / 1.4;
-            ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillText(f.text, f.x + 1, f.y - f.t * 24 + 1);
+            ctx.fillStyle = 'rgba(10,14,30,.7)'; ctx.fillText(f.text, f.x + 1, f.y - f.t * 24 + 1);
             ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - f.t * 24);
         });
         ctx.globalAlpha = 1; ctx.textAlign = 'left';
@@ -814,15 +878,16 @@
 
     function renderLevel() {
         $('level').innerHTML = '<div class="row"><b>Level ' + S.level + '</b><small>' + Math.floor(S.xp) + ' / ' + xpForNext() + ' XP</small></div>' +
-            '<div class="bar"><span style="width:' + Math.round(S.xp / xpForNext() * 100) + '%"></span></div>';
+            '<div class="bar"><span style="width:' + Math.round(S.xp / xpForNext() * 100) + '%"></span></div>' +
+            '<button type="button" class="restart" title="Start the spike over">Restart spike</button>';
     }
 
     function iconCanvas(type) {
         var c = document.createElement('canvas'); c.width = 76; c.height = 76;
-        var g = c.getContext('2d'), old = ctx;
-        ctx = g; ctx.setTransform(2, 0, 0, 2, 3, type === 'pad' ? 3 : 4);
-        drawBuilding({ type: type }, 0, 0, 0);
-        ctx = old;
+        var g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+        var img = Art.get(SPRITE_FOR[type], 0);
+        var k = Math.floor(60 / Math.max(img.width, img.height));
+        g.drawImage(img, Math.round((76 - img.width * k) / 2), Math.round((76 - img.height * k) / 2), img.width * k, img.height * k);
         return c;
     }
 
@@ -888,11 +953,9 @@
     }
     $('dialogue').addEventListener('click', advanceDialogue);
     function drawPortrait() {
-        var c = $('portrait'), g = c.getContext('2d'), old = ctx;
-        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 72, 72);
-        ctx = g; ctx.setTransform(2.6, 0, 0, 2.6, 0, 0);
-        drawPerson(14, 22, 'down', false, 0, FOREMAN_LOOK);
-        ctx = old;
+        var c = $('portrait'), g = c.getContext('2d');
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 72, 72); g.imageSmoothingEnabled = false;
+        g.drawImage(Art.character('foreman', 'down', 0), 0, 0, 16, 12, 4, 6, 64, 48);
     }
 
     // Action panels (Lab, Launch Pad, lander)
@@ -927,7 +990,7 @@
         ui.dirtyResources = ui.dirtyQuest = ui.dirtyBuild = true;
         $('buildMenu').classList.remove('open');
     }
-    $('resetBtn').addEventListener('click', function () { reset(false); });
+    $('level').addEventListener('click', function (e) { if (e.target.classList.contains('restart')) reset(false); });
 
     /* ------------------------------------------------------------------ *
      * Input
