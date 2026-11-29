@@ -87,6 +87,7 @@ var Game = (function() {
         self.statistics.update(delta);
         self.features.update(delta);
         self.journey.update(delta);
+        self.discovery.update(delta);
     };
 
     instance.uiUpdate = function(self, delta) {
@@ -260,6 +261,7 @@ var Game = (function() {
         // Bulk buying, machine overview, random events, last tab
         self.features.initialise();
         self.journey.initialise();
+        self.discovery.initialise();
 
         // Display what has changed since last time
         self.updates.initialise();
