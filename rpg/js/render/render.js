@@ -74,9 +74,12 @@
         return Art.get(def.sprite, frame, i);
     }
 
-    function buildingFrame(type, time) {
+    // Buildings animate only while they're working
+    function buildingFrame(b, time) {
         if (SC.reducedMotion) return 0;
-        return Math.floor(time * (SC.data.buildings[type].animSpeed || 0)) % 2;
+        var st = rt.status.get(b);
+        if (st && st !== 'ok' && st !== 'idle') return 0;
+        return Math.floor(time * (SC.tier(b).animSpeed || 0)) % 2;
     }
 
     // Top-left of a building's sprite in art pixels, centred over its footprint
@@ -87,16 +90,22 @@
 
     function drawBuildingSprite(b, time, alpha) {
         if (alpha !== undefined) ctx.globalAlpha = alpha;
-        var img = Art.get(SC.data.buildings[b.type].sprite, buildingFrame(b.type, time));
+        var img = Art.get(SC.tier(b).sprite, buildingFrame(b, time));
         var o = buildingOrigin(b.type, b.x, b.y, img);
         ctx.drawImage(img, o.x * 2, o.y * 2, img.width * 2, img.height * 2);
+        // A red marker over buildings that have stopped (no power, missing inputs, storage full)
+        var st = alpha === undefined && rt.status.get(b);
+        if (st === 'noPower' || st === 'noInput' || st === 'full') {
+            var mk = Art.get('alert'), bob = SC.reducedMotion ? 0 : (Math.sin(time * 4) > 0 ? 1 : 0);
+            if (mk) ctx.drawImage(mk, (o.x + Math.round(img.width / 2) - 3) * 2, (o.y - mk.height - 1 - bob) * 2, mk.width * 2, mk.height * 2);
+        }
         if (b.type === 'pad' && S.rocket && alpha === undefined) {
             var r = Art.get('rocket', SC.reducedMotion ? 0 : Math.floor(time * 8) % 2);
             ctx.drawImage(r, (o.x + Math.round((img.width - r.width) / 2)) * 2, (o.y + Math.round(img.height / 2) - r.height + 4) * 2, r.width * 2, r.height * 2);
         }
         ctx.globalAlpha = 1;
     }
-    SC.buildingIcon = function (type) { return Art.get(SC.data.buildings[type].sprite, 0); };
+    SC.buildingIcon = function (type, tier) { return Art.get(SC.data.buildings[type].tiers[tier || 0].sprite, 0); };
 
     function updateAmbient(dt, m) {
         if (SC.reducedMotion) { ambient.birds = []; ambient.motes = []; return; }
@@ -145,8 +154,11 @@
                 var hsh = U.hash(x, y, 4);
                 if (waterTile) {
                     // Pack water: plain tiles with an occasional glint that comes and goes
-                    var glint = !SC.reducedMotion && Math.sin(time * 1.3 + hsh * 40) > 0.85 ? 1 : 0;
-                    ctx.drawImage(Art.get('water', glint), x * TILE, y * TILE, TILE, TILE);
+                    ctx.drawImage(waterTile, x * TILE, y * TILE, TILE, TILE);
+                    if (!SC.reducedMotion && m.tiles[y][x] === 1 && Math.sin(time * 1.3 + hsh * 40) > 0.8) {
+                        var gx = x * TILE + 4 + Math.floor(hsh * 10) * 2, gy = y * TILE + 6 + Math.floor(U.hash(x, y, 9) * 8) * 2;
+                        rect(gx, gy, 6, 2, 'rgba(255,255,255,.75)'); rect(gx + 2, gy - 2, 2, 2, 'rgba(255,255,255,.5)');
+                    }
                     continue;
                 }
                 if (m.tiles[y][x] !== 1) continue;
@@ -225,8 +237,8 @@
                 ctx.fillStyle = g; ctx.fillRect(gx - r, gy - r, r * 2, r * 2);
             };
             S.buildings.earth.forEach(function (b) {
-                var def = SC.data.buildings[b.type];
-                if (!def.glow) return;
+                var def = SC.data.buildings[b.type], st = rt.status.get(b);
+                if (!def.glow || (st && st !== 'ok' && st !== 'idle')) return;
                 glow((b.x + 0.5) * TILE, (b.y + 0.4) * TILE, def.glowRadius || 52, def.glow, def.glowRadius > 60 ? 0.75 : 0.6);
             });
             glow(S.player.x, S.player.y - 8, 60, 'rgba(255,235,190,A)', 0.55);
@@ -260,6 +272,13 @@
             drawBuildingSprite({ type: rt.buildMode, x: mouse.tx, y: mouse.ty }, time, 0.65);
             ctx.strokeStyle = ok ? '#7dffb0' : '#ff6b7a'; ctx.lineWidth = 2;
             SC.footprint(rt.buildMode, mouse.tx, mouse.ty).forEach(function (t) { ctx.strokeRect(t.x * TILE + 1, t.y * TILE + 1, TILE - 2, TILE - 2); });
+            if (!ok) {
+                var why = SC.placeProblem(rt.buildMode, mouse.tx, mouse.ty);
+                ctx.font = '600 9px "Exo 2", system-ui, sans-serif';
+                var ww = ctx.measureText(why).width + 10, wx = mouse.tx * TILE + 16 - ww / 2, wy = (mouse.ty + 1) * TILE + 4;
+                rect(wx, wy, ww, 13, 'rgba(60,10,20,.9)');
+                ctx.fillStyle = '#ffd6d6'; ctx.textBaseline = 'middle'; ctx.fillText(why, wx + 5, wy + 7);
+            }
         }
 
         // Interaction prompt, just above the thing's sprite
@@ -273,7 +292,7 @@
                 ly = (tn.y * 16 + 16 - sprH) * 2 - 16; lx = tn.x * TILE + 16 - w / 2;
             }
             if (tgt.kind === 'building') {
-                var bimg = SC.buildingIcon(tgt.b.type), bo = buildingOrigin(tgt.b.type, tgt.b.x, tgt.b.y, bimg);
+                var bimg = SC.buildingIcon(tgt.b.type, tgt.b.tier), bo = buildingOrigin(tgt.b.type, tgt.b.x, tgt.b.y, bimg);
                 lx = (bo.x + bimg.width / 2) * 2 - w / 2; ly = bo.y * 2 - 16 - (tgt.b.type === 'pad' && S.rocket ? 20 : 0);
             }
             rect(lx, ly, w, 13, 'rgba(10,14,30,.88)');

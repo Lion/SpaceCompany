@@ -45,20 +45,68 @@
         else g.drawImage(Art.character('foreman', 'down', 0), 0, 0, 16, 12, 4, 6, 64, 48);
     }
 
-    SC.openPanel = function (title, text, buttons) {
+    /*
+     * Panels (buildings, the lander, the end screen).
+     *   body:    an HTML string, or a list of rows:
+     *              { heading }                      a section heading
+     *              { html }                          fixed content
+     *              { live: fn }                      content re-rendered while open
+     *              { title, live, button }           a row with an action button;
+     *                button: { label, run, enabled: fn, primary }
+     *   buttons: footer buttons [{ label, run, primary, danger, disabled }]; Close is added
+     * Live content and button states refresh a few times a second without
+     * rebuilding the panel, so keyboard focus stays put.
+     */
+    SC.openPanel = function (title, body, buttons) {
         var el = $('actionPanel');
-        el.innerHTML = '<h3>' + title + '</h3><p>' + text + '</p><div class="row-btns"></div>';
+        el.innerHTML = '<h3></h3><div class="panel-body"></div><div class="row-btns"></div>';
+        el.querySelector('h3').textContent = title;
+        var bodyEl = el.querySelector('.panel-body'), updaters = [];
+        if (typeof body === 'string') bodyEl.innerHTML = '<p>' + body + '</p>';
+        else (body || []).forEach(function (row) {
+            var div = document.createElement('div');
+            if (row.heading) { div.className = 'pheading'; div.textContent = row.heading; }
+            else if (row.title || row.button) {
+                div.className = 'prow';
+                div.innerHTML = '<div class="prow-text"><b></b><div class="prow-detail"></div></div>';
+                div.querySelector('b').textContent = row.title || '';
+                var detail = div.querySelector('.prow-detail');
+                if (row.html) detail.innerHTML = row.html;
+                if (row.live) updaters.push(function () { var h = row.live(); if (detail.innerHTML !== h) detail.innerHTML = h; });
+                if (row.button) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button'; btn.className = 'btn' + (row.button.primary ? ' primary' : ' accent');
+                    btn.textContent = row.button.label;
+                    btn.addEventListener('click', function () { if (!btn.disabled) row.button.run(); });
+                    div.appendChild(btn);
+                    if (row.button.enabled) updaters.push(function () { btn.disabled = !row.button.enabled(); });
+                }
+            } else {
+                if (row.html) div.innerHTML = row.html;
+                if (row.live) updaters.push(function () { var h = row.live(); if (div.innerHTML !== h) div.innerHTML = h; });
+            }
+            bodyEl.appendChild(div);
+        });
+        rt.panelUpdaters = updaters;
+        updaters.forEach(function (fn) { fn(); });
+
         var row = el.querySelector('.row-btns');
-        buttons.concat([{ label: 'Close', run: SC.closePanel }]).forEach(function (b) {
+        (buttons || []).concat([{ label: 'Close', run: SC.closePanel }]).forEach(function (b) {
             var btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'btn' + (b.primary ? ' primary' : ''); btn.textContent = b.label; btn.disabled = !!b.disabled;
+            btn.type = 'button'; btn.className = 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''); btn.textContent = b.label; btn.disabled = !!b.disabled;
             btn.addEventListener('click', b.run);
             row.appendChild(btn);
         });
         el.classList.add('open'); rt.panelOpen = true; rt.action = null; rt.path = null;
-        var first = row.querySelector('button:not(:disabled)'); if (first) first.focus();
+        var first = el.querySelector('.panel-body button:not(:disabled)') || row.querySelector('button:not(:disabled)');
+        if (first) first.focus();
     };
-    SC.closePanel = function () { $('actionPanel').classList.remove('open'); rt.panelOpen = false; };
+    SC.updatePanel = function () {
+        if (rt.panelOpen && rt.panelUpdaters) rt.panelUpdaters.forEach(function (fn) { fn(); });
+    };
+    SC.closePanel = function () {
+        $('actionPanel').classList.remove('open'); rt.panelOpen = false; rt.panelUpdaters = []; rt.panelRefresh = null;
+    };
 
     SC.showEnd = function () {
         var built = 0; for (var m in S.buildings) built += S.buildings[m].length;

@@ -18,7 +18,9 @@
             nodes: [
                 { type: 'tree',    count: 34, region: function (x, y, W) { return x < W * 0.62; } },
                 { type: 'rock',    count: 18, region: function (x, y, W, H) { return y > H * 0.35; } },
-                { type: 'crystal', count: 10, region: function (x, y, W) { return x > W * 0.72; } }
+                { type: 'crystal', count: 10, region: function (x, y, W) { return x > W * 0.72; } },
+                // Oil seeps along the south coast (added last so earlier nodes keep their places)
+                { type: 'oil',     count: 7,  region: function (x, y, W, H) { return y > H * 0.66; } }
             ],
             npc: { x: 21, y: 16, name: 'Foreman Ada', look: 'foreman' }
         },

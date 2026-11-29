@@ -25,7 +25,11 @@ var SC = window.SC = window.SC || {};
         floaters: [],        // floating "+1 Metal" text
         keys: {},            // keys held down
         touchUsed: false,
-        panelOpen: false
+        panelOpen: false,
+        panelRefresh: null,  // re-renders the open panel after an action
+        status: new Map(),   // building -> 'ok' | 'noPower' | 'noInput' | 'full' | 'idle' (from the last tick)
+        net: {},             // resource -> net change per second (smoothed)
+        shortage: false      // whether we've already warned about a power shortage
     };
 
     // Which parts of the HUD need redrawing

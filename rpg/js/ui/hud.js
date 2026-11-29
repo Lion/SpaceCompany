@@ -7,9 +7,12 @@
     var S = SC.S, rt = SC.rt, ui = SC.ui, $ = SC.$, U = SC.util;
 
     SC.toast = function (text) {
+        var box = $('toasts');
+        for (var i = 0; i < box.children.length; i++) if (box.children[i].textContent === text) return;
+        while (box.children.length >= 3) box.removeChild(box.firstChild);
         var el = document.createElement('div');
         el.className = 'toast'; el.textContent = text;
-        $('toasts').appendChild(el);
+        box.appendChild(el);
         setTimeout(function () { el.remove(); }, 3300);
     };
 
@@ -25,9 +28,12 @@
         }
         order.forEach(function (r) {
             if (!S.seen[r]) return;
-            $('resv_' + r).textContent = U.fmt(SC.have(r));
-            var rate = SC.rateOf(r);
-            $('resr_' + r).textContent = rate ? '+' + U.fmt(rate) + '/s' : '';
+            var cap = SC.cap(r);
+            $('resv_' + r).textContent = U.fmt(SC.have(r)) + (cap < Infinity ? ' / ' + U.fmt(cap) : '');
+            $('res_' + r).classList.toggle('full', cap < Infinity && SC.isFull(r));
+            var rate = SC.rateOf(r), rateEl = $('resr_' + r);
+            rateEl.textContent = Math.abs(rate) >= 0.05 ? (rate > 0 ? '+' : '') + U.fmt(rate) + '/s' : '';
+            rateEl.classList.toggle('neg', rate < -0.05);
             if (ui.pulse[r] && !SC.reducedMotion) {
                 var el = $('res_' + r); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
             }
@@ -77,7 +83,8 @@
             b.appendChild(iconCanvas(type));
             var info = document.createElement('div');
             info.innerHTML = '<div class="bm-name">' + def.name + (isNew ? '<span class="bm-new">New</span>' : '') + '</div>' +
-                '<div class="bm-desc">' + def.desc + '</div><div class="bm-cost">' + costHtml + '</div>';
+                '<div class="bm-desc">' + def.desc + '</div><div class="bm-cost">' + costHtml + '</div>' +
+                (SC.overCap(def.cost, mult).length ? '<div class="bm-note">Costs more than you can store: raise storage at the Warehouse</div>' : '');
             b.appendChild(info);
             b.addEventListener('click', function () { rt.buildMode = type; SC.toggleBuildMenu(false); SC.toast('Click open ground to place a ' + def.name + ' (Esc to cancel)'); });
             menu.appendChild(b);

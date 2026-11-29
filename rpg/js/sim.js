@@ -6,24 +6,91 @@
 
     var S = SC.S, rt = SC.rt, TILE = SC.TILE;
 
+    /*
+     * Production for every building on every map, for dt seconds.
+     *  1. Energy producers run first (if they have their inputs).
+     *  2. The grid: if there isn't enough Energy for every machine that needs
+     *     power, they all stop (as in the classic game).
+     *  3. Everything else runs if it has power, inputs and room to store output.
+     * Each building's status is kept in rt.status for the HUD and panels.
+     */
+    SC.produce = function (dt, quiet) {
+        var RES = SC.data.resources, status = rt.status, all = [];
+        for (var mid in S.buildings) S.buildings[mid].forEach(function (b) { all.push({ b: b, map: mid, t: SC.tier(b) }); });
+        var before = {}; Object.keys(S.res).forEach(function (r) { before[r] = S.res[r]; });
+
+        function hasInputs(t) {
+            for (var r in (t.consume || {})) if (SC.have(r) < t.consume[r] * dt) return false;
+            return true;
+        }
+        function outputsFull(t) {
+            var outs = Object.keys(t.produce || {});
+            return outs.length > 0 && outs.every(SC.isFull);
+        }
+        function run(e) {
+            var t = e.t;
+            for (var c in (t.consume || {})) S.res[c] = Math.max(0, SC.have(c) - t.consume[c] * dt);
+            for (var r in (t.produce || {})) {
+                var got = SC.gain(r, t.produce[r] * dt, true);
+                e.b.acc = (e.b.acc || 0) + got;
+                if (!quiet && e.b.acc >= 1 && e.map === S.map) {
+                    e.b.acc -= 1;
+                    rt.floaters.push({ x: (e.b.x + 0.5) * TILE, y: e.b.y * TILE, text: '+1 ' + RES[r].name, t: 0, color: RES[r].color });
+                } else if (e.b.acc >= 1) e.b.acc -= Math.floor(e.b.acc);
+            }
+            status.set(e.b, 'ok');
+        }
+
+        // 1. Energy producers
+        all.forEach(function (e) {
+            if (!(e.t.produce && e.t.produce.energy)) return;
+            if (!hasInputs(e.t)) status.set(e.b, 'noInput');
+            else if (outputsFull(e.t)) status.set(e.b, 'full');
+            else run(e);
+        });
+
+        // 2. The grid
+        var demand = 0;
+        all.forEach(function (e) { if (e.t.power && !(e.t.produce && e.t.produce.energy)) demand += e.t.power; });
+        // The grid trips when it can't cover demand, and only switches back on once two
+        // seconds' worth of Energy has built up, so machines don't flicker on and off
+        if (rt.gridOn === undefined) rt.gridOn = true;
+        var stock = SC.have('energy');
+        if (demand === 0) rt.gridOn = true;
+        else if (rt.gridOn && stock < demand * dt) rt.gridOn = false;
+        else if (!rt.gridOn && stock >= Math.min(demand * 2, SC.cap('energy') * 0.9)) rt.gridOn = true;
+        var powered = rt.gridOn;
+        if (demand > 0 && powered) S.res.energy = stock - demand * dt;
+        if (!quiet && !powered && S.time - (rt.shortageAt || -99) > 30) {
+            rt.shortageAt = S.time;
+            SC.toast('Power shortage! Machines that need Energy have stopped until the grid recovers.');
+        }
+
+        // 3. Everything else
+        all.forEach(function (e) {
+            var t = e.t;
+            if (t.produce && t.produce.energy) return;
+            if (!t.produce && !t.consume) { status.set(e.b, 'idle'); return; }
+            if (t.power && !powered) { status.set(e.b, 'noPower'); return; }
+            if (!hasInputs(t)) { status.set(e.b, 'noInput'); return; }
+            if (outputsFull(t)) { status.set(e.b, 'full'); return; }
+            run(e);
+        });
+
+        // Smoothed net change per second, for the HUD
+        if (!quiet && dt > 0) {
+            Object.keys(S.res).forEach(function (r) {
+                var inst = (S.res[r] - (before[r] || 0)) / dt;
+                rt.net[r] = (rt.net[r] || 0) * 0.92 + inst * 0.08;
+            });
+        }
+    };
+
     SC.update = function (dt) {
         S.time += dt;
         var m = SC.map(), RES = SC.data.resources;
 
-        // Machines produce everywhere, even on the other map
-        for (var mid in S.buildings) {
-            S.buildings[mid].forEach(function (b) {
-                var rate = SC.data.buildings[b.type].rate;
-                for (var r in rate) {
-                    SC.gain(r, rate[r] * dt, true);
-                    b.acc = (b.acc || 0) + rate[r] * dt;
-                    if (b.acc >= 1 && mid === S.map) {
-                        b.acc -= 1;
-                        rt.floaters.push({ x: (b.x + 0.5) * TILE, y: b.y * TILE, text: '+1 ' + RES[r].name, t: 0, color: RES[r].color });
-                    }
-                }
-            });
-        }
+        SC.produce(dt, false);
 
         // Regrow harvested nodes
         S.nodes[S.map].forEach(function (n, i) {
@@ -35,10 +102,10 @@
             rt.action.t += dt;
             if (rt.action.t >= rt.action.dur) {
                 var node = m.nodes[rt.action.i], st = S.nodes[S.map][rt.action.i], def = SC.data.nodes[node.type];
-                var amount = SC.harvestYield();
-                SC.gain(def.gives, amount);
+                var amount = SC.harvestYield(), got = SC.gain(def.gives, amount);
                 SC.addXp(3);
-                rt.floaters.push({ x: (node.x + 0.5) * TILE, y: node.y * TILE, text: '+' + amount + ' ' + RES[def.gives].name, t: 0, color: RES[def.gives].color });
+                rt.floaters.push({ x: (node.x + 0.5) * TILE, y: node.y * TILE, t: 0,
+                    text: got > 0 ? '+' + Math.round(got) + ' ' + RES[def.gives].name : RES[def.gives].name + ' storage full', color: got > 0 ? RES[def.gives].color : '#ff9a8a' });
                 st.hp--;
                 if (st.hp <= 0) { st.regrowAt = S.time + def.regrow; rt.action = null; }
                 else rt.action = { i: rt.action.i, t: 0, dur: SC.harvestTime() };
@@ -84,15 +151,13 @@
         S.player.x = nx; S.player.y = ny;
     }
 
-    // Machines keep working while the game is closed (capped at an hour)
+    // Machines keep working while the game is closed (capped at an hour),
+    // using the same production rules in one-second steps
     SC.applyOfflineProgress = function () {
         var away = Math.min(3600, (Date.now() - (S.savedAt || Date.now())) / 1000);
         if (away <= 5) return false;
         var before = JSON.stringify(S.res);
-        for (var m in S.buildings) S.buildings[m].forEach(function (b) {
-            var rate = SC.data.buildings[b.type].rate;
-            for (var r in rate) SC.gain(r, rate[r] * away, true);
-        });
+        for (var t = 0; t < away; t += 1) SC.produce(Math.min(1, away - t), true);
         return JSON.stringify(S.res) !== before;
     };
 }(SC));

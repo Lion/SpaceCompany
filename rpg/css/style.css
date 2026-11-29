@@ -113,3 +113,31 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Earth chapter: storage limits, rates and building panels */
+.res.full { border-color: var(--reward); }
+.res.full span[id^="resv_"] { color: var(--reward); }
+.res small.neg { color: var(--loss); }
+
+#actionPanel { width: min(460px, calc(100vw - 24px)); max-height: min(78vh, 720px); overflow: auto; }
+#actionPanel .panel-body p { margin: 0 0 10px; }
+#actionPanel .stats { color: var(--ink-2); font-size: 13px; }
+#actionPanel .status { font-weight: 600; font-size: 13px; }
+#actionPanel .ok { color: var(--gain); }
+#actionPanel .bad { color: var(--loss); }
+#actionPanel .warn { color: var(--reward); }
+#actionPanel .muted { color: var(--ink-3); }
+#actionPanel .small { font-size: 12px; }
+#actionPanel .note { margin-top: 4px; font-size: 12px; color: var(--reward); }
+#actionPanel .short { color: var(--loss); }
+.pheading { margin: 14px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--reward); }
+.prow { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+.prow:first-of-type { border-top: none; }
+.prow-text { min-width: 0; }
+.prow-text b { display: block; font-size: 14px; }
+.prow-detail { font-size: 13px; color: var(--ink-2); line-height: 1.45; margin-top: 2px; }
+.prow .btn { flex: none; }
+.btn.accent { background: var(--panel-2); border-color: var(--accent); color: var(--ink); }
+.btn.danger { border-color: oklch(0.72 0.17 22 / .6); color: var(--loss); background: transparent; }
+#actionPanel .row-btns { margin-top: 14px; }
+.bm-note { font-size: 11px; color: var(--reward); margin-top: 2px; }
