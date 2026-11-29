@@ -281,7 +281,10 @@ Game.discovery = (function(){
         this.buildLadders();
         this.buildFrontier();
         this.buildTracking();
+        this.buildTechParents();
+        this.buildTechFrontier();
         this.openFirstResource();
+        this.bindResearchDefault();
         this.update();
     };
 
@@ -294,11 +297,120 @@ Game.discovery = (function(){
         activeResourceTab('metalNav');
     };
 
+    // Same for Research: open Technologies the first time the tab is shown with nothing selected
+    instance.bindResearchDefault = function() {
+        $('#tabList').on('shown.bs.tab', 'a[href="#research"]', function(){
+            if ($('#research .tab-content > .tab-pane.active').length) return;
+            var nav = $('#technologiesNav');
+            if (!nav.length) return;
+            nav.tab('show');
+            if (typeof activeResearchTab === 'function') activeResearchTab('technologiesNav');
+        });
+    };
+
     instance.update = function() {
         this.updateLadders();
         this.updateFrontier();
         this.updateTracking();
+        this.updateTechFrontier();
     };
 
+    /*************************
+    ** Research frontier    **
+    *************************/
+
+    // Technologies revealed by game events rather than by another technology
+    var TECH_EXTRA_PARENTS = { unlockPSU: ['unlockPlasma'] };
+    var TECH_STATIC_HINTS = {
+        unlockPlasma: 'Unlock Plasma research at the Sol Center',
+        unlockEmc: 'Unlock Mass-Energy research at the Sol Center',
+        unlockDyson: 'Unlock Dyson research at the Sol Center'
+    };
+
+    instance.buildTechParents = function() {
+        var parents = {};
+        for (var id in Game.techData) {
+            var kids = Game.techData[id].newTechs || [];
+            for (var i = 0; i < kids.length; i++) (parents[kids[i]] = parents[kids[i]] || []).push(id);
+        }
+        for (var extra in TECH_EXTRA_PARENTS) parents[extra] = (parents[extra] || []).concat(TECH_EXTRA_PARENTS[extra]);
+        this.techParents = parents;
+    };
+
+    instance.buildTechFrontier = function() {
+        var table = document.getElementById('techTable');
+        if (!table) return;
+        var el = document.createElement('div');
+        el.className = 'tech-frontier';
+        el.id = 'techFrontier';
+        table.parentNode.appendChild(el);
+        this.techFrontierEl = el;
+    };
+
+    instance.updateTechFrontier = function() {
+        if (!this.techFrontierEl || !Game.tech || !Game.tech.entries) return;
+        var entries = Game.tech.entries;
+        var coming = [], done = [], total = 0;
+        for (var id in entries) {
+            var t = entries[id];
+            if (t.type !== TECH_TYPE.UNLOCK) continue;
+            total++;
+            if (Game.tech.isPurchased(id)) { done.push(t.name); continue; }
+            if (t.unlocked) continue;
+            var parents = this.techParents[id] || [];
+            var gate = null;
+            for (var p = 0; p < parents.length; p++) {
+                var parent = entries[parents[p]];
+                if (parent && parent.unlocked && !Game.tech.isPurchased(parents[p])) { gate = 'Research "' + parent.name + '"'; break; }
+            }
+            if (!gate && TECH_STATIC_HINTS[id] && has(explored, 'solCenter')) gate = TECH_STATIC_HINTS[id];
+            if (gate) coming.push(gate);
+        }
+
+        var html = [];
+        html.push('<div class="frontier-head"><span>Coming up</span><span class="frontier-count">' + done.length + ' / ' + total + ' researched</span></div>');
+        // Group locked technologies by what reveals them
+        var groups = [], byGate = {};
+        for (var c = 0; c < coming.length; c++) {
+            if (!byGate[coming[c]]) { byGate[coming[c]] = { gate: coming[c], n: 0 }; groups.push(byGate[coming[c]]); }
+            byGate[coming[c]].n++;
+        }
+        if (groups.length) {
+            html.push('<ul class="tech-coming">');
+            for (var g = 0; g < groups.length; g++) {
+                var n = groups[g].n;
+                html.push('<li class="rung' + (g === 0 ? ' is-next' : '') + '"><span class="rung-tier">' + lockIcon() + '</span>' +
+                    '<span class="rung-text"><span class="rung-name">' + (n === 1 ? 'New technology' : n + ' new technologies') + ' <span class="rung-unknown">???</span></span>' +
+                    '<span class="rung-hint">' + groups[g].gate + ' to reveal ' + (n === 1 ? 'it' : 'them') + '</span></span></li>');
+            }
+            html.push('</ul>');
+        } else {
+            html.push('<p class="tech-none">Keep exploring: new technologies are revealed as your company reaches new places.</p>');
+        }
+        if (done.length) {
+            html.push('<div class="frontier-head tech-done-head"><span>Researched</span></div><ul class="tech-done">');
+            for (var d = 0; d < done.length; d++) html.push('<li>' + done[d] + '</li>');
+            html.push('</ul>');
+        }
+        var markup = html.join('');
+        if (markup !== this.lastTechFrontier) {
+            this.techFrontierEl.innerHTML = markup;
+            this.lastTechFrontier = markup;
+        }
+
+        // Newly revealed technologies get the same "New" marker as machines
+        var rows = document.querySelectorAll('#techTable tr[id]');
+        this.techSeen = this.techSeen || {};
+        for (var r = 0; r < rows.length; r++) {
+            var row = rows[r];
+            var visible = !row.classList.contains('hidden');
+            if (visible && this.techSeen[row.id] === false) this.markNew(row);
+            this.techSeen[row.id] = visible;
+        }
+    };
+
+    function has(arr, value) { return arr && arr.indexOf(value) !== -1; }
+
+    instance.RESOURCE_ORDER = RESOURCE_ORDER;
     return instance;
 }());
