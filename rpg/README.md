@@ -1,0 +1,67 @@
+# Space Company (RPG)
+
+The top-down 2D RPG version of Space Company, growing from the spike into the full game. You walk a small valley as an engineer, harvest by hand, take quests from Foreman Ada, place machines that keep producing, research rocketry and fly to the Moon.
+
+The plan is to cover the whole original journey (Earth, the solar system, Dyson spheres, interstellar travel, the galaxy and rebirth) in playable milestones, then replace the classic game at the site root. The classic game will move to `/classic` with saves intact.
+
+## Play
+
+Open `rpg/index.html` in a browser (double-click it), or serve the repo with `python3 -m http.server` and go to `/rpg/`.
+
+- Move: WASD / arrow keys, or click/tap where you want to go
+- Interact (harvest, talk, use a building): E or Space, or click/tap the thing
+- Build menu: B, or the Build button once it appears
+- Esc cancels building and closes panels; Restart is in the level panel
+
+## How the code is organised
+
+Plain scripts sharing one `SC` namespace, so there is no build step and the game runs straight from disk (browsers block ES modules over `file://`). Load order is set in `index.html`.
+
+| Path | What it does |
+|---|---|
+| `js/core.js` | The `SC` namespace, utilities, runtime state that isn't saved |
+| `js/art/sprites.js` | Turns the sprite atlas into named sprites (with code-drawn fallbacks) and bakes terrain |
+| `js/data/*.js` | **Content**: resources, harvestable nodes, buildings, research, map recipes, quests |
+| `js/world/maps.js` | Generates maps from the recipes |
+| `js/world/query.js` | What's on a tile, footprints, interaction targets, pathfinding |
+| `js/state.js` | The saved state, versioned saves and migrations |
+| `js/rules.js` | Resources, costs, XP, unlocks, quest progression |
+| `js/actions.js` | Harvesting, talking, using buildings, travel, building |
+| `js/sim.js` | The simulation step and offline progress |
+| `js/render/render.js` | Drawing the world, lighting and ambient life |
+| `js/ui/*.js` | HUD, build menu, dialogue and panels |
+| `js/input.js` / `js/main.js` | Input, start-up and the main loop |
+
+### Adding content
+
+Most new content is data, not code:
+
+- **A resource:** add it to `js/data/resources.js` (and to `resourceOrder`).
+- **Something to harvest:** add a node type to `js/data/nodes.js`, then scatter it on a map in `js/data/maps.js`.
+- **A building:** add it to `js/data/buildings.js` with its cost, production, footprint and sprite. If players can use it, give it a `use` and handle that in `actions.js`.
+- **A quest:** add it to `js/data/quests.js` in order, with its objective, completion check, what it unlocks and the Foreman's hint.
+- **A map:** add a recipe to `js/data/maps.js`; maps are generated and saved automatically.
+
+### Saves
+
+Saves are versioned (`SC.SAVE_VERSION` in `js/state.js`). When the save format changes, bump the version and add a migration. Saves are also normalised against a fresh game on load, so adding maps or nodes doesn't break existing saves. Progress from the old spike carries over automatically.
+
+## Art
+
+Sprites come from two free **CC0** asset packs: [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by Pixel-boy and AAA (world, nature, characters, icons) and [Colony sim assets](https://opengameart.org/content/colony-sim-assets) by Buch (machines and the Moon's ground). See `assets/CREDITS.md`.
+
+Only the sprites used are cropped into `assets/atlas.png`, which is also embedded in `assets/atlas.js` so the game can read pixels from disk. `tools/build_atlas.py` rebuilds both from the downloaded packs; the sprite list and crop rectangles are at the top of that script. Without the atlas the game falls back to code-drawn pixel art, so it always runs.
+
+## Tests
+
+`tests/playthrough.js` plays through all current content in a real browser (talking, harvesting, building, the Lab, the Launch Pad, the Moon) and checks saving, reloading and migrating an old save:
+
+```bash
+node rpg/tests/playthrough.js
+```
+
+It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx playwright install chromium`).
+
+## Debugging
+
+`window.game` exposes `state()`, `nodes()`, `gain(resource, n)`, `travel(map)`, `checkQuest()` and `placeBuilding(type, x, y)`. Everything else is on `window.SC`.

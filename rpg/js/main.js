@@ -1,0 +1,50 @@
+/*
+ * Start-up and the main loop.
+ */
+(function (SC) {
+    'use strict';
+
+    var S = SC.S, ui = SC.ui;
+
+    var last = performance.now(), uiTimer = 0, saveTimer = 0;
+    function frame(now) {
+        var dt = Math.min(0.1, (now - last) / 1000); last = now;
+        SC.update(dt);
+        SC.tickDialogue(dt);
+        SC.render(now / 1000);
+        uiTimer += dt; saveTimer += dt;
+        if (uiTimer > 0.2 || ui.dirtyQuest) {
+            uiTimer = 0;
+            SC.renderResources(); SC.renderLevel();
+            var q = SC.currentQuest();
+            if (ui.dirtyQuest || (q && q.progress)) { SC.renderQuest(); ui.dirtyQuest = false; }
+            if (ui.dirtyBuild) { SC.renderBuild(); ui.dirtyBuild = false; }
+            SC.checkQuest();
+        }
+        if (saveTimer > 5) { saveTimer = 0; SC.save(); }
+        requestAnimationFrame(frame);
+    }
+    window.addEventListener('beforeunload', SC.save);
+
+    // A small handle for tests and for debugging in the console
+    window.game = {
+        state: function () { return S; },
+        nodes: function () { return SC.map().nodes; },
+        gain: SC.gain, travel: SC.travel, checkQuest: SC.checkQuest, placeBuilding: SC.placeBuilding,
+        version: SC.SAVE_VERSION
+    };
+    window.spike = window.game; // old name, kept for anyone with it bookmarked in the console
+
+    if (SC.applyOfflineProgress()) setTimeout(function () { SC.toast('Your machines kept working while you were away'); }, 400);
+
+    // Start once the sprites (and the CC0 atlas, if present) are ready
+    Art.ready(function () {
+        // First visit: the Foreman calls you over
+        if (S.quest === 0 && !S.flags.greeted) {
+            S.flags.greeted = true;
+            setTimeout(function () { SC.say(SC.data.FOREMAN, ['Over here, boss! Come and see me. I\'m just to your left.']); }, 600);
+        }
+        ui.dirtyResources = true;
+        requestAnimationFrame(frame);
+    });
+}(SC));

@@ -1,0 +1,60 @@
+/*
+ * core.js
+ * The shared namespace every other file adds to. Plain scripts (no modules,
+ * no build step) so the game runs when index.html is opened straight from disk.
+ *
+ * Load order matters and lives in index.html: core, art, data, world, state,
+ * rules, actions, sim, render, ui, input, main.
+ */
+var SC = window.SC = window.SC || {};
+
+(function (SC) {
+    'use strict';
+
+    SC.TILE = 32;   // world units per tile (art is 16px per tile, drawn at 2x)
+    SC.reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    SC.data = {};
+    SC.$ = function (id) { return document.getElementById(id); };
+
+    // Runtime state that is never saved
+    SC.rt = {
+        action: null,        // current harvest { i, t, dur }
+        path: null,          // tap-to-move route
+        pathTarget: null,    // thing to interact with when the route ends
+        buildMode: null,     // building type being placed
+        floaters: [],        // floating "+1 Metal" text
+        keys: {},            // keys held down
+        touchUsed: false,
+        panelOpen: false
+    };
+
+    // Which parts of the HUD need redrawing
+    SC.ui = { dirtyResources: true, dirtyQuest: true, dirtyBuild: true, pulse: {} };
+
+    // The dialogue box (see ui/dialogue.js)
+    SC.dialogue = { open: false, queue: [], who: '', line: '', shown: 0, onDone: null };
+
+    SC.util = {
+        clamp: function (v, a, b) { return Math.max(a, Math.min(b, v)); },
+        hash: function (x, y, s) {
+            var h = (x * 374761393 + y * 668265263 + (s || 0) * 982451653) | 0;
+            h = (h ^ (h >>> 13)) * 1274126177;
+            return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+        },
+        noise: function (x, y, s) {
+            var hash = SC.util.hash;
+            var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+            var a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+            var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+            return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+        },
+        rng: function (seed) {
+            var s = seed % 2147483647; if (s <= 0) s += 2147483646;
+            return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+        },
+        fmt: function (n) { return n >= 100 ? Math.floor(n).toString() : (Math.floor(n * 10) / 10).toString().replace(/\.0$/, ''); },
+        costText: function (cost, mult) {
+            return Object.keys(cost).map(function (r) { return Math.ceil(cost[r] * (mult || 1)) + ' ' + SC.data.resources[r].name; }).join(', ');
+        }
+    };
+}(SC));

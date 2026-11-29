@@ -1,0 +1,298 @@
+/*
+ * Rendering.
+ * World units are 32 per tile; art is 16px per tile, so one art pixel is
+ * 2 world units. The camera scale is chosen so one art pixel is a whole
+ * number of device pixels, which keeps the pixel art crisp.
+ */
+(function (SC) {
+    'use strict';
+
+    var S = SC.S, rt = SC.rt, TILE = SC.TILE, U = SC.util;
+    var canvas = SC.$('world'), ctx = canvas.getContext('2d');
+    var view = SC.view = { w: 0, h: 0, dpr: 1, scale: 1, camX: 0, camY: 0 };
+    SC.mouse = { tx: -1, ty: -1 };
+    SC.canvas = canvas;
+
+    var terrain = {};          // baked terrain canvas per map
+    var deepWater = {};        // per map: tiles fully surrounded by water
+    var DAY_LENGTH = 240;      // seconds for a full day on Earth
+    var ambient = { birds: [], nextBird: 8, motes: [] };
+
+    function resize() {
+        view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        view.w = window.innerWidth; view.h = window.innerHeight;
+        var cssPerArt = view.w < 640 ? 2.5 : 3;
+        var artPx = Math.max(2, Math.round(view.dpr * cssPerArt));
+        view.scale = artPx / (2 * view.dpr);
+        canvas.width = Math.round(view.w * view.dpr); canvas.height = Math.round(view.h * view.dpr);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+
+    // Draw a sprite with its bottom edge on a tile's bottom, centred horizontally
+    function drawOnTile(img, tx, ty) {
+        if (!img) return;
+        var ax = tx * 16 + Math.floor((16 - img.width) / 2), ay = ty * 16 + 15 - img.height;
+        ctx.drawImage(img, ax * 2, ay * 2, img.width * 2, img.height * 2);
+    }
+    function drawShadow(tx, ty) {
+        var sh = Art.get('shadow');
+        ctx.drawImage(sh, (tx * 16 + 1) * 2, (ty * 16 + 12) * 2, sh.width * 2, sh.height * 2);
+    }
+
+    SC.darkness = function () {
+        if (S.map !== 'earth' || SC.reducedMotion) return 0;
+        var phase = (S.time % DAY_LENGTH) / DAY_LENGTH;
+        var light = 0.5 + 0.5 * Math.cos(phase * Math.PI * 2);
+        return U.clamp((0.42 - light) / 0.42, 0, 1) * 0.6;
+    };
+
+    function isDeep(m, x, y) {
+        if (!deepWater[m.id]) {
+            var grid = [];
+            for (var yy = 0; yy < m.H; yy++) { grid.push([]); for (var xx = 0; xx < m.W; xx++) {
+                var deep = m.tiles[yy][xx] === 1;
+                for (var oy = -2; oy <= 2 && deep; oy++) for (var ox = -2; ox <= 2 && deep; ox++) {
+                    var t = (m.tiles[yy + oy] || [])[xx + ox];
+                    if (t !== undefined && t !== 1) deep = false;
+                }
+                grid[yy].push(deep);
+            } }
+            deepWater[m.id] = grid;
+        }
+        return deepWater[m.id][y][x];
+    }
+
+    function nodeSprite(n, st, time, i) {
+        var def = SC.data.nodes[n.type];
+        if (st.hp <= 0) return Art.get(def.spriteDone);
+        var frame = 0;
+        if (def.sway && !SC.reducedMotion) frame = Math.floor(time * 0.9 + i * 0.37) % 2;
+        if (def.sparkle && !SC.reducedMotion && Math.sin(time * 2.5 + i * 1.7) > 0.92) frame = 1;
+        return Art.get(def.sprite, frame, i);
+    }
+
+    function buildingFrame(type, time) {
+        if (SC.reducedMotion) return 0;
+        return Math.floor(time * (SC.data.buildings[type].animSpeed || 0)) % 2;
+    }
+
+    // Top-left of a building's sprite in art pixels, centred over its footprint
+    function buildingOrigin(type, x, y, img) {
+        var f = SC.data.buildings[type].footprint || [1, 1], x0 = x - Math.floor((f[0] - 1) / 2);
+        return { x: Math.round(x0 * 16 + f[0] * 8 - img.width / 2), y: y * 16 + 16 - img.height };
+    }
+
+    function drawBuildingSprite(b, time, alpha) {
+        if (alpha !== undefined) ctx.globalAlpha = alpha;
+        var img = Art.get(SC.data.buildings[b.type].sprite, buildingFrame(b.type, time));
+        var o = buildingOrigin(b.type, b.x, b.y, img);
+        ctx.drawImage(img, o.x * 2, o.y * 2, img.width * 2, img.height * 2);
+        if (b.type === 'pad' && S.rocket && alpha === undefined) {
+            var r = Art.get('rocket', SC.reducedMotion ? 0 : Math.floor(time * 8) % 2);
+            ctx.drawImage(r, (o.x + Math.round((img.width - r.width) / 2)) * 2, (o.y + Math.round(img.height / 2) - r.height + 4) * 2, r.width * 2, r.height * 2);
+        }
+        ctx.globalAlpha = 1;
+    }
+    SC.buildingIcon = function (type) { return Art.get(SC.data.buildings[type].sprite, 0); };
+
+    function updateAmbient(dt, m) {
+        if (SC.reducedMotion) { ambient.birds = []; ambient.motes = []; return; }
+        if (m.id === 'earth' && SC.darkness() < 0.2) {
+            ambient.nextBird -= dt;
+            if (ambient.nextBird <= 0) {
+                ambient.nextBird = 18 + Math.random() * 22;
+                var y = (4 + Math.random() * (m.H - 8)) * TILE, dir = Math.random() < 0.5 ? 1 : -1;
+                for (var i = 0; i < 3; i++) ambient.birds.push({ x: dir > 0 ? -40 - i * 18 : m.W * TILE + 40 + i * 18, y: y + (i % 2) * 12 - i * 4, vx: dir * (70 + Math.random() * 10), t: Math.random() });
+            }
+        }
+        ambient.birds.forEach(function (b) { b.x += b.vx * dt; b.t += dt; });
+        ambient.birds = ambient.birds.filter(function (b) { return b.x > -80 && b.x < m.W * TILE + 80; });
+        // Drifting pollen by day / dust on the Moon
+        while (ambient.motes.length < 18) ambient.motes.push({ x: view.camX + Math.random() * (view.w / view.scale), y: view.camY + Math.random() * (view.h / view.scale), t: Math.random() * 10 });
+        ambient.motes.forEach(function (p) { p.t += dt; p.x += Math.sin(p.t * 0.8) * 6 * dt + 4 * dt; p.y += Math.cos(p.t * 0.6) * 4 * dt; });
+        ambient.motes = ambient.motes.filter(function (p) {
+            return p.x > view.camX - 20 && p.x < view.camX + view.w / view.scale + 20 && p.y > view.camY - 20 && p.y < view.camY + view.h / view.scale + 20;
+        });
+    }
+
+    var lastRender = 0;
+    SC.render = function (time) {
+        var m = SC.map();
+        var dt = Math.min(0.1, time - (lastRender || time)); lastRender = time;
+        var s = view.scale, vw = view.w / s, vh = view.h / s;
+        var mw = m.W * TILE, mh = m.H * TILE;
+        var k = view.dpr * s;
+        view.camX = mw < vw ? (mw - vw) / 2 : U.clamp(S.player.x - vw / 2, 0, mw - vw);
+        view.camY = mh < vh ? (mh - vh) / 2 : U.clamp(S.player.y - vh / 2, 0, mh - vh);
+        // Snap the camera to whole art pixels so nothing shimmers while walking
+        view.camX = Math.round(view.camX / 2) * 2; view.camY = Math.round(view.camY / 2) * 2;
+
+        ctx.setTransform(k, 0, 0, k, -Math.round(view.camX * k), -Math.round(view.camY * k));
+        ctx.imageSmoothingEnabled = false;
+
+        // Water (Earth) or space (Moon) underneath the baked terrain
+        var waterTile = Art.get('water', 0);
+        ctx.fillStyle = m.id === 'moon' ? '#05060f' : (waterTile ? '#6fd0e8' : '#2f6fae');
+        ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
+        var x0 = Math.max(0, Math.floor(view.camX / TILE)), y0 = Math.max(0, Math.floor(view.camY / TILE));
+        var x1 = Math.min(m.W - 1, Math.ceil((view.camX + vw) / TILE)), y1 = Math.min(m.H - 1, Math.ceil((view.camY + vh) / TILE));
+        if (m.id === 'earth') {
+            for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+                if (m.tiles[y][x] !== 1 && m.tiles[y][x] !== 2) continue;
+                var hsh = U.hash(x, y, 4);
+                if (waterTile) {
+                    // Pack water: plain tiles with an occasional glint that comes and goes
+                    var glint = !SC.reducedMotion && Math.sin(time * 1.3 + hsh * 40) > 0.85 ? 1 : 0;
+                    ctx.drawImage(Art.get('water', glint), x * TILE, y * TILE, TILE, TILE);
+                    continue;
+                }
+                if (m.tiles[y][x] !== 1) continue;
+                if (isDeep(m, x, y)) rect(x * TILE, y * TILE, TILE, TILE, '#2a64a0');
+                var off = SC.reducedMotion ? 4 : Math.floor(time * 2.5 + hsh * 16) % 16;
+                rect(x * TILE + off * 2, y * TILE + (3 + Math.floor(hsh * 9)) * 2, 6, 2, '#5f9fdc');
+                if (hsh > 0.5) rect(x * TILE + ((off + 8) % 16) * 2, y * TILE + (10 + Math.floor(hsh * 4)) * 2, 4, 2, '#4f8fcf');
+            }
+        }
+        if (!terrain[m.id]) terrain[m.id] = Art.bakeTerrain(m);
+        var sx = Math.max(0, Math.floor(view.camX / 2)), sy = Math.max(0, Math.floor(view.camY / 2));
+        var sw = Math.min(terrain[m.id].width - sx, Math.ceil(vw / 2) + 2), sh = Math.min(terrain[m.id].height - sy, Math.ceil(vh / 2) + 2);
+        if (sw > 0 && sh > 0) ctx.drawImage(terrain[m.id], sx, sy, sw, sh, sx * 2, sy * 2, sw * 2, sh * 2);
+
+        // Y-sorted world objects
+        var list = [];
+        m.nodes.forEach(function (n, i) {
+            var st = S.nodes[S.map][i];
+            list.push({ y: n.y * TILE + 28, draw: function () { if (!Art.icon('wood')) drawShadow(n.x, n.y); drawOnTile(nodeSprite(n, st, time, i), n.x, n.y); } });
+        });
+        S.buildings[S.map].forEach(function (b) {
+            list.push({ y: b.y * TILE + 28, draw: function () { drawBuildingSprite(b, time); } });
+        });
+        if (m.npc) list.push({ y: m.npc.y * TILE + 28, draw: function () {
+            var img = Art.character(m.npc.look || 'foreman', 'down', 0);
+            var ax = m.npc.x * 16, ay = m.npc.y * 16 + 15 - 19;
+            drawShadow(m.npc.x, m.npc.y);
+            ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
+            if (S.quest === 0) {
+                var bob = SC.reducedMotion ? 0 : (Math.sin(time * 4) > 0 ? 1 : 0);
+                var mk = Art.get('marker');
+                ctx.drawImage(mk, (ax + 5) * 2, (ay - 11 - bob) * 2, mk.width * 2, mk.height * 2);
+            }
+        } });
+        if (m.lander) list.push({ y: m.lander.y * TILE + 28, draw: function () { drawShadow(m.lander.x, m.lander.y); drawOnTile(Art.get('lander'), m.lander.x, m.lander.y); } });
+
+        var frame = S.player.moving && !SC.reducedMotion ? Math.floor(time * 8) % 4 : 0;
+        list.push({ y: S.player.y + 12, draw: function () {
+            var img = Art.character('player', S.player.dir, frame);
+            var ax = Math.round(S.player.x / 2) - 8, ay = Math.round((S.player.y + 11) / 2) - 18;
+            var shd = Art.get('shadow');
+            ctx.drawImage(shd, (ax + 1) * 2, (ay + 16) * 2, shd.width * 2, shd.height * 2);
+            ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
+            if (rt.action) {
+                var pick = Art.get('pick', rt.action.t / rt.action.dur < 0.55 ? 0 : 1);
+                var left = S.player.dir === 'left' || S.player.dir === 'up';
+                ctx.save();
+                ctx.translate((ax + (left ? 4 : 12)) * 2, (ay + 6) * 2);
+                if (left) ctx.scale(-1, 1);
+                ctx.drawImage(pick, 0, 0, pick.width * 2, pick.height * 2);
+                ctx.restore();
+            }
+        } });
+        list.sort(function (a, b) { return a.y - b.y; });
+        list.forEach(function (d) { d.draw(); });
+
+        // Birds (with their shadows on the ground)
+        updateAmbient(dt, m);
+        ambient.birds.forEach(function (b) {
+            var img = Art.get('bird', Math.floor(b.t * 6) % 2);
+            ctx.globalAlpha = 0.25; rect(Math.round(b.x / 2) * 2 + 2, Math.round((b.y + 60) / 2) * 2, 6, 2, '#0a0e1e'); ctx.globalAlpha = 1;
+            ctx.save(); ctx.translate(Math.round(b.x / 2) * 2, Math.round(b.y / 2) * 2);
+            if (b.vx < 0) ctx.scale(-1, 1);
+            ctx.drawImage(img, 0, 0, img.width * 2, img.height * 2); ctx.restore();
+        });
+
+        // Night: darken the world, then add warm lights
+        var dark = SC.darkness();
+        if (dark > 0.01) {
+            ctx.fillStyle = 'rgba(12, 18, 52,' + dark.toFixed(3) + ')';
+            ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
+            ctx.globalCompositeOperation = 'lighter';
+            var glow = function (gx, gy, r, col, a) {
+                var g = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
+                g.addColorStop(0, col.replace('A', (a * dark).toFixed(3))); g.addColorStop(1, col.replace('A', '0'));
+                ctx.fillStyle = g; ctx.fillRect(gx - r, gy - r, r * 2, r * 2);
+            };
+            S.buildings.earth.forEach(function (b) {
+                var def = SC.data.buildings[b.type];
+                if (!def.glow) return;
+                glow((b.x + 0.5) * TILE, (b.y + 0.4) * TILE, def.glowRadius || 52, def.glow, def.glowRadius > 60 ? 0.75 : 0.6);
+            });
+            glow(S.player.x, S.player.y - 8, 60, 'rgba(255,235,190,A)', 0.55);
+            // Fireflies near trees
+            m.nodes.forEach(function (n, i) {
+                if (n.type !== 'tree' || i % 3) return;
+                var fx = (n.x + 0.5) * TILE + Math.sin(time * 0.7 + i) * 18, fy = n.y * TILE + Math.cos(time * 0.9 + i * 2) * 12;
+                if (Math.sin(time * 3 + i * 5) > 0.2) { glow(fx, fy, 10, 'rgba(255,240,140,A)', 1.4); rect(Math.round(fx / 2) * 2, Math.round(fy / 2) * 2, 2, 2, 'rgba(255,245,170,' + dark.toFixed(2) + ')'); }
+            });
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // Pollen by day, dust on the Moon
+        ambient.motes.forEach(function (p) {
+            ctx.globalAlpha = (m.id === 'moon' ? 0.35 : 0.55) * (1 - dark);
+            rect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, 2, 2, m.id === 'moon' ? '#c9ccd6' : '#f6f1c8');
+        });
+        ctx.globalAlpha = 1;
+
+        // Harvest progress
+        if (rt.action) {
+            var nd = m.nodes[rt.action.i];
+            rect(nd.x * TILE + 4, nd.y * TILE - 8, 24, 4, 'rgba(10,14,30,.75)');
+            rect(nd.x * TILE + 4, nd.y * TILE - 8, Math.round(24 * (rt.action.t / rt.action.dur) / 2) * 2, 4, '#ffd27a');
+        }
+
+        // Build ghost with every tile it needs outlined
+        var mouse = SC.mouse;
+        if (rt.buildMode && mouse.tx >= 0) {
+            var ok = SC.canPlace(rt.buildMode, mouse.tx, mouse.ty);
+            drawBuildingSprite({ type: rt.buildMode, x: mouse.tx, y: mouse.ty }, time, 0.65);
+            ctx.strokeStyle = ok ? '#7dffb0' : '#ff6b7a'; ctx.lineWidth = 2;
+            SC.footprint(rt.buildMode, mouse.tx, mouse.ty).forEach(function (t) { ctx.strokeRect(t.x * TILE + 1, t.y * TILE + 1, TILE - 2, TILE - 2); });
+        }
+
+        // Interaction prompt, just above the thing's sprite
+        var tgt = !SC.dialogue.open && !rt.panelOpen && !rt.buildMode && !rt.action ? SC.nearbyTarget() : null;
+        if (tgt) {
+            var label = (rt.touchUsed ? 'Tap · ' : 'E · ') + SC.promptFor(tgt);
+            ctx.font = '600 9px "Exo 2", system-ui, sans-serif';
+            var w = ctx.measureText(label).width + 10, lx = tgt.x * TILE + 16 - w / 2, ly = tgt.y * TILE - 20;
+            if (tgt.kind === 'node') {
+                var tn = m.nodes[tgt.i], ns = nodeSprite(tn, S.nodes[S.map][tgt.i], time, tgt.i), sprH = ns ? ns.height : 16;
+                ly = (tn.y * 16 + 16 - sprH) * 2 - 16; lx = tn.x * TILE + 16 - w / 2;
+            }
+            if (tgt.kind === 'building') {
+                var bimg = SC.buildingIcon(tgt.b.type), bo = buildingOrigin(tgt.b.type, tgt.b.x, tgt.b.y, bimg);
+                lx = (bo.x + bimg.width / 2) * 2 - w / 2; ly = bo.y * 2 - 16 - (tgt.b.type === 'pad' && S.rocket ? 20 : 0);
+            }
+            rect(lx, ly, w, 13, 'rgba(10,14,30,.88)');
+            ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(label, lx + 5, ly + 7);
+        }
+
+        // Floating text
+        ctx.font = '700 10px "Exo 2", system-ui, sans-serif'; ctx.textAlign = 'center';
+        rt.floaters.forEach(function (f) {
+            ctx.globalAlpha = 1 - f.t / 1.4;
+            ctx.fillStyle = 'rgba(10,14,30,.7)'; ctx.fillText(f.text, f.x + 1, f.y - f.t * 24 + 1);
+            ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - f.t * 24);
+        });
+        ctx.globalAlpha = 1; ctx.textAlign = 'left';
+    };
+
+    // Screen position to tile
+    SC.toTile = function (clientX, clientY) {
+        var wx = clientX / view.scale + view.camX, wy = clientY / view.scale + view.camY;
+        return { x: Math.floor(wx / TILE), y: Math.floor(wy / TILE) };
+    };
+}(SC));
