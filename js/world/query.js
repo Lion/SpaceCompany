@@ -30,7 +30,7 @@
         for (var i = 0; i < m.nodes.length; i++) if (m.nodes[i].x === x && m.nodes[i].y === y) return { kind: 'node', i: i, x: x, y: y };
         var bs = S.buildings[S.map];
         for (var j = 0; j < bs.length; j++) if (inFootprint(bs[j], x, y)) return { kind: 'building', b: bs[j], x: x, y: y };
-        if (m.npc && m.npc.x === x && m.npc.y === y) return { kind: 'npc', x: x, y: y };
+        for (var k = 0; k < m.npcs.length; k++) if (m.npcs[k].x === x && m.npcs[k].y === y) return { kind: 'npc', npc: m.npcs[k], x: x, y: y };
         if (m.lander && m.lander.x === x && m.lander.y === y) return { kind: 'lander', x: x, y: y };
         return null;
     };

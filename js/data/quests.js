@@ -531,14 +531,55 @@
             hint: 'That\'s more than we can store of almost everything. Raise the limits at the Warehouse first.',
             complete: function () {
                 SC.S.flags.stargate = true;
-                SC.say('Keeper Helios', ['It\'s open. I can see... other stars. Thousands of them.', 'The galaxy is waiting, traveller.'], function () {
-                    SC.say(FOREMAN, ['A Stargate. From one field to the doorway of the galaxy.', 'That\'s as far as the game goes for now. Thanks for playing!'], function () { SC.showEnd(); });
-                }, 'keeper');
+                SC.say('Keeper Helios', ['It\'s open. I can see... other stars. Thousands of them.', 'The galaxy is waiting, traveller. Fly through from any rocket.'], null, 'keeper');
+            }
+        },
+
+        /* ---------- The galaxy ---------- */
+        {
+            title: 'Through the Stargate',
+            list: function () { return [['Fly to the Galactic Hub', visited('hub')], ['Talk to Gatekeeper Nyx', met('nyx')]]; },
+            obj: function () { return steps(this.list()) + '<br>The trip burns ' + SC.util.costText(SC.travelCost('hub')) + '.'; },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'The Galactic Hub is on every rocket\'s flight list now.'
+        },
+        {
+            title: 'Galactic politics',
+            obj: function () { return 'Become Friendly with two factions by paying tribute to their envoys at the Hub. ' + Math.min(2, SC.countStanding(1)) + '/2.'; },
+            progress: function () { return Math.min(1, SC.countStanding(1) / 2); },
+            done: function () { return SC.countStanding(1) >= 2; },
+            hint: 'Each envoy wants different things. Pick the factions whose rewards you like best.',
+            complete: function () {
+                SC.say('Gatekeeper Nyx', ['The factions are talking about you.', 'Become an ally of three of them and the Overlord will agree to see you.'], null, 'nyx');
+            }
+        },
+        {
+            title: 'Alliances',
+            obj: function () { return 'Become Allied with three factions. ' + Math.min(3, SC.countStanding(2)) + '/3.'; },
+            progress: function () { return Math.min(1, SC.countStanding(2) / 3); },
+            done: function () { return SC.countStanding(2) >= 3; },
+            hint: 'Allied takes plenty of tribute. Their Friendly rewards will help you pay for the rest.',
+            complete: function () {
+                SC.S.flags.allied3 = true;
+                SC.say('Gatekeeper Nyx', ['Three alliances. The Overlord has noticed.', 'The way to the Galactic Core is open. Nobody comes back from there unchanged.'], null, 'nyx');
+            }
+        },
+        {
+            title: 'The Overlord',
+            list: function () { return [['Fly to the Galactic Core', visited('core')], ['Face the Overlord', met('overlord')]]; },
+            obj: function () { return steps(this.list()) + (SC.S.flags.allied3 ? '<br>The trip burns ' + SC.util.costText(SC.travelCost('core')) + '.' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'The Galactic Core is the furthest anyone has been.',
+            complete: function () {
+                SC.say(FOREMAN, ['Boss... you met the Overlord. From one field to the centre of the galaxy.',
+                    'Whatever you decide, it was an honour working for you.'], function () { SC.showEnd(); });
             }
         }
     ];
 
     SC.data.quests = Q;
     // Named positions in the chain, so code can refer to quests without counting
-    SC.data.questIndex = { lab: 4, launch: 11, moon: 12, moonbase: 13, venus: 14, mars: 17, belt: 19, wanderer: 21, europa: 22, wonders: 24, titan: 25, sol: 28, dyson: 30, interstellar: 32, starship: 34, proxima: 35, stargate: 40, end: 41 };
+    SC.data.questIndex = { lab: 4, launch: 11, moon: 12, moonbase: 13, venus: 14, mars: 17, belt: 19, wanderer: 21, europa: 22, wonders: 24, titan: 25, sol: 28, dyson: 30, interstellar: 32, starship: 34, proxima: 35, stargate: 40, galaxy: 41, overlord: 44, end: 45 };
 }(SC));

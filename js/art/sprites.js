@@ -570,6 +570,13 @@ var Art = (function () {
         envoy:      { suit: '#5aa04a', suitDark: '#3e7a32', helmet: '#7ac05a', helmetShade: '#5aa04a', visor: '#f4f4d0', shine: '#ffffff', pack: '#3e7a32', legs: '#2e5a26', boots: '#1a1c2c' },
         watcher:    { suit: '#bfe6ff', suitDark: '#8fc6ea', helmet: '#e0f4ff', helmetShade: '#bfe6ff', visor: '#3a5a8a', shine: '#ffffff', pack: '#8fc6ea', legs: '#8fc6ea', boots: '#6fa6ca' },
         ember:      { suit: '#ff7a3a', suitDark: '#d0501a', helmet: '#ffb04a', helmetShade: '#ff7a3a', visor: '#5a1a0a', shine: '#fff0a0', pack: '#d0501a', legs: '#b0400a', boots: '#5a1a0a' },
+        nyx: { suit: '#e8e8f0', suitDark: '#b8b8c8', helmet: '#c8c0b8', helmetShade: '#a8a098', visor: '#20142a', shine: '#ff6b6b', pack: '#3a3040', legs: '#2a2430', boots: '#1a1c2c' },
+        carnelian: { suit: '#c23b3b', suitDark: '#8e2a2a', helmet: '#c8c0b8', helmetShade: '#a8a098', visor: '#20142a', shine: '#ff6b6b', pack: '#3a3040', legs: '#2a2430', boots: '#1a1c2c' },
+        prasnian: { suit: '#d9a441', suitDark: '#a87a2a', helmet: '#c8c0b8', helmetShade: '#a8a098', visor: '#20142a', shine: '#ff6b6b', pack: '#3a3040', legs: '#2a2430', boots: '#1a1c2c' },
+        hyacinite: { suit: '#4a3a6a', suitDark: '#32264a', helmet: '#c8c0b8', helmetShade: '#a8a098', visor: '#20142a', shine: '#ff6b6b', pack: '#3a3040', legs: '#2a2430', boots: '#1a1c2c' },
+        kitrinos: { suit: '#e0b040', suitDark: '#b08a20', helmet: '#c8c0b8', helmetShade: '#a8a098', visor: '#20142a', shine: '#ff6b6b', pack: '#3a3040', legs: '#2a2430', boots: '#1a1c2c' },
+        moviton: { suit: '#7a8290', suitDark: '#5a606c', helmet: '#c8c0b8', helmetShade: '#a8a098', visor: '#20142a', shine: '#ff6b6b', pack: '#3a3040', legs: '#2a2430', boots: '#1a1c2c' },
+        overlord: { suit: '#d8d0c8', suitDark: '#a8a098', helmet: '#c8c0b8', helmetShade: '#a8a098', visor: '#20142a', shine: '#ff6b6b', pack: '#3a3040', legs: '#2a2430', boots: '#1a1c2c' },
         robot:      { suit: '#8f9a8c', suitDark: '#6b756a', helmet: '#b9c2b5', helmetShade: '#8f9a8c', visor: '#e0454f', shine: '#ffb3b8', pack: '#6b756a', legs: '#5a6159', boots: '#2a2e2a' },
         scientist:  { suit: '#7a5230', suitDark: '#5a3a20', helmet: '#e7b48a', helmetShade: '#c98f63', face: true, hat: '#f2efe6', hatDark: '#c9c4b5', pack: '#5a3a20', legs: '#3a2a20', boots: '#1a1c2c' },
         commander:  { suit: '#d9a441', suitDark: '#a87a2a', helmet: '#8a5a3a', helmetShade: '#6a422a', face: true, hat: '#e0454f', hatDark: '#a83038', pack: '#a87a2a', legs: '#4a3a2a', boots: '#1a1c2c' },
@@ -697,6 +704,7 @@ var Art = (function () {
         proxima:  { shades: ['#8a4a4a', '#844646', '#904e4e'], speck: '#6e3838', edge: '#4a2020' },
         barnard:  { shades: ['#4a5a8a', '#465684', '#4e5e90'], speck: '#38446e', edge: '#20284a' },
         sirius:   { shades: ['#d8dcf0', '#d2d6ea', '#dee2f6'], speck: '#b8bcd8', edge: '#7a80a8' },
+        void:     { shades: ['#3a2450', '#36224a', '#3e2856'], speck: '#2a1a3a', edge: '#160c22' },
         station:  { shades: ['#7c8494', '#788090', '#80889a'], speck: '#646c7c', edge: '#3a404c' }
     };
     Object.keys(TEXTURES).forEach(function (k) {
@@ -725,6 +733,39 @@ var Art = (function () {
                 by = kind.y === 'top' ? br * 0.4 : kind.y === 'bottom' ? H - br * 0.4 : H / 2;
                 paintStar(bx, by, br, kind.color, kind.core);
                 if (kind.twin) paintStar(bx - br * 2.2 * (kind.x === 'left' ? -1 : 1), by - br * 1.1, Math.round(br * 0.28), [255, 240, 220], [255, 255, 255]);
+                return;
+            }
+            if (kind === 'galaxy') {
+                // A spiral galaxy filling the sky behind the station
+                var gx = W * 0.5, gy = H * 0.5;
+                for (var yy = 0; yy < H; yy++) for (var xx = 0; xx < W; xx++) {
+                    var ii = (yy * W + xx) * 4;
+                    if (d[ii + 3] === 255) continue;
+                    var dx = (xx - gx) / (W * 0.48), dy = (yy - gy) / (H * 0.36), rr = Math.sqrt(dx * dx + dy * dy);
+                    if (rr > 1) continue;
+                    var arm = Math.cos(2 * Math.atan2(dy, dx) - rr * 9) * 0.5 + 0.5, core = Math.max(0, 1 - rr * 3.2);
+                    var a = Math.max(core, arm * (1 - rr) * 0.8) * (0.7 + vnoise(xx / 5, yy / 5, 81) * 0.6);
+                    if (a < 0.12) continue;
+                    set(xx, yy, core > 0.3 ? [255, 236, 210] : arm > 0.7 ? [200, 170, 255] : [130, 100, 210], Math.min(255, Math.floor(a * 230)));
+                }
+                return;
+            }
+            if (kind === 'blackhole') {
+                // A black hole with a glowing, tilted accretion disc
+                var hx = W * 0.5, hy = 228, hr = 34;
+                for (var y4 = 0; y4 < Math.min(H, hy + 90); y4++) for (var x4 = Math.max(0, hx - 160); x4 < Math.min(W, hx + 160); x4++) {
+                    var i4 = (y4 * W + x4) * 4;
+                    if (d[i4 + 3] === 255) continue;
+                    var ddx = x4 - hx, ddy = y4 - hy, dd = Math.sqrt(ddx * ddx + ddy * ddy);
+                    var disc = Math.sqrt(ddx * ddx + (ddy * 4.2) * (ddy * 4.2));
+                    if (dd < hr) { set(x4, y4, [0, 0, 0]); continue; }
+                    if (disc < hr * 4.2 && disc > hr * 1.15) {
+                        var t4 = 1 - (disc - hr * 1.15) / (hr * 3.05), sw = Math.sin(Math.atan2(ddy * 4.2, ddx) * 3 + disc / 6) * 0.15;
+                        var c4 = t4 + sw > 0.7 ? [255, 240, 200] : t4 + sw > 0.4 ? [255, 160, 80] : [190, 70, 140];
+                        set(x4, y4, c4, Math.floor(Math.min(1, t4 + 0.25) * 255)); continue;
+                    }
+                    if (dd < hr + 4) set(x4, y4, [255, 200, 140], 200);
+                }
                 return;
             }
             if (kind === 'jupiter') { bx = W - 90; by = 70; br = 56; }
@@ -988,7 +1029,7 @@ var Art = (function () {
         cache.deco = [0, 1, 2, 3].map(function (k) { return crop('deco_' + k); }).filter(Boolean);
         sheets.player = crop('player'); sheets.foreman = crop('foreman');
         portraits.foreman = crop('portrait');
-        ['robot', 'scientist', 'commander', 'prospector', 'diver', 'professor', 'keeper', 'envoy', 'watcher', 'ember'].forEach(function (look) {
+        ['robot', 'scientist', 'commander', 'prospector', 'diver', 'professor', 'keeper', 'envoy', 'watcher', 'ember', 'nyx', 'carnelian', 'prasnian', 'hyacinite', 'kitrinos', 'moviton', 'overlord'].forEach(function (look) {
             var sh = crop(look); if (sh) sheets[look] = sh;
             var face = crop('portrait_' + look); if (face) portraits[look] = face;
         });
@@ -1031,7 +1072,7 @@ var Art = (function () {
         if (moonTiles.length) {
             TEXTURES.ice.tiles = recolour(moonTiles, '#5a88a4', '#f4fcff'); TEXTURES.ice.noise = true; TEXTURES.ice.edgeRgb = edgeOf(TEXTURES.ice.tiles[0], 0.6);
             TEXTURES.titan.tiles = recolour(moonTiles, '#2e180a', '#b07840'); TEXTURES.titan.noise = true; TEXTURES.titan.edgeRgb = edgeOf(TEXTURES.titan.tiles[0], 0.55);
-            [['proxima', '#2a0c14', '#c8706a'], ['barnard', '#0a1028', '#7888c0'], ['sirius', '#4a4e68', '#f6f8ff']].forEach(function (t) {
+            [['void', '#120820', '#8a62b8'], ['proxima', '#2a0c14', '#c8706a'], ['barnard', '#0a1028', '#7888c0'], ['sirius', '#4a4e68', '#f6f8ff']].forEach(function (t) {
                 var T = TEXTURES[t[0]]; T.tiles = recolour(moonTiles, t[1], t[2]); T.noise = true; T.edgeRgb = edgeOf(T.tiles[0], 0.55);
             });
         }

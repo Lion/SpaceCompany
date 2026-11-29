@@ -1,52 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Space Company</title>
-	<link href="../SpaceCompanyFavicon.png" rel="shortcut icon" type="image/x-icon">
-	<link href="https://fonts.googleapis.com/css?family=Orbitron:700|Exo+2:400,600,700&display=swap" rel="stylesheet">
-	<link href="css/style.css" rel="stylesheet">
+	<!-- The RPG used to live here; it's now the main game at the site root -->
+	<script>location.replace(location.protocol === "file:" ? "../index.html" : "../");</script>
+	<meta http-equiv="refresh" content="0; url=../">
+	<link rel="canonical" href="../">
 </head>
 <body>
-	<canvas id="world" aria-label="Game world"></canvas>
-
-	<div id="resources" class="hud" aria-label="Resources"></div>
-	<section id="quest" class="hud panel" aria-live="polite"></section>
-	<div id="level" class="hud panel"></div>
-	<button id="buildBtn" class="hud" type="button" aria-expanded="false">
-		<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 14l6-6M9.5 2.5l4 4-2 2-4-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-		Build <kbd>B</kbd>
-	</button>
-	<div id="buildMenu" class="hud panel" role="menu" aria-label="Buildings"></div>
-	<div id="dialogue" class="hud panel" role="dialog" aria-live="polite">
-		<canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas>
-		<div><div class="who" id="dlgWho"></div><div class="text" id="dlgText"></div><div class="more" id="dlgMore"></div></div>
-	</div>
-	<div id="actionPanel" class="hud panel" role="dialog"></div>
-	<div id="toasts" class="hud"></div>
-	<div id="fade"></div>
-
-	<!-- Load order matters: see js/core.js -->
-	<script src="js/core.js"></script>
-	<script src="assets/atlas.js"></script>
-	<script src="js/art/sprites.js"></script>
-	<script src="js/data/resources.js"></script>
-	<script src="js/data/nodes.js"></script>
-	<script src="js/data/buildings.js"></script>
-	<script src="js/data/research.js"></script>
-	<script src="js/data/maps.js"></script>
-	<script src="js/data/quests.js"></script>
-	<script src="js/world/maps.js"></script>
-	<script src="js/state.js"></script>
-	<script src="js/rules.js"></script>
-	<script src="js/world/query.js"></script>
-	<script src="js/actions.js"></script>
-	<script src="js/sim.js"></script>
-	<script src="js/render/render.js"></script>
-	<script src="js/ui/hud.js"></script>
-	<script src="js/ui/dialogue.js"></script>
-	<script src="js/input.js"></script>
-	<script src="js/main.js"></script>
+	<p>Space Company has moved. <a href="../">Play it here</a>.</p>
 </body>
 </html>

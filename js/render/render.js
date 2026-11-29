@@ -195,18 +195,18 @@
         S.buildings[S.map].forEach(function (b) {
             list.push({ y: b.y * TILE + 28, draw: function () { drawBuildingSprite(b, time); } });
         });
-        if (m.npc) list.push({ y: m.npc.y * TILE + 28, draw: function () {
-            var img = Art.character(m.npc.look || 'foreman', (m.npc.id === 'ada' ? S.flags.talked : S.flags['met_' + m.npc.id]) ? faceTowardPlayer(m.npc) : 'down', 0);
-            var ax = m.npc.x * 16, ay = m.npc.y * 16 + 15 - 19;
-            drawShadow(m.npc.x, m.npc.y);
+        m.npcs.forEach(function (npc) { list.push({ y: npc.y * TILE + 28, draw: function () {
+            var img = Art.character(npc.look || 'foreman', (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id]) ? faceTowardPlayer(npc) : 'down', 0);
+            var ax = npc.x * 16, ay = npc.y * 16 + 15 - 19;
+            drawShadow(npc.x, npc.y);
             ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
             // A marker over people you haven't spoken to yet
-            if (m.npc.id === 'ada' ? S.quest === 0 : !S.flags['met_' + m.npc.id]) {
+            if (npc.id === 'ada' ? S.quest === 0 : !S.flags['met_' + npc.id]) {
                 var bob = SC.reducedMotion ? 0 : (Math.sin(time * 4) > 0 ? 1 : 0);
                 var mk = Art.get('marker');
                 ctx.drawImage(mk, (ax + 5) * 2, (ay - 11 - bob) * 2, mk.width * 2, mk.height * 2);
             }
-        } });
+        } }); });
         if (m.lander) list.push({ y: m.lander.y * TILE + 28, draw: function () { drawShadow(m.lander.x, m.lander.y); drawOnTile(Art.get('lander'), m.lander.x, m.lander.y); } });
 
         var frame = S.player.moving && !SC.reducedMotion ? Math.floor(time * 8) % 4 : 0;
