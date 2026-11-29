@@ -2,7 +2,7 @@
 /*
  * End-to-end checks for the RPG, driven through a real browser.
  *
- *   node rpg/tests/playthrough.js            (needs Playwright: npm i -D playwright)
+ *   node tests/playthrough.js                (needs Playwright: npm i -D playwright)
  *
  * Plays from a new game to the end of the current content. Real clicks and
  * keys are used where it matters (harvesting, talking, the build menu, every
@@ -379,12 +379,63 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await fill({ antimatter: 100 }); await flyFromHere('The Sol Center');
   await fill({ exotic: 200, antimatter: 100, meteorite: 300, titanium: 1000 }); await place('stargate');
   await page.waitForTimeout(400); await closeDialogue();
-  check(await quest() === 41 && await ev(() => document.querySelector('#actionPanel h3').textContent) === 'To be continued', 'building the Stargate finishes the interstellar chapter');
+  check(await quest() === 41 && await ev(() => SC.S.flags.stargate), 'building the Stargate finishes the interstellar chapter');
   await closePanel();
+
+  /* ---------- The galaxy ---------- */
+  await caps({ exotic: 2000, antimatter: 2000, metal: 20000, science: 99999, fuel: 2000, gold: 2000, silver: 2000, plasma: 2000, silicon: 2000, titanium: 3000, meteorite: 2000, hydrogen: 2000, helium: 2000 });
+  await fill({ exotic: 30 }); await flyFromHere('The Galactic Hub');
+  check(await ev(() => SC.S.map) === 'hub' && await ev(() => SC.map().npcs.length) === 6, 'flying through the Stargate to the Galactic Hub, home to six people');
+  const talkTo = async (id) => { const n = await ev((id) => SC.map().npcs.find(n => n.id === id), id); await tap(n.x, n.y); await page.waitForTimeout(2200); await closeDialogue(); };
+  await talkTo('nyx'); await settle();
+  check(await quest() === 42, 'meeting Gatekeeper Nyx');
+
+  // Tribute builds reputation; Friendly and Allied grant their effects
+  const metalMult = await ev(() => SC.prodMult('metal'));
+  await talkTo('kitrinos');                 // introduction
+  await talkTo('kitrinos');                 // now the faction panel opens
+  check(await ev(() => document.querySelector('#actionPanel h3').textContent) === 'Kitrinos Corporation', 'talking to an envoy again opens their faction');
+  for (let i = 0; i < 3; i++) { await fill({ metal: 3000 }); await clickRow('An investment of Metal', 'Offer'); }
+  check(await ev(() => SC.standing('kitrinos')) === 1 && await ev(() => SC.prodMult('metal')) === metalMult * 2, 'three tributes make the Kitrinos Corporation Friendly, doubling Metal');
+  const capBefore = await ev(() => SC.cap('gold'));
+  for (let i = 0; i < 3; i++) { await fill({ metal: 3000 }); await clickRow('An investment of Metal', 'Offer'); }
+  check(await ev(() => SC.standing('kitrinos')) === 2 && await ev(() => SC.cap('gold')) === capBefore * 2, 'Allied with the Kitrinos Corporation doubles storage');
+  await closePanel(); await closeDialogue();
+  // Two more alliances, through the API
+  await ev(() => { ['moviton', 'hyacinite'].forEach(id => { SC.S.flags['met_' + id] = true; }); });
+  for (const [id, cost] of [['moviton', { antimatter: 25 }], ['hyacinite', { exotic: 30 }]]) {
+    for (let i = 0; i < 3; i++) await ev(([id, cost]) => { Object.keys(cost).forEach(r => SC.S.res[r] = Math.max(SC.S.res[r], cost[r])); SC.payTribute(id, 2); }, [id, cost]);
+    await closeDialogue();
+  }
+  await settle();
+  check(await quest() === 44 && await ev(() => SC.S.flags.allied3), 'becoming Allied with three factions');
+  const coreCost = await ev(() => SC.travelCost('core'));
+  check(coreCost.exotic === 50 && coreCost.antimatter === 50, 'the Moviton alliance halves flight costs');
+
+  // The Overlord, Dark Matter and rebirth
+  await fill({ exotic: 50, antimatter: 50 }); await flyFromHere('The Galactic Core');
+  await talk(); await page.waitForTimeout(400); await closeDialogue();
+  check(await quest() === 45 && await ev(() => document.querySelector('#actionPanel h3').textContent) === 'The end of the journey', 'meeting the Overlord ends the journey');
+  await page.click('#actionPanel button:has-text("Talk to the Overlord")'); await page.waitForTimeout(200);
+  const dm = await ev(() => SC.darkMatterPreview());
+  check(dm >= 40, 'a full run earns a good amount of Dark Matter (' + dm + ')');
+  page.once('dialog', d => d.accept());
+  await clickRow('Begin a new life', 'Ascend'); await page.waitForTimeout(1500);
+  const reborn = await ev(() => { const s = SC.S; return { quest: s.quest, map: s.map, dm: s.meta.darkMatter, lives: s.meta.rebirths, buildings: s.buildings.earth.length, metal: s.res.metal || 0 }; });
+  check(reborn.quest === 0 && reborn.map === 'earth' && reborn.dm === dm && reborn.lives === 1 && reborn.buildings === 0 && reborn.metal === 0, 'ascending starts a new life and keeps the Dark Matter');
+  check(await ev(() => SC.prodMult('metal')) === 1 + dm / 100, 'unspent Dark Matter boosts production');
+  // Gifts carry into the next life
+  await ev(() => { SC.S.meta.darkMatter = 200; SC.buyUpgrade('headStart'); SC.buyUpgrade('vaults'); SC.buyUpgrade('strongArms'); });
+  check(await ev(() => SC.harvestYield()) === 2, 'the Overlord\'s Grip doubles hand harvests');
+  await ev(() => { SC.S.meta.rebirths++; SC.resetState(true); SC.ui.dirtyResources = SC.ui.dirtyQuest = SC.ui.dirtyBuild = true; });
+  const perks = await ev(() => ({ cap: SC.cap('metal'), metal: SC.S.res.metal, miner: SC.S.unlocked.includes('lab'), dm: SC.S.meta.darkMatter }));
+  check(perks.cap === 200 && perks.metal === 50 && perks.miner && perks.dm === 200 - 15 - 25 - 10, 'Head Start and Vaults shape the next life');
+  await ev(() => SC.save());
 
   // Offline progress uses the same production rules
   const offline = await ev(() => {
-    const before = SC.have('metal'); SC.S.res.energy = 100; SC.S.res.metal = 0; SC.S.savedAt = Date.now() - 60000;
+    SC.S.buildings.earth.push({ type: 'miner', x: 26, y: 18, acc: 0, tier: 0 });
+    SC.S.res.metal = 0; SC.S.savedAt = Date.now() - 60000;
     SC.applyOfflineProgress(); return SC.have('metal') > 0;
   });
   check(offline, 'machines keep producing while the game is closed');
@@ -392,7 +443,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   // Save and reload
   await ev(() => SC.save());
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
-  check(await quest() === 41 && await ev(() => SC.S.map) === 'sol' && await ev(() => SC.cap('metal')) === 9000 && await ev(() => SC.S.buildings.belt.length) === 1 && await ev(() => SC.dyson().segments) === 25, 'progress survives a reload');
+  check(await quest() === 0 && await ev(() => SC.S.meta.rebirths) === 2 && await ev(() => SC.S.meta.upgrades.vaults) === 1 && await ev(() => SC.cap('metal')) === 200, 'a new life (Dark Matter and gifts) survives a reload');
 
   // An old spike save migrates into the current format
   await ev(() => {
@@ -404,7 +455,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
   const mig = await ev(() => { const s = game.state(); return { v: s.v, metal: s.res.metal, quest: s.quest, nodes: s.nodes.earth.length, expect: SC.MAPS.earth.nodes.length, tier: s.buildings.earth[0].tier, wh: s.unlocked.indexOf('warehouse') !== -1 }; });
-  check(mig.v === 7 && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
+  check(mig.v === 8 && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
 
   // A save from the end of the Earth chapter (version 4, quest 13 was the old ending) carries on
   await ev(() => {

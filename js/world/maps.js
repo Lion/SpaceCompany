@@ -44,8 +44,14 @@
                 n--;
             }
         });
-        if (def.npc) map.npc = def.npc;
+        setNpcs(map, def);
         return map;
+    }
+
+    // People on a map: def.npcs (a list) or def.npc (one). map.npc is the first, for convenience.
+    function setNpcs(map, def) {
+        map.npcs = def.npcs || (def.npc ? [def.npc] : []);
+        map.npc = map.npcs[0] || null;
     }
 
     /*
@@ -89,7 +95,7 @@
 
         var map = { id: id, name: def.name, W: W, H: H, tiles: tiles, nodes: [], spawn: def.spawn, craters: [], look: look };
         for (var c = 0; c < (look.craters || 0); c++) map.craters.push({ x: 4 + r() * (W - 8), y: 4 + r() * (H - 8), r: 0.8 + r() * 2.2 });
-        var fixed = [def.spawn, def.lander, def.npc].filter(Boolean);
+        var fixed = [def.spawn, def.lander].concat(def.npcs || [def.npc]).filter(Boolean);
         def.nodes.forEach(function (spec) {
             var tries = 0, placed = 0;
             while (placed < spec.count && tries++ < 3000) {
@@ -102,7 +108,7 @@
             }
         });
         if (def.lander) map.lander = def.lander;
-        if (def.npc) map.npc = def.npc;
+        setNpcs(map, def);
         return map;
     }
 

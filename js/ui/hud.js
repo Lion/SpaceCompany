@@ -76,7 +76,7 @@
 
     SC.renderQuest = function () {
         var q = SC.currentQuest(), el = $('quest');
-        if (!q) { el.innerHTML = '<h2>Quest</h2><div class="title">All done</div><div class="obj">You\'ve reached the end of the game so far.</div>'; return; }
+        if (!q) { el.innerHTML = '<h2>Quest</h2><div class="title">Master of the galaxy</div><div class="obj">Keep building, or visit the Overlord at the Galactic Core to ascend and begin a new life with Dark Matter.</div>'; return; }
         var prog = q.progress ? q.progress() : null;
         el.innerHTML = '<h2>Quest</h2><div class="title">' + q.title + '</div><div class="obj">' + q.obj() + '</div>' +
             (prog !== null ? '<div class="bar"><span style="width:' + Math.round(prog * 100) + '%"></span></div>' : '');
@@ -85,7 +85,10 @@
     SC.renderLevel = function () {
         $('level').innerHTML = '<div class="row"><b>Level ' + S.level + '</b><small>' + Math.floor(S.xp) + ' / ' + SC.xpForNext() + ' XP</small></div>' +
             '<div class="bar"><span style="width:' + Math.round(S.xp / SC.xpForNext() * 100) + '%"></span></div>' +
-            '<button type="button" class="restart" title="Start the game over">Restart</button>';
+            (S.meta && (S.meta.rebirths || S.meta.darkMatter) ? '<div class="row dm-row"><span>Dark Matter</span><b class="dm">' + S.meta.darkMatter + '</b></div>' +
+                (S.meta.rebirths ? '<div class="row dm-row"><span>Life</span><b>' + (S.meta.rebirths + 1) + '</b></div>' : '') : '') +
+            '<div class="row level-links"><button type="button" class="restart" title="Start the game over">Restart</button>' +
+            '<a class="restart" href="classic/" title="The original Space Company">Classic game</a></div>';
     };
 
     function iconCanvas(type) {

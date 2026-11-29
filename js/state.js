@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 7;
+    var VERSION = 8;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -31,6 +31,9 @@
             buildings: {}, nodes: {},
             rocket: false,
             forge: {},            // starship parts forged at the Star Forge
+            factions: {},         // reputation with each galactic faction
+            // Kept across rebirths: Dark Matter, Overlord upgrades and how many lives so far
+            meta: { darkMatter: 0, upgrades: {}, rebirths: 0, earned: 0 },
             time: 0,
             savedAt: Date.now()
         };
@@ -82,7 +85,9 @@
             s.forge = s.forge || {};
             s.v = 7;
             return s;
-        }
+        },
+        // Version 8 (the galaxy): faction reputation and Dark Matter come from normalise()
+        7: function (s) { s.v = 8; return s; }
     };
 
     // Fill anything missing (new maps, nodes added to a map) from a fresh state
@@ -138,8 +143,10 @@
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(SC.S)); } catch (e) { /* private mode: play without saving */ }
     };
 
-    // Start over: clear the save and reset SC.S in place
-    SC.resetState = function () {
+    // Start over: clear the save and reset SC.S in place. keepMeta carries Dark Matter
+    // and Overlord upgrades into the new life (rebirth); a plain restart wipes everything.
+    SC.resetState = function (keepMeta) {
+        var meta = keepMeta ? SC.S.meta : null;
         try {
             localStorage.removeItem(SAVE_KEY);
             LEGACY_KEYS.forEach(function (k) { localStorage.removeItem(k); });
@@ -147,7 +154,25 @@
         var fresh = freshState();
         Object.keys(SC.S).forEach(function (k) { delete SC.S[k]; });
         Object.keys(fresh).forEach(function (k) { SC.S[k] = fresh[k]; });
+        if (meta) { SC.S.meta = meta; applyLifePerks(SC.S); }
     };
+
+    // Overlord upgrades that shape the start of each new life
+    function applyLifePerks(s) {
+        var up = s.meta.upgrades || {};
+        if (up.vaults) Object.keys(SC.data.resources).forEach(function (r) {
+            var def = SC.data.resources[r];
+            if (def.cap !== null && r !== 'energy') s.caps[r] = def.cap * 4;
+        });
+        if (up.headStart) {
+            ['miner', 'lumber', 'lab'].forEach(function (t) { if (s.unlocked.indexOf(t) === -1) s.unlocked.push(t); });
+            ['metal', 'wood', 'gem'].forEach(function (r) { s.res[r] = 50; s.seen[r] = true; });
+        }
+        if (up.blueprints) ['storage', 'energy'].forEach(function (id) {
+            s.research.push(id);
+            (SC.data.research[id].unlocks || []).forEach(function (t) { if (s.unlocked.indexOf(t) === -1) s.unlocked.push(t); });
+        });
+    }
 
     SC.SAVE_VERSION = VERSION;
 }(SC));

@@ -112,9 +112,10 @@
     SC.showEnd = function () {
         var built = 0; for (var m in S.buildings) built += S.buildings[m].length;
         var worlds = Object.keys(SC.data.maps).filter(function (id) { return id === 'earth' || S.flags['visited_' + id]; }).length;
-        SC.openPanel('To be continued', 'You went from one field to a Dyson Sphere around the Sun. Level ' + S.level + ', ' +
-            built + ' buildings across ' + worlds + ' worlds. The stars are coming in the next update.',
-            [{ label: 'Play again', run: function () { SC.restart(true); } }]);
+        SC.openPanel('The end of the journey', 'You went from one field to the heart of the galaxy. Level ' + S.level + ', ' +
+            built + ' buildings across ' + worlds + ' worlds.<br><br>You can keep building, or ascend: begin a new life in the valley with ' +
+            SC.darkMatterPreview() + ' Dark Matter and the Overlord\'s gifts to make it faster and stronger.',
+            [{ label: 'Talk to the Overlord', primary: true, run: function () { SC.closePanel(); SC.openOverlord(); } }]);
     };
 
     SC.restart = function (skipConfirm) {

@@ -21,7 +21,7 @@
             if (S.nodes[S.map][e.i].hp <= 0) return;
             rt.action = { i: e.i, t: 0, dur: SC.harvestTime() };
         } else if (e.kind === 'npc') {
-            talkTo(SC.map().npc);
+            talkTo(e.npc || SC.map().npc);
         } else if (e.kind === 'lander') {
             var rows = [{ html: '<p>Your rocket. Machines everywhere keep working while you travel.</p>' }];
             destinationRows(rows);
@@ -44,12 +44,98 @@
             SC.say(npc.name, npc.intro, SC.checkQuest, npc.look);
             return;
         }
+        // Faction envoys and the Overlord have business to discuss once you've met
+        if (npc.faction) return openFaction(npc);
+        if (npc.id === 'overlord') return openOverlord();
         SC.say(npc.name, [(q && q.hint) || npc.idle], null, npc.look);
     }
     SC.talkTo = talkTo;
 
+    /* ---------- The galaxy: factions and the Overlord ---------- */
+
+    function openFaction(npc) {
+        var id = npc.faction, F = SC.data.factions[id], rows = [];
+        rows.push({ html: '<p>' + F.desc + '</p>' });
+        rows.push({ live: function () {
+            var r = SC.rep(id), st = SC.standing(id);
+            return '<p class="stats">Reputation ' + r + ' / ' + SC.data.ALLIED + ' · <span class="strong" style="color:' + F.color + '">' + SC.standingName(id) + '</span></p>' +
+                '<div class="rep-bar"><span style="width:' + Math.round(r / SC.data.ALLIED * 100) + '%;background:' + F.color + '"></span>' +
+                '<i style="left:' + Math.round(SC.data.FRIENDLY / SC.data.ALLIED * 100) + '%"></i></div>' +
+                '<p class="small">' + (st >= 1 ? '✓' : '•') + ' Friendly (' + SC.data.FRIENDLY + '): ' + F.friendly.text + '<br>' +
+                (st >= 2 ? '✓' : '•') + ' Allied (' + SC.data.ALLIED + '): ' + F.allied.text + '</p>';
+        } });
+        rows.push({ heading: 'Tribute' });
+        F.tributes.forEach(function (T, i) {
+            rows.push({
+                title: T.name,
+                live: function () { return SC.rep(id) >= SC.data.ALLIED ? 'You are already Allied.' : '+' + T.rep + ' reputation<br>Costs ' + costHtml(T.cost) + capNote(T.cost); },
+                button: { label: 'Offer', enabled: function () { return SC.rep(id) < SC.data.ALLIED && SC.canAfford(T.cost); }, run: function () { SC.payTribute(id, i); } }
+            });
+        });
+        rt.panelRefresh = function () { openFaction(npc); };
+        SC.openPanel(F.name, rows);
+    }
+
+    function openOverlord() {
+        var rows = [];
+        rows.push({ live: function () {
+            return '<p class="stats">Dark Matter: <span class="dm strong">' + SC.darkMatter() + '</span> · every unspent Dark Matter adds 1% to all production</p>';
+        } });
+        rows.push({ heading: 'Ascend' });
+        rows.push({
+            title: 'Begin a new life',
+            live: function () {
+                return 'Everything you have built, researched and stored is lost. Your Dark Matter and the Overlord\'s gifts stay with you.' +
+                    '<br>You would gain <span class="dm strong">' + SC.darkMatterPreview() + ' Dark Matter</span>.';
+            },
+            button: { label: 'Ascend', primary: true, enabled: function () { return true; }, run: function () {
+                if (!confirm('Ascend? Everything except Dark Matter and Overlord upgrades will be reset. You gain ' + SC.darkMatterPreview() + ' Dark Matter.')) return;
+                SC.ascend();
+            } }
+        });
+        rows.push({ heading: 'The Overlord\'s gifts' });
+        Object.keys(SC.data.overlordUpgrades).forEach(function (id) {
+            var G = SC.data.overlordUpgrades[id];
+            rows.push({
+                title: G.name,
+                live: function () {
+                    var lvl = SC.upgradeLevel(id);
+                    return G.desc + '<br>' + (G.max > 1 ? 'Level ' + lvl + ' / ' + G.max + ' · ' : '') +
+                        (lvl >= G.max ? '<span class="ok">Owned</span>' : 'Costs <span class="' + (SC.darkMatter() < G.cost(lvl) ? 'short' : '') + '">' + G.cost(lvl) + ' Dark Matter</span>');
+                },
+                button: { label: 'Buy', enabled: function () { var l = SC.upgradeLevel(id); return l < G.max && SC.darkMatter() >= G.cost(l); }, run: function () { SC.buyUpgrade(id); } }
+            });
+        });
+        rt.panelRefresh = openOverlord;
+        SC.openPanel('The Overlord', rows);
+    }
+    SC.openOverlord = openOverlord;
+
+    // Rebirth: bank Dark Matter, reset everything else, and start again in the valley
+    SC.ascend = function () {
+        var dm = SC.darkMatterPreview();
+        S.meta.darkMatter += dm; S.meta.earned += dm; S.meta.rebirths++;
+        SC.closePanel();
+        var fade = SC.$('fade');
+        fade.classList.add('on');
+        setTimeout(function () {
+            SC.resetState(true);
+            rt.action = null; rt.path = null; rt.buildMode = null; rt.status = new Map(); rt.net = {};
+            SC.ui.dirtyResources = SC.ui.dirtyQuest = SC.ui.dirtyBuild = true;
+            SC.save();
+            fade.classList.remove('on');
+            SC.toast('A new life. +' + dm + ' Dark Matter');
+        }, SC.reducedMotion ? 50 : 950);
+    };
+
     function talkToForeman() {
         var F = SC.data.FOREMAN;
+        if (S.quest === 0 && S.meta && S.meta.rebirths > 0) {
+            S.flags.talked = true;
+            SC.say(F, ['Boss! Welcome to the valley.', 'Funny, I feel like we\'ve done this before. You look like you know exactly what to do.',
+                'Grab a pickaxe and bring in 5 Metal and 5 Wood, and let\'s find out.'], SC.checkQuest);
+            return;
+        }
         if (S.quest === 0) {
             S.flags.talked = true;
             SC.say(F, ['Boss! Welcome to the valley.',
@@ -245,7 +331,7 @@
     SC.destinations = function () {
         return Object.keys(SC.data.maps).filter(function (id) {
             var T = SC.data.maps[id].travel;
-            return id !== S.map && T && (!T.research || SC.researched(T.research));
+            return id !== S.map && T && (!T.research || SC.researched(T.research)) && (!T.flag || !!S.flags[T.flag]);
         });
     };
     // What a flight costs: Rocket Fuel, and further out other propellants too
@@ -253,9 +339,10 @@
         var here = SC.data.maps[S.map], there = SC.data.maps[id];
         // Coming back from another star costs what it took to get there (home is always free)
         if (here.interstellar && !there.interstellar && id !== 'earth') return SC.travelCost(S.map);
-        var T = there.travel;
-        if (T.cost) return T.cost;
-        return T.fuel ? { fuel: T.fuel } : {};
+        var T = there.travel, base = T.cost || (T.fuel ? { fuel: T.fuel } : {}), m = SC.factionEffect('travelMult'), out = {};
+        // The Moviton Syndicate knows shortcuts
+        Object.keys(base).forEach(function (r) { out[r] = m === 1 ? base[r] : Math.ceil(base[r] * m); });
+        return out;
     };
     function destinationRows(rows) {
         rows.push({ heading: 'Fly to' });

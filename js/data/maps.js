@@ -8,8 +8,9 @@
  *   npc:       the person who lives there: { x, y, id, name, look, intro, unlocks, idle }
  *              intro is said the first time you talk to them, and unlocks their buildings
  *   lander:    where the rocket sets down (tile coordinates); you arrive next to it
- *   travel:    { fuel or cost, research } what flying there costs, and the research that
- *              puts it on the map. Places only appear once they can be reached.
+ *   travel:    { fuel or cost, research, flag } what flying there costs, and the research
+ *              (or story flag) that puts it on the map. Places only appear once they can be reached.
+ *   npcs:      several people instead of one (same fields as npc; faction: their faction id)
  *   look:      how a planet is drawn: ground texture, sky colour, dust colour,
  *              stars, a planet or the Sun in the sky (body), crater count,
  *              blob layout, or a rectangular station deck (rect)
@@ -176,6 +177,51 @@
                 unlocks: ['beaconSirius'],
                 idle: 'Do you ever look up and wonder who is looking back? I do. All the time.' },
             travel: { cost: { antimatter: 100 }, research: 'sirius' }
+        },
+
+        /* ---------- The galaxy (through the Stargate) ---------- */
+        hub: {
+            name: 'The Galactic Hub', generator: 'planet', W: 44, H: 32, seed: 2020, interstellar: true,
+            spawn: { x: 22, y: 17 }, lander: { x: 22, y: 15 },
+            look: { ground: 'station', sky: '#05020e', dust: '#c8b8ff', stars: true, craters: 0, body: 'galaxy', rect: [11, 8, 33, 24] },
+            nodes: [],
+            npcs: [
+                { x: 19, y: 16, id: 'nyx', name: 'Gatekeeper Nyx', look: 'nyx',
+                    intro: ['Welcome to the Galactic Hub, traveller. Every Stargate in the galaxy leads here.',
+                        'Five great factions keep embassies on this station. Each will reward a useful friend.',
+                        'Earn their trust with tribute. And if you become a friend of enough of them... the Overlord may agree to see you.'],
+                    idle: 'The factions squabble. The Overlord watches. I keep the gates.' },
+                { x: 14, y: 12, id: 'carnelian', name: 'Envoy of the Carnelian Resistance', look: 'carnelian', faction: 'carnelian',
+                    intro: ['You. Newcomer. The Prasnians would have you bow. We would have you fight.', 'Bring us what we need and we will teach you to work like a rebel: fast and hard.'],
+                    idle: 'Down with the Empire.' },
+                { x: 22, y: 10, id: 'prasnian', name: 'Envoy of the Prasnian Empire', look: 'prasnian', faction: 'prasnian',
+                    intro: ['Kneel, or at least nod. You stand before the Prasnian Empire, ruler of this galaxy.', 'Your Dyson Sphere impressed the Emperor. Tribute will earn you power. Real power.'],
+                    idle: 'Order is the natural state of the stars.' },
+                { x: 30, y: 12, id: 'hyacinite', name: 'Envoy of the Hyacinite Congregation', look: 'hyacinite', faction: 'hyacinite',
+                    intro: ['Welcome, seeker. The Hyacinite Congregation asks only one thing of its friends: curiosity.', 'Share your research with us, and we will share ours. Knowledge grows when it is given away.'],
+                    idle: 'Every answer is the start of a better question.' },
+                { x: 14, y: 21, id: 'kitrinos', name: 'Envoy of the Kitrinos Corporation', look: 'kitrinos', faction: 'kitrinos',
+                    intro: ['A new client! Kitrinos Corporation: we own a third of everything you can see.', 'Invest with us and your storage, your output, your margins... all go up.'],
+                    idle: 'Time is money. Yours is ticking.' },
+                { x: 30, y: 21, id: 'moviton', name: 'Envoy of the Moviton Syndicate', look: 'moviton', faction: 'moviton',
+                    intro: ['Psst. Over here. The Moviton Syndicate. We move things. Fast, and quietly.', 'Help us out and your flights will cost a lot less. Nobody needs to know.'],
+                    idle: 'Every route has a shortcut, if you know who to ask.' }
+            ],
+            travel: { cost: { exotic: 30 }, flag: 'stargate' }
+        },
+        core: {
+            name: 'The Galactic Core', generator: 'planet', W: 46, H: 32, seed: 6666, interstellar: true,
+            spawn: { x: 23, y: 25 }, lander: { x: 23, y: 23 },
+            look: { ground: 'void', sky: '#020006', dust: '#d8a0ff', stars: true, craters: 10, body: 'blackhole',
+                blobs: [[23, 24, 8], [13, 26, 5], [33, 26, 5]] },
+            nodes: [ { type: 'exotic', count: 10 } ],
+            npc: { x: 23, y: 19, id: 'overlord', name: 'The Overlord', look: 'overlord',
+                intro: ['SO. The little company from the yellow star reaches the heart of the galaxy.',
+                    'I have watched a thousand civilisations climb this far. Few are worth keeping.',
+                    'You may ASCEND: give up everything you have built, and begin again, stronger. I will pay you in Dark Matter.',
+                    'Spend it on my gifts. They will follow you into every life. Speak to me when you are ready.'],
+                idle: 'Well?' },
+            travel: { cost: { exotic: 100, antimatter: 100 }, flag: 'allied3' }
         }
     };
 }(SC));

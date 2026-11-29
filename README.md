@@ -1,416 +1,108 @@
-# Overview:
-Space Company is a science-fiction incremental game where you start from humble beginnings on Earth, working your way up to travelling between star systems and building Dyson Spheres and pretty much colonising the entire galaxy(ies?)
+# Space Company
 
-Development has stopped, however, several projects have been created based on this you may wish to try.
+A top-down 2D RPG take on Space Company, the science-fiction incremental game. You walk a small valley as an engineer, harvest by hand, take quests from Foreman Ada and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
 
-# Derived projects from members in the community
-- https://play.google.com/store/apps/details?id=com.freddecgames.ngsc Mobile Port by Freddec
-- https://ngspacecompany.freddecgames.com/ V1 Web uptaken by Freddec
-- https://ngsc.freddecgames.com/ V2 Web Freddec
-- https://github.com/migue1s/SpaceCompanyNative Mobile Port by migue1s
-- https://github.com/SpiderGamin/SpaceCompany-Desktop Desktop Application by SpiderGamin
-- 
-# Former Plans for the Future
-- Check https://www.reddit.com/r/SpaceCompany/wiki/futureplans
-- ~~When loading game, the tab you left on is the tab you now start on~~ (done in v0.6.0)
-- ~~Random Events~~ (done in v0.6.0)
-- ~~[Change UI from bootstrap to my own]~~ (done in v0.6.0: Nebula theme)
+**The Earth chapter** (about an hour of play):
+- Metal, Wood and Gems by hand and by machine; Charcoal, Oil, Energy, Science and Rocket Fuel as you discover them
+- Storage limits you raise at the Warehouse (each raise costs a full store of that resource)
+- A power grid: Woodburners and Charcoal Engines, then Solar Panels and Batteries. Upgraded machines need power and stop when it runs out
+- Oil seeps on the south coast: a mystery until researched, then collected by hand or by pumps built right next to them
+- A research tree in the Lab, and machines that upgrade in place (Miner to Heavy Drill, Woodburner to Furnace, and so on)
+- Every building opens to show what it makes and uses, whether it's working (a red marker in the world when it isn't), upgrades and demolish
+- A Chemical Plant for Rocket Fuel, a rocket that needs it, and the Moon
 
+**The inner solar system** (about another hour):
+- Four worlds to walk around: the Moon, Venus, Mars and the Asteroid Belt, each with its own ground, sky and things to harvest
+- Someone living on each one (a survey robot, a scientist, a colony commander and an old prospector) who hands over plans for that world's machines
+- Lunarite, Methane, Titanium, Silicon, Gold and Silver, with machines that only work on their own world, and a Methane Power Station that works anywhere
+- A rocket that flies between any two worlds for Rocket Fuel. A new destination only appears once it's researched, and longer flights need more fuel than you can store at first
+- Space Machines research to upgrade everything out there, and The Wanderer, a ship for the outer planets, to finish the chapter
+- Machines everywhere keep working while you're on another world, and while the game is closed
 
-# RoadMap
+**The outer solar system**:
+- Europa under Jupiter, hazy Titan, and the Sol Center, an abandoned station right next to the Sun, each with a new resident and machines
+- Ice, Hydrogen, Helium, Meteorite and Plasma. Flights this far out burn Hydrogen and Helium as well as Rocket Fuel, and Fuel Refining upgrades Chemical Plants to keep up
+- Three Wonders in the valley that boost production everywhere: Gems, Gold and Silver; Science; and Energy
+- Deep Space Machines research to upgrade the outer machines
+- A Dyson Assembly that grows as you add segments: a Dyson Ring at 10, a Dyson Sphere at 25, each pouring out Energy
 
-v1.0 The Overlord Update
-https://www.reddit.com/r/SpaceCompany/wiki/futureplans#wiki_v0.6
+**Interstellar**:
+- Antimatter, made from Plasma and Ice at the Sol Center, and the only fuel that crosses the gap between stars
+- The Star Forge, where you build a starship part by part (you can watch it take shape)
+- Three star systems: Proxima b, Barnard's World and Sirius Prime, each with an alien resident, Exotic Matter to harvest, and a Beacon that claims the system and boosts production everywhere
+- The Stargate to finish the chapter
 
-- Adding Lore onto every Building and an introduction to your Space Company
-- Rebalance all costs to not use as much Lunarite/Gems
-- Loading screen flavour text changes as you progress
-- Machine Overview Tab
+**The galaxy and rebirth**:
+- The Galactic Hub, through the Stargate, where envoys of five factions keep embassies: the Carnelian Resistance, Prasnian Empire, Hyacinite Congregation, Kitrinos Corporation and Moviton Syndicate
+- Reputation earned with tribute. Each faction rewards Friendly and Allied players differently: faster hands, more Energy or Science, doubled storage, cheaper flights
+- The Galactic Core, where the Overlord offers rebirth: start a new life for Dark Matter, which boosts production and buys permanent gifts (more production, stronger hands, cheaper buildings, a head start)
 
-v0.5.1 in progress
+## The classic game
 
-- (Mass to Energy Conversion)
-- Buy X buttons
-- Buy Max/Custom Buttons
-- Change Letter Formatting To Start At 100K
-- Rebalance Science
-- Change Icons (white circle with icon inside)
+The original Space Company (the incremental game with tabs and buttons) is in `classic/` and is still playable at `/classic/`. Its saves live in the browser under the same site, so they carry over untouched. Old links to `/rpg/` redirect to the new game.
 
-# Changelog:
+## Play
 
-### v0.6.0 The Journey Update
-##### Features
+Open `index.html` in a browser (double-click it), or serve the repo with `python3 -m http.server` and go to `http://localhost:8000/`.
 
-- New default "Nebula" interface: dark mission-control theme with a consistent type scale, colour tokens, focus states and a reduced-motion mode (the old look is still available as "Classic" in Graphics Options)
-- The Journey: an animated banner that follows your company from a single small planet out to the Moon, the inner and outer planets, the Sun, the stars, the galaxy and finally the wider universe, with a chapter card and "next objective" for every era
-- Machines tab: every machine you can build in one place, one line per discovered resource, with count, base input/output and +1 / +10 / Max / -1. Machines appear only once unlocked
-- Buy x10, x100 and Max buttons on every machine
-- Random events (meteor showers, supply drops, solar flares, scientific breakthroughs), which can be turned off in Graphics Options
-- The game now reopens on the tab you were last using
-- Overlord Cult upgrades: Eye of the Overlord, Temporal Echo, Overlord's Blessing, Shadow Storage and Dark Harvest
-- Recycling (Hyacinite): destroying a machine refunds 50% of its cost
-- Space Elevator (Moviton): antimatter machines cost 20% less
-- Progressive discovery: things appear only once they are accessible, with no locked placeholders; machines on tiered resources show their tier (T1–T5)
-- "New" markers on anything that appears during play, and on the resource it appeared under
-- The game opens on Metal for new players instead of an empty page, and Research opens on Technologies
-- Research tab: a record of everything you have researched
-- The journey banner's milestone track shows only the eras you have reached, plus one unknown step
-- Fixed the efficiency researches (Resource, Science, Energy, Battery) not appearing until an unrelated research or a reload refreshed the list
+- Move: WASD / arrow keys, or click/tap where you want to go
+- Interact (harvest, talk, use a building): E or Space, or click/tap the thing
+- Build menu: B, or the Build button once it appears
+- Esc cancels building and closes panels; Restart is in the level panel
 
+## How the code is organised
 
-### v0.5.1 (includes all V0.5.0.X)
-##### Features
+Plain scripts sharing one `SC` namespace, so there is no build step and the game runs straight from disk (browsers block ES modules over `file://`). Load order is set in `index.html`.
 
-- Storage Upgrade Discounts
-- T5 batteries
-- Fixed Huge Memory Leak
-- Multiple Spheres
-- Auto Emc
-- Redid Rebirth
-- Respec
-- Meteorite Tier 3 and 4
-- Live counter showing how much DM you will get from each section
-- Fixed Energy Efficiency 25/50 max bug
-- Heavily Expanded Interstellar Star List
+| Path | What it does |
+|---|---|
+| `js/core.js` | The `SC` namespace, utilities, runtime state that isn't saved |
+| `js/art/sprites.js` | Turns the sprite atlas into named sprites (with code-drawn fallbacks) and bakes terrain |
+| `js/data/*.js` | **Content**: resources, harvestable nodes, buildings, research, map recipes, quests |
+| `js/world/maps.js` | Generates maps from the recipes |
+| `js/world/query.js` | What's on a tile, footprints, interaction targets, pathfinding |
+| `js/state.js` | The saved state, versioned saves and migrations |
+| `js/rules.js` | Resources, costs, XP, unlocks, quest progression |
+| `js/actions.js` | Harvesting, talking, using buildings, travel, building |
+| `js/sim.js` | The simulation step and offline progress |
+| `js/render/render.js` | Drawing the world, lighting and ambient life |
+| `js/ui/*.js` | HUD, build menu, dialogue and panels |
+| `js/input.js` / `js/main.js` | Input, start-up and the main loop |
 
-##### Small Changes
+### Adding content
 
-- Made Alpha Centauri distance clear
-- You cannot rebirth without a sphere
-- Fixed higher antimatter storages not saving
-- Reduced framerate from 100fps to 10fps
-- Build 250 Segments and Dyson Sphere Button
-- Balanced Ice T5 to have cost just below storage level rather than above it
-- AutoEmc keeps a 10K bank of plasma to avoid meteorite production depletion due to 0 plasma stored
-- Buffed Capital Ship\' power and defense
-- Reduced Oil T3 energy cost
-- Made Science and Resource Efficiency multiplicative with dark matter boost
-- Forces Swarms to use ShortName formatting for accuracy with DM scaling
-- Renamed some generic stars (thanks /u/Misacek01)
-- Inverted the loading screen colours
+Most new content is data, not code:
 
-##### Bug Fixed
+- **A resource:** add it to `js/data/resources.js` (and to `resourceOrder`).
+- **Something to harvest:** add a node type to `js/data/nodes.js`, then scatter it on a map in `js/data/maps.js`.
+- **A building:** add it to `js/data/buildings.js` with its cost, footprint and tiers (what each tier makes, uses, needs in power, and costs to upgrade). If it has a special panel section, give it a `use` and add that to `USES` in `actions.js`.
+- **Research:** add it to `js/data/research.js` with its cost, prerequisites and what it unlocks.
+- **A quest:** add it to `js/data/quests.js` in order, with its objective, completion check, what it unlocks and the Foreman's hint.
+- **A map:** add a recipe to `js/data/maps.js`; maps are generated and saved automatically. Give it a `travel` entry (fuel, and the research that unlocks it) to put it on the rocket's flight list, a `look` (ground, sky, dust, stars) for how it's drawn, and an `npc` with an introduction and the buildings they unlock.
+- **Where a building can go:** buildings are Earth-only unless they list `maps` (map ids, or `'any'`).
+- **A Wonder (or a Beacon):** a unique building with a `bonus` (`{ resource: multiplier }`), applied to that resource's production everywhere. Bonuses stack.
+- **Another star:** mark the map `interstellar: true`. Flying back to the solar system from there costs what it took to get there; home is always free.
 
-- Fixed Comms wonder not showing interstellar tab
-- Fixed TARDIS production being incorrect
-- Fixed Storage Discount not working
-- Fixed Storage Upgrade overwriting old storages if greater than 6400
-- Fixed Tier 1 Rocket not showing red costs when inadequate
-- Fixed Subsequent Rebirths
-- Fixed Plasma not showing Gain 20
-- Fixed Wonders showing up as activated after rebirth
-- Fixed Solar System Showing planets before exploring requirements
-- Fixed AutoEmc using energy for meteorite
-- Fixed Fusion Reactor not using enough Hydrogen
-- Fixed Invasion Chance being NaN when reputation is above 60
-- Fixed Absorb not working
-- Fixed Antimatter not being affected by DM Boost
-- Fixed several UI issues after rebirth with the interstellar tab
-- Fixed Interstellar notifications of lost ships without actual losses
+### Saves
 
-### v0.5.0 The Interstellar Update
-##### Features
+Saves are versioned (`SC.SAVE_VERSION` in `js/state.js`). When the save format changes, bump the version and add a migration. Saves are also normalised against a fresh game on load, so adding maps or nodes doesn't break existing saves. Progress from the old spike carries over automatically.
 
-- Offline Production
-- Screen Notifications Graphics Option
-- Kongregate Leaderboard
-- 7 New Themes
-- Random Loading Messages (100)
-- Communication Wonder
-- Rocket Wonder
-- Antimatter Wonder
-- Portal Room
-- Stargate
-- Plasma Storage Units
-- Buying Multiple Dyson Parts
-- Option to Hide Gain Buttons
-- Achievements for Rings and Swarms
-- Time Until Storage Full Display
-- Max Emc Conversion Button
-- Tier 3 Batteries
-- Tier 4 Labs
-- Tier 4 Batteries
-- Custom Company Name
-- Copy Export to Clipboard
-- Update Log On Page Load
-- Battery Efficiency Research
-- Coloured Destroy Button Option
-- Hydrazine Catalyst - T3 Rocket Fuel
-- Interstellar Radar Scanner
-- Achievement Ranks
-- Renamed Space Metal as Lunarite
-- The Wonder Tab hides itself when completed (makes space for more tabs)
-- Rebuilt Achievement Tooltips
-- Dark Matter
-- Hide Completed Tabs Button
-- Added Astronomical Breakthrough
-- Seperate Option for Autosave Notifications
+## Art
 
-##### Small Changes
+Sprites come from two free **CC0** asset packs: [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by Pixel-boy and AAA (world, nature, characters, icons) and [Colony sim assets](https://opengameart.org/content/colony-sim-assets) by Buch (machines and the Moon's ground). Most other worlds reuse the Moon's ground recoloured, their harvestable rocks are Earth's recoloured in code, and Jupiter, the stars, the Dyson structure, the starship, Beacons and the Stargate are drawn in code. See `assets/CREDITS.md`.
 
-- Individual buttons to turn off Plasma and Meteorite Machines
-- Turn-off switch for all energy producers/consumers
-- Alternative scientific formatting
-- Made it clear that Dyson Sections Costs reset when used
-- 'Off' Option For Autosaving
-- Science Forced 1 Decimal Until 100
-- Cleared Up Misconceptions With 'NB:' Notes
-- Uranium + Plasma Achievements
-- Changed Some Descriptions
-- Made Red Bold Costs Also Underlined
-- Allow decreasing EMC amount with right click
-- Changed Version Number System to include 4th digit
-- Made EMC Max By Default
-- Import Checks For Empty Field To Refuse Load
-- Fixed Typos
-- Fixed Interstellar Backwards Compatibility
-- Changed Dyson Parts Buying To Buy Parts And Build Dyson
-- Destroy Alcubierre Drive Button
-- Nerfed Energy Efficiency to be 1000x cheaper, but only go up to 25%
-- Changed Multibuy researches to show current level instead of next level
-- Buffed Battery Efficiency to 200 levels instead of 50
-- Nerfed Rocket Fuel Research Costs
-- Buffed Hydrazine Production
-- Achievement Number Formatting
-- Rocket Fuel Machine Achievements
-- Refactored EMC (behind the scenes)
-- Optimised Saving and Loading
-- Time until storage full now shows until empty if negative gain
-- Reset achievements
-- Standardised gainResource() function
-- Achievement Stars are worth their position
+Only the sprites used are cropped into `assets/atlas.png`, which is also embedded in `assets/atlas.js` so the game can read pixels from disk. `tools/build_atlas.py` rebuilds both from the downloaded packs; the sprite list and crop rectangles are at the top of that script. Without the atlas the game falls back to code-drawn pixel art, so it always runs.
 
-##### Bug Fixes
+## Tests
 
-- Fixed Bug With Solar System Sidebar
-- Fixed Unlocked Tabs Statistic Bug
-- Fixed Rocket Launching Costs Not Being Red
-- Fixed Antimatter Tab Highlighting Sticking
-- Fixed Typos
-- Fixed Rocket Wonder Not Working
-- Fixed Solar Panel Showing Incorrect Output
-- Fixed Interstellar Tab Not Loading Values
-- Fixed Collapse Outer Solar System SideBarTab Visual Bug
-- Fixed Portal Room Helium Bug
-- Fixed Whitespace Bug on Plasma Tab
-- Fixed Infinite Meteorite Bug
-- Fixed Stargate Not Deducting Resources
-- Fixed Dyson Sections Cost Bug
-- Fixed Plasma EMC Display Bug
-- Fixed Stargate Red Costs Bug
-- Fixed T3 Battery Lunarite Cost Not Saving
-- Fixed UI Bug With Certain Themes
-- Fixed Rocket Building Not Saving
-- Fixed Antimatter Decimals Not Being Uniform
-- Fixed Batteries Not Unlocking Without Refresh
-- Fixed Interstellar Backwards Compatibility
-- Fixed Browser Compatibility Problem
-- Fixed Antimatter Not Turning Green On Full Storage
-- Fixed Hydrazine Research Cost Not Turning Red
-- Fixed Antimatter Going Above 100k
-- Fixed Buying Multiple Solar System Rockets
-- Fixed T4 Science unlocking only after refresh
-- Fixed Hydrazine Not Getting Resource Efficiency
-- Fixed Exponential Notation UI
-- Fixed Typos
-- Fixed Stargaze not showing up until refresh
-- Fixed Silicon Achievement not existing
-- Fixed Logo not animating
+`tests/playthrough.js` plays through all current content in a real browser (harvesting, talking, the build menu, research, storage, power, oil, upgrades, the Chemical Plant, the rocket, every world in the solar system, The Wanderer, the Wonders, the Dyson Sphere, the starship, every star system, the Stargate, the factions, the Overlord and rebirth) and checks storage limits, power shortages, flights and landings, offline progress, saving, reloading and migrating old saves:
 
-### v0.4.4
-##### Features
-- Dyson Ring
-- Infinite Research
-- Overhauled Behind The Scenes Stuff - Made everything data driven
-- Notifications
-- Game Now Works in an Inactive Tab
-- Tier 2 Batteries
-- Tier 2 Rocket Fuel
-- Sidebar Nav Compression
-- Options For Number Format
+```bash
+node tests/playthrough.js
+```
 
-##### Small Changes
-- Reworked EMC UI
-- Energy Conversion Changes
-- Reworded Chemical Plant Description
-- Reprogrammed Charcoal Production
-- Changed Laboratory Names and Descriptions
-- Destruction of Rocket Fuel Machines
-- Changed Order of Achievements
-- Prevented Building Multiple Dyson Spheres
-- Made All Numbers >1000 4 Digits Long
-- Changed Ice T4 to use Wood
-- Days on Time Stats
-- Changed Links in FAQ to open in new tab
-- Notifications for Achievements and Autosaving and for when Storage is full
-- Reduced Info Overload on Getting Started Tab
-- Added LICENCE.txt
+It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx playwright install chromium`).
 
-##### Bug Fixes
-- Fixed Oil Rig Costs
-- Fixed Helium T4 Red Costs
-- Fixed Dyson Section Reset Costs
-- Fixed Cyborg UI Bug
-- Fixed Dyson Costs Resetting
-- Fixed Exploring Wonder Showing '!' on Resources Tab
-- Fixed Importing Without Data Wiping Saves
-- Fixed Highlighting Bugs
-- Fixed Charcoal Burners Not Using Wood
-- Fixed Oxidisation UI Bug
-- Fixed Session Time Not Resetting
-- Fixed Meteorite Filling Storage Bug
-- Fixed Typos
+## Debugging
 
-### v0.4.3
-- Completed Achievements
-- Changed Achievements System
-- 100,000x Conversion Option
-
-##### Bug Fixes
-- Fixed Destruction of Machines Research Red Cost Bug
-- Fixed Meteorite Wonder Cost Bug
-- Fixed Titanium T4 Energy Costs
-- Fixed Dyson Costs Jumping to 3rd from 1st
-- Fixed Metal Icon not being transparent
-
-v0.4.2
-- Option for bold text on red costs
-- Nerfed Battery Costs
-
-v0.4.1
-- Bug Fix with Sphere to Swarm Conversion
-
-v0.4.0 The Hot and Cold Update
-- Achievements
-- Research from Sol Center
-- Meteorite
-- Meteorite Tier of resource machines (4th Tier)
-- Dyson Sections
-- Dyson Swarm
-- Dyson Sphere
-- Per Second Display on Science
-- Ability to Destroy Machines
-- Increased Width of Resources List to reduce vertical scrolling
-- Tiered Laboratories
-- Batteries
-- Changed Silicon from an inner planet resource to an earth resource
-- Altered Cyborg Theme
-- Stats for Time Keeping
-- Merged "More" and "Settings" Tabs
-- Tier 2 for Plasma and Meteorite
-
-v0.3.5
-- Number Formatting for large numbers
-- Made Selected Tab Blue
-
-v0.3.4
-- New Solar Theme
-- New United Theme
-
-v0.3.3
-- Collapsibility for the Solar System Tab
-- Notifications on tabs when there is something new in them
-
-v0.3.2
-- Made per second text red when negative
-- Dark Cyborg Theme
-
-v0.3.1
-- Rebalanced Fusion Reactor and Magmatic Dynamo
-- Rebalanced Tier 3 Machines For Some Resources
-
-v0.3.0 The Tech Update [Pushed to Beta]
-- Sol Scientific Center
-- Computerized Tier of resource machines
-- Exploration of the outer planets
-- Energy-Mass Conversion
-- Hydrogen and Helium
-- Ice
-- Plasma
-- Tech Wonder
-- Fusion Reactor
-- More Statistics
-- Loading Screen
-- Fixed Typos
-- Fixed Wood/Charcoal Bugs
-
-v0.2.2
-- If you do not have enough resources for something, the number will be red
-- You can collapse resources into earth and space categories
-- Buffed Charcoal Engines and Solar Panels to stop people falling into a 'negative energy hole'
-- Nuclear & Magmatic Power
-- Nerfed Methane Station
-
-v0.2.1
-- Fixed Bugs
-
-v0.2.0 The Wondrous Update [Released To The Public]
-- Wonder Tab
-- two different wonders - Precious Wonder & Energetic Wonder
-- ability to upgrade Wonders
-- Uranium & Lava
-- Widened resources navigation so that storage could be displayed on one line
-- Solar Panel and Charcoal Engine Upgrades
-- Statistics
-- Settings
-- Import and Export
-
-v0.1.2
-- Auto-saving
-- Finished Beginner's Guide
-
-v0.1.1
-- Fixed bugs from the 0.1.0 update
-
-v0.1.0 The Space Update
-- Space travel to The Moon, Venus, Mars and the Asteroid Belt
-- New resources: Lunarite, Methane Gas, Titanium, Silver, Gold and Silicon
-- Methane-based power
-- Commas to all numbers more than 1000
-- Fixed negative energy
-- Saving
-- Donations through paypal
-- Updated Beginner's Guide
-
-v0.0.7
-- Resource Technology Upgrade to double resource machines output
-- Nerfed Science
-- Changed the per second display to be zero if the storage is full
-
-v0.0.6
-- Icons for the rest of the resources
-- Help / FAQ Tab
-- Beginner Guide, FAQ and Credits
-- Made resource numbers scroll up instead of jumping to the current value
-
-v0.0.5
-- Space Tab
-- Chemical plants that produce rocket fuel
-- Rocket that uses rocket fuel to launch into space
-
-v0.0.4 
-- Balanced Game More (to not take 2 minutes to complete)
-- Fixed Wood/sec bug
-- Made all resource gatherers increase in cost as you buy them
-- Fixed Resource Machines not using energy
-- Changed storage upgrades to cost metal as well
-
-v0.0.3
-- Removed cap on energy
-- Solar Panels
-- Resource Gathering Machine were added that use a constant supply of energy
-- Oil was made a component in building machines
-- Fixed storage costs bug
-
-v0.0.2
-- Merged Crafting and Resources tabs
-- Reworked Science Techs
-- Balanced Science Tab
-- Removed the ability for science to be clicked - it can only be gained slowly
-- Energy and Charcoal engines
-- Charcoal
-- Removed Gas
-
-v0.0.1
-- Basic mechanics and basic Bootstrap theme implemented
-- Initial release
+`window.game` exposes `state()`, `nodes()`, `gain(resource, n)`, `travel(map)`, `checkQuest()` and `placeBuilding(type, x, y)`. Everything else is on `window.SC`.
