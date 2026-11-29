@@ -60,6 +60,15 @@ SPRITES = {
     'player':    ('ninja', 'Actor/Character/Eskimo/SpriteSheet.png', (0, 0, 64, 64)),
     'foreman':   ('ninja', 'Actor/Character/Woman/SpriteSheet.png', (0, 0, 64, 64)),
     'portrait':  ('ninja', 'Actor/Character/Woman/Faceset.png', None),
+    # People out in the solar system (Milestone 3)
+    'robot':           ('ninja', 'Actor/Character/RobotGrey/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_robot':  ('ninja', 'Actor/Character/RobotGrey/Faceset.png', None),
+    'scientist':       ('ninja', 'Actor/Character/Inspector/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_scientist': ('ninja', 'Actor/Character/Inspector/Faceset.png', None),
+    'commander':       ('ninja', 'Actor/Character/Princess/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_commander': ('ninja', 'Actor/Character/Princess/Faceset.png', None),
+    'prospector':      ('ninja', 'Actor/Character/Master/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_prospector': ('ninja', 'Actor/Character/Master/Faceset.png', None),
     'shadow':    ('ninja', 'Actor/Character/Shadow.png', None),
     'pickaxe':   ('ninja', 'Items/Tool/Pickaxe.png', None),
     # Resource icons
@@ -68,6 +77,11 @@ SPRITES = {
     'icon_gem':      ('ninja', 'Items/Resource/GemPurple.png', None),
     'icon_science':  ('ninja', 'Items/Resource/GemGreen.png', None),
     'icon_lunarite': ('ninja', 'Items/Resource/BarMithril.png', None),
+    'icon_methane':  ('ninja', 'Items/Resource/GemYellow.png', None),
+    'icon_titanium': ('ninja', 'Items/Resource/BarPurple.png', None),
+    'icon_silicon':  ('ninja', 'Items/Resource/GemRed.png', None),
+    'icon_gold':     ('ninja', 'Items/Resource/BarGold.png', None),
+    'icon_silver':   ('ninja', 'Items/Resource/BarSilver.png', None),
     # Machines (Colony sim). The sheet has grey, blue and green versions of most
     # machines; tier 1 uses grey and upgraded (tier 2) machines use blue.
     'miner':       ('colony', None, (64, 170, 32, 46)),
@@ -87,6 +101,18 @@ SPRITES = {
     'warehouse':   ('colony', None, (8, 176, 48, 40)),
     'chemplant':   ('colony', None, (8, 224, 48, 40)),
     'pad':         ('colony', None, (216, 88, 48, 48)),
+    # Space machines (Milestone 3): mostly the green variants
+    'excavator':   ('colony', None, (64, 266, 32, 46)),
+    'excavator2':  ('colony', None, (104, 274, 32, 38)),
+    'methanepump': ('colony', None, (48, 147, 16, 21)),
+    'methanepump2':('colony', None, (128, 145, 16, 23)),
+    'methanestation': ('colony', None, (72, 147, 48, 21)),
+    'tidrill':     ('colony', None, (376, 169, 32, 47)),
+    'tidrill2':    ('colony', None, (328, 184, 40, 64)),
+    'smelter':     ('colony', None, (152, 145, 48, 23)),
+    'smelter2':    ('colony', None, (152, 113, 48, 23)),
+    'astminer':    ('colony', None, (152, 81, 48, 23)),
+    'astminer2':   ('colony', None, (72, 115, 48, 21)),
 }
 
 

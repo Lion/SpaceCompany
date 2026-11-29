@@ -120,7 +120,7 @@
     SC.researched = function (id) { return S.research.indexOf(id) !== -1; };
     SC.researchAvailable = function (id) {
         var R = SC.data.research[id];
-        return !SC.researched(id) && (R.requires || []).every(SC.researched);
+        return !SC.researched(id) && (R.requires || []).every(SC.researched) && (!R.requiresFlag || !!S.flags[R.requiresFlag]);
     };
     SC.doResearch = function (id) {
         var R = SC.data.research[id];

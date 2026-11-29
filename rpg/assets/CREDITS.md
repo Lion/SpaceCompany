@@ -4,12 +4,12 @@ The sprites in `atlas.png` / `atlas.js` are cropped from two free asset packs. B
 
 - **Ninja Adventure Asset Pack** by [Pixel-boy](https://pixel-boy.itch.io/) and [AAA](https://www.instagram.com/challenger.aaa/)
   https://pixel-boy.itch.io/ninja-adventure-asset-pack
-  Used for: ground, water, trees, rocks and crystals, decorations, the player (Eskimo) and Foreman Ada (Woman) with her portrait, the pickaxe, shadows and resource icons.
+  Used for: ground, water, trees, rocks and crystals, decorations, the player (Eskimo), Foreman Ada (Woman), Unit L-7 (RobotGrey), Dr. Vega (Inspector), Commander Mara (Princess) and Prospector Sol (Master) with their portraits, the pickaxe, shadows and resource icons.
 
 - **Colony sim assets** by Buch
   https://opengameart.org/content/colony-sim-assets (file `colony-db32_0.png`)
-  Used for: the machines and their upgraded versions (Miner, Lumber Mill, Gem Drill, Woodburner, Small Pump, Lab), the Charcoal Engine, Battery, Warehouse, Chemical Plant, Launch Pad and the Moon's ground.
+  Used for: the machines and their upgraded versions (Miner, Lumber Mill, Gem Drill, Woodburner, Small Pump, Lab), the Charcoal Engine, Battery, Warehouse, Chemical Plant, Launch Pad, the space machines (Excavator, Methane Pump, Methane Power Station, Titanium Drill, Silicon Extractor, Asteroid Miner and their upgrades) and the Moon's ground, which is recoloured for Venus, Mars and the asteroids.
 
-The rocket, lunar lander, solar panel, oil seeps, quest and warning markers, birds, and the Charcoal, Oil, Energy and Rocket Fuel icons are drawn in code in `js/art/sprites.js`.
+The rocket, lunar lander, solar panel, oil seeps (also recoloured as Venus's methane vents), quest and warning markers, birds, and the Charcoal, Oil, Energy and Rocket Fuel icons are drawn in code in `js/art/sprites.js`.
 
 To rebuild the atlas, download both packs and run `tools/build_atlas.py` (see the instructions at the top of that file).

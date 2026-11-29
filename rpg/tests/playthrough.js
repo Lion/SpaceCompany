@@ -170,13 +170,100 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await fill({ metal: 400, gem: 200, fuel: 20 });
   await open(pad); await clickRow('Assemble rocket', 'Assemble');
   check(await ev(() => SC.S.rocket) === true, 'assembling the rocket');
-  await clickRow('Launch to the Moon', 'Launch');
+  const padRows = await ev(() => [...document.querySelectorAll('#actionPanel .prow b')].map(b => b.textContent));
+  check(padRows.some(t => t.startsWith('The Moon')) && !padRows.some(t => /Venus|Mars|Belt/.test(t)), 'only the Moon is on the flight list at first');
+  await clickRow('The Moon', 'Launch');
   await page.waitForTimeout(2000); await closeDialogue();
   check(await ev(() => SC.S.map) === 'moon' && await quest() === 12, 'launching to the Moon (uses Rocket Fuel)');
 
   // One small step
   await fill({ lunarite: 10 }); await ev(() => game.checkQuest()); await page.waitForTimeout(400); await closeDialogue();
   check(await quest() === 13, 'finishing the Moon quest');
+
+  /* ---------- The inner solar system ---------- */
+  const caps = (c) => ev((c) => Object.assign(SC.S.caps, c), c);
+  await caps({ lunarite: 400, fuel: 200, methane: 400, titanium: 400, silicon: 400, gold: 400, silver: 400, metal: 800, gem: 400 });
+  const talk = async () => { const n = await ev(() => SC.map().npc); await tap(n.x, n.y); await page.waitForTimeout(2500); await closeDialogue(); };
+  const nearNode = (type) => ev((type) => { const n = game.nodes().find(n => n.type === type); SC.S.player.x = (n.x - 2.5) * 32; SC.S.player.y = (n.y + 0.5) * 32; SC.unstick(); return n; }, type);
+  const flyFromHere = async (rowText) => {
+    const l = await ev(() => SC.map().lander);
+    if (l) { await tap(l.x, l.y); for (let i = 0; i < 40 && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100); }
+    else await open(pad);
+    await clickRow(rowText, (await ev(() => SC.S.map)) !== 'earth' && rowText === 'The Valley' ? 'Fly home' : 'Launch');
+    await page.waitForTimeout(1500); await closeDialogue();
+  };
+
+  // Moonbase: meet L-7, who hands over the Excavator
+  await talk();
+  check(await ev(() => SC.S.flags.met_l7 && SC.S.unlocked.includes('excavator')), 'talking to L-7 on the Moon unlocks the Lunarite Excavator');
+  await ev(() => SC.toggleBuildMenu(true)); await page.waitForTimeout(150);
+  const moonMenu = await ev(() => [...document.querySelectorAll('#buildMenu .bm-name')].map(e => e.textContent));
+  await ev(() => SC.toggleBuildMenu(false));
+  check(moonMenu.some(t => t.startsWith('Lunarite Excavator')) && !moonMenu.some(t => t.startsWith('Miner')), 'the build menu on the Moon only offers what can be built there');
+  await fill({ metal: 200, lunarite: 50 }); await place('excavator'); await settle();
+  check(await quest() === 14 && await ev(() => SC.S.flags.moonbase), 'building an Excavator on the Moon');
+
+  // Under the clouds: research at the Lab back home, then fly to Venus
+  await flyFromHere('The Valley');
+  check(await ev(() => SC.S.map) === 'earth', 'flying home from the lander');
+  await fill({ science: 300, lunarite: 50 });
+  await open(lab); await clickRow('Venus Exploration', 'Research'); await closePanel();
+  check(await ev(() => SC.researched('venus')), 'researching Venus Exploration at the Lab');
+  await fill({ fuel: 40 }); await flyFromHere('Venus');
+  check(await ev(() => SC.S.map) === 'venus' && await quest() === 15, 'flying to Venus (burns 40 Rocket Fuel)');
+
+  // Something in the air: Dr. Vega, a Methane Pump by a vent, then a Power Station
+  await talk();
+  const vent = await nearNode('vent');
+  const pumpRule = await ev(() => { const s = game.state(), p = SC.playerTile(); return SC.placeProblem('methanepump', p.x - 4, p.y); });
+  check(/methane vent/.test(pumpRule || ''), 'Methane Pumps have to go next to a vent');
+  await fill({ metal: 300, lunarite: 100 }); await place('methanepump');
+  await fill({ methane: 20 }); await ev(() => game.checkQuest()); await settle();
+  check(await quest() === 16 && await ev(() => SC.S.unlocked.includes('methanestation')), 'pumping Methane on Venus unlocks the Methane Power Station');
+  await fill({ metal: 300, gem: 100, lunarite: 100 }); await place('methanestation'); await settle();
+  check(await quest() === 17, 'building a Methane Power Station');
+
+  // The red planet
+  await ev(() => { SC.S.res.science = 400; SC.S.res.methane = 40; SC.doResearch('mars'); });
+  await fill({ fuel: 60 }); await flyFromHere('Mars');
+  check(await ev(() => SC.S.map) === 'mars' && await quest() === 18, 'flying from Venus to Mars');
+  await talk();
+  await fill({ metal: 400, lunarite: 200, methane: 200 }); await place('tidrill'); await place('smelter');
+  await fill({ titanium: 20, silicon: 20 }); await ev(() => game.checkQuest()); await settle();
+  check(await quest() === 19, 'meeting Commander Mara, building a Titanium Drill and a Silicon Extractor');
+
+  // Space machines upgrade in place
+  await ev(() => { SC.S.res.science = 500; SC.S.res.titanium = 60; SC.doResearch('spaceMachines'); });
+  await fill({ metal: 400, silicon: 80, titanium: 80 });
+  const drill = await ev(() => { const b = SC.S.buildings.mars.find(b => b.type === 'tidrill'); return { type: 'tidrill', x: b.x, y: b.y }; });
+  await open(drill); await clickRow('Upgrade to Titanium Excavator', 'Upgrade'); await closePanel();
+  check(await ev(() => SC.S.buildings.mars.find(b => b.type === 'tidrill').tier) === 1, 'upgrading a Titanium Drill after researching Space Machines');
+
+  // Rocks in space
+  await ev(() => { SC.S.res.science = 600; SC.S.res.titanium = 40; SC.S.res.silicon = 40; SC.doResearch('asteroids'); });
+  await fill({ fuel: 80 }); await flyFromHere('The Asteroid Belt');
+  check(await ev(() => SC.S.map) === 'belt' && await quest() === 20, 'flying to the Asteroid Belt');
+  const reach = await ev(() => { const p = SC.playerTile(); return game.nodes().every(n => SC.findPath(p.x, p.y, (x, y) => Math.abs(x - n.x) + Math.abs(y - n.y) === 1) !== null); });
+  check(reach, 'every asteroid in the Belt can be walked to');
+  await talk();
+  await fill({ metal: 400, titanium: 100, silicon: 100 }); await place('astminer');
+  await fill({ gold: 20, silver: 20 }); await ev(() => game.checkQuest()); await settle();
+  check(await quest() === 21, 'meeting Prospector Sol and mining Gold and Silver');
+
+  // Flying home lands the player in the open beside the launch pad, even if
+  // the spawn point has been built over
+  await ev(() => { const b = SC.S.buildings.earth; const sp = SC.MAPS.earth.spawn; b.push({ type: 'warehouse', x: sp.x - 1, y: sp.y, acc: 0, tier: 0 }); });
+  await flyFromHere('The Valley');
+  const home = await ev(() => { const p = SC.playerTile(), pad = SC.S.buildings.earth.find(b => b.type === 'pad');
+    return SC.S.map === 'earth' && !SC.blocked(p.x, p.y) && Math.abs(p.x - pad.x) <= 3 && Math.abs(p.y - pad.y) <= 3; });
+  check(home, 'flying home lands beside the launch pad, in the open');
+  await ev(() => SC.S.buildings.earth.pop());
+
+  // The Wanderer, built at the pad
+  await fill({ titanium: 80, silicon: 60, gold: 40, silver: 40, fuel: 80 });
+  await open(pad); await clickRow('Build The Wanderer', 'Build'); await page.waitForTimeout(400); await closeDialogue();
+  check(await quest() === 22 && await ev(() => document.querySelector('#actionPanel h3').textContent) === 'To be continued', 'building The Wanderer finishes the inner solar system');
+  await closePanel();
 
   // Offline progress uses the same production rules
   const offline = await ev(() => {
@@ -188,7 +275,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   // Save and reload
   await ev(() => SC.save());
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
-  check(await quest() === 13 && await ev(() => SC.S.map) === 'moon' && await ev(() => SC.cap('metal')) === 400, 'progress survives a reload');
+  check(await quest() === 22 && await ev(() => SC.S.map) === 'earth' && await ev(() => SC.cap('metal')) === 800 && await ev(() => SC.S.buildings.belt.length) === 1, 'progress survives a reload');
 
   // An old spike save migrates into the current format
   await ev(() => {
@@ -200,7 +287,17 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
   const mig = await ev(() => { const s = game.state(); return { v: s.v, metal: s.res.metal, quest: s.quest, nodes: s.nodes.earth.length, expect: SC.MAPS.earth.nodes.length, tier: s.buildings.earth[0].tier, wh: s.unlocked.indexOf('warehouse') !== -1 }; });
-  check(mig.v === 4 && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
+  check(mig.v === 5 && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
+
+  // A save from the end of the Earth chapter (version 4, quest 13 was the old ending) carries on
+  await ev(() => {
+    SC.save(); window.removeEventListener('beforeunload', SC.save); const s = JSON.parse(localStorage.getItem('spaceCompanyRpg')); s.v = 4; s.quest = 13; s.map = 'moon'; s.flags = { talked: true, launched: true };
+    delete s.buildings.venus; delete s.nodes.mars;
+    localStorage.clear(); localStorage.setItem('spaceCompanyRpg', JSON.stringify(s));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
+  const mig4 = await ev(() => { const s = game.state(); return s.v === 5 && s.quest === 13 && s.flags.visited_moon && Array.isArray(s.buildings.venus) && s.nodes.mars.length === SC.MAPS.mars.nodes.length && SC.currentQuest().title === 'Moonbase'; });
+  check(mig4, 'a finished Earth chapter save carries on into the inner solar system');
 
   check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();

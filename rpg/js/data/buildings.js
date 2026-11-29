@@ -4,6 +4,7 @@
  *   footprint: [width, height] in tiles, anchored on the bottom row.
  *              Even widths extend right of the anchor tile, odd widths are centred.
  *   placeNear: a node type the building must be placed next to (e.g. pumps by oil)
+ *   maps:      where it can be built (map ids); leave out for Earth only, 'any' for everywhere
  *   use:       what happens when the player opens it (see actions.js); every
  *              building can be inspected, upgraded and demolished
  *   glow:      light colour at night ('A' is replaced with alpha), glowRadius in world units
@@ -60,13 +61,13 @@
             ]
         },
         solar: {
-            desc: 'Makes Energy from sunlight, no fuel needed.', cost: { metal: 30, gem: 25 }, footprint: [1, 1],
+            desc: 'Makes Energy from sunlight, no fuel needed.', cost: { metal: 30, gem: 25 }, footprint: [1, 1], maps: 'any',
             tiers: [
                 { name: 'Solar Panel', sprite: 'solar', animSpeed: 0.5, produce: { energy: 1 } }
             ]
         },
         battery: {
-            desc: 'Stores 100 more Energy.', cost: { metal: 40, gem: 20 }, footprint: [1, 1], glow: 'rgba(125,255,138,A)', glowRadius: 30,
+            desc: 'Stores 100 more Energy.', cost: { metal: 40, gem: 20 }, footprint: [1, 1], maps: 'any', glow: 'rgba(125,255,138,A)', glowRadius: 30,
             tiers: [
                 { name: 'Battery', sprite: 'battery', animSpeed: 1, capacity: { energy: 100 } }
             ]
@@ -105,9 +106,70 @@
             desc: 'Somewhere to build a rocket.', cost: { metal: 40, wood: 20, gem: 15 }, footprint: [3, 3], unique: true, use: 'pad',
             glow: WARM, glowRadius: 52,
             tiers: [ { name: 'Launch Pad', sprite: 'pad', animSpeed: 0 } ]
+        },
+
+        /* ---------- The inner solar system ---------- */
+        excavator: {
+            desc: 'Digs Lunarite out of the Moon.', cost: { metal: 80, lunarite: 20 }, footprint: [2, 1], maps: ['moon'],
+            glow: COOL, glowRadius: 52,
+            tiers: [
+                { name: 'Lunarite Excavator', sprite: 'excavator', animSpeed: 5, produce: { lunarite: 0.4 } },
+                { name: 'Lunarite Drill', sprite: 'excavator2', animSpeed: 8, produce: { lunarite: 1.5 }, power: 1.5,
+                  upgradeCost: { metal: 160, titanium: 25 }, requires: 'spaceMachines' }
+            ]
+        },
+        methanepump: {
+            desc: 'Draws Methane from a vent. Must be built next to one.', cost: { metal: 90, lunarite: 30 }, footprint: [1, 1], maps: ['venus'], placeNear: 'vent',
+            glow: 'rgba(255,220,120,A)', glowRadius: 40,
+            tiers: [
+                { name: 'Methane Pump', sprite: 'methanepump', animSpeed: 4, produce: { methane: 0.4 } },
+                { name: 'Methane Extractor', sprite: 'methanepump2', animSpeed: 6, produce: { methane: 1.5 }, power: 1,
+                  upgradeCost: { metal: 140, titanium: 25, lunarite: 40 }, requires: 'spaceMachines' }
+            ]
+        },
+        methanestation: {
+            desc: 'Burns Methane for a lot of Energy. Works anywhere.', cost: { metal: 100, gem: 40, lunarite: 40 }, footprint: [3, 1], maps: 'any',
+            glow: 'rgba(255,200,90,A)', glowRadius: 60,
+            tiers: [
+                { name: 'Methane Power Station', sprite: 'methanestation', animSpeed: 6, consume: { methane: 0.6 }, produce: { energy: 6 } }
+            ]
+        },
+        tidrill: {
+            desc: 'Drills Titanium from the Martian rock.', cost: { metal: 120, lunarite: 50, methane: 20 }, footprint: [2, 1], maps: ['mars'],
+            glow: 'rgba(200,150,255,A)', glowRadius: 56,
+            tiers: [
+                { name: 'Titanium Drill', sprite: 'tidrill', animSpeed: 3, produce: { titanium: 0.3 } },
+                { name: 'Titanium Excavator', sprite: 'tidrill2', animSpeed: 5, produce: { titanium: 1.2 }, power: 2,
+                  upgradeCost: { metal: 200, silicon: 40, titanium: 40 }, requires: 'spaceMachines' }
+            ]
+        },
+        smelter: {
+            desc: 'Bakes Silicon out of Martian sand.', cost: { metal: 120, lunarite: 30, methane: 40 }, footprint: [3, 1], maps: ['mars'],
+            glow: 'rgba(255,140,110,A)', glowRadius: 56,
+            tiers: [
+                { name: 'Silicon Extractor', sprite: 'smelter', animSpeed: 6, produce: { silicon: 0.3 } },
+                { name: 'Silicon Refinery', sprite: 'smelter2', animSpeed: 9, produce: { silicon: 1.2 }, power: 2,
+                  upgradeCost: { metal: 200, titanium: 40, silicon: 40 }, requires: 'spaceMachines' }
+            ]
+        },
+        astminer: {
+            desc: 'Chews through asteroids for Gold and Silver.', cost: { metal: 200, titanium: 50, silicon: 40 }, footprint: [3, 1], maps: ['belt'],
+            glow: 'rgba(255,210,110,A)', glowRadius: 56,
+            tiers: [
+                { name: 'Asteroid Miner', sprite: 'astminer', animSpeed: 5, produce: { gold: 0.15, silver: 0.2 } },
+                { name: 'Asteroid Rig', sprite: 'astminer2', animSpeed: 8, produce: { gold: 0.6, silver: 0.8 }, power: 2,
+                  upgradeCost: { titanium: 80, silicon: 60, gold: 20 }, requires: 'spaceMachines' }
+            ]
         }
     };
 
     // Every building's display name is its first tier's name
     Object.keys(SC.data.buildings).forEach(function (id) { SC.data.buildings[id].name = SC.data.buildings[id].tiers[0].name; });
+
+    // Can this building go on that map?
+    SC.data.buildableOn = function (type, mapId) {
+        var maps = SC.data.buildings[type].maps;
+        if (maps === 'any') return true;
+        return (maps || ['earth']).indexOf(mapId) !== -1;
+    };
 }(SC));

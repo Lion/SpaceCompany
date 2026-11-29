@@ -65,6 +65,13 @@
         return deepWater[m.id][y][x];
     }
 
+    // People turn to look at you once you've met
+    function faceTowardPlayer(npc) {
+        var dx = S.player.x - (npc.x + 0.5) * TILE, dy = S.player.y - (npc.y + 0.5) * TILE;
+        if (Math.hypot(dx, dy) > 4 * TILE) return 'down';
+        return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    }
+
     function nodeSprite(n, st, time, i) {
         var def = SC.data.nodes[n.type];
         if (st.hp <= 0) return Art.get(def.spriteDone);
@@ -142,9 +149,9 @@
         ctx.setTransform(k, 0, 0, k, -Math.round(view.camX * k), -Math.round(view.camY * k));
         ctx.imageSmoothingEnabled = false;
 
-        // Water (Earth) or space (Moon) underneath the baked terrain
-        var waterTile = Art.get('water', 0);
-        ctx.fillStyle = m.id === 'moon' ? '#05060f' : (waterTile ? '#6fd0e8' : '#2f6fae');
+        // Water (Earth) or the sky (everywhere else) underneath the baked terrain
+        var waterTile = Art.get('water', 0), look = m.look || {};
+        ctx.fillStyle = look.sky || (waterTile ? '#6fd0e8' : '#2f6fae');
         ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
         var x0 = Math.max(0, Math.floor(view.camX / TILE)), y0 = Math.max(0, Math.floor(view.camY / TILE));
         var x1 = Math.min(m.W - 1, Math.ceil((view.camX + vw) / TILE)), y1 = Math.min(m.H - 1, Math.ceil((view.camY + vh) / TILE));
@@ -183,11 +190,12 @@
             list.push({ y: b.y * TILE + 28, draw: function () { drawBuildingSprite(b, time); } });
         });
         if (m.npc) list.push({ y: m.npc.y * TILE + 28, draw: function () {
-            var img = Art.character(m.npc.look || 'foreman', 'down', 0);
+            var img = Art.character(m.npc.look || 'foreman', (m.npc.id === 'ada' ? S.flags.talked : S.flags['met_' + m.npc.id]) ? faceTowardPlayer(m.npc) : 'down', 0);
             var ax = m.npc.x * 16, ay = m.npc.y * 16 + 15 - 19;
             drawShadow(m.npc.x, m.npc.y);
             ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
-            if (S.quest === 0) {
+            // A marker over people you haven't spoken to yet
+            if (m.npc.id === 'ada' ? S.quest === 0 : !S.flags['met_' + m.npc.id]) {
                 var bob = SC.reducedMotion ? 0 : (Math.sin(time * 4) > 0 ? 1 : 0);
                 var mk = Art.get('marker');
                 ctx.drawImage(mk, (ax + 5) * 2, (ay - 11 - bob) * 2, mk.width * 2, mk.height * 2);
@@ -251,10 +259,13 @@
             ctx.globalCompositeOperation = 'source-over';
         }
 
-        // Pollen by day, dust on the Moon
+        // Venus's thick, glowing air
+        if (look.haze) { ctx.fillStyle = look.haze; ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8); }
+
+        // Pollen by day on Earth, dust everywhere else
         ambient.motes.forEach(function (p) {
-            ctx.globalAlpha = (m.id === 'moon' ? 0.35 : 0.55) * (1 - dark);
-            rect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, 2, 2, m.id === 'moon' ? '#c9ccd6' : '#f6f1c8');
+            ctx.globalAlpha = (look.dust ? 0.35 : 0.55) * (1 - dark);
+            rect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, 2, 2, look.dust || '#f6f1c8');
         });
         ctx.globalAlpha = 1;
 

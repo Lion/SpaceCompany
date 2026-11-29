@@ -36,6 +36,7 @@
     };
     window.spike = window.game; // old name, kept for anyone with it bookmarked in the console
 
+    SC.unstick();
     if (SC.applyOfflineProgress()) setTimeout(function () { SC.toast('Your machines kept working while you were away'); }, 400);
 
     // Start once the sprites (and the CC0 atlas, if present) are ready

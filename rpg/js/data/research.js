@@ -2,6 +2,7 @@
  * The research tree (done at the Lab), and one-off projects (like the rocket).
  *   requires: research that must be done first. Research only shows up in
  *             the Lab once everything it requires is done.
+ *   requiresFlag: a story flag that must be set too (e.g. having visited a planet)
  *   unlocks:  buildings added to the build menu
  *   done:     shown in the Lab once researched
  */
@@ -40,10 +41,29 @@
         rocketry: {
             name: 'Rocketry', cost: { science: 150 }, requires: ['machines'], unlocks: ['pad', 'chemplant'],
             desc: 'Work out how to throw things into space: a Launch Pad, and a Chemical Plant to make Rocket Fuel.'
+        },
+        // The inner solar system. These only appear once you've been to the Moon.
+        venus: {
+            name: 'Venus Exploration', cost: { science: 250, lunarite: 40 }, requires: ['rocketry'], requiresFlag: 'moonbase',
+            desc: 'Plot a course to Venus, under the clouds. Lets the rocket fly there.'
+        },
+        mars: {
+            name: 'Mars Exploration', cost: { science: 400, methane: 40 }, requires: ['venus'], requiresFlag: 'visited_venus',
+            desc: 'Plot a course to the red planet. Lets the rocket fly there.'
+        },
+        asteroids: {
+            name: 'Asteroid Mining', cost: { science: 600, titanium: 40, silicon: 40 }, requires: ['mars'], requiresFlag: 'visited_mars',
+            desc: 'Plot a course into the Asteroid Belt, where the rocks are full of Gold and Silver.'
+        },
+        spaceMachines: {
+            name: 'Space Machines', cost: { science: 500, titanium: 30 }, requires: ['mars'], requiresFlag: 'visited_mars',
+            desc: 'Upgrade your Excavators, Methane Pumps, Titanium Drills, Silicon Extractors and Asteroid Miners. Upgraded machines need power.'
         }
     };
 
     SC.data.projects = {
-        rocket: { name: 'Rocket', cost: { metal: 150, gem: 60 }, launchFuel: 20 }
+        rocket: { name: 'Rocket', cost: { metal: 150, gem: 60 }, launchFuel: 20 },
+        // The finale of the inner solar system: a ship that can reach the outer planets
+        wanderer: { name: 'The Wanderer', cost: { titanium: 80, silicon: 60, gold: 40, silver: 40, fuel: 80 } }
     };
 }(SC));

@@ -1,6 +1,6 @@
 /*
  * Builds playable maps from the recipes in data/maps.js.
- * Tile kinds: 0 grass, 1 water, 2 sand, 3 dirt, 10 regolith, 11 space (edge of the Moon)
+ * Tile kinds: 0 grass, 1 water, 2 sand, 3 dirt, 10 ground (planets and moons), 11 space
  */
 (function (SC) {
     'use strict';
@@ -17,7 +17,7 @@
                 tiles[y].push(d > 0.95 ? 1 : d > 0.86 ? 2 : 0);
             }
         }
-        var map = { id: id, name: def.name, W: W, H: H, tiles: tiles, nodes: [], spawn: def.spawn };
+        var map = { id: id, name: def.name, W: W, H: H, tiles: tiles, nodes: [], spawn: def.spawn, look: def.look || {} };
         var cx = def.base.x, cy = def.base.y;
         var f = def.features || {};
         // A dirt plaza around the base, and a path east that hints at where the crystals are
@@ -48,33 +48,62 @@
         return map;
     }
 
-    function moon(id, def) {
-        var W = def.W, H = def.H, tiles = [], r = U.rng(def.seed);
+    /*
+     * Ground floating in space (the Moon, planets, asteroids). The shape is one
+     * round blob, or several overlapping ones (look.blobs: [x, y, radius]).
+     * Ground that can't be walked to from the landing site is removed, so
+     * everything on the map is reachable.
+     */
+    function planet(id, def) {
+        var W = def.W, H = def.H, tiles = [], r = U.rng(def.seed), look = def.look || {};
+        var blobs = look.blobs || null;
         for (var y = 0; y < H; y++) {
             tiles.push([]);
             for (var x = 0; x < W; x++) {
-                var dx = (x - W / 2) / (W / 2), dy = (y - H / 2) / (H / 2);
-                var d = Math.sqrt(dx * dx + dy * dy) + (U.noise(x / 4, y / 4, 9) - 0.5) * 0.25;
-                tiles[y].push(d > 0.93 ? 11 : 10);
+                var solid;
+                if (blobs) {
+                    var best = 9;
+                    blobs.forEach(function (b) { best = Math.min(best, Math.hypot(x - b[0], (y - b[1]) * 1.15) / b[2]); });
+                    solid = best + (U.noise(x / 3, y / 3, def.seed % 97) - 0.5) * 0.5 < 1;
+                } else {
+                    var dx = (x - W / 2) / (W / 2), dy = (y - H / 2) / (H / 2);
+                    solid = Math.sqrt(dx * dx + dy * dy) + (U.noise(x / 4, y / 4, 9) - 0.5) * 0.25 <= 0.93;
+                }
+                tiles[y].push(solid ? 10 : 11);
             }
         }
-        var map = { id: id, name: def.name, W: W, H: H, tiles: tiles, nodes: [], spawn: def.spawn, craters: [] };
-        for (var c = 0; c < def.craters; c++) map.craters.push({ x: 4 + r() * (W - 8), y: 4 + r() * (H - 8), r: 0.8 + r() * 2.2 });
+        // Keep only ground connected to the landing site
+        var keep = new Uint8Array(W * H), q = [def.spawn.x + def.spawn.y * W];
+        tiles[def.spawn.y][def.spawn.x] = 10; keep[q[0]] = 1;
+        while (q.length) {
+            var cur = q.pop(), cx = cur % W, cy = (cur / W) | 0;
+            [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+                var nx = cx + d[0], ny = cy + d[1], id2 = nx + ny * W;
+                if (nx >= 0 && ny >= 0 && nx < W && ny < H && !keep[id2] && tiles[ny][nx] === 10) { keep[id2] = 1; q.push(id2); }
+            });
+        }
+        for (var yy = 0; yy < H; yy++) for (var xx = 0; xx < W; xx++) if (!keep[xx + yy * W]) tiles[yy][xx] = 11;
+
+        var map = { id: id, name: def.name, W: W, H: H, tiles: tiles, nodes: [], spawn: def.spawn, craters: [], look: look };
+        for (var c = 0; c < (look.craters || 0); c++) map.craters.push({ x: 4 + r() * (W - 8), y: 4 + r() * (H - 8), r: 0.8 + r() * 2.2 });
+        var fixed = [def.spawn, def.lander, def.npc].filter(Boolean);
         def.nodes.forEach(function (spec) {
             var tries = 0, placed = 0;
             while (placed < spec.count && tries++ < 3000) {
-                var x = Math.floor(r() * W), yy = Math.floor(r() * H);
-                if (tiles[yy][x] !== 10) continue;
-                if (Math.abs(x - def.spawn.x) < 4 && Math.abs(yy - (def.spawn.y - 1)) < 3) continue;
-                var ok = map.nodes.every(function (n) { return Math.abs(n.x - x) > 1 || Math.abs(n.y - yy) > 1; });
-                if (ok) { map.nodes.push({ type: spec.type, x: x, y: yy }); placed++; }
+                var x = Math.floor(r() * W), y2 = Math.floor(r() * H);
+                if (tiles[y2][x] !== 10 || (spec.region && !spec.region(x, y2, W, H))) continue;
+                if (fixed.some(function (f) { return Math.abs(x - f.x) < 4 && Math.abs(y2 - (f.y - 1)) < 3; })) continue;
+                // Leave a gap around every node so paths never get sealed off
+                var ok = map.nodes.every(function (n) { return Math.abs(n.x - x) > 1 || Math.abs(n.y - y2) > 1; });
+                if (ok) { map.nodes.push({ type: spec.type, x: x, y: y2 }); placed++; }
             }
         });
         if (def.lander) map.lander = def.lander;
+        if (def.npc) map.npc = def.npc;
         return map;
     }
 
-    var GENERATORS = { island: island, moon: moon };
+    var GENERATORS = { island: island, planet: planet };
 
     SC.MAPS = {};
     Object.keys(SC.data.maps).forEach(function (id) {
