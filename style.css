@@ -62,48 +62,29 @@
 .mo-actions .btn { margin-left: 2px; }
 
 /* Progressive discovery (base styles; Nebula refines these) */
-.locked-rung { opacity: .7; }
-.rung { display: flex; align-items: center; gap: 10px; }
-.rung-tier { display: inline-block; min-width: 28px; padding: 1px 5px; border: 1px dashed #999; border-radius: 4px; text-align: center; font-size: 11px; font-weight: bold; }
-.rung-text { display: flex; flex-direction: column; }
-.rung-name { font-weight: bold; }
-.locked-rung.is-next { opacity: 1; }
-.locked-rung.is-next .rung-hint { color: #c77c00; font-weight: bold; }
-.frontier { margin: 10px 0; padding: 8px; border: 1px dashed #bbb; border-radius: 6px; }
+
 .frontier-head { display: flex; justify-content: space-between; font-weight: bold; font-size: 12px; text-transform: uppercase; margin-bottom: 4px; }
-.frontier-list { list-style: none; margin: 0; padding: 0; }
-.frontier-item { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
-.frontier-icon img { width: 24px; filter: brightness(0) opacity(.3); }
-.frontier-text { display: flex; flex-direction: column; font-size: 12px; }
-.frontier-item.is-next .frontier-hint { color: #c77c00; font-weight: bold; }
+
 .new-badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 10px; background: #f0ad4e; color: #fff; font-size: 10px; font-weight: bold; text-transform: uppercase; vertical-align: middle; }
 h3[data-tier]::before { content: attr(data-tier); display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: #337ab7; color: #fff; font-size: 12px; vertical-align: middle; }
-.rung-prereq { display: none; font-size: 12px; opacity: .8; }
-body.research-locked .rung-prereq, .frontier .rung-prereq { display: block; }
 
 /* Machines board (base styles) */
 .mo-board { display: flex; flex-direction: column; gap: 12px; }
 .mo-line { display: grid; grid-template-columns: 180px 1fr; gap: 12px; align-items: stretch; }
 .mo-res { display: flex; gap: 10px; align-items: flex-start; padding-top: 6px; }
 .mo-res img { width: 28px; height: auto; }
-.mo-found { font-size: 12px; opacity: .7; }
-.mo-slots { display: grid; grid-template-columns: repeat(var(--slots, 5), minmax(0, 1fr)); gap: 8px; }
+
+.mo-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .mo-slot { border: 1px solid #ddd; border-radius: 8px; padding: 8px 10px; min-height: 104px; display: flex; flex-direction: column; gap: 4px; }
 .mo-slot-top { display: flex; justify-content: space-between; align-items: baseline; }
 .mo-tier { font-size: 11px; font-weight: bold; }
 .mo-count { font-size: 20px; font-weight: bold; font-variant-numeric: tabular-nums; }
 .mo-name { font-weight: bold; font-size: 13px; }
 .mo-actions { margin-top: auto; display: flex; gap: 3px; flex-wrap: wrap; }
-.mo-closed { display: none; }
-.mo-slot.is-locked { border-style: dashed; }
-.mo-slot.is-locked .mo-open, .mo-slot.is-locked .mo-count { display: none; }
-.mo-slot.is-locked .mo-closed { display: block; }
-.mo-hint { font-size: 12px; }
-.mo-undiscovered { padding: 12px; border: 1px dashed #bbb; border-radius: 8px; font-size: 13px; }
-.tech-frontier { margin-top: 16px; }
-.tech-coming, .tech-done { list-style: none; margin: 0 0 12px; padding: 0; }
-.tech-coming .rung { padding: 6px 0; }
-.tech-done { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tech-record { margin-top: 16px; }
+
+.tech-done { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
 .tech-done li { padding: 2px 8px; border-radius: 10px; border: 1px solid #ccc; font-size: 12px; }
 @media (max-width: 900px) {
 	.mo-line { grid-template-columns: 1fr; }
