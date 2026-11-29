@@ -307,11 +307,24 @@
         return m.tiles[y][x];
     }
     function walkableTile(t) { return t === 0 || t === 2 || t === 3 || t === 10; }
+
+    // Buildings cover more than one tile: [width, height] in tiles, anchored on the
+    // bottom row. Even widths extend right of the anchor tile, odd widths are centred.
+    var FOOTPRINT = { miner: [2, 1], lumber: [2, 1], gemdrill: [2, 1], lab: [3, 2], pad: [3, 3] };
+    function footprint(type, x, y) {
+        var f = FOOTPRINT[type] || [1, 1], x0 = x - Math.floor((f[0] - 1) / 2), out = [];
+        for (var yy = y - f[1] + 1; yy <= y; yy++) for (var xx = x0; xx < x0 + f[0]; xx++) out.push({ x: xx, y: yy });
+        return out;
+    }
+    function inFootprint(b, x, y) {
+        var f = FOOTPRINT[b.type] || [1, 1], x0 = b.x - Math.floor((f[0] - 1) / 2);
+        return x >= x0 && x < x0 + f[0] && y <= b.y && y > b.y - f[1];
+    }
     function entityAt(x, y) {
         var m = map();
         for (var i = 0; i < m.nodes.length; i++) if (m.nodes[i].x === x && m.nodes[i].y === y) return { kind: 'node', i: i, x: x, y: y };
         var bs = S.buildings[S.map];
-        for (var j = 0; j < bs.length; j++) if (bs[j].x === x && bs[j].y === y) return { kind: 'building', b: bs[j], x: x, y: y };
+        for (var j = 0; j < bs.length; j++) if (inFootprint(bs[j], x, y)) return { kind: 'building', b: bs[j], x: x, y: y };
         if (m.npc && m.npc.x === x && m.npc.y === y) return { kind: 'npc', x: x, y: y };
         if (m.lander && m.lander.x === x && m.lander.y === y) return { kind: 'lander', x: x, y: y };
         return null;
@@ -467,11 +480,16 @@
         }, reducedMotion ? 50 : 950);
     }
 
+    function canPlace(type, x, y) {
+        var p = playerTile();
+        return footprint(type, x, y).every(function (t) {
+            return !blocked(t.x, t.y) && tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y);
+        });
+    }
+
     function placeBuilding(type, x, y) {
         var def = BUILDINGS[type];
-        if (blocked(x, y) || tileAt(x, y) === 2) return false;
-        var p = playerTile();
-        if (p.x === x && p.y === y) return false;
+        if (!canPlace(type, x, y)) return false;
         var mult = def.unique ? 1 : buildCostMult(type);
         if (!canAfford(def.cost, mult)) return false;
         spend(def.cost, mult);
@@ -634,7 +652,7 @@
 
     function nodeSprite(n, st, time, i) {
         var done = st.hp <= 0;
-        if (n.type === 'tree') return done ? Art.get('stump') : Art.get('tree', reducedMotion ? 0 : Math.floor(time * 0.9 + i * 0.37) % 2);
+        if (n.type === 'tree') return done ? Art.get('stump') : Art.get('tree', reducedMotion ? 0 : Math.floor(time * 0.9 + i * 0.37) % 2, i);
         if (n.type === 'rock') return Art.get(done ? 'rockDone' : 'rock');
         var sparkle = !reducedMotion && Math.sin(time * 2.5 + i * 1.7) > 0.92 ? 1 : 0;
         return Art.get(done ? n.type + 'Done' : n.type, sparkle);
@@ -646,12 +664,20 @@
         return Math.floor(time * speed) % 2;
     }
 
+    // Top-left of a building's sprite in art pixels, centred over its footprint
+    function buildingOrigin(type, x, y, img) {
+        var f = FOOTPRINT[type] || [1, 1], x0 = x - Math.floor((f[0] - 1) / 2);
+        return { x: Math.round(x0 * 16 + f[0] * 8 - img.width / 2), y: y * 16 + 16 - img.height };
+    }
+
     function drawBuildingSprite(b, time, alpha) {
         if (alpha !== undefined) ctx.globalAlpha = alpha;
-        drawOnTile(Art.get(SPRITE_FOR[b.type], buildingFrame(b.type, time)), b.x, b.y, b.type === 'pad' ? 1 : 0);
+        var img = Art.get(SPRITE_FOR[b.type], buildingFrame(b.type, time));
+        var o = buildingOrigin(b.type, b.x, b.y, img);
+        ctx.drawImage(img, o.x * 2, o.y * 2, img.width * 2, img.height * 2);
         if (b.type === 'pad' && S.rocket && alpha === undefined) {
             var r = Art.get('rocket', reducedMotion ? 0 : Math.floor(time * 8) % 2);
-            ctx.drawImage(r, (b.x * 16 + 2) * 2, (b.y * 16 - 9) * 2, r.width * 2, r.height * 2);
+            ctx.drawImage(r, (o.x + Math.round((img.width - r.width) / 2)) * 2, (o.y + Math.round(img.height / 2) - r.height + 4) * 2, r.width * 2, r.height * 2);
         }
         ctx.globalAlpha = 1;
     }
@@ -692,15 +718,24 @@
         ctx.imageSmoothingEnabled = false;
 
         // Water (Earth) or space (Moon) underneath the baked terrain
-        ctx.fillStyle = m.id === 'moon' ? '#05060f' : '#2f6fae';
+        var waterTile = Art.get('water', 0);
+        ctx.fillStyle = m.id === 'moon' ? '#05060f' : (waterTile ? '#6fd0e8' : '#2f6fae');
         ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
         var x0 = Math.max(0, Math.floor(view.camX / TILE)), y0 = Math.max(0, Math.floor(view.camY / TILE));
         var x1 = Math.min(m.W - 1, Math.ceil((view.camX + vw) / TILE)), y1 = Math.min(m.H - 1, Math.ceil((view.camY + vh) / TILE));
         if (m.id === 'earth') {
             for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+                if (m.tiles[y][x] !== 1 && m.tiles[y][x] !== 2) continue;
+                var hsh = hash(x, y, 4);
+                if (waterTile) {
+                    // Pack water: plain tiles with an occasional glint that comes and goes
+                    var glint = !reducedMotion && Math.sin(time * 1.3 + hsh * 40) > 0.85 ? 1 : 0;
+                    ctx.drawImage(Art.get('water', glint), x * TILE, y * TILE, TILE, TILE);
+                    continue;
+                }
                 if (m.tiles[y][x] !== 1) continue;
                 if (isDeep(m, x, y)) rect(x * TILE, y * TILE, TILE, TILE, '#2a64a0');
-                var hsh = hash(x, y, 4), off = reducedMotion ? 4 : Math.floor(time * 2.5 + hsh * 16) % 16;
+                var off = reducedMotion ? 4 : Math.floor(time * 2.5 + hsh * 16) % 16;
                 rect(x * TILE + off * 2, y * TILE + (3 + Math.floor(hsh * 9)) * 2, 6, 2, '#5f9fdc');
                 if (hsh > 0.5) rect(x * TILE + ((off + 8) % 16) * 2, y * TILE + (10 + Math.floor(hsh * 4)) * 2, 4, 2, '#4f8fcf');
             }
@@ -714,10 +749,10 @@
         var list = [];
         m.nodes.forEach(function (n, i) {
             var st = S.nodes[S.map][i];
-            list.push({ y: n.y * TILE + 28, draw: function () { drawShadow(n.x, n.y); drawOnTile(nodeSprite(n, st, time, i), n.x, n.y); } });
+            list.push({ y: n.y * TILE + 28, draw: function () { if (!Art.icon('wood')) drawShadow(n.x, n.y); drawOnTile(nodeSprite(n, st, time, i), n.x, n.y); } });
         });
         S.buildings[S.map].forEach(function (b) {
-            list.push({ y: b.y * TILE + 28, draw: function () { if (b.type !== 'pad') drawShadow(b.x, b.y); drawBuildingSprite(b, time); } });
+            list.push({ y: b.y * TILE + 28, draw: function () { drawBuildingSprite(b, time); } });
         });
         if (m.npc) list.push({ y: m.npc.y * TILE + 28, draw: function () {
             var img = Art.character('foreman', 'down', 0);
@@ -804,10 +839,10 @@
         // Build ghost
         if (buildMode && mouse.tx >= 0) {
             var p = playerTile();
-            var ok = !blocked(mouse.tx, mouse.ty) && tileAt(mouse.tx, mouse.ty) !== 2 && !(p.x === mouse.tx && p.y === mouse.ty);
+            var ok = canPlace(buildMode, mouse.tx, mouse.ty);
             drawBuildingSprite({ type: buildMode, x: mouse.tx, y: mouse.ty }, time, 0.65);
             ctx.strokeStyle = ok ? '#7dffb0' : '#ff6b7a'; ctx.lineWidth = 2;
-            ctx.strokeRect(mouse.tx * TILE + 1, mouse.ty * TILE + 1, TILE - 2, TILE - 2);
+            footprint(buildMode, mouse.tx, mouse.ty).forEach(function (t) { ctx.strokeRect(t.x * TILE + 1, t.y * TILE + 1, TILE - 2, TILE - 2); });
         }
 
         // Interaction prompt
@@ -816,8 +851,12 @@
             var label = (touchUsed ? 'Tap · ' : 'E · ') + promptFor(tgt);
             ctx.font = '600 9px "Exo 2", system-ui, sans-serif';
             var w = ctx.measureText(label).width + 10, lx = tgt.x * TILE + 16 - w / 2, ly = tgt.y * TILE - 20;
-            if (tgt.kind === 'node' && map().nodes[tgt.i].type === 'tree') ly -= 8;
-            if (tgt.kind === 'building' && tgt.b.type === 'pad' && S.rocket) ly -= 30;
+            var sprH = 16;
+            if (tgt.kind === 'node') { var ns = nodeSprite(map().nodes[tgt.i], S.nodes[S.map][tgt.i], time, tgt.i); sprH = ns ? ns.height : 16; ly = (map().nodes[tgt.i].y * 16 + 16 - sprH) * 2 - 16; lx = map().nodes[tgt.i].x * TILE + 16 - w / 2; }
+            if (tgt.kind === 'building') {
+                var bimg = Art.get(SPRITE_FOR[tgt.b.type], 0), bo = buildingOrigin(tgt.b.type, tgt.b.x, tgt.b.y, bimg);
+                lx = (bo.x + bimg.width / 2) * 2 - w / 2; ly = bo.y * 2 - 16 - (tgt.b.type === 'pad' && S.rocket ? 20 : 0);
+            }
             rect(lx, ly, w, 13, 'rgba(10,14,30,.88)');
             ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(label, lx + 5, ly + 7);
         }
@@ -850,7 +889,8 @@
         var root = $('resources'), order = ['metal', 'wood', 'gem', 'science', 'lunarite'];
         if (ui.dirtyResources) {
             root.innerHTML = order.filter(function (r) { return S.seen[r]; }).map(function (r) {
-                return '<span class="res panel" id="res_' + r + '"><i style="background:' + RESOURCES[r].color + '"></i>' +
+                var ico = Art.icon(r);
+                return '<span class="res panel" id="res_' + r + '">' + (ico ? '<img class="res-icon" src="' + ico + '" alt="">' : '<i style="background:' + RESOURCES[r].color + '"></i>') +
                     RESOURCES[r].name + ' <span id="resv_' + r + '"></span><small id="resr_' + r + '"></small></span>';
             }).join('');
             ui.dirtyResources = false;
@@ -955,7 +995,9 @@
     function drawPortrait() {
         var c = $('portrait'), g = c.getContext('2d');
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 72, 72); g.imageSmoothingEnabled = false;
-        g.drawImage(Art.character('foreman', 'down', 0), 0, 0, 16, 12, 4, 6, 64, 48);
+        var face = Art.portrait();
+        if (face) g.drawImage(face, 0, 0, face.width, face.height, 0, 0, 72, 72);
+        else g.drawImage(Art.character('foreman', 'down', 0), 0, 0, 16, 12, 4, 6, 64, 48);
     }
 
     // Action panels (Lab, Launch Pad, lander)
@@ -1083,10 +1125,14 @@
     // Expose a tiny handle for testing and debugging in the console
     window.spike = { state: function () { return S; }, nodes: function () { return map().nodes; }, gain: gain, travel: travel, checkQuest: checkQuest, placeBuilding: placeBuilding };
 
-    // First visit: the Foreman calls you over
-    if (S.quest === 0 && !S.flags.greeted) {
-        S.flags.greeted = true;
-        setTimeout(function () { say(FOREMAN, ['Over here, boss! Come and see me. I\'m just to your left.']); }, 600);
-    }
-    requestAnimationFrame(frame);
+    // Start once the sprites (and the CC0 atlas, if present) are ready
+    Art.ready(function () {
+        // First visit: the Foreman calls you over
+        if (S.quest === 0 && !S.flags.greeted) {
+            S.flags.greeted = true;
+            setTimeout(function () { say(FOREMAN, ['Over here, boss! Come and see me. I\'m just to your left.']); }, 600);
+        }
+        ui.dirtyResources = true;
+        requestAnimationFrame(frame);
+    });
 })();

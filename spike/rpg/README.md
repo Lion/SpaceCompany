@@ -23,17 +23,13 @@ The quest chain takes a few minutes and ends on the Moon.
 
 ## Art
 
-All art is placeholder pixel art made in code, in `sprites.js`:
+The spike uses sprites from two free **CC0** asset packs: [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by Pixel-boy and AAA (world, nature, characters, icons) and [Colony sim assets](https://opengameart.org/content/colony-sim-assets) by Buch (machines and the Moon's ground). See `assets/CREDITS.md`.
 
-- **Sprites** (trees, rocks, crystals, machines, the rocket, the lander) are 16px-grid pixel grids drawn against one fixed palette, built into canvases once at load.
-- **Characters** are assembled pixel by pixel with a 4-frame walk cycle in each direction, and outlined automatically.
-- **Terrain** is drawn once per map: sand, grass and a dirt plaza/path blend with smooth, slightly irregular edges, with surf along the beach, craters on the Moon and Earth in the Moon's sky.
-- **Rendering** uses a whole-number pixel scale and a camera snapped to the pixel grid, so the art stays crisp.
-- **Atmosphere:** swaying trees, sparkling crystals, animated water, a day/night cycle on Earth with lit buildings and fireflies at night, birds by day and drifting pollen or Moon dust. All of it stops under reduced motion.
-
-### Swapping in real art
-
-The game only asks `sprites.js` for things by name: `Art.get(name, frame)`, `Art.character(look, direction, frame)` and `Art.bakeTerrain(map)`. To use a real sprite sheet (a free pack or commissioned art), load the PNG and have those functions return regions of it. The game logic doesn't need to change. Sprites are 16px per tile, drawn bottom-centred on their tile.
+- **Atlas:** only the sprites used are cropped into one small `assets/atlas.png`, also embedded in `assets/atlas.js` so the game can read pixels when `index.html` is opened straight from disk. `tools/build_atlas.py` rebuilds both from the downloaded packs; the sprite list and crop rectangles are at the top of that script.
+- **`sprites.js`** turns the atlas into named sprites. If `atlas.js` is missing it falls back to built-in code-drawn pixel art, so the game always runs. The rocket, lander, quest marker and birds are code-drawn either way.
+- **Terrain** is drawn once per map from the pack's ground tiles with smooth, slightly irregular edges between sand, grass and dirt, plus surf, craters, stars and Earth in the Moon's sky.
+- **Buildings have footprints** matching their sprites (the Launch Pad is 3×3, the others 2–3 tiles wide), and the build preview outlines every tile they need.
+- **Crisp pixels and atmosphere:** whole-number pixel scaling, swaying trees, glinting crystals and water, a day/night cycle with lit buildings and fireflies, birds and drifting pollen. All motion stops under reduced motion.
 
 ## Not in scope
 

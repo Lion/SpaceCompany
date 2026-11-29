@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""
+Build the RPG spike's sprite atlas from two CC0 asset packs.
+
+Only the sprites the spike uses are copied, packed into one small PNG, and
+also embedded as a data URI in assets/atlas.js. Embedding means the game can
+read pixels even when index.html is opened straight from disk (browsers block
+that for separate image files).
+
+Sources (both CC0, attribution appreciated but not required):
+  - Ninja Adventure Asset Pack by Pixel-boy and AAA
+    https://pixel-boy.itch.io/ninja-adventure-asset-pack
+  - Colony sim assets by Buch
+    https://opengameart.org/content/colony-sim-assets  (file: colony-db32_0.png)
+
+Usage:
+  python3 build_atlas.py --ninja "<path to 'Ninja Adventure - Asset Pack'>" \
+                         --colony <path to colony-db32_0.png>
+Requires Pillow.
+"""
+import argparse
+import base64
+import io
+import json
+import os
+
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(HERE, '..', 'assets')
+
+# name: (pack, relative file, (x, y, w, h) or None for the whole file)
+SPRITES = {
+    # Ground textures (16x16 tiles)
+    'grass_0':   ('ninja', 'Backgrounds/Tilesets/TilesetFloor.png', (0, 192, 16, 16)),
+    'grass_1':   ('ninja', 'Backgrounds/Tilesets/TilesetFloor.png', (16, 192, 16, 16)),
+    'grass_2':   ('ninja', 'Backgrounds/Tilesets/TilesetFloor.png', (32, 192, 16, 16)),
+    'grass_3':   ('ninja', 'Backgrounds/Tilesets/TilesetFloor.png', (48, 192, 16, 16)),
+    'dirt_0':    ('ninja', 'Backgrounds/Tilesets/TilesetFloor.png', (16, 128, 16, 16)),
+    'sand_0':    ('ninja', 'Backgrounds/Tilesets/TilesetFloor.png', (16, 16, 16, 16)),
+    'sand_1':    ('ninja', 'Backgrounds/Tilesets/TilesetFloor.png', (128, 16, 16, 16)),
+    'water_0':   ('ninja', 'Backgrounds/Tilesets/TilesetWater.png', (176, 0, 16, 16)),
+    'water_1':   ('ninja', 'Backgrounds/Tilesets/TilesetWater.png', (176, 16, 16, 16)),
+    'moon_0':    ('colony', None, (24, 24, 16, 16)),
+    # Nature
+    'tree_0':    ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (0, 0, 32, 32)),
+    'tree_1':    ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (256, 0, 32, 32)),
+    'tree_2':    ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (32, 0, 32, 32)),
+    'stump':     ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (64, 128, 16, 16)),
+    'ore':       ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (112, 224, 32, 32)),
+    'crystal':   ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (112, 256, 32, 32)),
+    'rubble':    ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (272, 272, 16, 16)),
+    'pebbles':   ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (288, 272, 16, 16)),
+    'deco_0':    ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (0, 176, 16, 16)),
+    'deco_1':    ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (16, 176, 16, 16)),
+    'deco_2':    ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (32, 160, 16, 16)),
+    'deco_3':    ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (48, 160, 16, 16)),
+    'deco_4':    ('ninja', 'Backgrounds/Tilesets/TilesetNature.png', (16, 160, 16, 16)),
+    # Characters (64x112 sheets: columns down/up/left/right, rows 0-3 walk)
+    'player':    ('ninja', 'Actor/Character/Eskimo/SpriteSheet.png', (0, 0, 64, 64)),
+    'foreman':   ('ninja', 'Actor/Character/Woman/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait':  ('ninja', 'Actor/Character/Woman/Faceset.png', None),
+    'shadow':    ('ninja', 'Actor/Character/Shadow.png', None),
+    'pickaxe':   ('ninja', 'Items/Tool/Pickaxe.png', None),
+    # Resource icons
+    'icon_metal':    ('ninja', 'Items/Resource/BarIron.png', None),
+    'icon_wood':     ('ninja', 'Items/Resource/Branch.png', None),
+    'icon_gem':      ('ninja', 'Items/Resource/GemPurple.png', None),
+    'icon_science':  ('ninja', 'Items/Resource/GemGreen.png', None),
+    'icon_lunarite': ('ninja', 'Items/Resource/BarMithril.png', None),
+    # Machines (Colony sim)
+    'miner':     ('colony', None, (64, 170, 32, 46)),
+    'lumber':    ('colony', None, (8, 142, 32, 26)),
+    'gemdrill':  ('colony', None, (376, 57, 32, 47)),
+    'lab':       ('colony', None, (328, 40, 40, 64)),
+    'pad':       ('colony', None, (216, 88, 48, 48)),
+}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--ninja', required=True, help="folder 'Ninja Adventure - Asset Pack'")
+    ap.add_argument('--colony', required=True, help='colony-db32_0.png')
+    args = ap.parse_args()
+
+    cache = {}
+
+    def source(pack, rel):
+        path = args.colony if pack == 'colony' else os.path.join(args.ninja, rel)
+        if path not in cache:
+            cache[path] = Image.open(path).convert('RGBA')
+        return cache[path]
+
+    images = {}
+    for name, (pack, rel, rect) in SPRITES.items():
+        img = source(pack, rel)
+        images[name] = img.crop((rect[0], rect[1], rect[0] + rect[2], rect[1] + rect[3])) if rect else img.copy()
+
+    # Simple shelf packing, tallest first, 1px gutter
+    order = sorted(images, key=lambda n: (-images[n].height, n))
+    width, x, y, shelf = 256, 0, 0, 0
+    frames = {}
+    for name in order:
+        im = images[name]
+        if x + im.width > width:
+            x, y, shelf = 0, y + shelf + 1, 0
+        frames[name] = [x, y, im.width, im.height]
+        x += im.width + 1
+        shelf = max(shelf, im.height)
+    height = y + shelf
+    atlas = Image.new('RGBA', (width, height))
+    for name, (fx, fy, fw, fh) in frames.items():
+        atlas.paste(images[name], (fx, fy))
+
+    os.makedirs(OUT_DIR, exist_ok=True)
+    png_path = os.path.join(OUT_DIR, 'atlas.png')
+    atlas.save(png_path, optimize=True)
+    buf = io.BytesIO()
+    atlas.save(buf, format='PNG', optimize=True)
+    data = base64.b64encode(buf.getvalue()).decode('ascii')
+    with open(os.path.join(OUT_DIR, 'atlas.js'), 'w') as f:
+        f.write('/* Generated by tools/build_atlas.py from CC0 packs; see assets/CREDITS.md. Do not edit by hand. */\n')
+        f.write('var ATLAS = ' + json.dumps({'image': 'data:image/png;base64,' + data, 'frames': frames}, separators=(',', ':')) + ';\n')
+    print('atlas %dx%d, %d sprites, %d bytes' % (width, height, len(frames), len(buf.getvalue())))
+
+
+if __name__ == '__main__':
+    main()

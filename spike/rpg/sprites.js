@@ -4,8 +4,10 @@
  *
  * Everything is drawn on a 16px grid against one fixed palette, then the
  * game draws these canvases at a whole-number scale so pixels stay crisp.
- * To swap in real art later, replace Art.get(name, frame) with lookups into
- * a PNG sprite sheet: the game only ever asks for a named sprite and frame.
+ * When assets/atlas.js is present (built from CC0 packs by tools/build_atlas.py),
+ * its sprites replace the code-drawn ones; anything the packs don't cover
+ * (rocket, lander, quest marker, birds) keeps the code-drawn version.
+ * The game only ever asks for named sprites, so art can be swapped freely.
  */
 var Art = (function () {
     'use strict';
@@ -331,9 +333,20 @@ var Art = (function () {
         return c;
     }
 
+    var sheets = {};
+    var DIR_COL = { down: 0, up: 1, left: 2, right: 3 };
+
     function character(lookName, dir, frame) {
         var key = lookName + dir + frame;
         if (cache[key]) return cache[key];
+        if (sheets[lookName]) {
+            // Pack sheets: 16x16 frames, columns are directions, rows 0-3 the walk cycle.
+            // Padded to 16x20 with feet on row 17, matching the code-drawn characters.
+            var pc = document.createElement('canvas'); pc.width = 16; pc.height = 20;
+            pc.getContext('2d').drawImage(sheets[lookName], DIR_COL[dir] * 16, (frame % 4) * 16, 16, 16, 0, 2, 16, 16);
+            cache[key] = pc;
+            return pc;
+        }
         var L = LOOKS[lookName];
         var c = document.createElement('canvas'); c.width = 16; c.height = 20;
         var g = c.getContext('2d');
@@ -429,6 +442,16 @@ var Art = (function () {
             var i = (y * W + x) * 4; d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = a === undefined ? 255 : a;
         }
         function texel(tex, x, y) {
+            if (tex.tiles) {
+                var tx = x >> 4, ty = y >> 4, h = hash(tx, ty, 13);
+                // Mostly the plain tile, with occasional detailed variants
+                var t = tex.tiles[h < 0.86 ? 0 : 1 + Math.floor((h - 0.86) / 0.14 * (tex.tiles.length - 1)) % Math.max(1, tex.tiles.length - 1)] || tex.tiles[0];
+                var i = ((y & 15) * 16 + (x & 15)) * 4;
+                if (!tex.noise) return [t[i], t[i + 1], t[i + 2]];
+                // Large, soft light/dark patches so a single plain tile doesn't look flat
+                var m = 0.93 + vnoise(x / 9, y / 9, 17) * 0.12 + (hash(x, y, 18) > 0.985 ? -0.12 : 0);
+                return [Math.min(255, t[i] * m), Math.min(255, t[i + 1] * m), Math.min(255, t[i + 2] * m)].map(Math.floor);
+            }
             var n = vnoise(x / 7, y / 7, 11) * 0.7 + vnoise(x / 2.5, y / 2.5, 12) * 0.3;
             if (hash(x, y, 5) > 0.988) return tex.speckRgb;
             return tex.rgb[n < 0.4 ? 0 : n < 0.62 ? 1 : 2];
@@ -469,10 +492,15 @@ var Art = (function () {
         });
 
         // Small details on open ground
-        var deco = map.id === 'moon' ? [] : [['#6cc05a', 1, 2], ['#f4d35e', 1, 1], ['#f2f2e9', 1, 1], ['#e88fb0', 1, 1]];
+        var decoSprites = map.id === 'moon' ? [] : (cache.deco || []);
+        var decoSpots = [];
+        var deco = map.id === 'moon' || decoSprites.length ? [] : [['#6cc05a', 1, 2], ['#f4d35e', 1, 1], ['#f2f2e9', 1, 1], ['#e88fb0', 1, 1]];
+        if (decoSprites.length) for (var dy0 = 1; dy0 < map.H - 1; dy0++) for (var dx0 = 1; dx0 < map.W - 1; dx0++) {
+            if (map.tiles[dy0][dx0] === 0 && hash(dx0, dy0, 21) > 0.93) decoSpots.push([dx0, dy0]);
+        }
         for (var ty2 = 1; ty2 < map.H - 1; ty2++) for (var tx2 = 1; tx2 < map.W - 1; tx2++) {
             var t2 = map.tiles[ty2][tx2], r = hash(tx2, ty2, 21);
-            if (map.id !== 'moon' && t2 === 0 && r > 0.55) {
+            if (deco.length && t2 === 0 && r > 0.55) {
                 var pick = deco[Math.floor(hash(tx2, ty2, 22) * deco.length)], rgb = hex(pick[0]);
                 var dx = tx2 * ART + 3 + Math.floor(hash(tx2, ty2, 23) * 10), dy = ty2 * ART + 3 + Math.floor(hash(tx2, ty2, 24) * 10);
                 if (pick[2] === 2) { set(dx, dy, rgb); set(dx + 2, dy, rgb); set(dx + 1, dy - 1, rgb); }
@@ -489,10 +517,11 @@ var Art = (function () {
                     if (x < 0 || y < 0 || x >= W || y >= H) continue;
                     var i = (y * W + x) * 4; if (!d[i + 3]) continue;
                     var dd = Math.pow((x - cx) / rx, 2) + Math.pow((y - cy) / ry, 2);
-                    var shade = null;
-                    if (dd < 1) shade = (dd > 0.72 && y > cy) ? hex('#5e606a') : (dd > 0.72 && y < cy ? hex('#a9abb4') : hex('#757780'));
-                    else if (dd < 1.18 && y < cy) shade = hex('#a3a5ae');
-                    if (shade) set(x, y, shade);
+                    // Shade whatever ground is there, so craters match any texture
+                    var k = 1;
+                    if (dd < 1) k = (dd > 0.72 && y > cy) ? 0.66 : (dd > 0.72 && y < cy ? 1.14 : 0.82);
+                    else if (dd < 1.18 && y < cy) k = 1.1;
+                    if (k !== 1) set(x, y, [Math.min(255, d[i] * k), Math.min(255, d[i + 1] * k), Math.min(255, d[i + 2] * k)].map(Math.floor));
                 }
             });
             for (var s = 0; s < W * H / 60; s++) {
@@ -513,16 +542,140 @@ var Art = (function () {
         }
 
         g.putImageData(img, 0, 0);
+        decoSpots.forEach(function (sp) {
+            var h = hash(sp[0], sp[1], 22), spr = decoSprites[h < 0.75 ? 2 + Math.floor(h / 0.375) % 2 : Math.floor((h - 0.75) * 8) % 2] || decoSprites[0];
+            g.drawImage(spr, sp[0] * ART, sp[1] * ART);
+        });
         return c;
     }
 
+    /* ------------------------------------------------------------------ *
+     * Atlas (CC0 packs) overrides
+     * ------------------------------------------------------------------ */
+    var icons = {}, portrait = null;
+
+    function applyAtlas(img, frames) {
+        function crop(name) {
+            var f = frames[name]; if (!f) return null;
+            var c = document.createElement('canvas'); c.width = f[2]; c.height = f[3];
+            c.getContext('2d').drawImage(img, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
+            return c;
+        }
+        function copy(src) { var c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); return c; }
+        // Tree sway: canopy shifted a pixel, trunk left in place
+        function sway(src) {
+            var c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+            var g = c.getContext('2d'), cut = Math.floor(src.height * 0.6);
+            g.drawImage(src, 0, cut, src.width, src.height - cut, 0, cut, src.width, src.height - cut);
+            g.drawImage(src, 0, 0, src.width, cut, 1, 0, src.width, cut);
+            return c;
+        }
+        function sparkle(src) {
+            var c = copy(src), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data;
+            // Put a glint on the brightest pixels
+            for (var y = 1; y < c.height - 1; y++) for (var x = 1; x < c.width - 1; x++) {
+                var i = (y * c.width + x) * 4;
+                if (d[i + 3] && d[i] + d[i + 1] + d[i + 2] > 600 && hash(x, y, 77) > 0.5) { g.fillStyle = '#ffffff'; g.fillRect(x, y, 1, 1); g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); g.fillRect(x, y + 1, 1, 1); }
+            }
+            return c;
+        }
+        function moonTint(src) {
+            var c = copy(src), g = c.getContext('2d'), id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+            for (var i = 0; i < d.length; i += 4) {
+                if (!d[i + 3]) continue;
+                var l = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11);
+                d[i] = Math.min(255, l * 0.85 + 40); d[i + 1] = Math.min(255, l * 0.92 + 48); d[i + 2] = Math.min(255, l + 70);
+            }
+            g.putImageData(id, 0, 0);
+            return c;
+        }
+        // Machines get a small blinking status light
+        function blink(src, x, y, col) {
+            var c = copy(src), g = c.getContext('2d');
+            g.fillStyle = col; g.fillRect(x, y, 2, 2);
+            return c;
+        }
+        function rot90(src) {
+            var c = document.createElement('canvas'); c.width = src.height; c.height = src.width;
+            var g = c.getContext('2d'); g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0);
+            return c;
+        }
+        function tiles(prefix) {
+            var out = [];
+            for (var k = 0; frames[prefix + '_' + k]; k++) {
+                var t = crop(prefix + '_' + k);
+                out.push(t.getContext('2d').getImageData(0, 0, 16, 16).data);
+            }
+            return out;
+        }
+        function edgeOf(tileData, factor) {
+            var r = 0, g2 = 0, b = 0;
+            for (var i = 0; i < tileData.length; i += 4) { r += tileData[i]; g2 += tileData[i + 1]; b += tileData[i + 2]; }
+            var n = tileData.length / 4;
+            return [Math.floor(r / n * factor), Math.floor(g2 / n * factor), Math.floor(b / n * factor)];
+        }
+
+        var trees = [0, 1, 2].map(function (k) { var t = crop('tree_' + k); return [t, sway(t)]; });
+        cache.tree = trees[0]; cache.tree.variants = trees;
+        cache.stump = [crop('stump')];
+        cache.rock = [crop('ore')];
+        cache.rockDone = [crop('rubble')];
+        var cr = crop('crystal');
+        cache.crystal = [cr, sparkle(cr)];
+        cache.crystalDone = [crop('pebbles')];
+        var lun = moonTint(cr);
+        cache.lunarite = [lun, sparkle(lun)];
+        cache.lunariteDone = [moonTint(crop('pebbles'))];
+        var miner = crop('miner'), lumber = crop('lumber'), drill = crop('gemdrill'), lab = crop('lab');
+        cache.miner = [miner, blink(miner, 22, 4, '#7dff8a')];
+        cache.lumber = [lumber, blink(lumber, 14, 6, '#ffd27a')];
+        cache.gemdrill = [drill, blink(drill, 6, 14, '#8fe6ff')];
+        cache.lab = [lab, blink(lab, 18, 50, '#ff6b6b')];
+        cache.pad = [crop('pad')];
+        cache.shadow = [crop('shadow')];
+        var pick = crop('pickaxe');
+        cache.pick = [pick, rot90(pick)];
+        cache.water = [crop('water_0'), crop('water_1')];
+        cache.deco = [0, 1, 2, 3].map(function (k) { return crop('deco_' + k); }).filter(Boolean);
+        sheets.player = crop('player'); sheets.foreman = crop('foreman');
+        portrait = crop('portrait');
+        ['metal', 'wood', 'gem', 'science', 'lunarite'].forEach(function (r) { var c = crop('icon_' + r); if (c) icons[r] = c.toDataURL(); });
+
+        var grassTiles = tiles('grass'), sandTiles = tiles('sand'), dirtTiles = tiles('dirt'), moonTiles = tiles('moon');
+        if (grassTiles.length) { TEXTURES.grass.tiles = grassTiles; TEXTURES.grass.edgeRgb = edgeOf(grassTiles[0], 0.62); }
+        if (sandTiles.length) { TEXTURES.sand.tiles = sandTiles; TEXTURES.sand.edgeRgb = edgeOf(sandTiles[0], 0.78); }
+        if (dirtTiles.length) { TEXTURES.dirt.tiles = dirtTiles; TEXTURES.dirt.edgeRgb = edgeOf(dirtTiles[0], 0.62); }
+        if (moonTiles.length) { TEXTURES.regolith.tiles = moonTiles; TEXTURES.regolith.noise = true; TEXTURES.regolith.edgeRgb = edgeOf(moonTiles[0], 0.6); }
+    }
+
+    var ready = false, waiting = [];
+    function finish() { ready = true; waiting.forEach(function (cb) { cb(); }); waiting = []; }
     build();
+    if (typeof ATLAS !== 'undefined' && ATLAS && ATLAS.image) {
+        var atlasImg = new Image();
+        atlasImg.onload = function () {
+            try { applyAtlas(atlasImg, ATLAS.frames); } catch (e) { console.warn('Atlas failed, using built-in art', e); }
+            finish();
+        };
+        atlasImg.onerror = function () { console.warn('Atlas image failed to load, using built-in art'); finish(); };
+        atlasImg.src = ATLAS.image;
+    } else {
+        finish();
+    }
 
     return {
         ART: ART,
         PAL: PAL,
-        get: function (name, frame) { var f = cache[name]; return f ? f[(frame || 0) % f.length] : null; },
+        ready: function (cb) { if (ready) cb(); else waiting.push(cb); },
+        // seed picks a variant when a sprite has several (e.g. tree types)
+        get: function (name, frame, seed) {
+            var f = cache[name]; if (!f) return null;
+            if (f.variants && seed !== undefined) f = f.variants[Math.abs(seed) % f.variants.length];
+            return f[(frame || 0) % f.length];
+        },
         frames: function (name) { return cache[name] ? cache[name].length : 0; },
+        icon: function (resource) { return icons[resource] || null; },
+        portrait: function () { return portrait; },
         character: character,
         bakeTerrain: bakeTerrain
     };
