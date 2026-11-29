@@ -233,7 +233,7 @@ Game.interstellar.antimatter = (function(){
     };
 
     instance.calcCost = function(self, resource){
-        return Math.floor(self.defaultCost[resource.toString()] * Math.pow(1.1,self.count));
+        return Math.floor(self.defaultCost[resource.toString()] * Math.pow(1.1,self.count) * antimatterPrice);
     };
 
     instance.updateCost = function(entryName){

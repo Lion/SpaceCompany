@@ -29,3 +29,40 @@
 	padding: 0px;
 	background-color: white !important;
 }
+/* ---------- Shared styles for newer features (all themes) ---------- */
+
+.bulk-buy { display: inline-block; margin-left: 4px; }
+.bulk-buy .btn-bulk { padding: 6px 9px; margin-left: 2px; }
+
+.event-banner {
+	position: fixed; left: 20px; bottom: 20px; z-index: 2000;
+	width: 340px; max-width: calc(100vw - 40px);
+	padding: 14px 16px; border-radius: 12px;
+	background: #fff; color: #222; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+	transform: translateY(150%); opacity: 0; pointer-events: none;
+	transition: transform .35s ease, opacity .35s ease;
+}
+.event-banner.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+.event-title { font-weight: bold; font-size: 16px; margin-bottom: 6px; }
+.event-text { font-size: 13px; margin-bottom: 10px; }
+.event-actions { display: flex; align-items: center; gap: 6px; }
+.event-timer { flex: 1; height: 4px; border-radius: 2px; background: rgba(0,0,0,.1); overflow: hidden; }
+#eventTimerBar { height: 100%; width: 100%; background: #f0ad4e; transition: width 1s linear; }
+.boost-indicator { font-size: 14px; color: #f0ad4e; }
+
+.machine-overview { padding: 10px 0 40px; }
+.mo-summary { display: flex; flex-wrap: wrap; gap: 18px; margin: 8px 0 18px; }
+.mo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+.mo-card { border: 1px solid rgba(0,0,0,.1); border-radius: 10px; padding: 12px 14px; }
+.mo-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.mo-card-head img { width: 26px; height: auto; }
+.mo-title { font-weight: bold; font-size: 16px; flex: 1; }
+.mo-rate.pos { color: #00b200; } .mo-rate.neg { color: red; }
+.mo-table { width: 100%; }
+.mo-table td { padding: 6px 4px; vertical-align: middle; border-top: 1px solid rgba(0,0,0,.06); }
+.mo-name { font-size: 13px; }
+.mo-io { font-size: 11px; opacity: .75; }
+.mo-io .mo-in { color: #c9302c; }
+.mo-count { text-align: right; font-weight: bold; min-width: 50px; font-variant-numeric: tabular-nums; }
+.mo-actions { text-align: right; white-space: nowrap; }
+.mo-actions .btn { margin-left: 2px; }

@@ -448,13 +448,20 @@ Game.prestigeData = (function(){
 		achieved: false
 	};
 
-	// instance.recycling = {
-	// 	name: "Recycling",
-	// 	desc: "Instead of destroying machines, recycle them for 50% of the cost!",
-	// 	cost: 29,
-	// 	category: "hyacinite",
-	// 	achieved: false
-	// };
+	instance.recycling = {
+		name: "Recycling",
+		desc: "Instead of destroying machines, recycle them for 50% of the cost!",
+		cost: 29,
+		category: "hyacinite",
+		opinion: 15,
+		onApply: function(){
+			recyclingEnabled = true;
+		},
+		remove: function(){
+			recyclingEnabled = false;
+		},
+		achieved: false
+	};
 
 	/************
 	** Moviton **
@@ -524,17 +531,101 @@ Game.prestigeData = (function(){
 		achieved: false
 	}
 
-	// instance.spaceElevator = {
-	// 	name: "Space Elevator",
-	// 	desc: "Build a giant elevator to reduce antimatter costs by 20%",
-	// 	cost: 42,
-	// 	category: "moviton",
-	// 	achieved: false
-	// }
+	instance.spaceElevator = {
+		name: "Space Elevator",
+		desc: "Build a giant elevator to reduce antimatter machine costs by 20%.",
+		cost: 42,
+		category: "moviton",
+		opinion: 22,
+		onApply: function(){
+			antimatterPrice = 0.8;
+			Game.stargaze.refreshAntimatterCosts();
+		},
+		remove: function(){
+			antimatterPrice = 1;
+			Game.stargaze.refreshAntimatterCosts();
+		},
+		achieved: false
+	};
 
 	/*************
 	** Overlord **
 	*************/
+
+	instance.overlordEye = {
+		name: "Eye of the Overlord",
+		desc: "The Overlord watches over your empire. Random events happen twice as often and their rewards are doubled.",
+		cost: 12,
+		category: "overlord",
+		opinion: 6,
+		onApply: function(){
+			eventBoost = 2;
+		},
+		remove: function(){
+			eventBoost = 1;
+		},
+		achieved: false
+	};
+
+	instance.temporalEcho = {
+		name: "Temporal Echo",
+		desc: "Time bends to the Overlord's will. Production gained while you are offline is doubled.",
+		cost: 18,
+		category: "overlord",
+		opinion: 9,
+		onApply: function(){
+			offlineBoost = 2;
+		},
+		remove: function(){
+			offlineBoost = 1;
+		},
+		achieved: false
+	};
+
+	instance.overlordBlessing = {
+		name: "Overlord's Blessing",
+		desc: "Bask in the Overlord's power. All resource, science and energy production is increased by 15%.",
+		cost: 24,
+		category: "overlord",
+		opinion: 12,
+		onApply: function(){
+			overlordBoost = 1.15;
+		},
+		remove: function(){
+			overlordBoost = 1;
+		},
+		achieved: false
+	};
+
+	instance.shadowStorage = {
+		name: "Shadow Storage",
+		desc: "Hide your goods in the folds of space. All storage upgrades cost 20% less (stacks with Storage Discount).",
+		cost: 31,
+		category: "overlord",
+		opinion: 16,
+		onApply: function(){
+			storagePrice -= 0.2;
+		},
+		remove: function(){
+			storagePrice += 0.2;
+		},
+		achieved: false
+	};
+
+	instance.darkHarvest = {
+		name: "Dark Harvest",
+		desc: "Offer more of your soul to the Overlord. Gain 25% more Dark Matter every time you rebirth.",
+		cost: 45,
+		category: "overlord",
+		opinion: 25,
+		onApply: function(){
+			dmHarvest = 1.25;
+		},
+		remove: function(){
+			dmHarvest = 1;
+		},
+		achieved: false
+	};
 
 	return instance;
 

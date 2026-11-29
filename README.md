@@ -12,9 +12,9 @@ Development has stopped, however, several projects have been created based on th
 - 
 # Former Plans for the Future
 - Check https://www.reddit.com/r/SpaceCompany/wiki/futureplans
-- When loading game, the tab you left on is the tab you now start on
-- Random Events
-- [Change UI from bootstrap to my own]
+- ~~When loading game, the tab you left on is the tab you now start on~~ (done in v0.6.0)
+- ~~Random Events~~ (done in v0.6.0)
+- ~~[Change UI from bootstrap to my own]~~ (done in v0.6.0: Nebula theme)
 
 
 # RoadMap
@@ -37,6 +37,20 @@ v0.5.1 in progress
 - Change Icons (white circle with icon inside)
 
 # Changelog:
+
+### v0.6.0 The Journey Update
+##### Features
+
+- New default "Nebula" interface: dark mission-control theme with a consistent type scale, colour tokens, focus states and a reduced-motion mode (the old look is still available as "Classic" in Graphics Options)
+- The Journey: an animated banner that follows your company from a single small planet out to the Moon, the inner and outer planets, the Sun, the stars, the galaxy and finally the wider universe, with a chapter card and "next objective" for every era
+- Machine Overview tab: every unlocked machine in one place with counts, base input/output and +1 / +10 / Max / -1 controls
+- Buy x10, x100 and Max buttons on every machine
+- Random events (meteor showers, supply drops, solar flares, scientific breakthroughs), which can be turned off in Graphics Options
+- The game now reopens on the tab you were last using
+- Overlord Cult upgrades: Eye of the Overlord, Temporal Echo, Overlord's Blessing, Shadow Storage and Dark Harvest
+- Recycling (Hyacinite): destroying a machine refunds 50% of its cost
+- Space Elevator (Moviton): antimatter machines cost 20% less
+
 
 ### v0.5.1 (includes all V0.5.0.X)
 ##### Features
