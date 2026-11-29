@@ -80,7 +80,12 @@
     }
     function tierStats(t) {
         var lines = [];
-        if (t.produce) lines.push('Makes ' + amounts(t.produce, '/s'));
+        if (t.produce) {
+            // Include any Wonder bonuses
+            var boosted = {}, extra = false;
+            Object.keys(t.produce).forEach(function (r) { boosted[r] = t.produce[r] * SC.prodMult(r); if (SC.prodMult(r) !== 1) extra = true; });
+            lines.push('Makes ' + amounts(boosted, '/s') + (extra ? ' (with Wonders)' : ''));
+        }
         if (t.consume) lines.push('Uses ' + amounts(t.consume, '/s'));
         if (t.power) lines.push('Needs ' + U.fmt(t.power) + ' Energy/s');
         if (t.capacity) lines.push('Stores ' + amounts(t.capacity) + ' more');
@@ -133,8 +138,32 @@
     }
     function refresh() { if (rt.panelRefresh) rt.panelRefresh(); }
 
+    // The Dyson Assembly, if it's been built
+    SC.dyson = function () { return (S.buildings.sol || []).filter(function (b) { return b.type === 'dyson'; })[0] || null; };
+
     // Extra sections for buildings with a special use
     var USES = {
+        dyson: function (b, rows) {
+            var P = SC.data.projects.dysonSegment, tiers = SC.data.buildings.dyson.tiers;
+            var next = tiers.filter(function (t) { return t.segments > (b.segments || 0); })[0];
+            rows.push({ heading: 'Dyson segments' });
+            rows.push({ live: function () {
+                var n = b.segments || 0;
+                return '<p>' + n + ' segment' + (n === 1 ? '' : 's') + ' in place.' + (next ? ' ' + (next.segments - n) + ' more to finish the ' + next.name + '.' : ' The sphere is complete.') + '</p>';
+            } });
+            if (next) rows.push({
+                title: 'Add a segment',
+                live: function () { return 'Costs ' + costHtml(P.cost) + capNote(P.cost); },
+                button: { label: 'Add', primary: true, enabled: function () { return SC.canAfford(P.cost); }, run: function () {
+                    if (!SC.canAfford(P.cost)) return;
+                    SC.spend(P.cost); b.segments = (b.segments || 0) + 1; SC.addXp(4);
+                    tiers.forEach(function (t, i) {
+                        if (t.segments && b.segments === t.segments) { b.tier = i; SC.toast(t.name + ' complete!'); }
+                    });
+                    SC.ui.dirtyQuest = true; SC.checkQuest(); refresh();
+                } }
+            });
+        },
         lab: function (b, rows) {
             var available = Object.keys(SC.data.research).filter(SC.researchAvailable);
             rows.push({ heading: 'Research' });
@@ -203,11 +232,17 @@
             return id !== S.map && T && (!T.research || SC.researched(T.research));
         });
     };
+    // What a flight costs: Rocket Fuel, and further out other propellants too
+    SC.travelCost = function (id) {
+        var T = SC.data.maps[id].travel;
+        if (T.cost) return T.cost;
+        return T.fuel ? { fuel: T.fuel } : {};
+    };
     function destinationRows(rows) {
         rows.push({ heading: 'Fly to' });
         SC.destinations().forEach(function (id) {
-            var D = SC.data.maps[id], fuel = { fuel: D.travel.fuel };
-            var free = !D.travel.fuel;
+            var D = SC.data.maps[id], fuel = SC.travelCost(id);
+            var free = !Object.keys(fuel).length;
             rows.push({
                 title: D.name + (S.flags['visited_' + id] || id === 'earth' ? '' : ' (new)'),
                 live: function () { return free ? 'Home. No fuel needed for the trip back.' : 'Burns ' + costHtml(fuel) + '.' + capNote(fuel); },

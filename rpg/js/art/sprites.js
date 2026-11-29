@@ -407,6 +407,61 @@ var Art = (function () {
         if (cache.silverrock.length === 1) cache.silverrock.push(cache.silverrock[0]);
     }
 
+    // Outer solar system: nodes and machines recoloured from existing art, plus the Dyson structure
+    function deriveOuterArt() {
+        function each(name, lo, hi) { return (cache[name] || []).map(function (f) { return colorize(f, lo, hi); }); }
+        cache.icecrystal = each('crystal', '#20506a', '#f0fbff'); cache.icecrystalDone = each('crystalDone', '#20506a', '#cfeefa');
+        cache.meteor = each('rock', '#1e1030', '#c8a0ff'); cache.meteorDone = each('rockDone', '#1e1030', '#a080d0');
+        cache.flare = each('oil', '#601800', '#fff0a0'); cache.flareDone = each('oilDone', '#401000', '#c06030');
+        if (cache.meteor.length === 1) cache.meteor.push(cache.meteor[0]);
+        cache.icedrill = each('miner', '#14304a', '#d8f4ff'); cache.icedrill2 = each('miner2', '#14304a', '#a8e6ff');
+        if (!cache.skimmer) { cache.skimmer = cache.gemdrill; cache.skimmer2 = cache.gemdrill; cache.heliumcollector = cache.gemdrill; }
+        cache.heliumcollector2 = each('heliumcollector', '#3a1030', '#ffc0ec');
+        cache.crusher = each('astminer', '#1e1030', '#d0b0ff'); cache.crusher2 = each('astminer2', '#1e1030', '#e8d8ff');
+        cache.heater = each('engine', '#3a0c00', '#ffb060'); cache.heater2 = each('engine', '#4a1000', '#ffe0a0');
+        cache.chemplant2 = each('chemplant', '#3a1018', '#ffb0a0');
+        ['wonder_precious', 'wonder_energy', 'wonder_tech'].forEach(function (k) { if (!cache[k]) cache[k] = cache.lab; });
+        // The Dyson Assembly: a plate with scaffolding, then a ring, then a sphere around a small sun
+        var plate = cache.dysonPlate;
+        [0, 1, 2].forEach(function (stage) {
+            var frames = [0, 1].map(function (f) {
+                var c = document.createElement('canvas'); c.width = 48; c.height = 60;
+                var g = c.getContext('2d');
+                function px(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+                // Only the bottom of the plate, as a low base
+                if (plate) { g.drawImage(plate, 0, 0, 48, 6, 0, 38, 48, 6); g.drawImage(plate, 0, 30, 48, 18, 0, 42, 48, 18); }
+                else { px(0, 38, 48, 22, '#5a6070'); px(2, 40, 44, 16, '#7c8494'); }
+                var cx = 24, cy = 18, glow = f ? '#fff6c8' : '#ffd27a';
+                // the little sun
+                for (var y = -7; y <= 7; y++) for (var x = -7; x <= 7; x++) {
+                    var dd = x * x + y * y;
+                    if (dd <= 49) px(cx + x, cy + y, 1, 1, dd < 16 ? glow : '#ff9a3c');
+                }
+                // struts down to the plate
+                px(cx - 13, cy + 6, 2, 16, '#3a404c'); px(cx + 11, cy + 6, 2, 16, '#3a404c');
+                if (stage === 0) {
+                    px(cx - 13, cy - 4, 2, 10, '#3a404c'); px(cx + 11, cy - 4, 2, 10, '#3a404c'); px(cx - 13, cy - 5, 26, 2, '#3a404c');
+                }
+                if (stage >= 1) {
+                    for (var a = 0; a < 64; a++) {
+                        var t = a / 64 * Math.PI * 2, rx = Math.round(Math.cos(t) * 20), ry = Math.round(Math.sin(t) * 7);
+                        if (ry < 0 && Math.abs(rx) < 7 && stage === 1) continue; // behind the sun
+                        px(cx + rx, cy + ry, 2, 2, (a + f * 2) % 8 < 2 ? '#fff0b0' : '#9aa2b4');
+                    }
+                }
+                if (stage === 2) {
+                    for (var y2 = -15; y2 <= 15; y2++) for (var x2 = -15; x2 <= 15; x2++) {
+                        var d2 = x2 * x2 + y2 * y2;
+                        if (d2 > 225 || d2 < 196 && ((x2 + 15) % 5 && (y2 + 15) % 5)) continue;
+                        px(cx + x2, cy + y2, 1, 1, ((x2 + y2 + f * 3) & 7) === 0 ? '#fff0b0' : '#6a7284');
+                    }
+                }
+                return c;
+            });
+            cache[['dyson', 'dyson2', 'dyson3'][stage]] = frames;
+        });
+    }
+
     function build() {
         cache.tree = [fromRows(DEFS.tree), fromRows(shiftRows(DEFS.tree, 9, 1))];
         cache.stump = [fromRows(DEFS.stump)];
@@ -441,6 +496,7 @@ var Art = (function () {
         cache.methanestation = cache.miner; cache.tidrill = cache.tidrill2 = cache.gemdrill; cache.smelter = cache.smelter2 = cache.lumber;
         cache.astminer = cache.astminer2 = cache.miner;
         deriveSpaceNodes();
+        deriveOuterArt();
         ['charcoal', 'oil', 'energy', 'fuel'].forEach(function (r) {
             var key = 'icon' + r.charAt(0).toUpperCase() + r.slice(1);
             icons[r] = fromRows(DEFS[key]).toDataURL();
@@ -456,6 +512,9 @@ var Art = (function () {
      * ------------------------------------------------------------------ */
     var LOOKS = {
         player:  { suit: '#e9853a', suitDark: '#b9652a', helmet: '#f1f4f8', helmetShade: '#c8d0dc', visor: '#3fa9f5', shine: '#bfe6ff', pack: '#8a5a3a', legs: '#5a3a2a', boots: '#2a1f1a' },
+        diver:      { suit: '#3f8fbf', suitDark: '#2c6a90', helmet: '#9fd8f0', helmetShade: '#6fb0cc', visor: '#1a3a5a', shine: '#e0f6ff', pack: '#2c6a90', legs: '#24506c', boots: '#1a1c2c' },
+        professor:  { suit: '#5a3a7a', suitDark: '#40285a', helmet: '#f0c9a0', helmetShade: '#d9a97c', face: true, hat: '#c89ae0', hatDark: '#9a6ab4', pack: '#40285a', legs: '#2a2040', boots: '#1a1c2c' },
+        keeper:     { suit: '#7a8278', suitDark: '#5a6058', helmet: '#9aa298', helmetShade: '#7a8278', visor: '#20242a', shine: '#c8d0c4', pack: '#5a6058', legs: '#4a5048', boots: '#1a1c2c' },
         robot:      { suit: '#8f9a8c', suitDark: '#6b756a', helmet: '#b9c2b5', helmetShade: '#8f9a8c', visor: '#e0454f', shine: '#ffb3b8', pack: '#6b756a', legs: '#5a6159', boots: '#2a2e2a' },
         scientist:  { suit: '#7a5230', suitDark: '#5a3a20', helmet: '#e7b48a', helmetShade: '#c98f63', face: true, hat: '#f2efe6', hatDark: '#c9c4b5', pack: '#5a3a20', legs: '#3a2a20', boots: '#1a1c2c' },
         commander:  { suit: '#d9a441', suitDark: '#a87a2a', helmet: '#8a5a3a', helmetShade: '#6a422a', face: true, hat: '#e0454f', hatDark: '#a83038', pack: '#a87a2a', legs: '#4a3a2a', boots: '#1a1c2c' },
@@ -577,13 +636,44 @@ var Art = (function () {
         regolith: { shades: ['#8c8e98', '#888a94', '#90929c'], speck: '#767882', edge: '#5a5c66' },
         venus:    { shades: ['#c9923f', '#c28a3a', '#d09a46'], speck: '#a8732e', edge: '#7a5020' },
         mars:     { shades: ['#a8553a', '#a04f36', '#b05c40'], speck: '#8a432e', edge: '#5e2a1e' },
-        asteroid: { shades: ['#6e665e', '#69615a', '#736b63'], speck: '#58514b', edge: '#3a3530' }
+        asteroid: { shades: ['#6e665e', '#69615a', '#736b63'], speck: '#58514b', edge: '#3a3530' },
+        ice:      { shades: ['#cfe8f4', '#c8e2ef', '#d8eef8'], speck: '#a8cfe2', edge: '#6f9ab4' },
+        titan:    { shades: ['#8a5a2e', '#84552b', '#906032'], speck: '#6e4422', edge: '#4a2c14' },
+        station:  { shades: ['#7c8494', '#788090', '#80889a'], speck: '#646c7c', edge: '#3a404c' }
     };
     Object.keys(TEXTURES).forEach(function (k) {
         var t = TEXTURES[k]; t.rgb = t.shades.map(hex); t.speckRgb = hex(t.speck); t.edgeRgb = hex(t.edge);
     });
 
     function bakeTerrain(map) {
+        // A planet or the Sun hanging in the sky, painted only where there is no ground
+        function paintBody(kind) {
+            var bx, by, br;
+            if (kind === 'jupiter') { bx = W - 90; by = 70; br = 56; }
+            else { bx = W + 30; by = H / 2; br = 130; }   // the Sun, filling the right-hand sky
+            for (var y = Math.max(0, by - br - 40); y < Math.min(H, by + br + 40); y++) for (var x = Math.max(0, bx - br - 40); x < Math.min(W, bx + br + 40); x++) {
+                var i = (y * W + x) * 4;
+                if (d[i + 3] === 255) continue;
+                var dist = Math.hypot(x - bx, y - by), col;
+                if (kind === 'jupiter') {
+                    if (dist > br + 0.5) continue;
+                    var lat = (y - by) / br + (vnoise(x / 10, y / 3, 71) - 0.5) * 0.12;
+                    var bandIx = Math.floor((lat + 1) * 7);
+                    col = [[214, 170, 120], [240, 214, 170], [190, 120, 80], [246, 230, 200], [200, 140, 90], [236, 206, 160], [180, 110, 70]][((bandIx % 7) + 7) % 7];
+                    // The Great Red Spot
+                    if (Math.hypot((x - bx - br * 0.3) / 1.6, y - by - br * 0.3) < br * 0.12) col = [200, 80, 60];
+                    if (dist > br - 0.8) col = [26, 28, 44];
+                    else if (x - bx + (y - by) * 0.3 > br * 0.4) col = col.map(function (v) { return Math.floor(v * 0.5); });
+                    set(x, y, col);
+                } else {
+                    // The Sun: a white-hot disc with a wide orange glow
+                    if (dist < br) col = dist > br - 6 ? [255, 210, 120] : [255, 246, 214];
+                    else if (dist < br + 40) { var g = 1 - (dist - br) / 40; col = [255, Math.floor(120 + 80 * g), Math.floor(40 + 60 * g)]; set(x, y, col, Math.floor(255 * g * g)); continue; }
+                    else continue;
+                    set(x, y, col);
+                }
+            }
+        }
         var W = map.W * ART, H = map.H * ART;
         var c = document.createElement('canvas'); c.width = W; c.height = H;
         var g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
@@ -677,11 +767,24 @@ var Art = (function () {
             if (look.stars) for (var s = 0; s < W * H / 60; s++) {
                 var sx2 = Math.floor(hash(s, 1, 31) * W), sy2 = Math.floor(hash(s, 2, 31) * H);
                 if (!d[(sy2 * W + sx2) * 4 + 3]) set(sx2, sy2, hash(s, 3, 31) > 0.8 ? [255, 236, 200] : [220, 228, 255], 120 + Math.floor(hash(s, 4, 31) * 135));
-            } else for (var cy2 = 0; cy2 < H; cy2++) for (var cx2 = 0; cx2 < W; cx2++) {
-                // Thick, banded clouds instead of stars
-                if (d[(cy2 * W + cx2) * 4 + 3]) continue;
-                var band = vnoise(cx2 / 28, cy2 / 6, 61) * 0.7 + vnoise(cx2 / 9, cy2 / 3, 62) * 0.3;
-                if (band > 0.55) set(cx2, cy2, band > 0.68 ? [255, 214, 140] : [214, 150, 80], Math.floor((band - 0.55) * 500));
+            } else if (look.body !== 'sun') {
+                var cl = look.clouds || [[214, 150, 80], [255, 214, 140]];
+                for (var cy2 = 0; cy2 < H; cy2++) for (var cx2 = 0; cx2 < W; cx2++) {
+                    // Thick, banded clouds instead of stars
+                    if (d[(cy2 * W + cx2) * 4 + 3]) continue;
+                    var band = vnoise(cx2 / 28, cy2 / 6, 61) * 0.7 + vnoise(cx2 / 9, cy2 / 3, 62) * 0.3;
+                    if (band > 0.55) set(cx2, cy2, band > 0.68 ? cl[1] : cl[0], Math.floor((band - 0.55) * 500));
+                }
+            }
+            if (look.body) paintBody(look.body);
+            // Station decks get plating seams and rivets
+            if (look.ground === 'station') for (var py = 0; py < H; py++) for (var pxx = 0; pxx < W; pxx++) {
+                var ii = (py * W + pxx) * 4;
+                if (d[ii + 3] !== 255 || map.tiles[Math.floor(py / ART)][Math.floor(pxx / ART)] !== 10) continue;
+                var mx = pxx % 32, my = py % 32, k2 = 1;
+                if (mx === 0 || my === 0) k2 = 0.72; else if (mx === 1 || my === 1) k2 = 1.12;
+                else if ((mx === 4 || mx === 28) && (my === 4 || my === 28)) k2 = 1.25;
+                if (k2 !== 1) set(pxx, py, [d[ii] * k2, d[ii + 1] * k2, d[ii + 2] * k2].map(function (v) { return Math.min(255, Math.floor(v)); }));
             }
             var ex = W - 46, ey = H - 46, er = look.earth ? 22 : -1;
             for (var y3 = ey - er - 1; y3 <= ey + er + 1; y3++) for (var x3 = ex - er - 1; x3 <= ex + er + 1; x3++) {
@@ -789,7 +892,9 @@ var Art = (function () {
             engine: [40, 6, '#ffd27a'], battery: [7, 6, '#7dff8a'], warehouse: [40, 8, '#7dff8a'], chemplant: [40, 8, '#ff6b6b'],
             excavator: [22, 4, '#8fe6ff'], excavator2: [22, 6, '#7dff8a'], methanepump: [7, 4, '#ffd27a'], methanepump2: [7, 4, '#ffd27a'],
             methanestation: [40, 6, '#ffd27a'], tidrill: [6, 14, '#c39cff'], tidrill2: [18, 50, '#c39cff'], smelter: [40, 6, '#ff8f7a'],
-            smelter2: [40, 6, '#ff8f7a'], astminer: [40, 6, '#ffcf4a'], astminer2: [40, 6, '#ffcf4a']
+            smelter2: [40, 6, '#ff8f7a'], astminer: [40, 6, '#ffcf4a'], astminer2: [40, 6, '#ffcf4a'],
+            skimmer: [7, 4, '#8fe6ff'], skimmer2: [7, 4, '#8fe6ff'], heliumcollector: [7, 4, '#ffb8e8'],
+            wonder_precious: [30, 6, '#ffd27a'], wonder_energy: [30, 6, '#7dff8a'], wonder_tech: [30, 6, '#8fe6ff']
         };
         Object.keys(LIGHTS).forEach(function (name) {
             var img = crop(name); if (!img) return;
@@ -805,12 +910,21 @@ var Art = (function () {
         cache.deco = [0, 1, 2, 3].map(function (k) { return crop('deco_' + k); }).filter(Boolean);
         sheets.player = crop('player'); sheets.foreman = crop('foreman');
         portraits.foreman = crop('portrait');
-        ['robot', 'scientist', 'commander', 'prospector'].forEach(function (look) {
+        ['robot', 'scientist', 'commander', 'prospector', 'diver', 'professor', 'keeper'].forEach(function (look) {
             var sh = crop(look); if (sh) sheets[look] = sh;
             var face = crop('portrait_' + look); if (face) portraits[look] = face;
         });
-        ['metal', 'wood', 'gem', 'science', 'lunarite', 'methane', 'titanium', 'silicon', 'gold', 'silver'].forEach(function (r) { var c = crop('icon_' + r); if (c) icons[r] = c.toDataURL(); });
+        ['metal', 'wood', 'gem', 'science', 'lunarite', 'methane', 'titanium', 'silicon', 'gold', 'silver', 'ice'].forEach(function (r) { var c = crop('icon_' + r); if (c) icons[r] = c.toDataURL(); });
+        var gemIcon = crop('icon_gem'), rockIcon = crop('icon_meteorite');
+        if (gemIcon) {
+            icons.hydrogen = colorize(gemIcon, '#103a50', '#c8f4ff').toDataURL();
+            icons.helium = colorize(gemIcon, '#4a1040', '#ffd0f0').toDataURL();
+            icons.plasma = colorize(gemIcon, '#601800', '#ffd080').toDataURL();
+        }
+        if (rockIcon) icons.meteorite = colorize(rockIcon, '#1e1030', '#d0b0ff').toDataURL();
+        cache.dysonPlate = crop('dyson');
         deriveSpaceNodes();
+        deriveOuterArt();
 
         var grassTiles = tiles('grass'), sandTiles = tiles('sand'), dirtTiles = tiles('dirt'), moonTiles = tiles('moon');
         if (grassTiles.length) { TEXTURES.grass.tiles = grassTiles; TEXTURES.grass.edgeRgb = edgeOf(grassTiles[0], 0.62); }
@@ -833,6 +947,12 @@ var Art = (function () {
             TEXTURES.venus.tiles = recolour(moonTiles, '#5a3410', '#f2c060'); TEXTURES.venus.noise = true; TEXTURES.venus.edgeRgb = edgeOf(TEXTURES.venus.tiles[0], 0.6);
             TEXTURES.asteroid.tiles = recolour(moonTiles, '#1e1a18', '#a89c90'); TEXTURES.asteroid.noise = true; TEXTURES.asteroid.edgeRgb = edgeOf(TEXTURES.asteroid.tiles[0], 0.55);
         }
+        if (moonTiles.length) {
+            TEXTURES.ice.tiles = recolour(moonTiles, '#5a88a4', '#f4fcff'); TEXTURES.ice.noise = true; TEXTURES.ice.edgeRgb = edgeOf(TEXTURES.ice.tiles[0], 0.6);
+            TEXTURES.titan.tiles = recolour(moonTiles, '#2e180a', '#b07840'); TEXTURES.titan.noise = true; TEXTURES.titan.edgeRgb = edgeOf(TEXTURES.titan.tiles[0], 0.55);
+        }
+        var stationTiles = tiles('station');
+        if (stationTiles.length) { TEXTURES.station.tiles = stationTiles; TEXTURES.station.noise = true; TEXTURES.station.edgeRgb = [40, 44, 54]; }
         if (moonTiles.length) { TEXTURES.mars.tiles = recolour(moonTiles, '#3e140c', '#d8784e'); TEXTURES.mars.noise = true; TEXTURES.mars.edgeRgb = edgeOf(TEXTURES.mars.tiles[0], 0.55); }
     }
 

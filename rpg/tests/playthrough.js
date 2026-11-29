@@ -262,7 +262,71 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   // The Wanderer, built at the pad
   await fill({ titanium: 80, silicon: 60, gold: 40, silver: 40, fuel: 80 });
   await open(pad); await clickRow('Build The Wanderer', 'Build'); await page.waitForTimeout(400); await closeDialogue();
-  check(await quest() === 22 && await ev(() => document.querySelector('#actionPanel h3').textContent) === 'To be continued', 'building The Wanderer finishes the inner solar system');
+  check(await quest() === 22, 'building The Wanderer finishes the inner solar system');
+
+  /* ---------- The outer solar system ---------- */
+  await caps({ fuel: 400, hydrogen: 400, helium: 400, ice: 400, meteorite: 400, plasma: 400, science: 99999, metal: 3000, gem: 1000, oil: 400 });
+  const research = (id, res) => ev(([id, res]) => { Object.keys(res).forEach(r => { SC.S.res[r] = Math.max(SC.S.res[r] || 0, res[r]); SC.S.seen[r] = true; }); return SC.doResearch(id); }, [id, res]);
+
+  // Fuel Refining upgrades the Chemical Plant in place
+  await research('fuelRefining', { science: 800, methane: 100 });
+  await fill({ metal: 400, titanium: 60, silicon: 40 });
+  const plant = await ev(() => { const b = SC.S.buildings.earth.find(b => b.type === 'chemplant'); return { type: 'chemplant', x: b.x, y: b.y }; });
+  await open(plant); await clickRow('Upgrade to Fuel Refinery', 'Upgrade'); await closePanel();
+  check(await ev(() => SC.S.buildings.earth.find(b => b.type === 'chemplant').tier) === 1, 'researching Fuel Refining and upgrading a Chemical Plant');
+
+  // Europa
+  await research('jupiter', { science: 1000, titanium: 60, gold: 20 });
+  await fill({ fuel: 100 }); await flyFromHere('Europa');
+  check(await ev(() => SC.S.map) === 'europa' && await quest() === 23, 'flying to Europa');
+  await talk();
+  await fill({ metal: 800, titanium: 200, silicon: 100, gold: 50 }); await place('icedrill'); await place('skimmer');
+  await fill({ ice: 40, hydrogen: 40 }); await ev(() => game.checkQuest()); await settle();
+  check(await quest() === 24, 'meeting Diver Juno, building an Ice Drill and a Gas Skimmer');
+
+  // A Wonder back home boosts production
+  await research('wonders', { science: 1200, gold: 40, ice: 40 });
+  await flyFromHere('The Valley');
+  const gemBefore = await ev(() => SC.prodMult('gem'));
+  await fill({ gem: 400, gold: 150, silver: 150, metal: 800 }); await place('preciousWonder'); await settle();
+  check(await quest() === 25 && gemBefore === 1 && await ev(() => SC.prodMult('gem')) === 1.5, 'building the Precious Wonder speeds up Gems');
+
+  // Titan: flights further out burn more than Rocket Fuel
+  await research('saturn', { science: 1500, hydrogen: 60 });
+  await fill({ fuel: 120, hydrogen: 30 });
+  const h0 = await ev(() => SC.have('hydrogen'));
+  await flyFromHere('Titan');
+  check(await ev(() => SC.S.map) === 'titan' && await quest() === 26 && h0 - await ev(() => SC.have('hydrogen')) >= 29, 'flying to Titan burns Hydrogen as well as Rocket Fuel');
+  await talk();
+  await fill({ metal: 1500, titanium: 300, hydrogen: 100, silicon: 200, ice: 100 }); await place('heliumcollector'); await place('crusher');
+  await fill({ helium: 40, meteorite: 30 }); await ev(() => game.checkQuest()); await settle();
+  check(await quest() === 27 && await ev(() => SC.S.unlocked.includes('techWonder') && SC.S.unlocked.includes('energyWonder')), 'meeting Professor Hale unlocks two more Wonders');
+
+  await flyFromHere('The Valley');
+  await fill({ silicon: 300, gold: 150, ice: 150, metal: 1000 }); await place('techWonder');
+  await fill({ helium: 200, titanium: 300, meteorite: 100, metal: 1200 }); await place('energyWonder'); await settle();
+  check(await quest() === 28, 'building the Tech and Energetic Wonders');
+
+  // The Sol Center
+  await research('sol', { science: 2500, helium: 60, meteorite: 30 });
+  await fill({ fuel: 150, hydrogen: 60, helium: 30 }); await flyFromHere('The Sol Center');
+  check(await ev(() => SC.S.map) === 'sol' && await quest() === 29, 'flying to the Sol Center');
+  await talk();
+  await fill({ metal: 1500, titanium: 300, helium: 100, silicon: 200 }); await place('heater');
+  await fill({ plasma: 20 }); await ev(() => game.checkQuest()); await settle();
+  check(await quest() === 30, 'meeting Keeper Helios and making Plasma');
+
+  // The Dyson Assembly grows as segments are added
+  const dy = await place('dyson'); await settle();
+  await open(dy);
+  for (let i = 0; i < 10; i++) { await fill({ titanium: 40, silicon: 30, gold: 10, ice: 20, plasma: 4 }); await clickRow('Add a segment', 'Add'); }
+  await page.waitForTimeout(300); await closeDialogue();
+  check(await quest() === 31 && await ev(() => SC.dyson().tier) === 1 && await ev(() => SC.tier(SC.dyson()).produce.energy) === 40, 'ten segments complete the Dyson Ring, which makes Energy');
+  await closePanel();
+  await ev(() => { const d = SC.dyson(); d.segments = 24; });
+  await open(dy); await fill({ titanium: 40, silicon: 30, gold: 10, ice: 20, plasma: 4 }); await clickRow('Add a segment', 'Add');
+  await page.waitForTimeout(400); await closeDialogue();
+  check(await quest() === 32 && await ev(() => SC.dyson().tier) === 2 && await ev(() => document.querySelector('#actionPanel h3').textContent) === 'To be continued', 'the Dyson Sphere finishes the outer solar system');
   await closePanel();
 
   // Offline progress uses the same production rules
@@ -275,7 +339,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   // Save and reload
   await ev(() => SC.save());
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
-  check(await quest() === 22 && await ev(() => SC.S.map) === 'earth' && await ev(() => SC.cap('metal')) === 800 && await ev(() => SC.S.buildings.belt.length) === 1, 'progress survives a reload');
+  check(await quest() === 32 && await ev(() => SC.S.map) === 'sol' && await ev(() => SC.cap('metal')) === 3000 && await ev(() => SC.S.buildings.belt.length) === 1 && await ev(() => SC.dyson().segments) === 25, 'progress survives a reload');
 
   // An old spike save migrates into the current format
   await ev(() => {
@@ -287,7 +351,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
   const mig = await ev(() => { const s = game.state(); return { v: s.v, metal: s.res.metal, quest: s.quest, nodes: s.nodes.earth.length, expect: SC.MAPS.earth.nodes.length, tier: s.buildings.earth[0].tier, wh: s.unlocked.indexOf('warehouse') !== -1 }; });
-  check(mig.v === 5 && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
+  check(mig.v === 6 && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
 
   // A save from the end of the Earth chapter (version 4, quest 13 was the old ending) carries on
   await ev(() => {
@@ -296,7 +360,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     localStorage.clear(); localStorage.setItem('spaceCompanyRpg', JSON.stringify(s));
   });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
-  const mig4 = await ev(() => { const s = game.state(); return s.v === 5 && s.quest === 13 && s.flags.visited_moon && Array.isArray(s.buildings.venus) && s.nodes.mars.length === SC.MAPS.mars.nodes.length && SC.currentQuest().title === 'Moonbase'; });
+  const mig4 = await ev(() => { const s = game.state(); return s.v === SC.SAVE_VERSION && s.quest === 13 && s.flags.visited_moon && Array.isArray(s.buildings.venus) && s.nodes.mars.length === SC.MAPS.mars.nodes.length && SC.currentQuest().title === 'Moonbase'; });
   check(mig4, 'a finished Earth chapter save carries on into the inner solar system');
 
   check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

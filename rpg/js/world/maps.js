@@ -61,7 +61,10 @@
             tiles.push([]);
             for (var x = 0; x < W; x++) {
                 var solid;
-                if (blobs) {
+                if (look.rect) {
+                    // A station deck: a plain rectangle
+                    solid = x >= look.rect[0] && y >= look.rect[1] && x <= look.rect[2] && y <= look.rect[3];
+                } else if (blobs) {
                     var best = 9;
                     blobs.forEach(function (b) { best = Math.min(best, Math.hypot(x - b[0], (y - b[1]) * 1.15) / b[2]); });
                     solid = best + (U.noise(x / 3, y / 3, def.seed % 97) - 0.5) * 0.5 < 1;

@@ -283,7 +283,138 @@
             done: function () { return !!SC.S.flags.wanderer; },
             hint: 'That\'s more Rocket Fuel than we can store: raise the limit at the Warehouse first.',
             complete: function () {
-                SC.say(FOREMAN, ['Look at her. The Wanderer.', 'From one field to the edge of the inner solar system. The outer planets are next, boss.',
+                SC.say(FOREMAN, ['Look at her. The Wanderer.', 'From one field to the edge of the inner solar system.',
+                    'Jupiter is next. Research the Jupiter Expedition at the Lab. And Fuel Refining: she drinks Rocket Fuel by the barrel.']);
+            }
+        },
+
+        /* ---------- The outer solar system ---------- */
+        {
+            title: 'King of the planets',
+            list: function () { return [['Research the Jupiter Expedition', researched('jupiter')], ['Fly to Europa', visited('europa')]]; },
+            obj: function () { return steps(this.list()) + (researched('jupiter') ? '<br>The flight burns ' + SC.util.costText(SC.travelCost('europa')) + '.' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Europa is 100 Rocket Fuel away. Fuel Refining turns Chemical Plants into Fuel Refineries, which are much faster.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['Europa! Look up, boss. That\'s Jupiter. It\'s enormous.',
+                    'There\'s a diver living out there, if you can believe it. Juno. Go and find her.']);
+            }
+        },
+        {
+            title: 'Thin ice',
+            list: function () {
+                return [['Talk to Diver Juno', met('juno')], ['Build an Ice Drill', count('icedrill') > 0], ['Build a Gas Skimmer', count('skimmer') > 0],
+                    ['Store 40 Ice', have('ice') >= 40], ['Store 40 Hydrogen', have('hydrogen') >= 40]];
+            },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Ice is in the pale blue crystals. Hydrogen only comes from Gas Skimmers.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['Ice and Hydrogen. We\'ve got the whole solar system working for us now.',
+                    'Here\'s a thought, boss. Research Wonders at the Lab. Something to show for all this. Something huge.']);
+            }
+        },
+        {
+            title: 'A wonder of the world',
+            list: function () { return [['Research Wonders', researched('wonders')], ['Build the Precious Wonder on Earth', count('preciousWonder') > 0]]; },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Wonders are built back home in the valley, and need a big 4 by 3 space. Gems, Gold and Silver come in faster once it\'s up.',
+            complete: function () {
+                SC.say(FOREMAN, ['Now that\'s a monument. People will see it from orbit.',
+                    'Saturn next. Research the Saturn Expedition. The flight burns Hydrogen as well as Rocket Fuel.']);
+            }
+        },
+        {
+            title: 'Lord of the rings',
+            list: function () { return [['Research the Saturn Expedition', researched('saturn')], ['Fly to Titan', visited('titan')]]; },
+            obj: function () { return steps(this.list()) + (researched('saturn') ? '<br>The flight burns ' + SC.util.costText(SC.travelCost('titan')) + '.' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Titan needs Hydrogen as well as Rocket Fuel. Keep your Gas Skimmers busy.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['Titan. Thick orange air, and rocks falling from the sky. Lovely.',
+                    'Professor Hale has been studying those rocks for years. She\'s by the landing site.']);
+            }
+        },
+        {
+            title: 'Fallen stars',
+            list: function () {
+                return [['Talk to Professor Hale', met('hale')], ['Build a Helium Collector', count('heliumcollector') > 0], ['Build a Meteorite Crusher', count('crusher') > 0],
+                    ['Store 40 Helium', have('helium') >= 40], ['Store 30 Meteorite', have('meteorite') >= 30]];
+            },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'The purple rocks scattered around Titan are Meteorite. The Crusher needs power.',
+            complete: function () {
+                SC.unlock('techWonder'); SC.unlock('energyWonder');
+                SC.say('Radio: ' + FOREMAN, ['Meteorite! Hale says there\'s nothing like it anywhere else.',
+                    'With Helium and Meteorite I can draw up two more Wonders: one for Science, one for Energy. Check the build menu back home.']);
+            }
+        },
+        {
+            title: 'Wonders of the system',
+            list: function () { return [['Build the Tech Wonder on Earth', count('techWonder') > 0], ['Build the Energetic Wonder on Earth', count('energyWonder') > 0]]; },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Each Wonder takes a big 4 by 3 space in the valley. You might need to raise some storage limits first.',
+            complete: function () {
+                SC.say(FOREMAN, ['Three Wonders. The valley looks like a capital city now.',
+                    'One place left in our solar system, boss: the Sol Center, an old station right next to the Sun. Research it at the Lab.']);
+            }
+        },
+        {
+            title: 'Into the Sun',
+            list: function () { return [['Research the Sol Center', researched('sol')], ['Fly to the Sol Center', visited('sol')]]; },
+            obj: function () { return steps(this.list()) + (researched('sol') ? '<br>The flight burns ' + SC.util.costText(SC.travelCost('sol')) + '.' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'The Sol Center needs Rocket Fuel, Hydrogen and Helium for the trip.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['Boss, your signal is full of static. The Sun is RIGHT THERE.',
+                    'Somebody\'s still on that station. Go and say hello.']);
+            }
+        },
+        {
+            title: 'Bottled sunlight',
+            list: function () { return [['Talk to Keeper Helios', met('helios')], ['Build a Plasma Heater', count('heater') > 0], ['Store 20 Plasma', have('plasma') >= 20]]; },
+            obj: function () { return steps(this.list()) + (met('helios') ? '<br>' + upTo('plasma', 20) + '/20 Plasma' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Plasma Heaters need Hydrogen and a lot of power. Methane Power Stations work here too. You can also gather Plasma from the flares on the deck.',
+            complete: function () {
+                SC.say('Keeper Helios', ['Plasma. You learn quickly.', 'Now: the Dyson Assembly. Each segment we add wraps a little more of the Sun.',
+                    'Ten segments make a ring. Twenty-five make a sphere. Build the Assembly on the deck.'], null, 'keeper');
+            }
+        },
+        {
+            title: 'Ring of fire',
+            list: function () {
+                var b = SC.dyson();
+                return [['Build the Dyson Assembly', !!b], ['Add 10 Dyson segments', !!b && (b.segments || 0) >= 10]];
+            },
+            obj: function () { var b = SC.dyson(); return steps(this.list()) + (b ? '<br>' + Math.min(10, b.segments || 0) + '/10 segments' : ''); },
+            progress: function () { var b = SC.dyson(); return b ? Math.min(1, (b.segments || 0) / 10) * 0.8 + 0.2 : 0; },
+            done: function () { var b = SC.dyson(); return !!b && (b.segments || 0) >= 10; },
+            hint: 'Open the Dyson Assembly to add segments. Each one needs Titanium, Silicon, Gold, Ice and Plasma.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['The Dyson Ring is online. Boss... the grid just went off the scale.',
+                    'Helios says a full sphere would light up the whole company. Twenty-five segments.']);
+            }
+        },
+        {
+            title: 'Dyson Sphere',
+            obj: function () { var b = SC.dyson(); return 'Add segments at the Dyson Assembly until the sphere is complete. ' + Math.min(25, (b && b.segments) || 0) + '/25 segments.'; },
+            progress: function () { var b = SC.dyson(); return Math.min(1, ((b && b.segments) || 0) / 25); },
+            done: function () { var b = SC.dyson(); return !!b && (b.segments || 0) >= 25; },
+            hint: 'Upgraded machines (Deep Space Machines at the Lab) will keep up with the segments much better.',
+            complete: function () {
+                SC.say(FOREMAN, ['A Dyson Sphere. We\'ve wrapped the Sun, boss.', 'There\'s nowhere left to go in this solar system. Next stop: the stars.',
                     'That\'s as far as the game goes for now. Thanks for playing!'], function () { SC.showEnd(); });
             }
         }
@@ -291,5 +422,5 @@
 
     SC.data.quests = Q;
     // Named positions in the chain, so code can refer to quests without counting
-    SC.data.questIndex = { lab: 4, launch: 11, moon: 12, moonbase: 13, venus: 14, mars: 17, belt: 19, wanderer: 21, end: 22 };
+    SC.data.questIndex = { lab: 4, launch: 11, moon: 12, moonbase: 13, venus: 14, mars: 17, belt: 19, wanderer: 21, europa: 22, wonders: 24, titan: 25, sol: 28, dyson: 30, end: 32 };
 }(SC));

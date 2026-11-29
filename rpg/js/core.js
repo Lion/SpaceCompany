@@ -28,6 +28,7 @@ var SC = window.SC = window.SC || {};
         panelOpen: false,
         panelRefresh: null,  // re-renders the open panel after an action
         status: new Map(),   // building -> 'ok' | 'noPower' | 'noInput' | 'full' | 'idle' (from the last tick)
+        floatAt: new Map(),  // building -> when it last showed a '+N' floater
         net: {},             // resource -> net change per second (smoothed)
         shortage: false      // whether we've already warned about a power shortage
     };

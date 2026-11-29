@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 5;
+    var VERSION = 6;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -69,7 +69,10 @@
             if ((s.quest || 0) >= 12) s.flags.visited_moon = true;
             s.v = 5;
             return s;
-        }
+        },
+        // Version 6 (outer solar system): new worlds come from normalise(). Players who
+        // finished the inner solar system (quest 22) carry on with the Jupiter Expedition.
+        5: function (s) { s.v = 6; return s; }
     };
 
     // Fill anything missing (new maps, nodes added to a map) from a fresh state
