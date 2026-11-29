@@ -326,7 +326,60 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await ev(() => { const d = SC.dyson(); d.segments = 24; });
   await open(dy); await fill({ titanium: 40, silicon: 30, gold: 10, ice: 20, plasma: 4 }); await clickRow('Add a segment', 'Add');
   await page.waitForTimeout(400); await closeDialogue();
-  check(await quest() === 32 && await ev(() => SC.dyson().tier) === 2 && await ev(() => document.querySelector('#actionPanel h3').textContent) === 'To be continued', 'the Dyson Sphere finishes the outer solar system');
+  check(await quest() === 32 && await ev(() => SC.dyson().tier) === 2 && await ev(() => SC.S.flags.dysonSphere), 'the Dyson Sphere finishes the outer solar system');
+  await closePanel();
+
+  /* ---------- Interstellar ---------- */
+  await caps({ antimatter: 400, exotic: 600, titanium: 3000, meteorite: 1000, silicon: 1000, gold: 1000, silver: 1000, helium: 1000, plasma: 400, metal: 9000 });
+  // Antimatter at the Sol Center
+  await ev(() => { SC.S.res.science = 3000; SC.S.res.plasma = 40; });
+  await open(dy);
+  const labHere = await ev(() => !!SC.S.buildings.sol.find(b => b.type === 'lab'));
+  await closePanel();
+  check(!labHere && await research('antimatter', { science: 3000, plasma: 40 }) && await ev(() => SC.S.unlocked.includes('amdrive')), 'researching Antimatter unlocks the Antimatter Drive');
+  await fill({ metal: 2000, titanium: 400, meteorite: 100 }); await place('amdrive');
+  await fill({ antimatter: 20 }); await ev(() => game.checkQuest()); await settle();
+  check(await quest() === 33, 'building an Antimatter Drive and storing Antimatter');
+
+  // The Star Forge builds the starship part by part
+  await research('starForge', { science: 3500, antimatter: 20 });
+  await fill({ metal: 3000, titanium: 600, meteorite: 200, plasma: 60 });
+  const forge = await place('starforge'); await settle();
+  check(await quest() === 34, 'researching and building the Star Forge');
+  await open(forge);
+  const PARTS = [['Hull', { titanium: 400, meteorite: 120 }], ['Shields', { silicon: 300, gold: 150, plasma: 40 }],
+    ['Antimatter Engine', { antimatter: 40, helium: 200, titanium: 200 }], ['Star Charts', { silicon: 200, silver: 200, science: 1500 }]];
+  for (const [name, cost] of PARTS) { await fill(cost); await clickRow(name, 'Forge'); await page.waitForTimeout(150); }
+  await page.waitForTimeout(300); await closeDialogue(); await closePanel();
+  check(await quest() === 35 && await ev(() => SC.S.flags.starship), 'forging all four parts of the starship');
+
+  // Proxima b: first contact and a Beacon
+  await research('proxima', { science: 4000, antimatter: 30 });
+  await fill({ antimatter: 40 }); await flyFromHere('Proxima b');
+  check(await ev(() => SC.S.map) === 'proxima' && await quest() === 36, 'flying to Proxima b burns Antimatter');
+  await talk();
+  await fill({ metal: 2000, titanium: 300, antimatter: 20 }); await place('extractor');
+  await fill({ exotic: 20 }); await ev(() => game.checkQuest()); await settle();
+  check(await quest() === 37, 'meeting Envoy Ooli and harvesting Exotic Matter');
+  const tiBefore = await ev(() => SC.prodMult('titanium'));
+  await fill({ metal: 2000, exotic: 40, antimatter: 20 }); await place('beaconProxima'); await settle();
+  check(await quest() === 38 && tiBefore === 1 && await ev(() => SC.prodMult('titanium')) === 1.5, 'the Alpha Centauri Beacon boosts Titanium everywhere');
+
+  // Barnard's Star and Sirius
+  await research('barnard', { science: 5000, exotic: 40 });
+  await fill({ antimatter: 60 }); await flyFromHere('Barnard\'s World');
+  await talk(); await fill({ metal: 3000, exotic: 60, antimatter: 30 }); await place('beaconBarnard'); await settle();
+  check(await quest() === 39, 'claiming Barnard\'s Star');
+  await research('sirius', { science: 6000, exotic: 60 });
+  await fill({ antimatter: 100 }); await flyFromHere('Sirius Prime');
+  await talk(); await fill({ metal: 3000, exotic: 80, antimatter: 40 }); await place('beaconSirius'); await settle();
+  check(await quest() === 40 && await ev(() => SC.S.unlocked.includes('stargate')) && await ev(() => SC.prodMult('science')) === 3, 'claiming Sirius unlocks the Stargate (and Science stacks with the Tech Wonder)');
+
+  // The Stargate at the Sol Center
+  await fill({ antimatter: 100 }); await flyFromHere('The Sol Center');
+  await fill({ exotic: 200, antimatter: 100, meteorite: 300, titanium: 1000 }); await place('stargate');
+  await page.waitForTimeout(400); await closeDialogue();
+  check(await quest() === 41 && await ev(() => document.querySelector('#actionPanel h3').textContent) === 'To be continued', 'building the Stargate finishes the interstellar chapter');
   await closePanel();
 
   // Offline progress uses the same production rules
@@ -339,7 +392,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   // Save and reload
   await ev(() => SC.save());
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
-  check(await quest() === 32 && await ev(() => SC.S.map) === 'sol' && await ev(() => SC.cap('metal')) === 3000 && await ev(() => SC.S.buildings.belt.length) === 1 && await ev(() => SC.dyson().segments) === 25, 'progress survives a reload');
+  check(await quest() === 41 && await ev(() => SC.S.map) === 'sol' && await ev(() => SC.cap('metal')) === 9000 && await ev(() => SC.S.buildings.belt.length) === 1 && await ev(() => SC.dyson().segments) === 25, 'progress survives a reload');
 
   // An old spike save migrates into the current format
   await ev(() => {
@@ -351,7 +404,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
   const mig = await ev(() => { const s = game.state(); return { v: s.v, metal: s.res.metal, quest: s.quest, nodes: s.nodes.earth.length, expect: SC.MAPS.earth.nodes.length, tier: s.buildings.earth[0].tier, wh: s.unlocked.indexOf('warehouse') !== -1 }; });
-  check(mig.v === 6 && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
+  check(mig.v === 7 && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
 
   // A save from the end of the Earth chapter (version 4, quest 13 was the old ending) carries on
   await ev(() => {

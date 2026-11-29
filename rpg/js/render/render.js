@@ -106,6 +106,12 @@
             var mk = Art.get('alert'), bob = SC.reducedMotion ? 0 : (Math.sin(time * 4) > 0 ? 1 : 0);
             if (mk) ctx.drawImage(mk, (o.x + Math.round(img.width / 2) - 3) * 2, (o.y - mk.height - 1 - bob) * 2, mk.width * 2, mk.height * 2);
         }
+        // The starship takes shape on the Star Forge as parts are added
+        var parts = b.type === 'starforge' && alpha === undefined ? Object.keys(S.forge || {}).length : 0;
+        if (parts) {
+            var ship = Art.get('starship' + parts, SC.reducedMotion ? 0 : Math.floor(time * 4) % 2);
+            if (ship) ctx.drawImage(ship, (o.x + Math.round((img.width - ship.width) / 2)) * 2, (o.y + 6) * 2, ship.width * 2, ship.height * 2);
+        }
         if (b.type === 'pad' && S.rocket && alpha === undefined) {
             var r = Art.get('rocket', SC.reducedMotion ? 0 : Math.floor(time * 8) % 2);
             ctx.drawImage(r, (o.x + Math.round((img.width - r.width) / 2)) * 2, (o.y + Math.round(img.height / 2) - r.height + 4) * 2, r.width * 2, r.height * 2);

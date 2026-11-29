@@ -76,6 +76,13 @@ SPRITES = {
     'portrait_professor': ('ninja', 'Actor/Character/OldWoman/Faceset.png', None),
     'keeper':          ('ninja', 'Actor/Character/Knight/SpriteSheet.png', (0, 0, 64, 64)),
     'portrait_keeper': ('ninja', 'Actor/Character/Knight/Faceset.png', None),
+    # ...and around other stars (Milestone 5)
+    'envoy':           ('ninja', 'Actor/Character/DemonGreen/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_envoy':  ('ninja', 'Actor/Character/DemonGreen/Faceset.png', None),
+    'watcher':         ('ninja', 'Actor/Character/Spirit/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_watcher': ('ninja', 'Actor/Character/Spirit/Faceset.png', None),
+    'ember':           ('ninja', 'Actor/Character/Flam/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_ember':  ('ninja', 'Actor/Character/Flam/Faceset.png', None),
     'shadow':    ('ninja', 'Actor/Character/Shadow.png', None),
     'pickaxe':   ('ninja', 'Items/Tool/Pickaxe.png', None),
     # Resource icons
