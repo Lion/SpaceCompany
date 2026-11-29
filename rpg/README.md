@@ -1,6 +1,6 @@
 # Space Company (RPG)
 
-The top-down 2D RPG version of Space Company, growing from the spike into the full game. You walk a small valley as an engineer, harvest by hand, take quests from Foreman Ada and build up an industry until you can fly to the Moon, then out across the inner solar system.
+The top-down 2D RPG version of Space Company, growing from the spike into the full game. You walk a small valley as an engineer, harvest by hand, take quests from Foreman Ada and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere.
 
 **The Earth chapter** (about an hour of play):
 - Metal, Wood and Gems by hand and by machine; Charcoal, Oil, Energy, Science and Rocket Fuel as you discover them
@@ -18,6 +18,13 @@ The top-down 2D RPG version of Space Company, growing from the spike into the fu
 - A rocket that flies between any two worlds for Rocket Fuel. A new destination only appears once it's researched, and longer flights need more fuel than you can store at first
 - Space Machines research to upgrade everything out there, and The Wanderer, a ship for the outer planets, to finish the chapter
 - Machines everywhere keep working while you're on another world, and while the game is closed
+
+**The outer solar system**:
+- Europa under Jupiter, hazy Titan, and the Sol Center, an abandoned station right next to the Sun, each with a new resident and machines
+- Ice, Hydrogen, Helium, Meteorite and Plasma. Flights this far out burn Hydrogen and Helium as well as Rocket Fuel, and Fuel Refining upgrades Chemical Plants to keep up
+- Three Wonders in the valley that boost production everywhere: Gems, Gold and Silver; Science; and Energy
+- Deep Space Machines research to upgrade the outer machines
+- A Dyson Assembly that grows as you add segments: a Dyson Ring at 10, a Dyson Sphere at 25, each pouring out Energy
 
 The plan is to cover the whole original journey (Earth, the solar system, Dyson spheres, interstellar travel, the galaxy and rebirth) in playable milestones, then replace the classic game at the site root. The classic game will move to `/classic` with saves intact.
 
@@ -60,6 +67,7 @@ Most new content is data, not code:
 - **A quest:** add it to `js/data/quests.js` in order, with its objective, completion check, what it unlocks and the Foreman's hint.
 - **A map:** add a recipe to `js/data/maps.js`; maps are generated and saved automatically. Give it a `travel` entry (fuel, and the research that unlocks it) to put it on the rocket's flight list, a `look` (ground, sky, dust, stars) for how it's drawn, and an `npc` with an introduction and the buildings they unlock.
 - **Where a building can go:** buildings are Earth-only unless they list `maps` (map ids, or `'any'`).
+- **A Wonder:** a unique building with a `bonus` (`{ resource: multiplier }`), applied to that resource's production everywhere.
 
 ### Saves
 
@@ -67,13 +75,13 @@ Saves are versioned (`SC.SAVE_VERSION` in `js/state.js`). When the save format c
 
 ## Art
 
-Sprites come from two free **CC0** asset packs: [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by Pixel-boy and AAA (world, nature, characters, icons) and [Colony sim assets](https://opengameart.org/content/colony-sim-assets) by Buch (machines and the Moon's ground). Venus, Mars and the asteroids reuse the Moon's ground recoloured, and their harvestable rocks are Earth's, recoloured in code. See `assets/CREDITS.md`.
+Sprites come from two free **CC0** asset packs: [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by Pixel-boy and AAA (world, nature, characters, icons) and [Colony sim assets](https://opengameart.org/content/colony-sim-assets) by Buch (machines and the Moon's ground). Most other worlds reuse the Moon's ground recoloured, their harvestable rocks are Earth's recoloured in code, and Jupiter, the Sun and the Dyson structure are drawn in code. See `assets/CREDITS.md`.
 
 Only the sprites used are cropped into `assets/atlas.png`, which is also embedded in `assets/atlas.js` so the game can read pixels from disk. `tools/build_atlas.py` rebuilds both from the downloaded packs; the sprite list and crop rectangles are at the top of that script. Without the atlas the game falls back to code-drawn pixel art, so it always runs.
 
 ## Tests
 
-`tests/playthrough.js` plays through all current content in a real browser (harvesting, talking, the build menu, research, storage, power, oil, upgrades, the Chemical Plant, the rocket, every world in the inner solar system and The Wanderer) and checks storage limits, power shortages, flights and landings, offline progress, saving, reloading and migrating old saves:
+`tests/playthrough.js` plays through all current content in a real browser (harvesting, talking, the build menu, research, storage, power, oil, upgrades, the Chemical Plant, the rocket, every world in the solar system, The Wanderer, the Wonders and the Dyson Sphere) and checks storage limits, power shortages, flights and landings, offline progress, saving, reloading and migrating old saves:
 
 ```bash
 node rpg/tests/playthrough.js

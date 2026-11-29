@@ -26,6 +26,9 @@
         tiore:    { label: 'Mine titanium', gives: 'titanium', hp: 4, regrow: 40, sprite: 'tiore',    spriteDone: 'tioreDone' },
         silica:   { label: 'Mine silicon',  gives: 'silicon',  hp: 3, regrow: 40, sprite: 'silica',   spriteDone: 'silicaDone',   sparkle: true },
         goldrock: { label: 'Mine gold',     gives: 'gold',     hp: 3, regrow: 50, sprite: 'goldrock', spriteDone: 'goldrockDone', sparkle: true },
-        silverrock: { label: 'Mine silver', gives: 'silver',   hp: 3, regrow: 45, sprite: 'silverrock', spriteDone: 'silverrockDone', sparkle: true }
+        silverrock: { label: 'Mine silver', gives: 'silver',   hp: 3, regrow: 45, sprite: 'silverrock', spriteDone: 'silverrockDone', sparkle: true },
+        icecrystal: { label: 'Chip ice',    gives: 'ice',      hp: 4, regrow: 35, sprite: 'icecrystal', spriteDone: 'icecrystalDone', sparkle: true },
+        flare:      { label: 'Collect plasma', gives: 'plasma', hp: 2, regrow: 60, sprite: 'flare', spriteDone: 'flareDone', sparkle: true },
+        meteor:     { label: 'Break meteorite', gives: 'meteorite', hp: 3, regrow: 60, sprite: 'meteor', spriteDone: 'meteorDone', sparkle: true }
     };
 }(SC));

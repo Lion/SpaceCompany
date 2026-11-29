@@ -31,12 +31,15 @@
             var t = e.t;
             for (var c in (t.consume || {})) S.res[c] = Math.max(0, SC.have(c) - t.consume[c] * dt);
             for (var r in (t.produce || {})) {
-                var got = SC.gain(r, t.produce[r] * dt, true);
+                var got = SC.gain(r, t.produce[r] * SC.prodMult(r) * dt, true);
                 e.b.acc = (e.b.acc || 0) + got;
-                if (!quiet && e.b.acc >= 1 && e.map === S.map) {
-                    e.b.acc -= 1;
-                    rt.floaters.push({ x: (e.b.x + 0.5) * TILE, y: e.b.y * TILE, text: '+1 ' + RES[r].name, t: 0, color: RES[r].color });
-                } else if (e.b.acc >= 1) e.b.acc -= Math.floor(e.b.acc);
+                // At most one floater a second per building, so big producers don't flood the screen
+                var last = rt.floatAt.get(e.b) || -9;
+                if (!quiet && e.b.acc >= 1 && e.map === S.map && S.time - last >= 0.9) {
+                    var whole = Math.floor(e.b.acc);
+                    e.b.acc -= whole; rt.floatAt.set(e.b, S.time);
+                    rt.floaters.push({ x: (e.b.x + 0.5) * TILE, y: e.b.y * TILE, text: '+' + SC.util.fmt(whole) + ' ' + RES[r].name, t: 0, color: RES[r].color });
+                } else if (quiet || e.map !== S.map) e.b.acc -= Math.floor(e.b.acc);
             }
             status.set(e.b, 'ok');
         }

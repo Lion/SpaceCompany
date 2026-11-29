@@ -79,7 +79,8 @@
     };
     SC.canUpgrade = function (b) {
         var nt = SC.nextTier(b);
-        return !!nt && (!nt.requires || SC.researched(nt.requires));
+        // Tiers without an upgrade cost (like the Dyson structure) grow some other way
+        return !!nt && !!nt.upgradeCost && (!nt.requires || SC.researched(nt.requires));
     };
     SC.upgradeBuilding = function (b) {
         var nt = SC.nextTier(b);
@@ -110,6 +111,14 @@
         for (var m in S.buildings) S.buildings[m].forEach(function (b) { if (b.type === type) c++; });
         return c;
     };
+    // Wonders boost production everywhere: the product of every built Wonder's bonus
+    var WONDERS = Object.keys(SC.data.buildings).filter(function (id) { return SC.data.buildings[id].bonus; });
+    SC.prodMult = function (r) {
+        var m = 1;
+        WONDERS.forEach(function (id) { var bn = SC.data.buildings[id].bonus; if (bn[r] && SC.buildingCount(id)) m *= bn[r]; });
+        return m;
+    };
+
     SC.buildCostMult = function (type) { return SC.data.buildings[type].unique ? 1 : Math.pow(1.35, SC.buildingCount(type)); };
 
     // Net change per second of a resource over the last moment (from the simulation)

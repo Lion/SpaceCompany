@@ -20,11 +20,17 @@
         titanium: { name: 'Titanium',    color: '#c39cff', cap: 50 },
         silicon:  { name: 'Silicon',     color: '#ff8f7a', cap: 50 },
         gold:     { name: 'Gold',        color: '#ffcf4a', cap: 50 },
-        silver:   { name: 'Silver',      color: '#dfe6ee', cap: 50 }
+        silver:   { name: 'Silver',      color: '#dfe6ee', cap: 50 },
+        ice:      { name: 'Ice',         color: '#a8e6ff', cap: 50 },
+        hydrogen: { name: 'Hydrogen',    color: '#8fd8ff', cap: 50 },
+        helium:   { name: 'Helium',      color: '#ffb8e8', cap: 50 },
+        meteorite:{ name: 'Meteorite',   color: '#b48cff', cap: 50 },
+        plasma:   { name: 'Plasma',      color: '#ff9a4a', cap: 50 }
     };
 
     SC.data.resourceOrder = ['metal', 'wood', 'gem', 'charcoal', 'oil', 'energy', 'science', 'fuel',
-        'lunarite', 'methane', 'titanium', 'silicon', 'gold', 'silver'];
+        'lunarite', 'methane', 'titanium', 'silicon', 'gold', 'silver',
+        'ice', 'hydrogen', 'helium', 'meteorite', 'plasma'];
 
     // Raising a storage cap at the Warehouse costs a full store of that resource,
     // plus some Metal for the shelving (as in the classic game). Doubles the cap.

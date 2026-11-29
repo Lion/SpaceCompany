@@ -62,7 +62,9 @@
         var c = document.createElement('canvas'); c.width = 76; c.height = 76;
         var g = c.getContext('2d'); g.imageSmoothingEnabled = false;
         var img = SC.buildingIcon(type);
-        var k = Math.floor(60 / Math.max(img.width, img.height));
+        // Whole-pixel scaling where it fits; tall sprites (Labs, Wonders) are shrunk to fit instead
+        var big = Math.max(img.width, img.height), k = big <= 60 ? Math.floor(60 / big) : 68 / big;
+        g.imageSmoothingEnabled = k < 1 ? true : false;
         g.drawImage(img, Math.round((76 - img.width * k) / 2), Math.round((76 - img.height * k) / 2), img.width * k, img.height * k);
         return c;
     }
@@ -100,7 +102,22 @@
             menu.appendChild(b);
         });
         S.unseenUnlocks = S.unseenUnlocks.filter(function (type) { return here.indexOf(type) === -1; });
+        layoutBuildMenu(menu, here.length);
     };
+
+    // As many columns as it takes for everything to fit on screen (up to what's wide enough)
+    function layoutBuildMenu(menu, n) {
+        var COL = 300;
+        menu.style.setProperty('--cols', 1); menu.style.width = '';
+        var first = menu.querySelector('.bm-item');
+        if (!first || n < 2) return;
+        var itemH = 0;
+        menu.querySelectorAll('.bm-item').forEach(function (el) { itemH = Math.max(itemH, el.offsetHeight + 2); });
+        var availH = window.innerHeight - 140 - 16, maxCols = Math.max(1, Math.floor((window.innerWidth - 24) / COL));
+        var cols = Math.min(maxCols, Math.ceil(n / Math.max(1, Math.floor(availH / itemH))));
+        if (cols > 1) { menu.style.setProperty('--cols', cols); menu.style.width = (cols * COL + 16) + 'px'; }
+    }
+    window.addEventListener('resize', function () { if ($('buildMenu').classList.contains('open')) SC.renderBuild(); });
 
     SC.toggleBuildMenu = function (force) {
         var menu = $('buildMenu');

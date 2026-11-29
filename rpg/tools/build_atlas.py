@@ -69,6 +69,13 @@ SPRITES = {
     'portrait_commander': ('ninja', 'Actor/Character/Princess/Faceset.png', None),
     'prospector':      ('ninja', 'Actor/Character/Master/SpriteSheet.png', (0, 0, 64, 64)),
     'portrait_prospector': ('ninja', 'Actor/Character/Master/Faceset.png', None),
+    # ...and in the outer solar system (Milestone 4)
+    'diver':           ('ninja', 'Actor/Character/NinjaWater/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_diver':  ('ninja', 'Actor/Character/NinjaWater/Faceset.png', None),
+    'professor':       ('ninja', 'Actor/Character/OldWoman/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_professor': ('ninja', 'Actor/Character/OldWoman/Faceset.png', None),
+    'keeper':          ('ninja', 'Actor/Character/Knight/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_keeper': ('ninja', 'Actor/Character/Knight/Faceset.png', None),
     'shadow':    ('ninja', 'Actor/Character/Shadow.png', None),
     'pickaxe':   ('ninja', 'Items/Tool/Pickaxe.png', None),
     # Resource icons
@@ -82,6 +89,8 @@ SPRITES = {
     'icon_silicon':  ('ninja', 'Items/Resource/GemRed.png', None),
     'icon_gold':     ('ninja', 'Items/Resource/BarGold.png', None),
     'icon_silver':   ('ninja', 'Items/Resource/BarSilver.png', None),
+    'icon_ice':      ('ninja', 'Items/Resource/Water.png', None),
+    'icon_meteorite': ('ninja', 'Items/Resource/Rock.png', None),
     # Machines (Colony sim). The sheet has grey, blue and green versions of most
     # machines; tier 1 uses grey and upgraded (tier 2) machines use blue.
     'miner':       ('colony', None, (64, 170, 32, 46)),
@@ -113,6 +122,17 @@ SPRITES = {
     'smelter2':    ('colony', None, (152, 113, 48, 23)),
     'astminer':    ('colony', None, (152, 81, 48, 23)),
     'astminer2':   ('colony', None, (72, 115, 48, 21)),
+    # The outer solar system (Milestone 4)
+    'skimmer':     ('colony', None, (144, 174, 16, 74)),
+    'skimmer2':    ('colony', None, (168, 174, 16, 74)),
+    'heliumcollector': ('colony', None, (192, 174, 16, 74)),
+    'wonder_precious':  ('colony', None, (144, 256, 64, 64)),
+    'wonder_energy':    ('colony', None, (216, 256, 64, 64)),
+    'wonder_tech':      ('colony', None, (288, 256, 64, 64)),
+    'dyson':       ('colony', None, (272, 88, 48, 48)),
+    'dyson2':      ('colony', None, (272, 144, 48, 48)),
+    'dyson3':      ('colony', None, (272, 200, 48, 48)),
+    'station_0':   ('colony', None, (288, 104, 16, 16)),
 }
 
 

@@ -15,6 +15,7 @@
  *     power:    energy used per second (it stops when the grid runs dry)
  *     capacity: extra storage it adds (e.g. batteries add energy storage)
  *     upgradeCost / requires: cost and research needed to upgrade to this tier
+ *   bonus:     a Wonder's permanent boost to production, { resource: multiplier }
  */
 (function (SC) {
     'use strict';
@@ -99,7 +100,9 @@
             desc: 'Refines Oil and Charcoal into Rocket Fuel.', cost: { metal: 120, gem: 50, oil: 20 }, footprint: [3, 2],
             glow: 'rgba(255,120,110,A)', glowRadius: 64,
             tiers: [
-                { name: 'Chemical Plant', sprite: 'chemplant', animSpeed: 3, consume: { oil: 1, charcoal: 1 }, produce: { fuel: 0.3 }, power: 1 }
+                { name: 'Chemical Plant', sprite: 'chemplant', animSpeed: 3, consume: { oil: 1, charcoal: 1 }, produce: { fuel: 0.3 }, power: 1 },
+                { name: 'Fuel Refinery', sprite: 'chemplant2', animSpeed: 5, consume: { oil: 2, methane: 1 }, produce: { fuel: 1.2 }, power: 4,
+                  upgradeCost: { metal: 400, titanium: 60, silicon: 40 }, requires: 'fuelRefining' }
             ]
         },
         pad: {
@@ -160,6 +163,79 @@
                 { name: 'Asteroid Rig', sprite: 'astminer2', animSpeed: 8, produce: { gold: 0.6, silver: 0.8 }, power: 2,
                   upgradeCost: { titanium: 80, silicon: 60, gold: 20 }, requires: 'spaceMachines' }
             ]
+        },
+
+        /* ---------- The outer solar system ---------- */
+        icedrill: {
+            desc: 'Cuts blocks of Ice out of Europa\'s frozen crust.', cost: { metal: 300, titanium: 60, silicon: 30 }, footprint: [2, 1], maps: ['europa'],
+            glow: COOL, glowRadius: 52,
+            tiers: [
+                { name: 'Ice Drill', sprite: 'icedrill', animSpeed: 5, produce: { ice: 0.4 } },
+                { name: 'Ice Quarry', sprite: 'icedrill2', animSpeed: 8, produce: { ice: 1.6 }, power: 3,
+                  upgradeCost: { titanium: 120, gold: 30, meteorite: 20 }, requires: 'outerMachines' }
+            ]
+        },
+        skimmer: {
+            desc: 'Skims Hydrogen from Jupiter\'s clouds, high overhead.', cost: { metal: 300, titanium: 80, gold: 20 }, footprint: [1, 1], maps: ['europa'],
+            glow: 'rgba(140,210,255,A)', glowRadius: 48,
+            tiers: [
+                { name: 'Gas Skimmer', sprite: 'skimmer', animSpeed: 3, produce: { hydrogen: 0.4 } },
+                { name: 'Gas Siphon', sprite: 'skimmer2', animSpeed: 5, produce: { hydrogen: 1.6 }, power: 3,
+                  upgradeCost: { titanium: 120, silver: 40, meteorite: 20 }, requires: 'outerMachines' }
+            ]
+        },
+        heliumcollector: {
+            desc: 'Collects Helium from Saturn\'s atmosphere.', cost: { metal: 400, titanium: 80, hydrogen: 40 }, footprint: [1, 1], maps: ['titan'],
+            glow: 'rgba(255,170,230,A)', glowRadius: 48,
+            tiers: [
+                { name: 'Helium Collector', sprite: 'heliumcollector', animSpeed: 3, produce: { helium: 0.3 } },
+                { name: 'Helium Siphon', sprite: 'heliumcollector2', animSpeed: 5, produce: { helium: 1.2 }, power: 3,
+                  upgradeCost: { titanium: 150, silver: 50, ice: 60 }, requires: 'outerMachines' }
+            ]
+        },
+        crusher: {
+            desc: 'Breaks down the strange rocks that fall on Titan into Meteorite.', cost: { metal: 400, silicon: 80, ice: 40 }, footprint: [3, 1], maps: ['titan'],
+            glow: 'rgba(190,150,255,A)', glowRadius: 56,
+            tiers: [
+                { name: 'Meteorite Crusher', sprite: 'crusher', animSpeed: 6, produce: { meteorite: 0.2 }, power: 2 },
+                { name: 'Meteorite Refinery', sprite: 'crusher2', animSpeed: 9, produce: { meteorite: 0.8 }, power: 5,
+                  upgradeCost: { titanium: 160, gold: 60, helium: 40 }, requires: 'outerMachines' }
+            ]
+        },
+        heater: {
+            desc: 'Heats Hydrogen into Plasma with the Sun\'s help. Needs a lot of power.', cost: { metal: 600, titanium: 120, helium: 40 }, footprint: [3, 1], maps: ['sol'],
+            glow: 'rgba(255,150,70,A)', glowRadius: 64,
+            tiers: [
+                { name: 'Plasma Heater', sprite: 'heater', animSpeed: 8, consume: { hydrogen: 0.5 }, produce: { plasma: 0.15 }, power: 5 },
+                { name: 'Plasma Furnace', sprite: 'heater2', animSpeed: 12, consume: { hydrogen: 1.5 }, produce: { plasma: 0.6 }, power: 12,
+                  upgradeCost: { titanium: 200, meteorite: 60, helium: 60 }, requires: 'outerMachines' }
+            ]
+        },
+        // The Dyson Assembly grows in place as segments are added (see actions.js)
+        dyson: {
+            desc: 'Assembles Dyson segments into a structure around the Sun.', cost: { metal: 800, titanium: 150, silicon: 100 }, footprint: [3, 2], maps: ['sol'],
+            unique: true, use: 'dyson', glow: 'rgba(255,210,120,A)', glowRadius: 80,
+            tiers: [
+                { name: 'Dyson Assembly', sprite: 'dyson', animSpeed: 1 },
+                { name: 'Dyson Ring', sprite: 'dyson2', animSpeed: 2, produce: { energy: 40 }, segments: 10 },
+                { name: 'Dyson Sphere', sprite: 'dyson3', animSpeed: 3, produce: { energy: 250 }, segments: 25 }
+            ]
+        },
+        // Wonders: huge one-off buildings on Earth that boost production everywhere
+        preciousWonder: {
+            desc: 'A monument of Gold and Gems. Gems, Gold and Silver come in 50% faster everywhere.', cost: { gem: 400, gold: 150, silver: 150, metal: 800 },
+            footprint: [4, 3], unique: true, wonder: true, bonus: { gem: 1.5, gold: 1.5, silver: 1.5 }, glow: 'rgba(255,220,120,A)', glowRadius: 90,
+            tiers: [ { name: 'Precious Wonder', sprite: 'wonder_precious', animSpeed: 1 } ]
+        },
+        techWonder: {
+            desc: 'A great computer of Silicon and Gold. Science comes in 50% faster.', cost: { silicon: 300, gold: 150, ice: 150, metal: 1000 },
+            footprint: [4, 3], unique: true, wonder: true, bonus: { science: 1.5 }, glow: COOL, glowRadius: 90,
+            tiers: [ { name: 'Tech Wonder', sprite: 'wonder_tech', animSpeed: 1.5 } ]
+        },
+        energyWonder: {
+            desc: 'A reactor that tames Helium. Every Energy producer makes 25% more.', cost: { helium: 200, titanium: 300, meteorite: 100, metal: 1200 },
+            footprint: [4, 3], unique: true, wonder: true, bonus: { energy: 1.25 }, glow: 'rgba(125,255,138,A)', glowRadius: 90,
+            tiers: [ { name: 'Energetic Wonder', sprite: 'wonder_energy', animSpeed: 1.5 } ]
         }
     };
 

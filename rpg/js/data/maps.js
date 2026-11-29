@@ -8,10 +8,11 @@
  *   npc:       the person who lives there: { x, y, id, name, look, intro, unlocks, idle }
  *              intro is said the first time you talk to them, and unlocks their buildings
  *   lander:    where the rocket sets down (tile coordinates); you arrive next to it
- *   travel:    { fuel, research } what flying there costs, and the research that
+ *   travel:    { fuel or cost, research } what flying there costs, and the research that
  *              puts it on the map. Places only appear once they can be reached.
  *   look:      how a planet is drawn: ground texture, sky colour, dust colour,
- *              stars, Earth in the sky, crater count, blob layout
+ *              stars, a planet or the Sun in the sky (body), crater count,
+ *              blob layout, or a rectangular station deck (rect)
  */
 (function (SC) {
     'use strict';
@@ -89,6 +90,47 @@
                 unlocks: ['astminer'],
                 idle: 'Watch your step out there. It\'s a long way down. Well, it\'s a long way in every direction.' },
             travel: { fuel: 80, research: 'asteroids' }
+        },
+
+        /* ---------- The outer solar system ---------- */
+        europa: {
+            name: 'Europa', generator: 'planet', W: 46, H: 32, seed: 5150,
+            spawn: { x: 23, y: 17 }, lander: { x: 23, y: 15 },
+            look: { ground: 'ice', sky: '#03050c', dust: '#e6f6ff', stars: true, craters: 10, body: 'jupiter' },
+            nodes: [ { type: 'icecrystal', count: 16 } ],
+            npc: { x: 20, y: 16, id: 'juno', name: 'Diver Juno', look: 'diver',
+                intro: ['Ahoy! Diver Juno. I swim the ocean under this ice. Nobody believes me, but there\'s a whole sea down there.',
+                    'Ice is easy: chip it off those blue crystals. Hydrogen comes from up there. See Jupiter? It\'s mostly Hydrogen.',
+                    'Have these: an Ice Drill, and a Gas Skimmer that reaches all the way up into Jupiter\'s clouds.'],
+                unlocks: ['icedrill', 'skimmer'],
+                idle: 'If you hear singing under the ice, it\'s not me. I don\'t sing.' },
+            travel: { cost: { fuel: 100 }, research: 'jupiter' }
+        },
+        titan: {
+            name: 'Titan', generator: 'planet', W: 48, H: 32, seed: 6262,
+            spawn: { x: 24, y: 17 }, lander: { x: 24, y: 15 },
+            look: { ground: 'titan', sky: '#2a1608', dust: '#ffbf7a', stars: false, craters: 16, haze: 'rgba(255,150,60,0.12)', clouds: [[214, 120, 50], [255, 186, 110]] },
+            nodes: [ { type: 'meteor', count: 12 } ],
+            npc: { x: 27, y: 16, id: 'hale', name: 'Professor Hale', look: 'professor',
+                intro: ['Oh good, a pilot. Professor Hale. I study the rocks that fall out of Titan\'s sky.',
+                    'They\'re not from around here. Meteorite, I call it: dense, strange and terribly useful.',
+                    'I\'ve drawn up a Helium Collector for Saturn\'s air, and a Crusher for the Meteorite. Mind your fingers.'],
+                unlocks: ['heliumcollector', 'crusher'],
+                idle: 'Every rock out there fell from somewhere. One day I\'d like to know where.' },
+            travel: { cost: { fuel: 120, hydrogen: 30 }, research: 'saturn' }
+        },
+        sol: {
+            name: 'The Sol Center', generator: 'planet', W: 44, H: 30, seed: 1111,
+            spawn: { x: 14, y: 16 }, lander: { x: 14, y: 14 },
+            look: { ground: 'station', sky: '#1a0602', dust: '#ffd59a', stars: false, craters: 0, body: 'sun', rect: [3, 4, 31, 25] },
+            nodes: [ { type: 'flare', count: 8, region: function (x, y, W) { return x > 18; } } ],
+            npc: { x: 11, y: 15, id: 'helios', name: 'Keeper Helios', look: 'keeper',
+                intro: ['Halt. Who goes... oh. A visitor. Forgive me. Nobody has come here for a very long time.',
+                    'I am Keeper Helios. This station was built to harvest the Sun itself. Then everyone left.',
+                    'With Hydrogen and the Sun\'s heat we can make Plasma. With Plasma we can build something enormous. Here are the plans.'],
+                unlocks: ['heater', 'dyson'],
+                idle: 'The Sun has burned for four and a half billion years. It can spare a little for us.' },
+            travel: { cost: { fuel: 150, hydrogen: 60, helium: 30 }, research: 'sol' }
         }
     };
 }(SC));
