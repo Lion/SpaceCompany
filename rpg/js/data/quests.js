@@ -4,7 +4,7 @@
  *   progress():      0..1 for the tracker bar (optional)
  *   done():          true when the quest is complete
  *   complete():      runs once on completion (unlocks, dialogue)
- *   hint:            what Foreman Ada says if you talk to her during this quest
+ *   hint:            what Foreman Ada (or whoever you talk to) says during this quest
  */
 (function (SC) {
     'use strict';
@@ -16,6 +16,8 @@
     function upTo(r, n) { return Math.min(n, Math.floor(have(r))); }
     function researched(id) { return SC.researched(id); }
     function count(type) { return SC.buildingCount(type); }
+    function met(id) { return !!SC.S.flags['met_' + id]; }
+    function visited(id) { return !!SC.S.flags['visited_' + id]; }
     // Build a checklist objective: [[label, done], ...]
     function steps(list) {
         return list.map(function (s) { return (s[1] ? '✓ ' : '• ') + s[0]; }).join('<br>');
@@ -167,8 +169,121 @@
             obj: function () { return 'Mine 10 Lunarite on the Moon. ' + upTo('lunarite', 10) + '/10.'; },
             progress: function () { return Math.min(10, have('lunarite')) / 10; },
             done: function () { return have('lunarite') >= 10; },
+            hint: 'Lunarite is the pale blue crystal all over the Moon.',
             complete: function () {
                 SC.say('Radio: ' + FOREMAN, ['Ten Lunarite. The Space Company isn\'t one field anymore.',
+                    'Our old survey robot should still be up there, near where you landed. Go and say hello.']);
+            }
+        },
+        {
+            title: 'Moonbase',
+            list: function () { return [['Talk to Unit L-7 on the Moon', met('l7')], ['Build a Lunarite Excavator', count('excavator') > 0]]; },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'L-7 is the robot standing near the lander.',
+            complete: function () {
+                SC.S.flags.moonbase = true;
+                SC.say('Radio: ' + FOREMAN, ['A base on the Moon! Machines keep working wherever they are, so it\'ll dig while you\'re away.',
+                    'There\'s a new idea in the Lab: Venus Exploration. It needs Lunarite, so keep that Excavator busy.',
+                    'The rocket\'s waiting at the pad back home, or at the lander. Your choice.']);
+            }
+        },
+        {
+            title: 'Under the clouds',
+            list: function () { return [['Research Venus Exploration at the Lab', researched('venus')], ['Fly to Venus', visited('venus')]]; },
+            obj: function () { return steps(this.list()) + (researched('venus') ? '<br>The flight burns ' + SC.data.maps.venus.travel.fuel + ' Rocket Fuel.' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Venus is a longer flight: 40 Rocket Fuel. You can launch from the pad or from the lander on the Moon.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['Venus! It\'s hot enough down there to melt lead, boss. Don\'t touch anything.',
+                    'Our scientist, Dr. Vega, set up camp right by the landing site. Find her.']);
+            }
+        },
+        {
+            title: 'Something in the air',
+            list: function () {
+                return [['Talk to Dr. Vega on Venus', met('vega')], ['Build a Methane Pump next to a vent', count('methanepump') > 0], ['Store 20 Methane', have('methane') >= 20]];
+            },
+            obj: function () { return steps(this.list()) + (met('vega') ? '<br>' + upTo('methane', 20) + '/20 Methane' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'The yellow vents bubble Methane. You can collect it by hand, and pumps have to go right next to a vent.',
+            complete: function () {
+                SC.unlock('methanestation');
+                SC.say('Radio: ' + FOREMAN, ['Methane burns hot. I\'ve worked out a Methane Power Station: six times the Energy of a Charcoal Engine.',
+                    'Build one anywhere you like. Earth\'s grid could use it.']);
+            }
+        },
+        {
+            title: 'Full power',
+            obj: function () { return 'Build a Methane Power Station (on any world).'; },
+            done: function () { return count('methanestation') > 0; },
+            hint: 'Power Stations burn Methane steadily. Make sure your pumps keep up.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['That\'s a lot of power.', 'Next stop: Mars. Research Mars Exploration at the Lab. It\'s a 60 Rocket Fuel flight, so raise your fuel storage at the Warehouse.']);
+            }
+        },
+        {
+            title: 'The red planet',
+            list: function () { return [['Research Mars Exploration at the Lab', researched('mars')], ['Fly to Mars', visited('mars')]]; },
+            obj: function () { return steps(this.list()) + (researched('mars') ? '<br>The flight burns ' + SC.data.maps.mars.travel.fuel + ' Rocket Fuel.' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Rocket Fuel only stores 50 to start with. Raise the limit at the Warehouse so you can carry 60.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['Mars! There\'s a colony there already, run by Commander Mara. She\'ll want to meet you.']);
+            }
+        },
+        {
+            title: 'Red dust',
+            list: function () {
+                return [['Talk to Commander Mara on Mars', met('mara')], ['Build a Titanium Drill', count('tidrill') > 0], ['Build a Silicon Extractor', count('smelter') > 0],
+                    ['Store 20 Titanium', have('titanium') >= 20], ['Store 20 Silicon', have('silicon') >= 20]];
+            },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Titanium is in the purple rocks to the west of Mars, Silicon in the red crystals to the east. Drills and Extractors do it for you.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['Titanium and Silicon. Now we\'re building real spacecraft.',
+                    'Two new ideas in the Lab: Space Machines, to upgrade everything out there, and Asteroid Mining. The Belt is full of Gold and Silver.']);
+            }
+        },
+        {
+            title: 'Rocks in space',
+            list: function () { return [['Research Asteroid Mining at the Lab', researched('asteroids')], ['Fly to the Asteroid Belt', visited('belt')]]; },
+            obj: function () { return steps(this.list()) + (researched('asteroids') ? '<br>The flight burns ' + SC.data.maps.belt.travel.fuel + ' Rocket Fuel.' : ''); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'The Belt is a long way out: 80 Rocket Fuel. More Chemical Plants make it faster, if you can keep them fed with Oil and Charcoal.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['You\'re in the Belt! There\'s an old prospector out there called Sol. Nobody knows those rocks better.']);
+            }
+        },
+        {
+            title: 'Prospecting',
+            list: function () {
+                return [['Talk to Prospector Sol', met('sol')], ['Build an Asteroid Miner', count('astminer') > 0], ['Store 20 Gold', have('gold') >= 20], ['Store 20 Silver', have('silver') >= 20]];
+            },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
+            done: function () { return stepsDone(this.list()) === 1; },
+            hint: 'Gold and Silver are on the asteroids east of the landing site. Walk across the rocks.',
+            complete: function () {
+                SC.say('Radio: ' + FOREMAN, ['Gold and Silver! Boss, I think we can do it.',
+                    'Jupiter, Saturn and beyond are too far for our rocket. We need a real ship: The Wanderer.',
+                    'Build it at the Launch Pad back on Earth. It needs a bit of everything.']);
+            }
+        },
+        {
+            title: 'The Wanderer',
+            obj: function () { return 'Build The Wanderer at the Launch Pad on Earth (' + SC.util.costText(SC.data.projects.wanderer.cost) + ').'; },
+            done: function () { return !!SC.S.flags.wanderer; },
+            hint: 'That\'s more Rocket Fuel than we can store: raise the limit at the Warehouse first.',
+            complete: function () {
+                SC.say(FOREMAN, ['Look at her. The Wanderer.', 'From one field to the edge of the inner solar system. The outer planets are next, boss.',
                     'That\'s as far as the game goes for now. Thanks for playing!'], function () { SC.showEnd(); });
             }
         }
@@ -176,5 +291,5 @@
 
     SC.data.quests = Q;
     // Named positions in the chain, so code can refer to quests without counting
-    SC.data.questIndex = { lab: 4, launch: 11, moon: 12 };
+    SC.data.questIndex = { lab: 4, launch: 11, moon: 12, moonbase: 13, venus: 14, mars: 17, belt: 19, wanderer: 21, end: 22 };
 }(SC));

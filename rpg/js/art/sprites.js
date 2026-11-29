@@ -381,6 +381,32 @@ var Art = (function () {
         return c;
     }
 
+    // Recolour a sprite by brightness, from a dark colour to a light one
+    function colorize(src, lo, hi) {
+        if (!src) return src;
+        var c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+        var g = c.getContext('2d'); g.drawImage(src, 0, 0);
+        var id = g.getImageData(0, 0, c.width, c.height), d = id.data, a = hex(lo), b = hex(hi);
+        for (var i = 0; i < d.length; i += 4) {
+            if (!d[i + 3]) continue;
+            var l = Math.min(1, (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 210);
+            d[i] = a[0] + (b[0] - a[0]) * l; d[i + 1] = a[1] + (b[1] - a[1]) * l; d[i + 2] = a[2] + (b[2] - a[2]) * l;
+        }
+        g.putImageData(id, 0, 0);
+        return c;
+    }
+    // Harvestable things out in the solar system, recoloured from Earth's
+    function deriveSpaceNodes() {
+        function each(name, lo, hi) { return (cache[name] || []).map(function (f) { return colorize(f, lo, hi); }); }
+        cache.vent = each('oil', '#5a4a10', '#ffe680'); cache.ventDone = each('oilDone', '#4a3a10', '#c9a850');
+        cache.tiore = each('rock', '#2a1c40', '#dcc0ff'); cache.tioreDone = each('rockDone', '#2a1c40', '#b8a0d8');
+        cache.silica = each('crystal', '#4a0c30', '#ffb0e0'); cache.silicaDone = each('crystalDone', '#4a0c30', '#e08ac0');
+        cache.goldrock = each('rock', '#3a2408', '#ffe27a'); cache.goldrockDone = each('rockDone', '#3a2408', '#d8b860');
+        cache.silverrock = each('rock', '#24282e', '#ffffff'); cache.silverrockDone = each('rockDone', '#24282e', '#d8dde4');
+        if (cache.goldrock.length === 1) cache.goldrock.push(cache.goldrock[0]);
+        if (cache.silverrock.length === 1) cache.silverrock.push(cache.silverrock[0]);
+    }
+
     function build() {
         cache.tree = [fromRows(DEFS.tree), fromRows(shiftRows(DEFS.tree, 9, 1))];
         cache.stump = [fromRows(DEFS.stump)];
@@ -411,6 +437,10 @@ var Art = (function () {
         cache.miner2 = cache.miner; cache.lumber2 = cache.lumber; cache.gemdrill2 = cache.gemdrill; cache.lab2 = cache.lab;
         cache.woodburner = cache.lumber; cache.woodburner2 = cache.lumber; cache.pump = cache.gemdrill; cache.pump2 = cache.gemdrill;
         cache.engine = cache.miner; cache.battery = cache.gemdrill; cache.warehouse = cache.lab; cache.chemplant = cache.lab;
+        cache.excavator = cache.excavator2 = cache.miner; cache.methanepump = cache.methanepump2 = cache.gemdrill;
+        cache.methanestation = cache.miner; cache.tidrill = cache.tidrill2 = cache.gemdrill; cache.smelter = cache.smelter2 = cache.lumber;
+        cache.astminer = cache.astminer2 = cache.miner;
+        deriveSpaceNodes();
         ['charcoal', 'oil', 'energy', 'fuel'].forEach(function (r) {
             var key = 'icon' + r.charAt(0).toUpperCase() + r.slice(1);
             icons[r] = fromRows(DEFS[key]).toDataURL();
@@ -426,6 +456,10 @@ var Art = (function () {
      * ------------------------------------------------------------------ */
     var LOOKS = {
         player:  { suit: '#e9853a', suitDark: '#b9652a', helmet: '#f1f4f8', helmetShade: '#c8d0dc', visor: '#3fa9f5', shine: '#bfe6ff', pack: '#8a5a3a', legs: '#5a3a2a', boots: '#2a1f1a' },
+        robot:      { suit: '#8f9a8c', suitDark: '#6b756a', helmet: '#b9c2b5', helmetShade: '#8f9a8c', visor: '#e0454f', shine: '#ffb3b8', pack: '#6b756a', legs: '#5a6159', boots: '#2a2e2a' },
+        scientist:  { suit: '#7a5230', suitDark: '#5a3a20', helmet: '#e7b48a', helmetShade: '#c98f63', face: true, hat: '#f2efe6', hatDark: '#c9c4b5', pack: '#5a3a20', legs: '#3a2a20', boots: '#1a1c2c' },
+        commander:  { suit: '#d9a441', suitDark: '#a87a2a', helmet: '#8a5a3a', helmetShade: '#6a422a', face: true, hat: '#e0454f', hatDark: '#a83038', pack: '#a87a2a', legs: '#4a3a2a', boots: '#1a1c2c' },
+        prospector: { suit: '#c23b3b', suitDark: '#8e2a2a', helmet: '#f0c9a0', helmetShade: '#d9a97c', face: true, hat: '#f2f2f2', hatDark: '#c8c8c8', pack: '#8e2a2a', legs: '#3a2a2a', boots: '#1a1c2c' },
         foreman: { suit: '#3a6ea5', suitDark: '#2c5584', helmet: '#f0c9a0', helmetShade: '#d9a97c', face: true, hat: '#f2c14e', hatDark: '#c8952a', pack: '#2c5584', legs: '#2a3550', boots: '#1a1c2c' }
     };
 
@@ -540,7 +574,10 @@ var Art = (function () {
         sand:     { shades: ['#e1c98b', '#dcc283', '#e6d197'], speck: '#cdb276', edge: '#b8955a' },
         grass:    { shades: ['#469746', '#4b9d4b', '#51a450'], speck: '#62b45a', edge: '#2f6b3a' },
         dirt:     { shades: ['#a57648', '#9f7044', '#ab7c4d'], speck: '#8c6038', edge: '#7a5434' },
-        regolith: { shades: ['#8c8e98', '#888a94', '#90929c'], speck: '#767882', edge: '#5a5c66' }
+        regolith: { shades: ['#8c8e98', '#888a94', '#90929c'], speck: '#767882', edge: '#5a5c66' },
+        venus:    { shades: ['#c9923f', '#c28a3a', '#d09a46'], speck: '#a8732e', edge: '#7a5020' },
+        mars:     { shades: ['#a8553a', '#a04f36', '#b05c40'], speck: '#8a432e', edge: '#5e2a1e' },
+        asteroid: { shades: ['#6e665e', '#69615a', '#736b63'], speck: '#58514b', edge: '#3a3530' }
     };
     Object.keys(TEXTURES).forEach(function (k) {
         var t = TEXTURES[k]; t.rgb = t.shades.map(hex); t.speckRgb = hex(t.speck); t.edgeRgb = hex(t.edge);
@@ -568,8 +605,9 @@ var Art = (function () {
             if (hash(x, y, 5) > 0.988) return tex.speckRgb;
             return tex.rgb[n < 0.4 ? 0 : n < 0.62 ? 1 : 2];
         }
-        var layers = map.id === 'moon'
-            ? [{ tex: TEXTURES.regolith, has: function (t) { return t === 10; } }]
+        var look = map.look || {}, space = !!look.ground;
+        var layers = space
+            ? [{ tex: TEXTURES[look.ground] || TEXTURES.regolith, has: function (t) { return t === 10; } }]
             : [{ tex: TEXTURES.sand,  has: function (t) { return t === 0 || t === 2 || t === 3; } },
                { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3; } },
                { tex: TEXTURES.dirt,  has: function (t) { return t === 3; } }];
@@ -595,7 +633,7 @@ var Art = (function () {
                 if (mask[id]) {
                     var edge = (x2 > 0 && !mask[id - 1]) || (x2 < W - 1 && !mask[id + 1]) || (y2 > 0 && !mask[id - W]) || (y2 < H - 1 && !mask[id + W]);
                     set(x2, y2, edge ? layer.tex.edgeRgb : texel(layer.tex, x2, y2));
-                } else if (li === 0 && map.id !== 'moon') {
+                } else if (li === 0 && !space) {
                     // Surf along the beach
                     var near = (x2 > 0 && mask[id - 1]) || (x2 < W - 1 && mask[id + 1]) || (y2 > 0 && mask[id - W]) || (y2 < H - 1 && mask[id + W]);
                     if (near) set(x2, y2, [226, 241, 255], 200);
@@ -604,9 +642,9 @@ var Art = (function () {
         });
 
         // Small details on open ground
-        var decoSprites = map.id === 'moon' ? [] : (cache.deco || []);
+        var decoSprites = space ? [] : (cache.deco || []);
         var decoSpots = [];
-        var deco = map.id === 'moon' || decoSprites.length ? [] : [['#6cc05a', 1, 2], ['#f4d35e', 1, 1], ['#f2f2e9', 1, 1], ['#e88fb0', 1, 1]];
+        var deco = space || decoSprites.length ? [] : [['#6cc05a', 1, 2], ['#f4d35e', 1, 1], ['#f2f2e9', 1, 1], ['#e88fb0', 1, 1]];
         if (decoSprites.length) for (var dy0 = 1; dy0 < map.H - 1; dy0++) for (var dx0 = 1; dx0 < map.W - 1; dx0++) {
             if (map.tiles[dy0][dx0] === 0 && hash(dx0, dy0, 21) > 0.93) decoSpots.push([dx0, dy0]);
         }
@@ -621,8 +659,8 @@ var Art = (function () {
             if (t2 === 3 && r > 0.6) { var p = hex('#7f5a3a'); set(tx2 * ART + 4 + Math.floor(r * 8), ty2 * ART + 6 + Math.floor(hash(tx2, ty2, 25) * 6), p); }
         }
 
-        // Moon: craters, stars in space, and Earth hanging in the sky
-        if (map.id === 'moon') {
+        // Space: craters, stars (or clouds), and Earth hanging in the Moon's sky
+        if (space) {
             (map.craters || []).forEach(function (cr) {
                 var cx = cr.x * ART, cy = cr.y * ART, rx = cr.r * ART, ry = cr.r * ART * 0.7;
                 for (var y = Math.floor(cy - ry - 2); y <= cy + ry + 2; y++) for (var x = Math.floor(cx - rx - 2); x <= cx + rx + 2; x++) {
@@ -636,11 +674,16 @@ var Art = (function () {
                     if (k !== 1) set(x, y, [Math.min(255, d[i] * k), Math.min(255, d[i + 1] * k), Math.min(255, d[i + 2] * k)].map(Math.floor));
                 }
             });
-            for (var s = 0; s < W * H / 60; s++) {
+            if (look.stars) for (var s = 0; s < W * H / 60; s++) {
                 var sx2 = Math.floor(hash(s, 1, 31) * W), sy2 = Math.floor(hash(s, 2, 31) * H);
                 if (!d[(sy2 * W + sx2) * 4 + 3]) set(sx2, sy2, hash(s, 3, 31) > 0.8 ? [255, 236, 200] : [220, 228, 255], 120 + Math.floor(hash(s, 4, 31) * 135));
+            } else for (var cy2 = 0; cy2 < H; cy2++) for (var cx2 = 0; cx2 < W; cx2++) {
+                // Thick, banded clouds instead of stars
+                if (d[(cy2 * W + cx2) * 4 + 3]) continue;
+                var band = vnoise(cx2 / 28, cy2 / 6, 61) * 0.7 + vnoise(cx2 / 9, cy2 / 3, 62) * 0.3;
+                if (band > 0.55) set(cx2, cy2, band > 0.68 ? [255, 214, 140] : [214, 150, 80], Math.floor((band - 0.55) * 500));
             }
-            var ex = W - 46, ey = H - 46, er = 22;
+            var ex = W - 46, ey = H - 46, er = look.earth ? 22 : -1;
             for (var y3 = ey - er - 1; y3 <= ey + er + 1; y3++) for (var x3 = ex - er - 1; x3 <= ex + er + 1; x3++) {
                 if (x3 < 0 || y3 < 0 || x3 >= W || y3 >= H || d[(y3 * W + x3) * 4 + 3] === 255) continue;
                 var dist = Math.sqrt(Math.pow(x3 - ex, 2) + Math.pow(y3 - ey, 2));
@@ -664,7 +707,7 @@ var Art = (function () {
     /* ------------------------------------------------------------------ *
      * Atlas (CC0 packs) overrides
      * ------------------------------------------------------------------ */
-    var icons = {}, portrait = null;
+    var icons = {}, portraits = {};
 
     function applyAtlas(img, frames) {
         function crop(name) {
@@ -743,7 +786,10 @@ var Art = (function () {
             miner: [22, 4, '#7dff8a'], miner2: [22, 4, '#8fe6ff'], lumber: [24, 6, '#ffd27a'], lumber2: [24, 6, '#8fe6ff'],
             gemdrill: [6, 14, '#8fe6ff'], gemdrill2: [6, 14, '#b49cff'], lab: [18, 50, '#ff6b6b'], lab2: [18, 50, '#8fe6ff'],
             woodburner: [14, 6, '#ff9a3c'], woodburner2: [14, 6, '#ffd27a'], pump: [7, 4, '#7dff8a'], pump2: [7, 4, '#8fe6ff'],
-            engine: [40, 6, '#ffd27a'], battery: [7, 6, '#7dff8a'], warehouse: [40, 8, '#7dff8a'], chemplant: [40, 8, '#ff6b6b']
+            engine: [40, 6, '#ffd27a'], battery: [7, 6, '#7dff8a'], warehouse: [40, 8, '#7dff8a'], chemplant: [40, 8, '#ff6b6b'],
+            excavator: [22, 4, '#8fe6ff'], excavator2: [22, 6, '#7dff8a'], methanepump: [7, 4, '#ffd27a'], methanepump2: [7, 4, '#ffd27a'],
+            methanestation: [40, 6, '#ffd27a'], tidrill: [6, 14, '#c39cff'], tidrill2: [18, 50, '#c39cff'], smelter: [40, 6, '#ff8f7a'],
+            smelter2: [40, 6, '#ff8f7a'], astminer: [40, 6, '#ffcf4a'], astminer2: [40, 6, '#ffcf4a']
         };
         Object.keys(LIGHTS).forEach(function (name) {
             var img = crop(name); if (!img) return;
@@ -758,14 +804,36 @@ var Art = (function () {
         cache.water = [crop('water_0'), crop('water_1')];
         cache.deco = [0, 1, 2, 3].map(function (k) { return crop('deco_' + k); }).filter(Boolean);
         sheets.player = crop('player'); sheets.foreman = crop('foreman');
-        portrait = crop('portrait');
-        ['metal', 'wood', 'gem', 'science', 'lunarite'].forEach(function (r) { var c = crop('icon_' + r); if (c) icons[r] = c.toDataURL(); });
+        portraits.foreman = crop('portrait');
+        ['robot', 'scientist', 'commander', 'prospector'].forEach(function (look) {
+            var sh = crop(look); if (sh) sheets[look] = sh;
+            var face = crop('portrait_' + look); if (face) portraits[look] = face;
+        });
+        ['metal', 'wood', 'gem', 'science', 'lunarite', 'methane', 'titanium', 'silicon', 'gold', 'silver'].forEach(function (r) { var c = crop('icon_' + r); if (c) icons[r] = c.toDataURL(); });
+        deriveSpaceNodes();
 
         var grassTiles = tiles('grass'), sandTiles = tiles('sand'), dirtTiles = tiles('dirt'), moonTiles = tiles('moon');
         if (grassTiles.length) { TEXTURES.grass.tiles = grassTiles; TEXTURES.grass.edgeRgb = edgeOf(grassTiles[0], 0.62); }
         if (sandTiles.length) { TEXTURES.sand.tiles = sandTiles; TEXTURES.sand.edgeRgb = edgeOf(sandTiles[0], 0.78); }
         if (dirtTiles.length) { TEXTURES.dirt.tiles = dirtTiles; TEXTURES.dirt.edgeRgb = edgeOf(dirtTiles[0], 0.62); }
         if (moonTiles.length) { TEXTURES.regolith.tiles = moonTiles; TEXTURES.regolith.noise = true; TEXTURES.regolith.edgeRgb = edgeOf(moonTiles[0], 0.6); }
+        // Venus, Mars and the asteroids reuse the Moon's ground, recoloured
+        function recolour(tilesData, lo, hi) {
+            var a = hex(lo), b = hex(hi);
+            return tilesData.map(function (t) {
+                var out = new Uint8ClampedArray(t.length);
+                for (var i = 0; i < t.length; i += 4) {
+                    var l = Math.min(1, (t[i] * 0.3 + t[i + 1] * 0.59 + t[i + 2] * 0.11) / 200);
+                    out[i] = a[0] + (b[0] - a[0]) * l; out[i + 1] = a[1] + (b[1] - a[1]) * l; out[i + 2] = a[2] + (b[2] - a[2]) * l; out[i + 3] = 255;
+                }
+                return out;
+            });
+        }
+        if (moonTiles.length) {
+            TEXTURES.venus.tiles = recolour(moonTiles, '#5a3410', '#f2c060'); TEXTURES.venus.noise = true; TEXTURES.venus.edgeRgb = edgeOf(TEXTURES.venus.tiles[0], 0.6);
+            TEXTURES.asteroid.tiles = recolour(moonTiles, '#1e1a18', '#a89c90'); TEXTURES.asteroid.noise = true; TEXTURES.asteroid.edgeRgb = edgeOf(TEXTURES.asteroid.tiles[0], 0.55);
+        }
+        if (moonTiles.length) { TEXTURES.mars.tiles = recolour(moonTiles, '#3e140c', '#d8784e'); TEXTURES.mars.noise = true; TEXTURES.mars.edgeRgb = edgeOf(TEXTURES.mars.tiles[0], 0.55); }
     }
 
     var ready = false, waiting = [];
@@ -795,7 +863,7 @@ var Art = (function () {
         },
         frames: function (name) { return cache[name] ? cache[name].length : 0; },
         icon: function (resource) { return icons[resource] || null; },
-        portrait: function () { return portrait; },
+        portrait: function (look) { return portraits[look || 'foreman'] || null; },
         character: character,
         bakeTerrain: bakeTerrain
     };

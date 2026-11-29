@@ -7,11 +7,12 @@
     var S = SC.S, rt = SC.rt, $ = SC.$;
     var dialogue = SC.dialogue;
 
-    SC.say = function (who, lines, onDone) {
+    // look: whose face to show (defaults to the Foreman, who also talks over the radio)
+    SC.say = function (who, lines, onDone, look) {
         dialogue.queue = lines.slice(); dialogue.who = who; dialogue.onDone = onDone || null;
         dialogue.open = true; rt.action = null; rt.path = null;
         $('dialogue').classList.add('open');
-        drawPortrait();
+        drawPortrait(look || 'foreman');
         nextLine();
     };
     function nextLine() {
@@ -37,12 +38,12 @@
     };
     $('dialogue').addEventListener('click', SC.advanceDialogue);
 
-    function drawPortrait() {
+    function drawPortrait(look) {
         var c = $('portrait'), g = c.getContext('2d');
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 72, 72); g.imageSmoothingEnabled = false;
-        var face = Art.portrait();
+        var face = Art.portrait(look);
         if (face) g.drawImage(face, 0, 0, face.width, face.height, 0, 0, 72, 72);
-        else g.drawImage(Art.character('foreman', 'down', 0), 0, 0, 16, 12, 4, 6, 64, 48);
+        else g.drawImage(Art.character(look, 'down', 0), 0, 0, 16, 12, 4, 6, 64, 48);
     }
 
     /*
@@ -110,8 +111,9 @@
 
     SC.showEnd = function () {
         var built = 0; for (var m in S.buildings) built += S.buildings[m].length;
-        SC.openPanel('To be continued', 'You went from one field to the Moon. Level ' + S.level + ', ' + built + ' machines built. ' +
-            'The rest of the solar system is coming in the next updates.',
+        var worlds = Object.keys(SC.data.maps).filter(function (id) { return id === 'earth' || S.flags['visited_' + id]; }).length;
+        SC.openPanel('To be continued', 'You went from one field to the edge of the inner solar system. Level ' + S.level + ', ' +
+            built + ' machines built across ' + worlds + ' worlds. The outer planets are coming in the next update.',
             [{ label: 'Play again', run: function () { SC.restart(true); } }]);
     };
 

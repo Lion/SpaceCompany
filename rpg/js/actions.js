@@ -21,14 +21,32 @@
             if (S.nodes[S.map][e.i].hp <= 0) return;
             rt.action = { i: e.i, t: 0, dur: SC.harvestTime() };
         } else if (e.kind === 'npc') {
-            talkToForeman();
+            talkTo(SC.map().npc);
         } else if (e.kind === 'lander') {
-            SC.openPanel('Lunar lander', 'Your ride home. Earth\'s machines kept working while you were away.',
-                [{ label: 'Fly back to Earth', primary: true, run: function () { SC.closePanel(); SC.travel('earth'); } }]);
+            var rows = [{ html: '<p>Your rocket. Machines everywhere keep working while you travel.</p>' }];
+            destinationRows(rows);
+            rt.panelRefresh = null;
+            SC.openPanel('Rocket', rows);
         } else {
             openBuilding(e.b);
         }
     };
+
+    // People in the world. The first chat is their introduction (and any plans
+    // they hand over); after that they pass on what to do next.
+    function talkTo(npc) {
+        if (npc.id === 'ada') return talkToForeman();
+        var key = 'met_' + npc.id, q = SC.currentQuest();
+        if (!S.flags[key]) {
+            S.flags[key] = true;
+            (npc.unlocks || []).forEach(SC.unlock);
+            SC.addXp(5);
+            SC.say(npc.name, npc.intro, SC.checkQuest, npc.look);
+            return;
+        }
+        SC.say(npc.name, [(q && q.hint) || npc.idle], null, npc.look);
+    }
+    SC.talkTo = talkTo;
 
     function talkToForeman() {
         var F = SC.data.FOREMAN;
@@ -158,19 +176,49 @@
                     } }
                 });
             } else {
-                var fuel = {}; fuel.fuel = P.launchFuel;
+                destinationRows(rows);
+            }
+            // The finale: a ship for the outer planets, once the Belt has paid out
+            var Wd = SC.data.projects.wanderer;
+            if (S.quest >= SC.data.questIndex.wanderer && !S.flags.wanderer) {
+                rows.push({ heading: 'Shipyard' });
                 rows.push({
-                    title: 'Launch to the Moon',
-                    live: function () { return 'The rocket is assembled. Launching burns ' + costHtml(fuel) + '.'; },
-                    button: { label: 'Launch', primary: true, enabled: function () { return SC.canAfford(fuel); }, run: function () {
-                        SC.spend(fuel); SC.closePanel(); S.flags.launched = true; SC.travel('moon', function () { SC.checkQuest(); });
+                    title: 'Build ' + Wd.name,
+                    live: function () { return 'A ship that can reach the outer planets.<br>Costs ' + costHtml(Wd.cost) + capNote(Wd.cost); },
+                    button: { label: 'Build', primary: true, enabled: function () { return SC.canAfford(Wd.cost); }, run: function () {
+                        SC.spend(Wd.cost); S.flags.wanderer = true; SC.addXp(30); SC.closePanel(); SC.checkQuest();
                     } }
                 });
-            }
+            } else if (S.flags.wanderer) rows.push({ html: '<p class="muted small">The Wanderer is docked here, waiting for the outer planets.</p>' });
         }
     };
 
     /* ---------- Travel ---------- */
+
+    // Places the rocket can fly to from here. Only places you can actually
+    // reach are listed: new ones appear as their research is done.
+    SC.destinations = function () {
+        return Object.keys(SC.data.maps).filter(function (id) {
+            var T = SC.data.maps[id].travel;
+            return id !== S.map && T && (!T.research || SC.researched(T.research));
+        });
+    };
+    function destinationRows(rows) {
+        rows.push({ heading: 'Fly to' });
+        SC.destinations().forEach(function (id) {
+            var D = SC.data.maps[id], fuel = { fuel: D.travel.fuel };
+            var free = !D.travel.fuel;
+            rows.push({
+                title: D.name + (S.flags['visited_' + id] || id === 'earth' ? '' : ' (new)'),
+                live: function () { return free ? 'Home. No fuel needed for the trip back.' : 'Burns ' + costHtml(fuel) + '.' + capNote(fuel); },
+                button: { label: free ? 'Fly home' : 'Launch', primary: true, enabled: function () { return free || SC.canAfford(fuel); }, run: function () {
+                    if (!free) SC.spend(fuel);
+                    SC.closePanel(); S.flags.launched = true;
+                    SC.travel(id, function () { SC.checkQuest(); });
+                } }
+            });
+        });
+    }
 
     // The nearest open tile to (x, y) on the current map that connects to
     // open ground, so the player never lands inside something and gets stuck
@@ -204,6 +252,7 @@
         fade.classList.add('on');
         setTimeout(function () {
             S.map = to;
+            S.flags['visited_' + to] = true;
             var sp = SC.MAPS[to].spawn;
             // Coming home, land beside the launch pad (just in front of it)
             var pad = (S.buildings[to] || []).filter(function (b) { return b.type === 'pad'; })[0];
@@ -223,6 +272,7 @@
     // Why a building can't go here, or null if it can
     SC.placeProblem = function (type, x, y) {
         var p = SC.playerTile(), def = SC.data.buildings[type], tiles = SC.footprint(type, x, y);
+        if (!SC.data.buildableOn(type, S.map)) return 'Can\'t be built here';
         var clear = tiles.every(function (t) { return !SC.blocked(t.x, t.y) && SC.tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y); });
         if (!clear) return 'Needs open ground';
         if (def.placeNear) {
@@ -230,7 +280,7 @@
             var near = tiles.some(function (t) {
                 return m.nodes.some(function (n) { return n.type === def.placeNear && Math.abs(n.x - t.x) <= 1 && Math.abs(n.y - t.y) <= 1; });
             });
-            if (!near) return 'Must be next to ' + (def.placeNear === 'oil' ? 'an oil seep' : 'a ' + def.placeNear);
+            if (!near) return 'Must be next to ' + ({ oil: 'an oil seep', vent: 'a methane vent' }[def.placeNear] || 'a ' + def.placeNear);
         }
         return null;
     };

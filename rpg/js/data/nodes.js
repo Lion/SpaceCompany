@@ -21,6 +21,11 @@
                         return SC.buildingCount('lab') ? ['Black, sticky and smelly. That\'s crude oil!', 'Research Oil Processing at the Lab and we can put it to work.']
                             : ['Black, sticky and smelly. Some kind of oil?', 'We\'ll need a Lab to work out what it\'s good for.'];
                     } },
-        lunarite: { label: 'Mine lunarite', gives: 'lunarite', hp: 3, regrow: 35, sprite: 'lunarite', spriteDone: 'lunariteDone', sparkle: true }
+        lunarite: { label: 'Mine lunarite', gives: 'lunarite', hp: 3, regrow: 35, sprite: 'lunarite', spriteDone: 'lunariteDone', sparkle: true },
+        vent:     { label: 'Collect methane', gives: 'methane', hp: 4, regrow: 30, sprite: 'vent',     spriteDone: 'ventDone',     sparkle: true },
+        tiore:    { label: 'Mine titanium', gives: 'titanium', hp: 4, regrow: 40, sprite: 'tiore',    spriteDone: 'tioreDone' },
+        silica:   { label: 'Mine silicon',  gives: 'silicon',  hp: 3, regrow: 40, sprite: 'silica',   spriteDone: 'silicaDone',   sparkle: true },
+        goldrock: { label: 'Mine gold',     gives: 'gold',     hp: 3, regrow: 50, sprite: 'goldrock', spriteDone: 'goldrockDone', sparkle: true },
+        silverrock: { label: 'Mine silver', gives: 'silver',   hp: 3, regrow: 45, sprite: 'silverrock', spriteDone: 'silverrockDone', sparkle: true }
     };
 }(SC));

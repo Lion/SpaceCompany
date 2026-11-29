@@ -19,10 +19,13 @@
     SC.renderResources = function () {
         var root = $('resources'), order = SC.data.resourceOrder, RES = SC.data.resources;
         if (ui.dirtyResources) {
-            root.innerHTML = order.filter(function (r) { return S.seen[r]; }).map(function (r) {
+            var shown = order.filter(function (r) { return S.seen[r]; });
+            // Once there are lots of resources, chips drop their names (still on hover) to stay out of the way
+            root.classList.toggle('compact', shown.length > 9);
+            root.innerHTML = shown.map(function (r) {
                 var ico = Art.icon(r);
-                return '<span class="res panel" id="res_' + r + '">' + (ico ? '<img class="res-icon" src="' + ico + '" alt="">' : '<i style="background:' + RES[r].color + '"></i>') +
-                    RES[r].name + ' <span id="resv_' + r + '"></span><small id="resr_' + r + '"></small></span>';
+                return '<span class="res panel" id="res_' + r + '" title="' + RES[r].name + '">' + (ico ? '<img class="res-icon" src="' + ico + '" alt="' + RES[r].name + '">' : '<i style="background:' + RES[r].color + '"></i>') +
+                    '<span class="res-name">' + RES[r].name + '</span> <span id="resv_' + r + '"></span><small id="resr_' + r + '"></small></span>';
             }).join('');
             ui.dirtyResources = false;
         }
@@ -70,7 +73,14 @@
         var menu = $('buildMenu');
         if (!menu.classList.contains('open')) return;
         menu.innerHTML = '';
-        S.unlocked.forEach(function (type) {
+        // Only what can be built on this world; plans for other worlds wait until you're there
+        var here = S.unlocked.filter(function (type) { return SC.data.buildableOn(type, S.map); });
+        if (!here.length) {
+            var note = document.createElement('p');
+            note.className = 'bm-empty'; note.textContent = 'Nothing you can build here yet.';
+            menu.appendChild(note);
+        }
+        here.forEach(function (type) {
             var def = SC.data.buildings[type], mult = SC.buildCostMult(type);
             var b = document.createElement('button');
             b.className = 'bm-item'; b.type = 'button'; b.setAttribute('role', 'menuitem');
@@ -89,7 +99,7 @@
             b.addEventListener('click', function () { rt.buildMode = type; SC.toggleBuildMenu(false); SC.toast('Click open ground to place a ' + def.name + ' (Esc to cancel)'); });
             menu.appendChild(b);
         });
-        S.unseenUnlocks = [];
+        S.unseenUnlocks = S.unseenUnlocks.filter(function (type) { return here.indexOf(type) === -1; });
     };
 
     SC.toggleBuildMenu = function (force) {

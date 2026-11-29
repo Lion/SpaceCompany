@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 4;
+    var VERSION = 5;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -60,6 +60,14 @@
             else if (q >= 9) s.quest = 13;
             if (s.quest >= 12) s.research = ['storage', 'energy', 'oil', 'machines', 'rocketry'];
             s.v = 4;
+            return s;
+        },
+        // Version 5 (inner solar system): new worlds are filled in by normalise(). Players
+        // who finished the old ending (quest 13) carry straight on with the Moonbase quest.
+        4: function (s) {
+            s.flags = s.flags || {};
+            if ((s.quest || 0) >= 12) s.flags.visited_moon = true;
+            s.v = 5;
             return s;
         }
     };

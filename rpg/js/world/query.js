@@ -49,7 +49,7 @@
             return nd.requires && !SC.researched(nd.requires) ? nd.lockedLabel || 'Inspect' : nd.label;
         }
         if (e.kind === 'npc') return 'Talk';
-        if (e.kind === 'lander') return 'Fly home';
+        if (e.kind === 'lander') return 'Rocket';
         var use = SC.data.buildings[e.b.type].use;
         if (use === 'lab') return 'Enter Lab';
         if (use === 'warehouse') return 'Storage';
