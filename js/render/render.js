@@ -62,8 +62,10 @@
     }
     // A soft contact shadow on the ground: centre x and ground line in art pixels, half-width in art pixels
     function contactShadow(ax, ay, hw, alpha) {
-        // With cast shadows on, this only grounds the base, very lightly
-        var a = (alpha || 0.3) * (sun && sun.a > 0.01 ? 0.4 : 1);
+        // With cast shadows on, objects get those instead (no oval as well);
+        // the ovals come back at night on Earth, when nothing casts a shadow
+        if (sun && sun.a > 0.01) return;
+        var a = alpha || 0.3;
         ctx.fillStyle = 'rgba(8,6,18,' + a.toFixed(3) + ')';
         ctx.beginPath(); ctx.ellipse(ax * 2, ay * 2, hw * 2, Math.max(3, hw * 0.55), 0, 0, Math.PI * 2); ctx.fill();
     }
@@ -390,7 +392,7 @@
             var img = Art.character('player', S.player.dir, frame);
             var ax = Math.round(S.player.x / 2) - 8, ay = Math.round((S.player.y + 11) / 2) - 18;
             var shd = Art.get('shadow');
-            ctx.drawImage(shd, (ax + 1) * 2, (ay + 16) * 2, shd.width * 2, shd.height * 2);
+            if (!(sun && sun.a > 0.01)) ctx.drawImage(shd, (ax + 1) * 2, (ay + 16) * 2, shd.width * 2, shd.height * 2);
             drawCharacter(img, ax, ay, S.player.moving, 0, time);
             if (rt.action) {
                 var pick = Art.get('pick', rt.action.t / rt.action.dur < 0.55 ? 0 : 1);
