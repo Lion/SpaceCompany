@@ -6,7 +6,7 @@
  *   The station:   buy a ticket and catch the 8:15.
  *   The office:    emails, coffee, the quarterly report... until 7:42 PM, when
  *                  you look out of the window and decide to start a space
- *                  company, talk your coworker Ada into joining, and walk out.
+ *                  company, talk your coworker Iris into joining, and walk out.
  *
  * Steps work like the main quest chain (see rules.js) but come first. Each has
  * an id; furniture (see the maps) points at the step it belongs to.
@@ -49,7 +49,7 @@
             }
         }),
         step('window', 'Is this it?', { obj: function () { return 'Take a break. Look out of the window.'; }, done: function () { return f('pWindow'); } }),
-        step('ada', 'A partner in crime', { obj: function () { return 'Tell Ada, your coworker, about your plan.'; }, done: function () { return f('pAda'); } }),
+        step('ada', 'A partner in crime', { obj: function () { return 'Tell Iris, your coworker, about your plan.'; }, done: function () { return f('pAda'); } }),
         step('leave', 'Leave it all behind', { obj: function () { return 'Walk out of the door. Don\'t look back.'; }, done: function () { return f('pLeft'); } })
     ];
     SC.data.prologueStep = function (id) {
@@ -125,6 +125,6 @@
             after: ['The satellite is gone. You\'ll catch up with it.'] },
         door: { step: 'leave', flag: 'pLeft', travel: 'earth',
             early: ['You can\'t go home yet. The report is due tonight.'],
-            notYet: ['You can\'t do this alone. Ada is still here. Talk to her first.'] }
+            notYet: ['You can\'t do this alone. Iris is still here. Talk to her first.'] }
     };
 }(SC));

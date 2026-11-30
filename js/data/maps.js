@@ -103,7 +103,7 @@
                 { x: 16, y: 9, kind: 'deco', sprite: 'nBookshelf' },
                 { x: 8, y: 12, footprint: [2, 1], kind: 'task', id: 'door', sprite: 'door', label: 'Leave' }
             ],
-            npc: { x: 14, y: 7, id: 'adaOffice', name: 'Ada', look: 'foreman' }
+            npc: { x: 14, y: 7, id: 'adaOffice', name: 'Iris', look: 'foreman' }
         },
         earth: {
             name: 'The Valley', generator: 'island', W: 48, H: 36, seed: 1337,
@@ -116,7 +116,7 @@
                 // Oil seeps along the south coast (added last so earlier nodes keep their places)
                 { type: 'oil',     count: 7,  region: function (x, y, W, H) { return y > H * 0.66; } }
             ],
-            npc: { x: 21, y: 16, id: 'ada', name: 'Foreman Ada', look: 'foreman' },
+            npc: { x: 21, y: 16, id: 'ada', name: 'Foreman Iris', look: 'foreman' },
             travel: { fuel: 0 }
         },
         moon: {

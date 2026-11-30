@@ -49,7 +49,7 @@
         } else if (S.quest === 0 && !S.flags.greeted && S.map === 'earth') {
             // First visit: the Foreman calls you over
             S.flags.greeted = true;
-            setTimeout(function () { SC.say(SC.data.FOREMAN, ['Over here, boss! Come and see me. I\'m just to your left.']); }, 600);
+            setTimeout(function () { SC.say(SC.data.FOREMAN, ['Over here! Come and see me. I\'m just to your left.']); }, 600);
         }
         ui.dirtyResources = true;
         requestAnimationFrame(frame);

@@ -4,12 +4,12 @@
  *   progress():      0..1 for the tracker bar (optional)
  *   done():          true when the quest is complete
  *   complete():      runs once on completion (unlocks, dialogue)
- *   hint:            what Foreman Ada (or whoever you talk to) says during this quest
+ *   hint:            what Foreman Iris (or whoever you talk to) says during this quest
  */
 (function (SC) {
     'use strict';
 
-    var FOREMAN = 'Foreman Ada';
+    var FOREMAN = 'Foreman Iris';
     SC.data.FOREMAN = FOREMAN;
 
     function have(r) { return SC.have(r); }
@@ -27,7 +27,7 @@
     var Q = [
         {
             title: 'Report to the Foreman',
-            obj: function () { return 'Walk over to Foreman Ada and talk to her (E, or tap her).'; },
+            obj: function () { return 'Walk over to Foreman Iris and talk to her (E, or tap her).'; },
             done: function () { return !!SC.S.flags.talked; }
         },
         {
@@ -147,7 +147,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'The Chemical Plant needs Oil, Charcoal and power all at once. Open it to see what it\'s short of.',
             complete: function () {
-                SC.say(FOREMAN, ['That\'s enough fuel.', 'Last step: assemble the rocket at the pad, then launch. Nobody\'s been up there before, boss.']);
+                SC.say(FOREMAN, ['That\'s enough fuel.', 'Last step: assemble the rocket at the pad, then launch. Nobody from round here has ever been up there.']);
             }
         },
         {
@@ -160,7 +160,7 @@
             done: function () { return !!SC.S.flags.launched; },
             hint: 'The rocket needs more Metal than we can store right now? Raise the limit at the Warehouse.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['...Boss? Can you hear me? You made it. You\'re standing on the Moon!',
+                SC.say('Radio: ' + FOREMAN, ['...Hello? Can you hear me? You made it. You\'re standing on the Moon!',
                     'Look around for Lunarite. This whole place is made of it. Bring back 10.']);
             }
         },
@@ -197,7 +197,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Venus is a longer flight: 40 Rocket Fuel. You can launch from the pad or from the lander on the Moon.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Venus! It\'s hot enough down there to melt lead, boss. Don\'t touch anything.',
+                SC.say('Radio: ' + FOREMAN, ['Venus! It\'s hot enough down there to melt lead. Don\'t touch anything.',
                     'Our scientist, Dr. Vega, set up camp right by the landing site. Find her.']);
             }
         },
@@ -272,7 +272,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Gold and Silver are on the asteroids east of the landing site. Walk across the rocks.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Gold and Silver! Boss, I think we can do it.',
+                SC.say('Radio: ' + FOREMAN, ['Gold and Silver! I think we can actually do this.',
                     'Jupiter, Saturn and beyond are too far for our rocket. We need a real ship: The Wanderer.',
                     'Build it at the Launch Pad back on Earth. It needs a bit of everything.']);
             }
@@ -297,7 +297,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Europa is 100 Rocket Fuel away. Fuel Refining turns Chemical Plants into Fuel Refineries, which are much faster.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Europa! Look up, boss. That\'s Jupiter. It\'s enormous.',
+                SC.say('Radio: ' + FOREMAN, ['Europa! Look up! That\'s Jupiter. It\'s enormous.',
                     'There\'s a diver living out there, if you can believe it. Juno. Go and find her.']);
             }
         },
@@ -313,7 +313,7 @@
             hint: 'Ice is in the pale blue crystals. Hydrogen only comes from Gas Skimmers.',
             complete: function () {
                 SC.say('Radio: ' + FOREMAN, ['Ice and Hydrogen. We\'ve got the whole solar system working for us now.',
-                    'Here\'s a thought, boss. Research Wonders at the Lab. Something to show for all this. Something huge.']);
+                    'Here\'s a thought. Research Wonders at the Lab. Something to show for all this. Something huge.']);
             }
         },
         {
@@ -365,7 +365,7 @@
             hint: 'Each Wonder takes a big 4 by 3 space in the valley. You might need to raise some storage limits first.',
             complete: function () {
                 SC.say(FOREMAN, ['Three Wonders. The valley looks like a capital city now.',
-                    'One place left in our solar system, boss: the Sol Center, an old station right next to the Sun. Research it at the Lab.']);
+                    'One place left in our solar system: the Sol Center, an old station right next to the Sun. Research it at the Lab.']);
             }
         },
         {
@@ -376,7 +376,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'The Sol Center needs Rocket Fuel, Hydrogen and Helium for the trip.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Boss, your signal is full of static. The Sun is RIGHT THERE.',
+                SC.say('Radio: ' + FOREMAN, ['Your signal is full of static. The Sun is RIGHT THERE.',
                     'Somebody\'s still on that station. Go and say hello.']);
             }
         },
@@ -403,7 +403,7 @@
             done: function () { var b = SC.dyson(); return !!b && (b.segments || 0) >= 10; },
             hint: 'Open the Dyson Assembly to add segments. Each one needs Titanium, Silicon, Gold, Ice and Plasma.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['The Dyson Ring is online. Boss... the grid just went off the scale.',
+                SC.say('Radio: ' + FOREMAN, ['The Dyson Ring is online. The grid just went off the scale.',
                     'Helios says a full sphere would light up the whole company. Twenty-five segments.']);
             }
         },
@@ -415,7 +415,7 @@
             hint: 'Upgraded machines (Deep Space Machines at the Lab) will keep up with the segments much better.',
             complete: function () {
                 SC.S.flags.dysonSphere = true;
-                SC.say(FOREMAN, ['A Dyson Sphere. We\'ve wrapped the Sun, boss.', 'There\'s nowhere left to go in this solar system. Next stop: the stars.',
+                SC.say(FOREMAN, ['A Dyson Sphere. We\'ve wrapped the Sun.', 'There\'s nowhere left to go in this solar system. Next stop: the stars.',
                     'Rocket Fuel won\'t get us there. Research Antimatter at the Lab.']);
             }
         },
@@ -454,7 +454,7 @@
             hint: 'Each part is forged at the Star Forge. Some of them cost more than you can store, so check the Warehouse.',
             complete: function () {
                 SC.S.flags.starship = true;
-                SC.say(FOREMAN, ['She\'s finished. A starship, boss. Built by a company that started in one field.',
+                SC.say(FOREMAN, ['She\'s finished. A starship. Built by a company that started in one field.',
                     'The nearest star is Alpha Centauri. Research the course at the Lab. The flight burns Antimatter.']);
             }
         },
@@ -466,7 +466,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Interstellar flights burn Antimatter. Keep the Drives running.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['...ss...boss? The signal takes four years to... never mind, the Keeper rigged something up.',
+                SC.say('Radio: ' + FOREMAN, ['...ss...hello? The signal takes four years to... never mind, the Keeper rigged something up.',
                     'Somebody\'s waving at you. Somebody green. Go and say hello. Politely!']);
             }
         },
@@ -490,7 +490,7 @@
             hint: 'Each Beacon boosts production everywhere, like a Wonder.',
             complete: function () {
                 SC.say('Radio: ' + FOREMAN, ['Our first star system! Titanium and Silicon are pouring in.',
-                    'There are more stars out there, boss. Barnard\'s Star is next. Research it at the Lab.',
+                    'There are more stars out there. Barnard\'s Star is next. Research it at the Lab.',
                     'And Antimatter Containment, if you want those Drives to keep up.']);
             }
         },
@@ -519,7 +519,7 @@
             hint: 'Sirius is the furthest yet: 100 Antimatter.',
             complete: function () {
                 SC.unlock('stargate');
-                SC.say('Radio: ' + FOREMAN, ['Three stars, boss. Three!',
+                SC.say('Radio: ' + FOREMAN, ['Three stars. Three!',
                     'Ember sent us something. Plans for a Stargate: a ring that folds space. Helios says it has to be built at the Sol Center.',
                     'It needs a mountain of Exotic Matter.']);
             }
@@ -573,7 +573,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'The Galactic Core is the furthest anyone has been.',
             complete: function () {
-                SC.say(FOREMAN, ['Boss... you met the Overlord. From one field to the centre of the galaxy.',
+                SC.say(FOREMAN, ['You actually met the Overlord. From one field to the centre of the galaxy.',
                     'Whatever you decide, it was an honour working for you.'], function () { SC.showEnd(); });
             }
         }

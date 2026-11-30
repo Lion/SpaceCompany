@@ -122,7 +122,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const ada0 = await ev(() => SC.map().npc);
   await tap(ada0.x, ada0.y); for (let i = 0; i < 90 && !(await dialogueOpen()); i++) await page.waitForTimeout(100);
   await closeDialogue();
-  check(await ev(() => SC.S.flags.pAda) && await ev(() => SC.currentQuest().title) === 'Leave it all behind', 'deciding to quit and persuading Ada to join');
+  check(await ev(() => SC.S.flags.pAda) && await ev(() => SC.currentQuest().title) === 'Leave it all behind', 'deciding to quit and persuading Iris to join');
   await useProp('door'); await page.waitForTimeout(1500); await closeDialogue();
   check(await ev(() => SC.S.map) === 'earth' && await ev(() => SC.S.flags.prologueDone) && await quest() === 0, 'walking out of the door into the valley');
 
