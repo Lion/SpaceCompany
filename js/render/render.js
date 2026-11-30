@@ -62,7 +62,9 @@
     }
     // A soft contact shadow on the ground: centre x and ground line in art pixels, half-width in art pixels
     function contactShadow(ax, ay, hw, alpha) {
-        ctx.fillStyle = 'rgba(8,6,18,' + (alpha || 0.3) + ')';
+        // With cast shadows on, this only grounds the base, very lightly
+        var a = (alpha || 0.3) * (sun && sun.a > 0.01 ? 0.4 : 1);
+        ctx.fillStyle = 'rgba(8,6,18,' + a.toFixed(3) + ')';
         ctx.beginPath(); ctx.ellipse(ax * 2, ay * 2, hw * 2, Math.max(3, hw * 0.55), 0, 0, Math.PI * 2); ctx.fill();
     }
 
@@ -82,12 +84,17 @@
         try {
             var id = g.getImageData(0, 0, w, h), d = id.data, a = new Float32Array(w * h), b = new Float32Array(w * h);
             for (var i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] > 40 ? 1 : 0;
-            // Two box-blur passes (radius 2) each way: soft edges, solid middle
-            for (var pass = 0; pass < 2; pass++) {
-                for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var s1 = 0; for (var k = -2; k <= 2; k++) { var xx = x + k; if (xx >= 0 && xx < w) s1 += a[y * w + xx]; } b[y * w + x] = s1 / 5; }
-                for (var y2 = 0; y2 < h; y2++) for (var x2 = 0; x2 < w; x2++) { var s2 = 0; for (var k2 = -2; k2 <= 2; k2++) { var yy = y2 + k2; if (yy >= 0 && yy < h) s2 += b[yy * w + x2]; } a[y2 * w + x2] = s2 / 5; }
+            // Three box-blur passes (radius 3) each way: soft edges, solid middle
+            for (var pass = 0; pass < 3; pass++) {
+                for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var s1 = 0; for (var k = -3; k <= 3; k++) { var xx = x + k; if (xx >= 0 && xx < w) s1 += a[y * w + xx]; } b[y * w + x] = s1 / 7; }
+                for (var y2 = 0; y2 < h; y2++) for (var x2 = 0; x2 < w; x2++) { var s2 = 0; for (var k2 = -3; k2 <= 3; k2++) { var yy = y2 + k2; if (yy >= 0 && yy < h) s2 += b[yy * w + x2]; } a[y2 * w + x2] = s2 / 7; }
             }
-            for (var j = 0; j < w * h; j++) { d[j * 4] = 10; d[j * 4 + 1] = 8; d[j * 4 + 2] = 24; d[j * 4 + 3] = Math.min(255, a[j] * 300); }
+            // Darkest where the object meets the ground, fading towards the shadow's tip
+            // (the top of the sprite becomes the far end once the silhouette is flipped)
+            for (var j = 0; j < w * h; j++) {
+                var fade = 0.25 + 0.75 * Math.pow((j / w | 0) / h, 1.4);
+                d[j * 4] = 10; d[j * 4 + 1] = 8; d[j * 4 + 2] = 24; d[j * 4 + 3] = Math.min(255, a[j] * 300 * fade);
+            }
             g.putImageData(id, 0, 0);
         } catch (e) { return (img._sil = null); }
         img._sil = c; c._pad = P;
@@ -98,16 +105,17 @@
         var look = m.look || {};
         if (!FX.shadows) return null;
         // Indoors: short, soft shadows from the ceiling light, straight down
-        if (look.room) return { shear: 0.15, squash: 0.2, a: 0.24 };
+        if (look.room) return { shear: 0.08, squash: 0.16, a: 0.2 };
         if (m.id === 'earth') {
             var phase = (S.time % DAY_LENGTH) / DAY_LENGTH, ang = phase * Math.PI * 2;
             var dark = SC.darkness();
-            // Long shadows morning and evening, short at noon, gone at night
-            return { shear: Math.sin(ang) * 0.9, squash: 0.32 + 0.22 * (1 - Math.max(0, Math.cos(ang))), a: 0.26 * (1 - dark / 0.6) };
+            // The sun swings across the sky: shadows lean one way in the morning and the
+            // other in the evening, a little longer then than at noon, and fade at night
+            return { shear: Math.sin(ang) * 0.38, squash: 0.2 + 0.12 * (1 - Math.max(0, Math.cos(ang))), a: 0.24 * (1 - dark / 0.6) };
         }
         var from = (look.light && look.light.from) || 'topleft';
-        var shear = { left: 0.85, right: -0.85, top: 0, topleft: 0.6, topright: -0.6 }[from];
-        return { shear: shear === undefined ? 0.5 : shear, squash: from === 'top' ? 0.42 : 0.38, a: 0.3 };
+        var shear = { left: 0.36, right: -0.36, top: 0, topleft: 0.26, topright: -0.26 }[from];
+        return { shear: shear === undefined ? 0.2 : shear, squash: from === 'top' ? 0.28 : 0.24, a: 0.26 };
     }
     // Queue an object's shadow: img drawn with its top-left at (ax, ay) art px, standing on baseY
     function castShadow(img, ax, ay, baseY) {
