@@ -118,7 +118,7 @@
         }
 
         // Movement: keys take priority over a tap-to-move route
-        if (!SC.dialogue.open && !rt.panelOpen) {
+        if (!SC.dialogue.open && !rt.panelOpen && !S.flags.inBed) {
             var keys = rt.keys;
             var vx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
             var vy = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);

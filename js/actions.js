@@ -40,11 +40,13 @@
         if (npc.id === 'ada') return talkToForeman();
         if (npc.id === 'adaOffice') return talkToAdaAtWork();
         var key = 'met_' + npc.id, q = SC.currentQuest();
+        if (!npc.intro) return SC.say(npc.name, [npc.idle], null, npc.look);
         if (!S.flags[key]) {
             S.flags[key] = true;
             (npc.unlocks || []).forEach(SC.unlock);
             SC.addXp(5);
-            SC.say(npc.name, npc.intro, SC.checkQuest, npc.look);
+            // A faction envoy gets straight down to business: their tribute panel opens after the introduction
+            SC.say(npc.name, npc.intro, function () { SC.checkQuest(); if (npc.faction && !SC.dialogue.open) openFaction(npc); }, npc.look);
             return;
         }
         // Faction envoys and the Overlord have business to discuss once you've met
@@ -57,41 +59,48 @@
     /* ---------- The prologue ---------- */
 
     var YOU = ['You', 'player'], ADA = ['Ada', 'foreman'];
+    // How the prologue opens: a new game wakes up in the apartment; a new life after
+    // ascending wakes up at the office desk, with a strong sense of deja vu
     SC.prologueStart = function () {
-        SC.say('You', ['Bzzt. Your phone buzzes you awake. 7:42 PM.', 'You fell asleep at your desk. Again. Everyone else has gone home.',
-            'Well. Almost everyone.'], null, 'player');
+        if (S.map === 'office') {
+            SC.say('You', ['You wake up at your desk with a jolt. 7:42 PM.', 'You were dreaming. Rockets... alien envoys... a skeleton made of darkness?',
+                'It felt so real. Like you\'d lived a whole life out there.', 'You shake it off. There\'s work to do. Probably.'], null, 'player');
+            return;
+        }
+        SC.say('You', ['BEEP BEEP BEEP BEEP BEEP.', 'Your alarm clock is going off. Loudly.'], null, 'player');
     };
     // Furniture that's part of the prologue
     SC.prologueTask = function (p) {
-        var T = SC.data.prologueTasks[p.id], step = S.prologue || 0, F = S.flags;
+        var T = SC.data.prologueTasks[p.id], F = S.flags;
         if (!T) return;
-        if (p.id === 'door') {
-            if (step < 4) return SC.say('You', T.early, null, 'player');
-            if (!F.pAda) return SC.say('You', T.notYet, null, 'player');
-            F.pLeft = true;
-            SC.travel('earth', function () {
-                SC.checkQuest();
-                SC.conversation([[ADA[0], 'Okay, boss. Here it is: a field, a few trees, some rocks and an old well. Your grandparents\' farm.', ADA[1]],
-                    [ADA[0], 'Welcome to the Space Company. Population: two. Come and find me when you\'re ready.', ADA[1]]]);
-            });
-            return;
-        }
-        if (F[T.flag]) return SC.say('You', T.after, null, 'player');
-        if (step < T.step || (T.needs && !F[T.needs])) return SC.say('You', T.early, null, 'player');
-        if (step > T.step) return SC.say('You', T.after || T.lines, null, 'player');
+        var cur = S.prologue || 0, mine = SC.data.prologueStep(T.step);
+        if (F[T.flag]) return SC.say('You', T.after || ['Done.'], null, 'player');
+        if (cur < mine || (T.needs && !F[T.needs])) return SC.say('You', T.early, null, 'player');
         if (T.jam && !F.pJammed) { F.pJammed = true; return SC.say('You', T.jamLines, null, 'player'); }
+        if (p.id === 'door' && !F.pAda) return SC.say('You', T.notYet, null, 'player');
         F[T.flag] = true;
-        SC.say('You', T.lines, SC.checkQuest, 'player');
+        // Out of bed, standing next to it
+        if (p.id === 'alarm' && F.inBed) { F.inBed = false; S.player.x = (p.x + 0.5) * TILE; S.player.y = (p.y + 1.5) * TILE; S.player.dir = 'down'; }
+        if (!T.travel) return SC.say('You', T.lines, SC.checkQuest, 'player');
+        // Doors and trains take you somewhere
+        SC.travel(T.travel, function () {
+            SC.checkQuest();
+            if (T.travel === 'earth') {
+                SC.conversation([[ADA[0], 'Okay, boss. Here it is: Great-Uncle Gus\'s farm. A field, a few trees, some rocks and an old well.', ADA[1]],
+                    [ADA[0], '"Of no commercial value." We\'ll see about that. Welcome to the Space Company. Population: two.', ADA[1]],
+                    [ADA[0], 'Come and find me when you\'re ready.', ADA[1]]]);
+            } else if (T.arrive) SC.say('You', T.arrive, null, 'player');
+        });
     };
     function talkToAdaAtWork() {
-        var F = S.flags, step = S.prologue || 0;
+        var F = S.flags, step = S.prologue || 0, ADA_STEP = SC.data.prologueStep('ada');
         if (F.pAda) return SC.say('Ada', ['Go on, I\'m right behind you. I just need to find my hard hat. I\'ve always wanted a hard hat.'], null, 'foreman');
-        if (step < 4) return SC.say('Ada', ['You\'re still here too? We need to stop doing this.', 'Go and finish that report. I\'m nearly done with mine.'], null, 'foreman');
+        if (step < ADA_STEP) return SC.say('Ada', ['You\'re still here too? We need to stop doing this.', 'Go and finish that report. I\'m nearly done with mine.'], null, 'foreman');
         SC.conversation([
             [ADA[0], 'You look... weird. Weirder than usual. What happened?', ADA[1]],
             [YOU[0], 'I\'m quitting, Ada. Tonight. I\'m going to start a space company.', YOU[1]],
             [ADA[0], 'A WHAT? With what money? You can\'t even fix the printer.', ADA[1]],
-            [YOU[0], 'I fixed it tonight, actually. And my grandparents left me their old farm out past the city. Rocks, trees, a well. It\'s a start.', YOU[1]],
+            [YOU[0], 'I fixed it tonight, actually. And I got a letter this morning: my great-uncle Gus left me his old farm. Rocks, trees, a well. It\'s a start.', YOU[1]],
             [ADA[0], 'You\'re serious.', ADA[1]],
             [YOU[0], 'I\'ve never been more serious. And I need someone who can actually build things. You run this whole floor and nobody even notices.', YOU[1]],
             [ADA[0], '...', ADA[1]],
@@ -102,8 +111,8 @@
     }
     // Skip straight to the valley
     SC.skipPrologue = function () {
-        ['pEmail', 'pCoffee', 'pPrint', 'pFile', 'pWindow', 'pAda', 'pLeft'].forEach(function (k) { S.flags[k] = true; });
-        S.prologue = SC.data.prologue.length; S.flags.prologueDone = true;
+        ['aAlarm', 'aPlant', 'aDishes', 'aFish', 'aLetter', 'aLeft', 'sTicket', 'sTrain', 'pEmail', 'pCoffee', 'pPrint', 'pFile', 'pWindow', 'pAda', 'pLeft'].forEach(function (k) { S.flags[k] = true; });
+        S.prologue = SC.data.prologue.length; S.flags.prologueDone = true; S.flags.inBed = false;
         SC.ui.dirtyQuest = true;
         SC.travel('earth', function () { SC.say(SC.data.FOREMAN, ['Over here, boss! Come and see me. I\'m just to your left.']); });
     };
@@ -212,6 +221,8 @@
             SC.save();
             fade.classList.remove('on');
             SC.toast('A new life. +' + dm + ' Dark Matter');
+            S.flags.woke = true;
+            setTimeout(SC.prologueStart, 300);
         }, SC.reducedMotion ? 50 : 950);
     };
 
@@ -476,6 +487,7 @@
 
     // If a save left the player standing inside something, move them out
     SC.unstick = function () {
+        if (S.flags.inBed) return;   // asleep in bed is exactly where you should be
         var p = SC.playerTile();
         if (!SC.blocked(p.x, p.y)) return;
         var sp = SC.safeSpot(p.x, p.y);

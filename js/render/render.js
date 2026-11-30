@@ -65,6 +65,18 @@
         return deepWater[m.id][y][x];
     }
 
+    // A prop's sprite, centred on its footprint and standing on its bottom row
+    function drawProp(p, img) {
+        var ox = Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), oy = p.y * 16 + 16 - img.height;
+        // A soft contact shadow under anything standing on the floor (not on the walls or rugs)
+        if (p.kind !== 'rug' && p.y > 1 && SC.tileAt(p.x, p.y) !== 21) {
+            ctx.fillStyle = 'rgba(10,8,20,.28)';
+            ctx.beginPath(); ctx.ellipse((p.x * 16 + p.footprint[0] * 8) * 2, (p.y * 16 + 15) * 2, (p.footprint[0] * 8 - 1) * 2, 5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.drawImage(img, ox * 2, oy * 2, img.width * 2, img.height * 2);
+        return { x: ox, y: oy };
+    }
+
     // People turn to look at you once you've met
     function faceTowardPlayer(npc) {
         var dx = S.player.x - (npc.x + 0.5) * TILE, dy = S.player.y - (npc.y + 0.5) * TILE;
@@ -197,13 +209,16 @@
             list.push({ y: b.y * TILE + 28, draw: function () { drawBuildingSprite(b, time); } });
         });
         // Landmarks, supply caches and furniture: centred on their footprint, standing on its bottom row
+        // Rugs lie flat on the floor, under everything else
+        (m.props || []).forEach(function (p) { if (p.kind === 'rug') { var rg = Art.get(p.sprite); if (rg) drawProp(p, rg); } });
         (m.props || []).forEach(function (p, i) {
+            if (p.kind === 'rug' || (p.hideFlag && S.flags[p.hideFlag])) return;
             list.push({ y: p.y * TILE + 27, draw: function () {
                 var opened = p.kind === 'cache' && SC.found(S.map, i);
+                if (p.doneFlag && S.flags[p.doneFlag]) { var dn = Art.get(p.doneSprite, SC.reducedMotion ? 0 : Math.floor(time * 2 + i) % 2); if (dn) { drawProp(p, dn); return; } }
                 var img = Art.get(p.sprite + (opened ? 'Open' : ''), SC.reducedMotion ? 0 : Math.floor(time * 2 + i) % 2) || Art.get(p.sprite);
                 if (!img) return;
-                var ox = Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), oy = p.y * 16 + 16 - img.height;
-                ctx.drawImage(img, ox * 2, oy * 2, img.width * 2, img.height * 2);
+                var o = drawProp(p, img), ox = o.x, oy = o.y;
                 // A sparkle over things you haven't looked at yet
                 if ((p.kind === 'lore' || p.kind === 'cache') && !SC.found(S.map, i) && !SC.reducedMotion && Math.sin(time * 3 + i * 2) > 0.6) {
                     rect((ox + Math.round(img.width / 2)) * 2, (oy - 4) * 2, 2, 6, 'rgba(255,240,170,.9)'); rect((ox + Math.round(img.width / 2) - 2) * 2, (oy - 2) * 2, 6, 2, 'rgba(255,240,170,.9)');
@@ -216,7 +231,10 @@
             drawShadow(npc.x, npc.y);
             ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
             // A marker over people you haven't spoken to yet
-            if (npc.id === 'ada' ? S.quest === 0 : !S.flags['met_' + npc.id]) {
+            var wantsYou = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked
+                : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada')
+                : !!npc.intro && !S.flags['met_' + npc.id];
+            if (wantsYou) {
                 var bob = SC.reducedMotion ? 0 : (Math.sin(time * 4) > 0 ? 1 : 0);
                 var mk = Art.get('marker');
                 ctx.drawImage(mk, (ax + 5) * 2, (ay - 11 - bob) * 2, mk.width * 2, mk.height * 2);
@@ -226,6 +244,18 @@
 
         var frame = S.player.moving && !SC.reducedMotion ? Math.floor(time * 8) % 4 : 0;
         list.push({ y: S.player.y + 12, draw: function () {
+            // Asleep in bed: just a head on the pillow, the body under the covers
+            var bed = S.flags.inBed && (m.props || []).filter(function (p) { return p.id === 'bed'; })[0];
+            if (bed) {
+                var bimg = Art.get(bed.sprite), head = Art.character('player', 'down', 0);
+                var bx = Math.round(bed.x * 16 + 8 - bimg.width / 2), by = bed.y * 16 + 16 - bimg.height;
+                ctx.drawImage(bimg, bx * 2, by * 2, bimg.width * 2, bimg.height * 2);
+                var breathe = SC.reducedMotion ? 0 : (Math.sin(time * 2) > 0 ? 1 : 0);
+                ctx.drawImage(head, 0, 0, 16, 11, (bx) * 2, (by + 1 + breathe) * 2, 32, 22);
+                ctx.drawImage(bimg, 0, 13, bimg.width, bimg.height - 13, bx * 2, (by + 13) * 2, bimg.width * 2, (bimg.height - 13) * 2);
+                if (!SC.reducedMotion && Math.sin(time * 1.5) > 0) { ctx.fillStyle = '#e8ecf2'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('z', (bx + 14) * 2, (by - 1 - Math.floor((time * 4) % 4)) * 2); }
+                return;
+            }
             var img = Art.character('player', S.player.dir, frame);
             var ax = Math.round(S.player.x / 2) - 8, ay = Math.round((S.player.y + 11) / 2) - 18;
             var shd = Art.get('shadow');
@@ -255,6 +285,30 @@
         });
 
         // Night: darken the world, then add warm lights
+        // Indoor lighting: a dim room, a shaft of window light, and glowing lamps and screens
+        if (look.dim) {
+            ctx.fillStyle = 'rgba(14,12,30,' + look.dim + ')';
+            ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
+            // Light stays inside the room
+            ctx.save(); ctx.beginPath(); ctx.rect(TILE, TILE, (m.W - 2) * TILE, (m.H - 2) * TILE); ctx.clip();
+            ctx.globalCompositeOperation = 'lighter';
+            if (look.shaft) {
+                var sh = look.shaft, g0 = ctx.createLinearGradient(0, 2 * TILE, 0, 8 * TILE);
+                g0.addColorStop(0, sh.color.replace('A', sh.a)); g0.addColorStop(1, sh.color.replace('A', '0'));
+                ctx.fillStyle = g0; ctx.beginPath();
+                ctx.moveTo(sh.x * TILE, 2 * TILE); ctx.lineTo((sh.x + sh.w) * TILE, 2 * TILE); ctx.lineTo((sh.x + sh.w + 1.5) * TILE, 8 * TILE); ctx.lineTo((sh.x + 0.5) * TILE, 8 * TILE); ctx.closePath(); ctx.fill();
+            }
+            (look.lights || []).forEach(function (L) {
+                if (L.flag && (L.off ? S.flags[L.flag] : !S.flags[L.flag])) return;
+                var a = L.a * (L.flicker && !SC.reducedMotion ? 0.8 + 0.2 * Math.sin(time * 13 + Math.sin(time * 5)) : 1);
+                var gx = L.x * TILE, gy = L.y * TILE, gr = L.r * TILE, gl = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+                gl.addColorStop(0, L.color.replace('A', a.toFixed(3))); gl.addColorStop(1, L.color.replace('A', '0'));
+                ctx.fillStyle = gl; ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+            });
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.restore();
+        }
+
         var dark = SC.darkness();
         if (dark > 0.01) {
             ctx.fillStyle = 'rgba(12, 18, 52,' + dark.toFixed(3) + ')';

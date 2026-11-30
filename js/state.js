@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 9;
+    var VERSION = 10;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -21,13 +21,13 @@
     }
 
     function freshState() {
-        // A new game starts in the office (the prologue)
-        var spawn = SC.MAPS.office.spawn, s = {
+        // A new game starts at home, in the apartment (the prologue)
+        var spawn = SC.MAPS.apartment.spawn, s = {
             v: VERSION,
-            map: 'office',
+            map: 'apartment',
             player: { x: (spawn.x + 0.5) * SC.TILE, y: (spawn.y + 0.5) * SC.TILE, dir: 'down' },
             res: {}, seen: {}, caps: {}, xp: 0, level: 1,
-            quest: 0, flags: {}, research: [],
+            quest: 0, flags: { inBed: true }, research: [],   // a new game starts asleep
             unlocked: [], unseenUnlocks: [],
             buildings: {}, nodes: {},
             rocket: false,
@@ -103,6 +103,13 @@
             s.flags.prologueDone = true;
             s.v = 9;
             return s;
+        },
+        // Version 10 (the apartment and station): the prologue gained five steps at the
+        // start, so anyone part-way through the office keeps their place
+        9: function (s) {
+            if (s.flags && !s.flags.prologueDone) s.prologue = (s.prologue || 0) + 5;
+            s.v = 10;
+            return s;
         }
     };
 
@@ -172,10 +179,11 @@
         Object.keys(SC.S).forEach(function (k) { delete SC.S[k]; });
         Object.keys(fresh).forEach(function (k) { SC.S[k] = fresh[k]; });
         if (meta) {
-            // A new life skips the office and starts straight in the valley
-            var sp = SC.MAPS.earth.spawn;
-            SC.S.meta = meta; SC.S.map = 'earth'; SC.S.flags.prologueDone = true;
-            SC.S.player = { x: (sp.x + 0.5) * SC.TILE, y: (sp.y + 0.5) * SC.TILE, dir: 'down' };
+            // A new life wakes up back at the office desk (skipping the apartment and the station)
+            var sp = SC.MAPS.office.spawn;
+            SC.S.meta = meta; SC.S.map = 'office'; SC.S.prologue = SC.data.prologueStep('clockin'); SC.S.flags.inBed = false;
+            ['aAlarm', 'aPlant', 'aDishes', 'aFish', 'aLetter', 'aLeft', 'sTicket', 'sTrain'].forEach(function (k) { SC.S.flags[k] = true; });
+            SC.S.player = { x: (sp.x + 0.5) * SC.TILE, y: (sp.y + 0.5) * SC.TILE, dir: 'up' };
             applyLifePerks(SC.S);
         }
     };
