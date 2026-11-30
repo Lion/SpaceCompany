@@ -312,6 +312,30 @@
     };
 
     /*
+     * Light on each world: from the side its star (or Jupiter) is on, in its colour.
+     * from: left, right, top, topleft or topright. vignette: how dark the screen edges get.
+     */
+    var LIGHT = {
+        earth:   { from: 'topright', color: 'rgba(255,240,200,A)', a: 0.10, vignette: 0.26 },
+        moon:    { from: 'left',     color: 'rgba(215,225,255,A)', a: 0.14 },
+        venus:   { from: 'top',      color: 'rgba(255,200,110,A)', a: 0.16 },
+        mars:    { from: 'right',    color: 'rgba(255,165,110,A)', a: 0.15 },
+        belt:    { from: 'topleft',  color: 'rgba(255,240,210,A)', a: 0.12 },
+        europa:  { from: 'topright', color: 'rgba(255,185,120,A)', a: 0.18 },
+        titan:   { from: 'top',      color: 'rgba(255,165,90,A)',  a: 0.14 },
+        sol:     { from: 'right',    color: 'rgba(255,150,60,A)',  a: 0.32 },
+        proxima: { from: 'topleft',  color: 'rgba(255,110,90,A)',  a: 0.22 },
+        barnard: { from: 'topright', color: 'rgba(220,90,80,A)',   a: 0.14, vignette: 0.42 },
+        sirius:  { from: 'right',    color: 'rgba(200,225,255,A)', a: 0.24 },
+        hub:     { from: 'top',      color: 'rgba(190,160,255,A)', a: 0.14 },
+        core:    { from: 'top',      color: 'rgba(255,140,200,A)', a: 0.18, vignette: 0.45 }
+    };
+    Object.keys(LIGHT).forEach(function (id) {
+        var d = SC.data.maps[id]; d.look = d.look || {};
+        d.look.light = LIGHT[id]; if (LIGHT[id].vignette) d.look.vignette = LIGHT[id].vignette;
+    });
+
+    /*
      * Bigger worlds (to explore): each map is scaled up about its centre. Landing
      * sites, people, asteroid shapes and station decks move with it, harvestable
      * things scale with the area, and `shift` records how far the landing site

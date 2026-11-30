@@ -61,6 +61,8 @@
             ui.dirtyResources = false;
         }
         if (collapsed) { ui.pulse = {}; return; }
+        // A resource discovered since the panel was built: rebuild it next time round
+        if (shown.some(function (r) { return !$('res_' + r); })) { ui.dirtyResources = true; return; }
         shown.forEach(function (r) {
             var cap = SC.cap(r), have = SC.have(r), rate = SC.rateOf(r), full = cap < Infinity && SC.isFull(r);
             var row = $('res_' + r);
