@@ -135,10 +135,10 @@ var Town = (function () {
                 var srow = Math.floor(ly / 5), sy = ly % 5, off = Math.floor(hash(srow, 3, spec.seed) * 7);
                 var sw = 6 + Math.floor(hash(Math.floor((lx + off) / 7), srow, spec.seed + 1) * 3);
                 var sx = (lx + off) % 7, sid = hash(Math.floor((lx + off) / 7), srow, spec.seed);
-                if (sy === 4 || sx === 6) c = R[0];
+                if (sy === 4 || sx === 6) c = mix(R[0], R[1], 0.5);
                 else {
-                    c = sid < 0.25 ? R[1] : sid > 0.75 ? R[3] : R[2];
-                    if (sy === 0 || sx === 0) c = tone(c, 1.1);
+                    c = mix(sid < 0.25 ? R[1] : sid > 0.75 ? R[3] : R[2], R[2], 0.4);
+                    if (sy === 0 || sx === 0) c = tone(c, 1.08);
                     if (sw && hash(x, y, 9) > 0.93) c = tone(c, 0.9);
                 }
             } else if (mat === 'wood') {
@@ -583,7 +583,8 @@ var Town = (function () {
             for (var i = 0; i < nb; i++) {
                 var mid = bayMid(i), wwid = spec.win === 'tall' ? 8 : spec.win === 'round' ? 10 : 9, wh = spec.win === 'tall' ? 14 : spec.win === 'round' ? 10 : 11;
                 if (spec.clock && i === Math.floor(nb / 2) && f.idx === storeys - 1) { clockFace(b, mid, f.y + 10); continue; }
-                windowAt(b, spec, mid - Math.floor(wwid / 2), f.y + 5, wwid, wh, winOpt(i + f.idx * 17));
+                var uo = winOpt(i + f.idx * 17); if (spec.upperWin) uo.style = spec.upperWin;
+                windowAt(b, spec, mid - Math.floor(wwid / 2), f.y + 5, wwid, wh, uo);
                 if (spec.balcony && f.idx === 1 && i === (spec.balcony.at !== undefined ? spec.balcony.at : nb - 1)) balcony(b, mid - 7, f.y + f.h - 12, 14, spec.seed);
             }
         });
@@ -611,6 +612,8 @@ var Town = (function () {
         if (spec.hang) hangingSign(b, spec.hang, spec.hang.side === 'left' ? wx0 + 2 : wx1 - 3, floors[0].y + 2, spec.hang.side !== 'left');
         if (spec.vsign) verticalSign(b, spec.vsign, spec.vsign.side === 'left' ? wx0 + 1 : wx1 - 9, wallTop + 4, Math.min(H - wallTop - 14, 6 * spec.vsign.text.length + 4));
         if (spec.awning) awning(b, spec.awning, wx0 + 1, floors[0].y + (spec.shop ? 0 : 1) + (spec.sign && spec.shop ? 9 : 0), ww - 2);
+        if (spec.portico) portico(b, spec, bayMid(doorBay), floors[0], H);
+        if (spec.sculpture) sculpture(b, spec.sculpture, spec.sculptureAt !== undefined ? Math.round(spec.sculptureAt * W) : Math.round(W / 2), floors[0].y - 3, frame);
 
         /* Roof */
         var R = ramp(spec.roofCol), eaveY = wallTop - 1;
@@ -725,6 +728,46 @@ var Town = (function () {
         // A soft ambient line where the walls meet the ground
         for (var bx = wx0; bx < wx1; bx++) b.shade(bx, H - 1, 0.7);
         return b.canvas();
+    }
+
+    // A columned porch with a pediment over the door (the hall)
+    function portico(b, spec, cx, g, H) {
+        var S = STONE, T = ramp(spec.trimCol || '#f2ead8'), w = spec.portico.w || 34, x0 = cx - Math.floor(w / 2), top = g.y - 4;
+        // Pediment
+        for (var k = 0; k < 7; k++) b.rect(x0 + k * 2 + 1, top - k, w - k * 4 - 2, 1, k === 6 ? T[4] : T[k % 2 ? 2 : 3]);
+        for (var k2 = 0; k2 < 7; k2++) { b.set(x0 + k2 * 2, top - k2, T[4]); b.set(x0 + w - 1 - k2 * 2, top - k2, T[1]); }
+        b.rect(x0 + 10, top - 3, w - 20, 3, ramp(spec.wallCol)[1]);
+        b.rect(x0 - 1, top + 1, w + 2, 3, T[3]); b.rect(x0 - 1, top + 1, w + 2, 1, T[4]); b.rect(x0 - 1, top + 3, w + 2, 1, T[0]);
+        // Columns, with shadow behind
+        var n = spec.portico.columns || 4;
+        for (var c = 0; c < n; c++) {
+            var cx2 = x0 + 2 + Math.round(c * (w - 6) / (n - 1));
+            if (Math.abs(cx2 - cx) < 7 && n > 2 && c > 0 && c < n - 1) continue;
+            for (var y = top + 4; y < H - 3; y++) { b.set(cx2, y, T[4]); b.set(cx2 + 1, y, T[3]); b.set(cx2 + 2, y, T[2]); b.set(cx2 + 3, y, T[1]); b.shade(cx2 + 4, y, 0.72); }
+            b.rect(cx2 - 1, top + 4, 6, 2, T[3]); b.rect(cx2 - 1, H - 5, 6, 2, T[2]);
+        }
+        // Wide steps
+        b.rect(x0 - 2, H - 3, w + 4, 1, S[4]); b.rect(x0 - 2, H - 2, w + 4, 1, S[2]); b.rect(x0 - 4, H - 1, w + 8, 1, S[1]);
+    }
+    // A big painted sign-sculpture over a shop (a teapot, a loaf, a rocket, an anvil)
+    function sculpture(b, kind, cx, by, f) {
+        function P(x, y, w, h, c) { b.rect(cx + x, by + y, w, h, C(c)); }
+        if (kind === 'teapot') {
+            for (var y = -12; y <= 0; y++) for (var x = -9; x <= 9; x++) { var d = (x * x) / 81 + Math.pow((y + 6) / 6.5, 2); if (d <= 1) b.set(cx + x, by + y, x < -3 ? C('#f2f2f2') : x < 4 ? C('#d8dce8') : C('#a8acc0')); }
+            P(-2, -15, 4, 3, '#a8acc0'); P(-1, -16, 2, 1, '#e05a4f'); P(9, -9, 4, 2, '#a8acc0'); P(12, -11, 2, 3, '#a8acc0'); P(-13, -9, 4, 5, '#a8acc0'); P(-12, -8, 2, 3, '#d8dce8');
+            P(-6, -7, 12, 2, '#5a8ac8'); P(-4, -9, 2, 2, '#e05a4f'); P(2, -9, 2, 2, '#e05a4f');
+            if (f) { P(13, -15, 2, 2, '#ffffff'); P(14, -18, 2, 2, '#e8e8f0'); } else { P(14, -14, 2, 2, '#ffffff'); P(13, -17, 3, 2, '#e8e8f0'); }
+        } else if (kind === 'loaf') {
+            for (var y2 = -10; y2 <= 0; y2++) for (var x2 = -12; x2 <= 12; x2++) { var d2 = (x2 * x2) / 144 + Math.pow((y2 + 4) / 6.5, 2); if (d2 <= 1) b.set(cx + x2, by + y2, y2 < -6 ? C('#e8b868') : y2 < -2 ? C('#d0944a') : C('#a86a30')); }
+            [-7, -2, 3, 8].forEach(function (x) { P(x, -8, 1, 3, '#f8e0a8'); P(x + 1, -7, 1, 2, '#f8e0a8'); });
+        } else if (kind === 'rocket') {
+            P(-2, -22, 4, 2, '#e05a4f'); P(-3, -20, 6, 14, '#f2f2f2'); P(-3, -20, 2, 14, '#ffffff'); P(2, -20, 1, 14, '#c8ccd8'); P(-1, -16, 2, 2, '#5aa8d8');
+            P(-6, -9, 3, 5, '#e05a4f'); P(3, -9, 3, 5, '#e05a4f'); P(-2, -6, 4, 2, '#8a8aa0');
+            P(-2, -4, 4, 2, f ? '#ffd85a' : '#ff9a3a'); P(-1, -2, 2, 2, f ? '#ff9a3a' : '#ffd85a');
+            b.glows.push([cx, by - 2, 20]);
+        } else if (kind === 'anvil') {
+            P(-10, -9, 20, 4, '#4a4a58'); P(-10, -9, 20, 1, '#8a8a9a'); P(-14, -8, 4, 2, '#4a4a58'); P(-5, -5, 10, 3, '#3a3a48'); P(-7, -2, 14, 2, '#2a2a38');
+        }
     }
 
     // The Great Eye: a huge carved eye, its pupil glowing
@@ -1415,15 +1458,15 @@ var Town = (function () {
             if (pc !== 'c' && pc !== 'o' && pc !== 's' && pc !== 't') continue;
             for (var fy2 = 0; fy2 < ART; fy2++) for (var fx2 = 0; fx2 < ART; fx2++) {
                 var PX = X0 + tx3 * ART + fx2, PY = Y0 + ty3 * ART + fy2;
-                var th = 1 - T.puddles * 0.3;
-                var pv = function (x, y) { return vnoise(x / 17, y / 9, 131) * 0.85 + vnoise(x / 6, y / 4, 132) * 0.15; };
+                var th = 1 - T.puddles * 0.28;
+                var pv = function (x, y) { return vnoise(x / 15, y / 8, 131); };
                 var v = pv(PX, PY);
                 if (v < th) continue;
                 var base = get(PX, PY), up = pv(PX, PY - 1) >= th, dn = pv(PX, PY + 1) >= th;
                 var col = mix(tone(base, 0.62), PUD[1], 0.55);
                 if (!up) col = mix(base, PUD[3], 0.5);            // far edge catches the sky
                 else if (!dn) col = tone(base, 0.55);            // near edge: a dark lip
-                else if ((PX + PY * 2) % 23 < 3 && pv(PX, PY - 2) >= th) col = mix(col, PUD[4], 0.6);   // ripples of sky
+                else if (PY % 3 === 0 && hash(Math.floor(PX / 4), PY, 134) > 0.6 && pv(PX, PY - 2) >= th) col = mix(col, PUD[3], 0.55);   // the sky, rippled
                 set(PX, PY, col);
             }
         }

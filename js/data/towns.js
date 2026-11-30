@@ -42,7 +42,7 @@
         'L': { sprite: 'log', fp: [2, 1] }, 'O': { sprite: 'ruin', fp: [2, 1] }, 'o': { sprite: 'rocks' },
         'D': { sprite: 'boat', fp: [4, 1], label: 'Look', lines: ['A little blue fishing boat, pulled up on the sand. Painted on the side: "GUS".', 'Of course he had a boat.'] },
         'N': { sprite: 'nets' }, 'Q': { sprite: 'lobsterPots', fp: [2, 1] }, 'E': { sprite: 'flowerBed', fp: [2, 1] },
-        'S': { sprite: 'statue', fp: [2, 1], label: 'Look', lines: ['A statue of a woman in a flying helmet, gazing at the sky. "ADA HARTLEY, 1891-1970. SHE TRIED."', 'Under it, newer: "SO WILL WE".'] },
+        'S': { sprite: 'statue', fp: [2, 1], label: 'Look', lines: ['A statue of an old man in a flying helmet, gazing at the sky. The plaque says just "GUS. HE ALWAYS LOOKED UP."', 'The paint on the letters is fresh. The village put it up last spring.'] },
         'G': { sprite: 'fountain', fp: [3, 2], plaza: true }
     };
 
@@ -51,7 +51,7 @@
             name: 'Hartley',
             // Ground colours: cobbles, slabs, tiles, the ringed plaza, steps, cliff earth, moss
             palette: { cobble: '#8e8676', slab: '#c2b6a0', tile: '#c8a888', tile2: '#b89878', ring: '#a89c88', steps: '#9a6a42', cliff: '#5e4434', moss: '#6f8a3a', boards: '#a07a50' },
-            puddles: 0.35,
+            puddles: 0.5,
             ground: [
             '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
             '~~~~~~:::::::::::::::::::::::::::::::::::::::::::::~~~',
@@ -119,22 +119,22 @@
                     b: { storeys: 2, wall: 'brick', wallCol: '#a8503e', trimCol: '#f2ead8', roof: 'slate', roofCol: '#4a5a72', sign: { text: 'SCHOOL', col: '#2a4a6a' }, win: 'tall', lit: 0.4, chimneys: 1, door: { at: 1, col: '#3a6a9a' }, pipe: 'right', dish: 'left' } },
                 H: { id: 'palace', civ: 'palace', lines: null,
                     b: { storeys: 2, floorH: [30, 28], wall: 'stone', wallCol: '#b8ae98', trimCol: '#f2ead8', roof: 'slate', roofCol: '#3e5a62', roofStyle: 'mansard', win: 'tall', clock: true, cupola: true, dormers: 3, chimneys: 2,
-                        door: { at: 2, double: true, col: '#5a2a2a' }, bays: 5, lit: 0.5, extraTop: 8, sign: { text: 'HARTLEY HALL', col: '#2a3a4a' }, flowers: true } },
+                        door: { at: 2, double: true, col: '#5a2a2a' }, bays: 5, lit: 0.5, extraTop: 8, flowers: true, portico: { w: 40, columns: 4 }, upperWin: 'arch', lantern: false } },
                 N: { name: 'Old Ned\'s cottage', lines: ['Old Ned\'s cottage. The roses round the door are older than Ned. Nearly.'],
                     b: { storeys: 1, wall: 'stone', wallCol: '#a09888', roof: 'thatch', roofCol: '#c0a060', chimneys: 1, smoke: true, lit: 0.8, flowers: true, moss: true, door: { at: 1, col: '#4a6a3a' }, ivy: 'left' } },
                 O: { name: 'The Space Club', lines: ['A tall old house with a satellite dish bolted to the roof. A sign: "HARTLEY SPACE CLUB - THURSDAYS - ALL WELCOME".', 'Pinned to the door: a child\'s drawing of you, in a spacesuit, waving.'],
                     b: { storeys: 2, wall: 'plaster', wallCol: '#e8e2d4', trimCol: '#3a4a6a', roof: 'slate', roofCol: '#3a4a6a', roofStyle: 'front', lit: 0.7, dish: 'right', door: { at: 1, col: '#2a3a6a' }, hang: { icon: 'rocket', bg: '#1a2448' }, shutters: '#3a4a6a' } },
                 L: { name: 'Hartley Light', prop: 'lighthouse', lines: ['Hartley Light. It hasn\'t warned a ship in years, but the keeper still lights it every night.', 'Gus used to say it was the only thing in Hartley that looked up.'] },
                 T: { name: 'The tea house', lines: ['The tea house. A sign says "PIES - TEA - GOSSIP".', 'Somebody is baking. It smells wonderful.'],
-                    b: { storeys: 3, floorH: [22, 20, 20], wall: 'brick', wallCol: '#b0503e', trimCol: '#f0e6d0', roof: 'tile', roofCol: '#46627e', chimneys: 1, smoke: true, lit: 0.7, flowers: true, door: { at: 1, col: '#2a5a4a' }, sign: { text: 'TEA ROOM', col: '#2a4a3a' }, hang: { icon: 'cup' }, pipe: 'right' } },
+                    b: { storeys: 3, floorH: [22, 20, 20], wall: 'brick', wallCol: '#b0503e', trimCol: '#f0e6d0', roof: 'tile', roofCol: '#46627e', chimneys: 1, smoke: true, lit: 0.7, flowers: true, door: { at: 1, col: '#2a5a4a' }, sign: { text: 'TEA ROOM', col: '#2a4a3a' }, hang: { icon: 'cup' }, pipe: 'right', sculpture: 'teapot', sculptureAt: 0.2, upperWin: 'arch' } },
                 P: { name: 'The Rocket & Anchor', lines: ['The Rocket & Anchor. It used to be just The Anchor. They repainted the sign the week you moved in.', 'An archway runs under it to the back lane.'],
-                    b: { storeys: 2, wall: 'timber', wallCol: '#ece2c8', beamCol: '#3e2c22', trimCol: '#e8dcc0', roof: 'shingle', roofCol: '#6a4a3e', roofExtra: 14, lit: 0.8, door: { at: 3, col: '#5a2a2a' }, bays: 4, hang: { icon: 'mug', side: 'left' }, chimneys: 1, moss: true } },
+                    b: { storeys: 2, wall: 'timber', wallCol: '#ece2c8', beamCol: '#3e2c22', trimCol: '#e8dcc0', roof: 'shingle', roofCol: '#6a4a3e', roofExtra: 14, lit: 0.8, door: { at: 3, col: '#5a2a2a' }, bays: 4, hang: { icon: 'mug', side: 'left' }, chimneys: 1, moss: true, vsign: { text: 'INN', col: '#3a2a22', side: 'right' } } },
                 B: { name: 'The bakery', lines: ['Hartley Bakery. "ROCKET ROLLS: NEW! (They are ordinary rolls. Shaped like rockets.)"'],
-                    b: { storeys: 2, wall: 'plaster', wallCol: '#e8c8cc', trimCol: '#ffffff', roof: 'tile', roofCol: '#c0603a', roofStyle: 'flat', roofExtra: 0, shop: { goods: 'bread' }, sign: { text: 'BAKERY', col: '#6a3a2a' }, awning: { col: '#c8483a' }, lit: 0.7 } },
+                    b: { storeys: 2, wall: 'plaster', wallCol: '#e8c8cc', trimCol: '#ffffff', roof: 'tile', roofCol: '#c0603a', roofStyle: 'flat', roofExtra: 0, shop: { goods: 'bread' }, sign: { text: 'BAKERY', col: '#6a3a2a' }, awning: { col: '#c8483a' }, lit: 0.7, sculpture: 'loaf' } },
                 G: { name: 'Mo\'s General Store', lines: ['Mo\'s General Store. Hammers, string, tea, nails, more tea, and a whole shelf of "SPACE SNACKS" that appeared last week.'],
                     b: { storeys: 2, wall: 'plaster', wallCol: '#d8b48a', trimCol: '#f2ead8', roof: 'slate', roofCol: '#5a6478', shop: { goods: 'jars' }, sign: { text: 'MO\'S GENERAL STORE', col: '#2a3a5a' }, awning: { col: '#3a7a5a' }, dormers: 2, lit: 0.6, ac: 'right' } },
                 F: { name: 'Bram\'s forge', lines: ['Bram\'s forge. The heat hits you from the doorway. So does the noise.'],
-                    b: { storeys: 2, wall: 'brick', wallCol: '#7a4a3e', trimCol: '#c8b8a0', roof: 'metal', roofCol: '#3a7a5a', roofExtra: 18, lit: 0.6, chimneys: 1, chimneyAt: 0.3, smoke: true, door: { at: 1, double: true, col: '#2a2a2a' }, hang: { icon: 'anvil', side: 'left' }, lantern: false } },
+                    b: { storeys: 2, wall: 'brick', wallCol: '#7a4a3e', trimCol: '#c8b8a0', roof: 'metal', roofCol: '#3a7a5a', roofExtra: 18, lit: 0.6, chimneys: 1, chimneyAt: 0.3, smoke: true, door: { at: 1, double: true, col: '#2a2a2a' }, hang: { icon: 'anvil', side: 'left' }, lantern: false, ac: 'right', pipe: 'left' } },
                 Q: { name: 'The post office', lines: ['Hartley Post Office. A notice: "PARCELS FOR THE MOON: PLEASE ASK".'],
                     b: { storeys: 2, wall: 'plaster', wallCol: '#c8d4dc', trimCol: '#f2f2f2', roof: 'tile', roofCol: '#a84a3a', roofStyle: 'front', roofExtra: 14, sign: { text: 'POST OFFICE', col: '#a8302e' }, hang: { icon: 'letter' }, lit: 0.5, door: { at: 1, col: '#a8302e', glass: true }, pipe: 'left', ivy: 'right' } },
                 K: { name: 'Farmer Tom\'s barn', lines: ['Farmer Tom\'s barn. A cow looks out at you, chewing thoughtfully.'],
@@ -152,7 +152,7 @@
             name: 'Ool-Kanar',
             anchor: { x: 32, y: 24 },     // this tile of the layout sits on the landing site
             palette: { cobble: '#9a6a62', slab: '#c8a490', tile: '#c09088', tile2: '#a8787a', ring: '#c49a84', steps: '#7a5a8a', cliff: '#4a2a3a', moss: '#8a5ac8', boards: '#8a6a8a', grass: '#b0605a', puddle: '#8a4ad8' },
-            puddles: 0.45,
+            puddles: 0.24,
             wild: ['tallGrassAlien', 'sprouts'],
             legend: {
                 '*': { sprite: 'lampOrb' }, 'T': { sprite: 'treeAlien' }, 'B': { sprite: 'mushroomGlow' }, 'K': { sprite: 'crystals' }, 'x': { sprite: 'pods' },
