@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 11;
+    var VERSION = 12;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -34,6 +34,7 @@
             forge: {},            // starship parts forged at the Star Forge
             factions: {},         // reputation with each galactic faction
             found: {},            // landmarks inspected and caches opened, per map
+            side: {}, sideData: {}, perks: {},   // side quests (see sidequests.js)
             // Kept across rebirths: Dark Matter, Overlord upgrades and how many lives so far
             meta: { darkMatter: 0, upgrades: {}, rebirths: 0, earned: 0 },
             time: 0,
@@ -94,7 +95,9 @@
         // so buildings (and the player) move with them. Existing players skip the prologue.
         8: function (s) {
             Object.keys(s.buildings || {}).forEach(function (id) {
-                var sh = SC.data.maps[id] && SC.data.maps[id].shift;
+                // The shift as it was in version 9 (maps have grown again since)
+                var hist = SC.data.mapGrowHistory[id];
+                var sh = hist ? SC.data.mapShiftFor(id, hist[0]) : SC.data.maps[id] && SC.data.maps[id].shift;
                 if (!sh) return;
                 s.buildings[id].forEach(function (b) { b.x += sh.x; b.y += sh.y; });
                 if (s.map === id && s.player) { s.player.x += sh.x * SC.TILE; s.player.y += sh.y * SC.TILE; }
@@ -116,13 +119,28 @@
         // gained camps or cities were laid out afresh, so those discoveries reset
         10: function (s) {
             Object.keys(SC.data.mapGrowHistory).forEach(function (id) {
-                var old = SC.data.mapShiftFor(id, SC.data.mapGrowHistory[id][0]), now = SC.data.maps[id].shift;
+                var hist = SC.data.mapGrowHistory[id];
+                if (hist.length < 2) return;   // only the worlds that grew in version 11
+                var old = SC.data.mapShiftFor(id, hist[0]), now = SC.data.mapShiftFor(id, hist[1]);
                 var dx = now.x - old.x, dy = now.y - old.y;
                 (s.buildings && s.buildings[id] || []).forEach(function (b) { b.x += dx; b.y += dy; });
                 if (s.map === id && s.player) { s.player.x += dx * SC.TILE; s.player.y += dy * SC.TILE; }
             });
             ['moon', 'venus', 'mars', 'belt', 'europa', 'titan', 'proxima', 'barnard', 'sirius'].forEach(function (id) { if (s.found) delete s.found[id]; });
             s.v = 11;
+            return s;
+        },
+        // Version 12 (side quests, the village, much bigger worlds): every world that grew
+        // moves its buildings (and the player) with it; landmarks there were laid out afresh
+        11: function (s) {
+            Object.keys(SC.data.mapGrowHistory).forEach(function (id) {
+                var hist = SC.data.mapGrowHistory[id], old = SC.data.mapShiftFor(id, hist[hist.length - 1]), now = SC.data.maps[id].shift;
+                var dx = now.x - old.x, dy = now.y - old.y;
+                (s.buildings && s.buildings[id] || []).forEach(function (b) { b.x += dx; b.y += dy; });
+                if (s.map === id && s.player) { s.player.x += dx * SC.TILE; s.player.y += dy * SC.TILE; }
+                if (s.found) delete s.found[id];
+            });
+            s.v = 12;
             return s;
         }
     };

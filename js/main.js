@@ -17,7 +17,7 @@
             uiTimer = 0;
             SC.renderResources(); SC.renderLevel();
             var q = SC.currentQuest();
-            if (ui.dirtyQuest || (q && q.progress)) { SC.renderQuest(); ui.dirtyQuest = false; }
+            if (ui.dirtyQuest || (q && q.progress) || SC.sideActive().length) { SC.renderQuest(); ui.dirtyQuest = false; }
             if (ui.dirtyBuild) { SC.renderBuild(); ui.dirtyBuild = false; }
             SC.updatePanel();
             SC.checkQuest();
@@ -37,6 +37,7 @@
     window.spike = window.game; // old name, kept for anyone with it bookmarked in the console
 
     SC.clearUnderBuildings();
+    SC.syncQuestItems();
     SC.unstick();
     if (SC.applyOfflineProgress()) setTimeout(function () { SC.toast('Your machines kept working while you were away'); }, 400);
 

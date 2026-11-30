@@ -37,6 +37,9 @@
     // People in the world. The first chat is their introduction (and any plans
     // they hand over); after that they pass on what to do next.
     function talkTo(npc) {
+        // Delivering a message for a side quest comes first; then people with jobs or wares
+        if (SC.sideTalkTarget(npc)) return;
+        if (npc.quests || npc.trades) return SC.sideTalk(npc);
         if (npc.id === 'ada') return talkToForeman();
         if (npc.id === 'adaOffice') return talkToAdaAtWork();
         var key = 'met_' + npc.id, q = SC.currentQuest();
@@ -130,6 +133,7 @@
     }
     SC.useProp = function (p, i) {
         if (p.kind === 'task') return SC.prologueTask(p);
+        if (p.kind === 'questItem') return SC.pickQuestItem(p);
         if (p.kind === 'flavour') return SC.say('You', p.lines, null, 'player');
         if (p.kind === 'cache') {
             if (SC.found(S.map, i)) return;

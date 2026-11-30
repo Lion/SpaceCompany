@@ -84,6 +84,14 @@
         el.innerHTML = '<h2>' + (intro ? 'Prologue' : 'Quest') + '</h2><div class="title">' + q.title + '</div><div class="obj">' + q.obj() + '</div>' +
             (prog !== null ? '<div class="bar"><span style="width:' + Math.round(prog * 100) + '%"></span></div>' : '') +
             (intro ? '<button type="button" class="skip-intro">Skip the intro</button>' : '');
+        // Side quests in progress, under the main quest
+        var act = SC.sideActive();
+        if (act.length) {
+            el.insertAdjacentHTML('beforeend', '<h2 class="side-h">Side quests</h2>' + act.map(function (id) {
+                var ready = SC.sideReady(id);
+                return '<div class="side-q' + (ready ? ' ready' : '') + '"><b>' + SC.data.sideQuests[id].title + '</b> ' + (ready ? 'Ready to hand in' : SC.sideObjective(id)) + '</div>';
+            }).join(''));
+        }
         var skip = el.querySelector('.skip-intro');
         if (skip) skip.addEventListener('click', function () { SC.skipPrologue(); });
     };
