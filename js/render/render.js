@@ -96,7 +96,9 @@
     // Where the light comes from on this map: shear (shadow lean per unit of height) and squash
     function sunFor(m, time) {
         var look = m.look || {};
-        if (!FX.shadows || look.room || SC.reducedMotion === 'off') return null;
+        if (!FX.shadows) return null;
+        // Indoors: short, soft shadows from the ceiling light, straight down
+        if (look.room) return { shear: 0.15, squash: 0.2, a: 0.24 };
         if (m.id === 'earth') {
             var phase = (S.time % DAY_LENGTH) / DAY_LENGTH, ang = phase * Math.PI * 2;
             var dark = SC.darkness();
