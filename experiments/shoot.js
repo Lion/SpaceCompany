@@ -2,7 +2,7 @@
 // Screenshots of the four comparison scenes: node experiments/shoot.js <outdir> [scale]
 const path = require('path');
 const { chromium } = require('playwright');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + (process.argv[4] ? '?fx=' + process.argv[4] : '');
 const out = path.resolve(process.argv[2] || 'shots');
 const dsf = +(process.argv[3] || 1);
 require('fs').mkdirSync(out, { recursive: true });

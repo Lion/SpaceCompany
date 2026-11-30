@@ -1049,6 +1049,8 @@ var Art = (function () {
             // Padded to 16x20 with feet on row 17, matching the code-drawn characters.
             var pc = document.createElement('canvas'); pc.width = 16; pc.height = 20;
             pc.getContext('2d').drawImage(sheets[lookName], DIR_COL[dir] * 16, (frame % 4) * 16, 16, 16, 0, 2, 16, 16);
+            // Shaded characters (FX.chars): coloured outlines and a rim light, a gentler gradient
+            if (FX.chars) pc = enrich(pc, { rim: 0.24, grad: 0.5 });
             cache[key] = pc;
             return pc;
         }
