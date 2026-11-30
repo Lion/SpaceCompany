@@ -55,8 +55,12 @@
 
     /* ---------- Costs ---------- */
 
+    // Amounts within a whisker of a cost count as enough: a store that machines are
+    // filling and emptying at the same time hovers a hair under full (shown as full)
+    SC.EPSILON = 0.05;
+    SC.enough = function (r, need) { return SC.have(r) + SC.EPSILON >= need; };
     SC.canAfford = function (cost, mult) {
-        for (var r in cost) if (SC.have(r) < Math.ceil(cost[r] * (mult || 1))) return false;
+        for (var r in cost) if (!SC.enough(r, Math.ceil(cost[r] * (mult || 1)))) return false;
         return true;
     };
     SC.spend = function (cost, mult) {

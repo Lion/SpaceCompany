@@ -1,6 +1,6 @@
 /*
  * Builds playable maps from the recipes in data/maps.js.
- * Tile kinds: 0 grass, 1 water, 2 sand, 3 dirt, 10 ground (planets and moons), 11 space,
+ * Tile kinds: 0 grass, 1 water, 2 sand, 3 dirt, 10 ground (planets and moons), 11 space, 12 paving (camps and cities),
  * 20 floor, 21 wall and 22 railway track (indoors)
  */
 (function (SC) {
@@ -110,6 +110,149 @@
      * Ground that can't be walked to from the landing site is removed, so
      * everything on the map is reachable.
      */
+    function inReserved(map, x, y) {
+        return (map.reserved || []).some(function (r) { return x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]; });
+    }
+
+    // Footprints of city buildings, by their base sprite (most are 48 px wide)
+    var CITY_FOOTPRINT = { rWide: [6, 2], rHouse: [4, 3], bIglooSmall: [2, 2], bHut: [3, 2] };
+
+    /*
+     * An alien city around the landing site: a grid of streets (paving, tile 12) and
+     * blocks of houses, plazas, markets and parks. Blocks near the landing site stay
+     * open as the spaceport. Citizens wander the streets.
+     */
+    function buildCity(map, def, tiles, fixed, r) {
+        var C = def.city, civ = SC.data.civs[C.civ], W = map.W, H = map.H;
+        var x0 = Math.max(2, def.spawn.x - Math.floor(C.w / 2)), y0 = Math.max(2, def.spawn.y - Math.floor(C.h / 2));
+        var x1 = Math.min(W - 3, x0 + C.w - 1), y1 = Math.min(H - 3, y0 + C.h - 1);
+        var px = C.bw + C.street, py = C.bh + C.street, occ = {};
+        // Trim to whole blocks, with a street all the way round
+        x1 = x0 + Math.floor((x1 - x0 + 1 - C.street) / px) * px + C.street - 1;
+        y1 = y0 + Math.floor((y1 - y0 + 1 - C.street) / py) * py + C.street - 1;
+        map.reserved.push([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
+        map.paving = civ.paving;
+        for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+            var street = (x - x0) % px < C.street || (y - y0) % py < C.street;
+            tiles[y][x] = street ? 12 : 10;
+        }
+        fixed.forEach(function (f) { occ[f.x + ',' + f.y] = true; });
+        function free(x, y, fw, fh) {
+            for (var yy = y - fh + 1; yy <= y; yy++) for (var xx = x; xx < x + fw; xx++) {
+                if (occ[xx + ',' + yy] || !tiles[yy] || (tiles[yy][xx] !== 10 && tiles[yy][xx] !== 12)) return false;
+                if (fixed.some(function (f) { return Math.abs(f.x - xx) <= 1 && Math.abs(f.y - yy) <= 1; })) return false;
+            }
+            return true;
+        }
+        function put(p) {
+            p.footprint = p.footprint || [1, 1];
+            if (!free(p.x, p.y, p.footprint[0], p.footprint[1])) return false;
+            for (var yy = p.y - p.footprint[1] + 1; yy <= p.y; yy++) for (var xx = p.x; xx < p.x + p.footprint[0]; xx++) occ[xx + ',' + yy] = true;
+            map.props.push(p);
+            return true;
+        }
+        function pick(list) { return list[Math.floor(r() * list.length)]; }
+        var blocks = [];
+        for (var by = y0 + C.street; by + C.bh - 1 <= y1; by += py) for (var bx = x0 + C.street; bx + C.bw - 1 <= x1; bx += px) {
+            var near = fixed.some(function (f) { return f.x >= bx && f.x < bx + C.bw && f.y >= by && f.y < by + C.bh; });
+            blocks.push({ x: bx, y: by, w: C.bw, h: C.bh, port: near, d: Math.hypot(bx + C.bw / 2 - def.spawn.x, by + C.bh / 2 - def.spawn.y) });
+        }
+        var mainPlaza = blocks.filter(function (b) { return !b.port; }).sort(function (a, b) { return a.d - b.d; })[0];
+        var caches = 0, signed = false;
+        blocks.forEach(function (b) {
+            var type = b.port ? 'port' : b === mainPlaza ? 'plaza' : (function () { var v = r(); return v < 0.5 ? 'houses' : v < 0.62 ? 'plaza' : v < 0.8 ? 'market' : 'park'; }());
+            function pave() { for (var yy = b.y; yy < b.y + b.h; yy++) for (var xx = b.x; xx < b.x + b.w; xx++) tiles[yy][xx] = 12; }
+            if (type === 'port') {
+                pave();
+                if (signed) return;
+                signed = true;
+                put({ x: b.x + 1, y: b.y + 1, kind: 'flavour', sprite: 'signpost', label: 'Read', lines: ['"WELCOME TO ' + civ.name.toUpperCase() + '." Below, in what looks like freshly painted letters: "VISITORS FROM SOL: THIS WAY."'] });
+            } else if (type === 'houses') {
+                // Two rows of houses, backing onto each other
+                [b.y + b.h - 1, b.y + 2].forEach(function (rowY, row) {
+                    for (var hx = b.x + (row ? 1 : 0); hx < b.x + b.w;) {
+                        var base = pick(civ.buildings), fp = CITY_FOOTPRINT[base] || [3, 2];
+                        if (fp[1] > 2 && row) { hx++; continue; }
+                        if (hx + fp[0] > b.x + b.w) break;
+                        put({ x: hx, y: rowY, footprint: fp, kind: 'flavour', sprite: C.civ + '_' + base, label: 'Look', lines: [pick(civ.houseLines)] });
+                        hx += fp[0] + 1 + Math.floor(r() * 2);
+                    }
+                });
+                // Gaps between houses: trees, lamps, barrels, and now and then a supply cache
+                for (var k = 0; k < 5; k++) {
+                    var tx = b.x + Math.floor(r() * b.w), ty = b.y + Math.floor(r() * b.h);
+                    var what = r();
+                    if (what < 0.4) put({ x: tx, y: ty, kind: 'deco', sprite: 'tree_' + C.civ });
+                    else if (what < 0.7) put({ x: tx, y: ty, kind: 'deco', sprite: 'lampPost' });
+                    else if (caches < 4 && what < 0.85) { if (put({ x: tx, y: ty, kind: 'cache', sprite: 'chest', loot: civ.loot })) caches++; }
+                    else put({ x: tx, y: ty, kind: 'deco', sprite: C.civ + '_bBarrels', footprint: [3, 1] });
+                }
+            } else if (type === 'plaza') {
+                pave();
+                var fx = b.x + Math.floor(b.w / 2) - 1, fy = b.y + Math.floor(b.h / 2);
+                if (b === mainPlaza) put({ x: fx, y: fy, footprint: [2, 1], kind: 'lore', id: 'plaza', name: civ.plaza.name, lines: civ.plaza.lines, sprite: 'fountain_' + C.civ });
+                else put({ x: fx, y: fy, footprint: [2, 1], kind: 'deco', sprite: 'fountain_' + C.civ });
+                put({ x: b.x + 1, y: fy, footprint: [2, 1], kind: 'deco', sprite: 'bench' });
+                put({ x: b.x + b.w - 3, y: fy, footprint: [2, 1], kind: 'deco', sprite: 'bench' });
+                put({ x: b.x, y: b.y, kind: 'deco', sprite: 'lampPost' }); put({ x: b.x + b.w - 1, y: b.y + b.h - 1, kind: 'deco', sprite: 'lampPost' });
+            } else if (type === 'market') {
+                pave();
+                [[1, 2], [5, 2], [1, 5], [5, 5]].forEach(function (o) {
+                    if (r() < 0.85) put({ x: b.x + o[0], y: b.y + o[1], footprint: [4, 1], kind: 'flavour', sprite: C.civ + '_bAwning', label: 'Browse', lines: [pick(civ.chatter)] });
+                });
+                put({ x: b.x + b.w - 1, y: b.y, kind: 'deco', sprite: 'crate' });
+            } else {
+                for (var t = 0; t < 7; t++) put({ x: b.x + Math.floor(r() * b.w), y: b.y + 1 + Math.floor(r() * (b.h - 1)), kind: 'deco', sprite: 'tree_' + C.civ });
+                if (caches < 4 && put({ x: b.x + Math.floor(r() * b.w), y: b.y + Math.floor(r() * b.h), kind: 'cache', sprite: 'chest', loot: civ.loot })) caches++;
+            }
+        });
+        // Citizens out and about
+        var placed = 0, tries = 0;
+        map.npcs = map.npcs || [];
+        while (placed < C.citizens && tries++ < 2000) {
+            var cx = x0 + Math.floor(r() * (x1 - x0)), cy = y0 + Math.floor(r() * (y1 - y0));
+            if (tiles[cy][cx] !== 12 || occ[cx + ',' + cy] || fixed.some(function (f) { return Math.abs(f.x - cx) <= 2 && Math.abs(f.y - cy) <= 2; })) continue;
+            occ[cx + ',' + cy] = true;
+            map.npcs.push({ x: cx, y: cy, id: 'citizen' + placed, name: pick(civ.names), look: C.civ + 'Citizen' + (placed % 6), idle: pick(civ.chatter), wander: true });
+            placed++;
+        }
+    }
+
+    // A camp: props placed relative to the landing site, and paths between them
+    function buildCamp(map, def, tiles, fixed) {
+        var C = def.camp, sx = def.spawn.x, sy = def.spawn.y, occ = {}, minX = sx, minY = sy, maxX = sx, maxY = sy;
+        map.paving = C.paving;
+        (C.paths || []).forEach(function (p) {
+            for (var y = sy + p[1]; y <= sy + p[3]; y++) for (var x = sx + p[0]; x <= sx + p[2]; x++) {
+                if (tiles[y] && tiles[y][x] === 10) tiles[y][x] = 12;
+            }
+        });
+        C.items.forEach(function (it) {
+            var x = sx + it.dx, y = sy + it.dy, fp = it.footprint || [1, 1];
+            if (it.sprite === 'landingPad' && def.lander) { x = def.lander.x - 1; y = def.lander.y; }
+            for (var yy = y - fp[1] + 1; yy <= y; yy++) for (var xx = x; xx < x + fp[0]; xx++) {
+                if (!tiles[yy] || (tiles[yy][xx] !== 10 && tiles[yy][xx] !== 12) || occ[xx + ',' + yy]) return;
+                if (it.kind !== 'rug' && fixed.some(function (f) { return f.x === xx && f.y === yy; })) return;
+            }
+            if (it.kind !== 'rug') for (var y2 = y - fp[1] + 1; y2 <= y; y2++) for (var x2 = x; x2 < x + fp[0]; x2++) occ[x2 + ',' + y2] = true;
+            var p = { x: x, y: y, footprint: fp, kind: it.kind, sprite: it.sprite };
+            if (it.lines) { p.lines = it.lines; p.label = it.label; }
+            map.props.push(p);
+            minX = Math.min(minX, x); minY = Math.min(minY, y - fp[1]); maxX = Math.max(maxX, x + fp[0]); maxY = Math.max(maxY, y);
+        });
+        map.reserved.push([minX - 2, minY - 2, maxX + 2, maxY + 2]);
+        // People about the camp, wandering its paths
+        (C.citizens || []).forEach(function (c, i) {
+            for (var t = 0; t < 200; t++) {
+                var x = sx - 10 + ((i * 7 + t * 13) % 21), y = sy - 8 + ((i * 5 + t * 7) % 17);
+                if (!tiles[y] || tiles[y][x] !== 12 || occ[x + ',' + y] || fixed.some(function (f) { return Math.abs(f.x - x) <= 1 && Math.abs(f.y - y) <= 1; })) continue;
+                occ[x + ',' + y] = true;
+                map.npcs.push({ x: x, y: y, id: 'camper' + i, name: c.name, look: c.look, idle: c.idle, wander: true });
+                return;
+            }
+        });
+    }
+
     function planet(id, def) {
         var W = def.W, H = def.H, tiles = [], r = U.rng(def.seed), look = def.look || {};
         var blobs = look.blobs || null;
@@ -146,7 +289,17 @@
         var map = { id: id, name: def.name, W: W, H: H, tiles: tiles, nodes: [], spawn: def.spawn, craters: [], look: look };
         for (var c = 0; c < (look.craters || 0); c++) map.craters.push({ x: 4 + r() * (W - 8), y: 4 + r() * (H - 8), r: 0.8 + r() * 2.2 });
         var fixed = [def.spawn, def.lander].concat(def.npcs || [def.npc]).filter(Boolean);
-        placePois(map, def, function (x, y) { return tiles[y] && tiles[y][x] === 10 && !fixed.some(function (f) { return Math.abs(x - f.x) < 4 && Math.abs(y - f.y) < 4; }); });
+        // Cities and camps first, so landmarks and harvestable things keep clear of them
+        map.props = []; map.reserved = []; setNpcs(map, def); map.npcs = map.npcs.slice();
+        if (def.city) buildCity(map, def, tiles, fixed, U.rng(def.seed + 501));
+        if (def.camp) buildCamp(map, def, tiles, fixed);
+        // No craters across the streets
+        map.craters = map.craters.filter(function (c) {
+            return !(map.reserved || []).some(function (rr) { return c.x + c.r >= rr[0] && c.x - c.r <= rr[2] && c.y + c.r >= rr[1] && c.y - c.r <= rr[3]; });
+        });
+        var settled = map.props;
+        placePois(map, def, function (x, y) { return tiles[y] && tiles[y][x] === 10 && !inReserved(map, x, y) && !fixed.some(function (f) { return Math.abs(x - f.x) < 4 && Math.abs(y - f.y) < 4; }); });
+        map.props = settled.concat(map.props);
         def.nodes.forEach(function (spec) {
             var tries = 0, placed = 0;
             while (placed < spec.count && tries++ < 3000) {
@@ -154,12 +307,11 @@
                 if (tiles[y2][x] !== 10 || (spec.region && !spec.region(x, y2, W, H))) continue;
                 if (fixed.some(function (f) { return Math.abs(x - f.x) < 4 && Math.abs(y2 - (f.y - 1)) < 3; })) continue;
                 // Leave a gap around every node so paths never get sealed off
-                var ok = !nearProp(map, x, y2) && map.nodes.every(function (n) { return Math.abs(n.x - x) > 1 || Math.abs(n.y - y2) > 1; });
+                var ok = !inReserved(map, x, y2) && !nearProp(map, x, y2) && map.nodes.every(function (n) { return Math.abs(n.x - x) > 1 || Math.abs(n.y - y2) > 1; });
                 if (ok) { map.nodes.push({ type: spec.type, x: x, y: y2 }); placed++; }
             }
         });
         if (def.lander) map.lander = def.lander;
-        setNpcs(map, def);
         return map;
     }
 

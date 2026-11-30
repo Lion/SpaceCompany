@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 10;
+    var VERSION = 11;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -109,6 +109,20 @@
         9: function (s) {
             if (s.flags && !s.flags.prologueDone) s.prologue = (s.prologue || 0) + 5;
             s.v = 10;
+            return s;
+        },
+        // Version 11 (camps and alien cities): the worlds with cities grew again, so
+        // buildings there move with them; landmarks and caches on the worlds that
+        // gained camps or cities were laid out afresh, so those discoveries reset
+        10: function (s) {
+            Object.keys(SC.data.mapGrowHistory).forEach(function (id) {
+                var old = SC.data.mapShiftFor(id, SC.data.mapGrowHistory[id][0]), now = SC.data.maps[id].shift;
+                var dx = now.x - old.x, dy = now.y - old.y;
+                (s.buildings && s.buildings[id] || []).forEach(function (b) { b.x += dx; b.y += dy; });
+                if (s.map === id && s.player) { s.player.x += dx * SC.TILE; s.player.y += dy * SC.TILE; }
+            });
+            ['moon', 'venus', 'mars', 'belt', 'europa', 'titan', 'proxima', 'barnard', 'sirius'].forEach(function (id) { if (s.found) delete s.found[id]; });
+            s.v = 11;
             return s;
         }
     };

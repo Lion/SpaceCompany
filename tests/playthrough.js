@@ -327,6 +327,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   check(await ev(() => SC.S.map) === 'belt' && await quest() === 20, 'flying to the Asteroid Belt');
   const reach = await ev(() => { const p = SC.playerTile(); return game.nodes().every(n => SC.findPath(p.x, p.y, (x, y) => Math.abs(x - n.x) + Math.abs(y - n.y) === 1) !== null); });
   check(reach, 'every asteroid in the Belt can be walked to');
+  check(await ev(() => SC.map().props.some(p => p.sprite === 'campfire')), 'Sol has a camp out in the Belt');
   await talk();
   await fill({ metal: 400, titanium: 100, silicon: 100 }); await place('astminer');
   await fill({ gold: 20, silver: 20 }); await ev(() => game.checkQuest()); await settle();
@@ -439,6 +440,22 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await research('proxima', { science: 4000, antimatter: 30 });
   await fill({ antimatter: 40 }); await flyFromHere('Proxima b');
   check(await ev(() => SC.S.map) === 'proxima' && await quest() === 36, 'flying to Proxima b burns Antimatter');
+  // An alien city: streets, houses, a plaza, and citizens who wander and chat
+  const city = await ev(() => {
+    const m = SC.map(), p = SC.playerTile();
+    const streets = []; for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if (m.tiles[y][x] === 12) streets.push([x, y]);
+    const reach = (gx, gy) => SC.findPath(p.x, p.y, (x, y) => Math.abs(x - gx) + Math.abs(y - gy) <= 1) !== null;
+    return { W: m.W, houses: m.props.filter(q => /^ooli_b/.test(q.sprite)).length, plaza: m.props.some(q => q.id === 'plaza'), citizens: m.npcs.filter(n => n.wander).length,
+      streetsReachable: streets.filter((s, i) => i % 7 === 0).every(s => reach(s[0], s[1])), nodesReachable: m.nodes.every(n => reach(n.x, n.y)) };
+  });
+  check(city.W === 96 && city.houses >= 12 && city.plaza && city.citizens >= 12, 'Proxima b is twice the size, with the city of Ool-Kanar: houses, a plaza and citizens (' + city.houses + ' houses, ' + city.citizens + ' citizens)');
+  check(city.streetsReachable && city.nodesReachable, 'every street and everything to harvest in and around the city can be walked to');
+  const before = await ev(() => SC.map().npcs.filter(n => n.wander).map(n => n.x + ',' + n.y).join(' '));
+  await page.waitForTimeout(4000);
+  check(before !== await ev(() => SC.map().npcs.filter(n => n.wander).map(n => n.x + ',' + n.y).join(' ')), 'citizens wander the streets');
+  const chat = await ev(() => { const c = SC.map().npcs.find(n => n.wander); SC.talkTo(c); return SC.dialogue.who === c.name && SC.dialogue.open; });
+  await closeDialogue();
+  check(chat, 'a passing citizen stops for a chat');
   await talk();
   await fill({ metal: 2000, titanium: 300, antimatter: 20 }); await place('extractor');
   await fill({ exotic: 20 }); await ev(() => game.checkQuest()); await settle();
@@ -557,6 +574,30 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
   const mig4 = await ev(() => { const s = game.state(); return s.v === SC.SAVE_VERSION && s.quest === 13 && s.flags.visited_moon && Array.isArray(s.buildings.venus) && Array.isArray(s.nodes.hub) && s.nodes.mars.length === SC.MAPS.mars.nodes.length && SC.currentQuest().title === 'Moonbase'; });
   check(mig4, 'a finished Earth chapter save carries on into the inner solar system');
+
+  // A save from before the cities (version 10): a building on Proxima b moves with the bigger map
+  await ev(() => {
+    SC.save(); window.removeEventListener('beforeunload', SC.save);
+    const s = JSON.parse(localStorage.getItem('spaceCompanyRpg')); s.v = 10; s.buildings.proxima = [{ type: 'extractor', x: 30, y: 20, acc: 0, tier: 0 }];
+    localStorage.clear(); localStorage.setItem('spaceCompanyRpg', JSON.stringify(s));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
+  const moved = await ev(() => { const b = SC.S.buildings.proxima[0], o = SC.data.mapShiftFor('proxima', 1.4), n = SC.data.maps.proxima.shift; return b.x === 30 + n.x - o.x && b.y === 20 + n.y - o.y && SC.S.v === SC.SAVE_VERSION; });
+  check(moved, 'buildings on the alien worlds move with them when they grow');
+
+  // Wood being used and topped up at the same time still counts as a full store,
+  // so raising the storage limit is possible (it used to hover at 49.9 for ever)
+  const fullStore = await ev(() => {
+    const S = SC.S, keep = JSON.stringify({ b: S.buildings.earth, res: S.res, caps: S.caps });
+    // (built mills first, burner last: the order that used to leave it short)
+    S.buildings.earth = [{ type: 'lumber', x: 3, y: 1, tier: 0, acc: 0 }, { type: 'lumber', x: 5, y: 1, tier: 0, acc: 0 }, { type: 'lumber', x: 7, y: 1, tier: 0, acc: 0 }, { type: 'woodburner', x: 1, y: 1, tier: 0, acc: 0 }];
+    S.caps.wood = 50; S.res.wood = 49; S.res.metal = 50;
+    for (let i = 0; i < 300; i++) SC.produce(1 / 60, true);
+    const out = { wood: SC.have('wood'), shown: SC.util.fmt(SC.have('wood')), afford: SC.canAfford(SC.storageUpgradeCost('wood')) };
+    const k = JSON.parse(keep); S.buildings.earth = k.b; S.res = Object.assign(S.res, k.res); S.caps = Object.assign(S.caps, k.caps);
+    return out;
+  });
+  check(fullStore.shown === '50' && fullStore.afford, 'a store that machines are emptying and refilling still counts as full (' + fullStore.wood.toFixed(3) + ' Wood, shown as ' + fullStore.shown + ')');
 
   check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();

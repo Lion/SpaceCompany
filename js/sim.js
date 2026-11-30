@@ -69,8 +69,9 @@
             SC.toast('Power shortage! Machines that need Energy have stopped until the grid recovers.');
         }
 
-        // 3. Everything else
-        all.forEach(function (e) {
+        // 3. Everything else: machines that use things run first and ones that only make
+        //    things run last, so a store being emptied and refilled ends the tick full
+        all.slice().sort(function (a, b) { return (a.t.consume ? 0 : 1) - (b.t.consume ? 0 : 1); }).forEach(function (e) {
             var t = e.t;
             if (t.produce && t.produce.energy) return;
             if (!t.produce && !t.consume) { status.set(e.b, 'idle'); return; }
@@ -142,6 +143,30 @@
                 S.player.moving = true;
             } else S.player.moving = false;
         }
+
+        // Citizens and colonists wander their streets and paths, a tile at a time
+        var pt = SC.playerTile();
+        (m.npcs || []).forEach(function (n) {
+            if (!n.wander) return;
+            if (n.fx === undefined) { n.fx = n.x; n.fy = n.y; n.wait = Math.random() * 3; }
+            // Glide towards the current tile
+            n.fx += Math.max(-dt * 2.5, Math.min(dt * 2.5, n.x - n.fx)); n.fy += Math.max(-dt * 2.5, Math.min(dt * 2.5, n.y - n.fy));
+            n.moving = Math.abs(n.x - n.fx) > 0.02 || Math.abs(n.y - n.fy) > 0.02;
+            if (n.moving || SC.dialogue.open) return;
+            n.wait -= dt;
+            if (n.wait > 0) return;
+            n.wait = 0.4 + Math.random() * (Math.random() < 0.3 ? 4 : 1.2);
+            var dirs = [[1, 0, 'right'], [-1, 0, 'left'], [0, 1, 'down'], [0, -1, 'up']];
+            // Mostly keep going the same way, sometimes turn
+            if (n.dir && Math.random() < 0.7) dirs.sort(function (a) { return a[2] === n.dir ? -1 : 1; });
+            else dirs.sort(function () { return Math.random() - 0.5; });
+            for (var k = 0; k < 4; k++) {
+                var nx = n.x + dirs[k][0], ny = n.y + dirs[k][1];
+                if (SC.tileAt(nx, ny) !== 12 || SC.blocked(nx, ny) || (nx === pt.x && ny === pt.y)) continue;
+                n.x = nx; n.y = ny; n.dir = dirs[k][2];
+                break;
+            }
+        });
 
         rt.floaters = rt.floaters.filter(function (f) { f.t += dt; return f.t < 1.4; });
     };
