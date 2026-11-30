@@ -14,6 +14,23 @@ var Art = (function () {
 
     var ART = 16; // art pixels per tile
 
+    // Art upgrades, each switchable from the URL for comparisons:
+    //   ?fx=none (the old look), ?fx=shade,terrain (just those), ?fx=all (everything,
+    //   including the colour grade). Default: everything except the colour grade.
+    //   shade:   coloured outlines, rim light and form shading on every prop and machine
+    //   terrain: deeper ground (soft edges, recessed paths, meadow patches, grass tufts)
+    //   props:   re-drawn code-made props (domes, greenhouses, lamps, fountains)
+    //   chars:   shaded characters
+    //   shadows / breathe / grade / glow: rendering upgrades in render.js
+    var FX = (function () {
+        var all = ['shade', 'terrain', 'props', 'chars', 'shadows', 'breathe', 'grade', 'glow'], on = {};
+        var q = (typeof location !== 'undefined' && /[?&]fx=([a-z,]*)/.exec(location.search || '')) || null;
+        var defaults = all.filter(function (k) { return k !== 'grade'; });   // the grade barely showed; off unless asked for
+        var list = q ? (q[1] === 'all' ? all : q[1].split(',')) : defaults;
+        all.forEach(function (k) { on[k] = list.indexOf(k) >= 0; });
+        return on;
+    }());
+
     /* ------------------------------------------------------------------ *
      * Palette (one per letter, shared by every sprite)
      * ------------------------------------------------------------------ */
@@ -548,6 +565,71 @@ var Art = (function () {
         barnard: { recolor: function (s) { return colorize(s, '#0e1830', '#c8dcf8'); }, citizen: 'watcher', shifts: [0, 20, -25, 60, 180, -60] },
         sirius:  { recolor: function (s) { return colorize(s, '#4a2c10', '#fffbe8'); }, citizen: 'ember', shifts: [0, 20, -18, 40, 190, 150] }
     };
+    /* ------------------------------------------------------------------ *
+     * Re-drawn camp props (FX.props): shading ramps instead of flat fills.
+     * Light comes from the top left, like everything else.
+     * ------------------------------------------------------------------ */
+    function ramp(cols, t) { return cols[Math.max(0, Math.min(cols.length - 1, Math.floor(t * cols.length)))]; }
+    // Lambert shading for a hemisphere / ellipse, quantised to a palette ramp (dark to light)
+    function sphereT(x, y, cx, cy, rx, ry) {
+        var nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry, r2 = nx * nx + ny * ny;
+        if (r2 > 1) return -1;
+        var nz = Math.sqrt(1 - r2), l = -0.55 * nx - 0.6 * ny + 0.58 * nz;
+        return Math.max(0, Math.min(0.999, l * 0.85 + 0.14));
+    }
+    function redrawCampProps(draw, two) {
+        var GLASS = ['#2a3f6a', '#35598a', '#4876a8', '#6a9cc8', '#94c4e4', '#c8ecfa'];
+        var GREEN = ['#24504a', '#2f6a58', '#46896c', '#68aa88', '#96d0aa', '#cdf2da'];
+        var METAL = ['#3a3f4c', '#525867', '#6c7383', '#8a92a2', '#aab2c0', '#ccd3de'];
+        function base(px, y0) {
+            // A riveted metal ring the dome sits on
+            for (var x = 1; x < 31; x++) for (var y = y0; y < 26; y++) {
+                var t = y === y0 ? 0.95 : y === y0 + 1 ? 0.75 : 0.55 - (y - y0) * 0.06 - Math.abs(x - 12) * 0.006;
+                px(x, y, 1, 1, ramp(METAL, t));
+            }
+            for (var r = 3; r < 30; r += 4) { px(r, y0 + 3, 1, 1, METAL[5]); px(r, y0 + 4, 1, 1, METAL[1]); }
+        }
+        function dome(cols, inside) {
+            return draw(32, 26, function (px) {
+                base(px, 19);
+                for (var y = 0; y < 20; y++) for (var x = 1; x < 31; x++) {
+                    var t = sphereT(x, y, 16, 20, 15, 19.5); if (t < 0) continue;
+                    var col = ramp(cols, t);
+                    // Glazing bars: two meridians and a ring
+                    var ang = Math.abs(x + 0.5 - 16);
+                    if (Math.abs(ang - 7.5 * Math.sqrt(Math.max(0, 1 - Math.pow((20 - y) / 19.5, 2)))) < 0.6 || y === 11) col = ramp(METAL, t * 0.55 + 0.05);
+                    px(x, y, 1, 1, col);
+                }
+                if (inside) inside(px);
+                // A bright window reflection and a smaller glint
+                px(8, 5, 2, 1, '#ffffff'); px(7, 6, 2, 3, '#ffffff'); px(6, 9, 1, 2, '#eaf8ff'); px(11, 3, 1, 1, '#ffffff');
+            });
+        }
+        cache.dome = [dome(GLASS, function (px) {
+            // A lit doorway with a warm light inside
+            px(12, 12, 8, 1, METAL[2]); px(12, 12, 1, 9, METAL[2]); px(19, 12, 1, 9, METAL[1]);
+            for (var y = 13; y < 21; y++) px(13, y, 6, 1, y < 15 ? '#fff2c0' : y < 18 ? '#ffd27a' : '#e8a84a');
+            px(14, 14, 1, 5, '#fff8e0');
+        })];
+        cache.greenhouse = [dome(GREEN, function (px) {
+            // Rows of plants seen through the glass, lit from above
+            [[5, 15], [9, 12], [14, 13], [19, 11], [24, 14], [12, 17], [21, 16]].forEach(function (p, k) {
+                px(p[0], p[1] + 1, 4, 4, '#2f6b3a'); px(p[0], p[1], 3, 3, '#4b9d4b'); px(p[0] + 1, p[1] - 1, 2, 2, '#7dcf62');
+                if (k % 3 === 0) px(p[0] + 2, p[1] + 1, 1, 1, '#f2c14e');
+            });
+            px(4, 19, 24, 1, '#5a4030');
+        })];
+        cache.lampPost = two(10, 30, function (px, f) {
+            // Base plinth, a round pole lit on its left, and a lantern
+            px(2, 26, 6, 4, METAL[1]); px(2, 26, 6, 1, METAL[3]); px(3, 27, 1, 2, METAL[2]); px(1, 29, 8, 1, METAL[0]);
+            for (var y = 7; y < 26; y++) { px(4, y, 1, 1, METAL[3]); px(5, y, 1, 1, METAL[1]); }
+            px(4, 7, 1, 1, METAL[4]);
+            px(1, 1, 8, 1, METAL[2]); px(2, 0, 6, 1, METAL[3]); px(1, 6, 8, 1, METAL[1]);
+            var glow = f ? ['#fff8e0', '#ffe8a0', '#ffd070'] : ['#fff4d0', '#ffe090', '#f8c060'];
+            px(2, 2, 6, 4, glow[1]); px(2, 2, 2, 3, glow[0]); px(6, 4, 2, 2, glow[2]); px(1, 2, 1, 4, METAL[2]); px(8, 2, 1, 4, METAL[0]);
+        });
+    }
+
     var CITY_BASES = ['bHouseA', 'bHouseB', 'bHouseC', 'bHouseRed', 'bShop', 'bTeahouse', 'bTower', 'bHouseWood', 'bHut', 'bIgloo', 'bIglooSmall', 'bIglooBrick',
         'bAwning', 'bBarrels', 'rWide', 'rTower', 'rHouse', 'rSmall', 'bTemple'];
     function deriveCityArt() {
@@ -580,6 +662,7 @@ var Art = (function () {
         cache.lampPost = two(10, 30, function (px, f) { px(4, 6, 2, 24, '#3a3e4c'); px(2, 28, 6, 2, '#2a2e3a'); px(1, 1, 8, 6, '#5a5e6c'); px(2, 2, 6, 4, f ? '#fff4c0' : '#ffe8a0'); });
         cache.landingPad = [draw(48, 20, function (px) { px(0, 4, 48, 16, '#5a6070'); px(2, 6, 44, 12, '#7c8494'); px(20, 8, 8, 8, '#f2d36b'); px(22, 10, 4, 4, '#7c8494'); px(2, 6, 44, 1, '#9aa2b4'); })];
         cache.signpost = [draw(16, 22, function (px) { px(7, 8, 2, 14, '#6a4a34'); px(1, 1, 14, 8, '#a8603a'); px(1, 1, 14, 1, '#c8784a'); px(3, 4, 10, 1, '#4a2c1a'); })];
+        if (FX.props) redrawCampProps(draw, two);
         // Fountains and trees for each civilisation
         function fountain(stone, water) {
             return two(32, 26, function (px, f) {
@@ -918,6 +1001,72 @@ var Art = (function () {
         return c;
     }
 
+    /* ------------------------------------------------------------------ *
+     * Enrichment (FX.shade): gives flat, black-outlined pack sprites more depth.
+     *  - outlines take a dark, cool version of the colour they wrap ("selective
+     *    outline"), darkest along the bottom, so shapes stop looking cut out
+     *  - a warm rim light on edges that face the light (top and left)
+     *  - a cool form shadow on edges that face away (bottom and right)
+     *  - a soft top-to-bottom gradient: lit tops, occluded bases
+     * ------------------------------------------------------------------ */
+    function enrich(src, o) {
+        if (!src || !src.width) return src;
+        o = o || {};
+        var w = src.width, h = src.height;
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var g = c.getContext('2d'); g.drawImage(src, 0, 0);
+        var id = g.getImageData(0, 0, w, h), d = id.data, s0 = new Uint8ClampedArray(d);
+        var rim = o.rim === undefined ? 0.2 : o.rim, grad = o.grad === undefined ? 1 : o.grad;
+        function A(x, y) { return x < 0 || y < 0 || x >= w || y >= h ? 0 : s0[(y * w + x) * 4 + 3]; }
+        function Lu(i) { return s0[i] * 0.299 + s0[i + 1] * 0.587 + s0[i + 2] * 0.114; }
+        var kind = new Uint8Array(w * h);   // 0 empty, 1 interior, 2 outline
+        var top = h, bot = 0;
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+            var i = (y * w + x) * 4;
+            if (s0[i + 3] < 40) continue;
+            top = Math.min(top, y); bot = Math.max(bot, y);
+            var edge = A(x - 1, y) < 40 || A(x + 1, y) < 40 || A(x, y - 1) < 40 || A(x, y + 1) < 40;
+            var dark = Lu(i) < 52;
+            // Dark pixels next to an outline are part of it too (two-pixel-thick pack outlines)
+            kind[y * w + x] = dark && (edge || o.inner) ? 2 : 1;
+        }
+        function K(x, y) { return x < 0 || y < 0 || x >= w || y >= h ? 0 : kind[y * w + x]; }
+        var span = Math.max(1, bot - top);
+        for (var y2 = 0; y2 < h; y2++) for (var x2 = 0; x2 < w; x2++) {
+            var k = kind[y2 * w + x2]; if (!k) continue;
+            var j = (y2 * w + x2) * 4, r = s0[j], gg = s0[j + 1], b = s0[j + 2];
+            if (k === 2) {
+                // Average the interior colours around this outline pixel
+                var n = 0, ar = 0, ag = 0, ab = 0;
+                for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) {
+                    if (K(x2 + ox, y2 + oy) !== 1) continue;
+                    var q = ((y2 + oy) * w + x2 + ox) * 4; ar += s0[q]; ag += s0[q + 1]; ab += s0[q + 2]; n++;
+                }
+                if (!n) continue;
+                ar /= n; ag /= n; ab /= n;
+                // Facing down (open below): darkest. Facing up: lightest.
+                var f = A(x2, y2 + 1) < 40 ? 0.3 : A(x2, y2 - 1) < 40 ? 0.5 : 0.4;
+                d[j] = ar * f * 0.8 + 30 * 0.2; d[j + 1] = ag * f * 0.8 + 20 * 0.2; d[j + 2] = ab * f * 0.8 + 52 * 0.2;
+                continue;
+            }
+            // Vertical light: tops a little warmer and brighter, bases cooler and darker
+            var t = (y2 - top) / span, m = 1 + grad * (0.07 - 0.2 * Math.pow(t, 1.6));
+            r *= m; gg *= m; b *= m;
+            if (t > 0.6) { var cool = grad * (t - 0.6) * 0.18; r = r * (1 - cool) + 40 * cool; gg = gg * (1 - cool) + 34 * cool; b = b * (1 - cool) + 90 * cool; }
+            // Rim light on edges facing the light, form shadow on those facing away
+            var up = K(x2, y2 - 1) !== 1, left = K(x2 - 1, y2) !== 1, down = K(x2, y2 + 1) !== 1, right = K(x2 + 1, y2) !== 1;
+            if ((up || left) && !(down && right)) {
+                var a = rim * (up && left ? 1.3 : 1);
+                r = r + (255 - r) * a; gg = gg + (246 - gg) * a; b = b + (214 - b) * a * 0.8;
+            } else if (down || right) {
+                r *= 0.84; gg *= 0.84; b = b * 0.84 + 14;
+            }
+            d[j] = r; d[j + 1] = gg; d[j + 2] = b;
+        }
+        g.putImageData(id, 0, 0);
+        return c;
+    }
+
     var sheets = {};
     var DIR_COL = { down: 0, up: 1, left: 2, right: 3 };
 
@@ -929,6 +1078,8 @@ var Art = (function () {
             // Padded to 16x20 with feet on row 17, matching the code-drawn characters.
             var pc = document.createElement('canvas'); pc.width = 16; pc.height = 20;
             pc.getContext('2d').drawImage(sheets[lookName], DIR_COL[dir] * 16, (frame % 4) * 16, 16, 16, 0, 2, 16, 16);
+            // Shaded characters (FX.chars): coloured outlines and a rim light, a gentler gradient
+            if (FX.chars) pc = enrich(pc, { rim: 0.24, grad: 0.5 });
             cache[key] = pc;
             return pc;
         }
@@ -1007,6 +1158,16 @@ var Art = (function () {
         var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
         var a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
         return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+    }
+
+    // Richer grass (FX.terrain): a deeper green, with big soft patches of warm, sunlit
+    // grass and cooler, shaded grass so the meadow doesn't read as one flat colour
+    function grassTone(r, g, b, x, y) {
+        var n = vnoise(x / 16, y / 16, 71) * 0.65 + vnoise(x / 5, y / 5, 72) * 0.35;
+        r = r * 0.8; g = g * 0.94; b = b * 1.0 + 12;
+        if (n > 0.58) { var k = (n - 0.58) * 2.2; r += 30 * k; g += 18 * k; b -= 4 * k; }
+        else if (n < 0.42) { var k2 = (0.42 - n) * 2.2; r -= 26 * k2; g -= 22 * k2; b += 6 * k2; }
+        return [r, g, b].map(function (v) { return Math.max(0, Math.min(255, Math.floor(v))); });
     }
 
     var TEXTURES = {
@@ -1215,6 +1376,7 @@ var Art = (function () {
                 // Mostly the plain tile, with occasional detailed variants
                 var t = tex.tiles[h < 0.86 ? 0 : 1 + Math.floor((h - 0.86) / 0.14 * (tex.tiles.length - 1)) % Math.max(1, tex.tiles.length - 1)] || tex.tiles[0];
                 var i = ((y & 15) * 16 + (x & 15)) * 4;
+                if (tex === TEXTURES.grass && richGround) return grassTone(t[i], t[i + 1], t[i + 2], x, y);
                 if (!tex.noise) return [t[i], t[i + 1], t[i + 2]];
                 // Large, soft light/dark patches so a single plain tile doesn't look flat
                 var m = 0.93 + vnoise(x / 9, y / 9, 17) * 0.12 + (hash(x, y, 18) > 0.985 ? -0.12 : 0);
@@ -1231,6 +1393,7 @@ var Art = (function () {
                { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3 || t === 12; } },
                { tex: TEXTURES.dirt,  has: function (t) { return t === 3; } }];
 
+        var masks = [], richGround = FX.terrain && !space;
         // Each layer's outline comes from a smoothed membership field with a little
         // wobble, so shapes are rounded and organic instead of following tile steps.
         function sm(t) { return t * t * (3 - 2 * t); }
@@ -1239,7 +1402,7 @@ var Art = (function () {
                 x = Math.max(0, Math.min(map.W - 1, x)); y = Math.max(0, Math.min(map.H - 1, y));
                 return layer.has(map.tiles[y][x]) ? 1 : 0;
             }
-            var mask = new Uint8Array(W * H);
+            var mask = masks[li] = new Uint8Array(W * H);
             for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
                 var u = (x + 0.5) / ART - 0.5, v = (y + 0.5) / ART - 0.5;
                 var tx = Math.floor(u), ty = Math.floor(v), fx = sm(u - tx), fy = sm(v - ty);
@@ -1251,7 +1414,7 @@ var Art = (function () {
                 var id = y2 * W + x2;
                 if (mask[id]) {
                     var edge = (x2 > 0 && !mask[id - 1]) || (x2 < W - 1 && !mask[id + 1]) || (y2 > 0 && !mask[id - W]) || (y2 < H - 1 && !mask[id + W]);
-                    set(x2, y2, edge ? layer.tex.edgeRgb : texel(layer.tex, x2, y2));
+                    set(x2, y2, edge && !richGround ? layer.tex.edgeRgb : texel(layer.tex, x2, y2));
                 } else if (li === 0 && !space) {
                     // Surf along the beach
                     var near = (x2 > 0 && mask[id - 1]) || (x2 < W - 1 && mask[id + 1]) || (y2 > 0 && mask[id - W]) || (y2 < H - 1 && mask[id + W]);
@@ -1260,6 +1423,52 @@ var Art = (function () {
             }
         });
 
+        if (richGround) shapeGround();
+        // Shading where ground layers meet, instead of a dark outline (FX.terrain):
+        // grass is a raised layer with a lit top lip and a dark front face that shades
+        // the sand below it; dirt paths are sunk into the grass, so their top edge is in shadow.
+        function shapeGround() {
+            var mS = masks[0], mG = masks[1], mD = masks[2];
+            function top(x, y) { if (x < 0 || y < 0 || x >= W || y >= H) return -1; var i = y * W + x; return mD[i] ? 2 : mG[i] ? 1 : mS[i] ? 0 : -1; }
+            function mul(x, y, k, tint) {
+                var i = (y * W + x) * 4; if (!d[i + 3]) return;
+                d[i] = Math.min(255, d[i] * k + (tint ? tint[0] : 0)); d[i + 1] = Math.min(255, d[i + 1] * k + (tint ? tint[1] : 0)); d[i + 2] = Math.min(255, d[i + 2] * k + (tint ? tint[2] : 0));
+            }
+            var cool = [4, 6, 18], warm = [14, 12, 0];
+            for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+                var t = top(x, y); if (t < 0) continue;
+                if (t === 2) {
+                    if (top(x, y - 1) !== 2) mul(x, y, 0.62, cool);
+                    else if (top(x, y - 2) !== 2) mul(x, y, 0.76, cool);
+                    else if (top(x, y - 3) !== 2) mul(x, y, 0.9);
+                    else if (top(x, y + 1) !== 2) mul(x, y, 1.08, warm);
+                } else if (t === 1) {
+                    var below = top(x, y + 1);
+                    if (below === 0) mul(x, y, 0.66, cool);                // the grass bank's front face
+                    else if (top(x, y - 1) === 0) mul(x, y, 1.16, warm);    // lit top lip
+                    else if (below === 2) mul(x, y, 0.92);
+                } else if (t === 0) {
+                    if (top(x, y - 1) === 1) mul(x, y, 0.74, cool);
+                    else if (top(x, y - 2) === 1) mul(x, y, 0.86);
+                }
+            }
+            // Grass tufts and a few tiny wildflowers on open grass
+            for (var n = 0; n < W * H / 40; n++) {
+                var tx = Math.floor(hash(n, 3, 301) * W), ty = Math.floor(hash(n, 4, 301) * H);
+                if (top(tx, ty) !== 1 || top(tx, ty + 1) !== 1 || top(tx, ty - 3) !== 1) continue;
+                var ti = (ty * W + tx) * 4, base = [d[ti], d[ti + 1], d[ti + 2]];
+                var dk = [base[0] * 0.72, base[1] * 0.8, base[2] * 0.78 + 10].map(Math.floor), lt = [Math.min(255, base[0] * 1.12 + 18), Math.min(255, base[1] * 1.1 + 14), Math.min(255, base[2] + 6)].map(Math.floor);
+                var r = hash(n, 5, 301);
+                if (r < 0.92) {
+                    // A tuft: a dark root and two or three light blades
+                    set(tx, ty, dk); set(tx - 1, ty, dk); set(tx + 1, ty, dk);
+                    set(tx - 1, ty - 1, lt); set(tx + 1, ty - 1, lt); if (r > 0.4) set(tx, ty - 2, lt);
+                } else {
+                    var fc = [[255, 246, 230], [255, 214, 120], [240, 150, 190], [190, 200, 255]][Math.floor(hash(n, 6, 301) * 4)];
+                    set(tx, ty, dk); set(tx, ty - 1, fc); set(tx - 1, ty - 1, fc.map(function (v) { return Math.floor(v * 0.8); })); set(tx + 1, ty - 1, fc); set(tx, ty - 2, fc);
+                }
+            }
+        }
         // Small details on open ground
         var decoSprites = space ? [] : (cache.deco || []);
         var decoSpots = [];
@@ -1492,6 +1701,12 @@ var Art = (function () {
         cache.pick = [pick, rot90(pick)];
         cache.water = [crop('water_0'), crop('water_1')];
         cache.deco = [0, 1, 2, 3].map(function (k) { return crop('deco_' + k); }).filter(Boolean);
+        // Match the ground decorations to the deeper grass
+        if (FX.terrain) cache.deco = cache.deco.map(function (c) {
+            var g = c.getContext('2d'), id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+            for (var i = 0; i < d.length; i += 4) if (d[i + 3] && d[i + 1] > d[i] && d[i + 1] > d[i + 2]) { d[i] *= 0.8; d[i + 1] *= 0.94; d[i + 2] = Math.min(255, d[i + 2] + 12); }
+            g.putImageData(id, 0, 0); return c;
+        });
         sheets.player = crop('player'); sheets.foreman = crop('foreman');
         portraits.foreman = crop('portrait');
         ['robot', 'scientist', 'commander', 'prospector', 'diver', 'professor', 'keeper', 'envoy', 'watcher', 'ember', 'nyx', 'carnelian', 'prasnian', 'hyacinite', 'kitrinos', 'moviton', 'overlord', 'busker', 'villager1', 'villager2', 'villager3', 'villager4', 'villager5', 'elder', 'child'].forEach(function (look) {
@@ -1551,6 +1766,29 @@ var Art = (function () {
         var stationTiles = tiles('station');
         if (stationTiles.length) { TEXTURES.station.tiles = stationTiles; TEXTURES.station.noise = true; TEXTURES.station.edgeRgb = [40, 44, 54]; }
         if (moonTiles.length) { TEXTURES.mars.tiles = recolour(moonTiles, '#3e140c', '#d8784e'); TEXTURES.mars.noise = true; TEXTURES.mars.edgeRgb = edgeOf(TEXTURES.mars.tiles[0], 0.55); }
+        if (FX.shade) enrichAll();
+    }
+
+    // Run every world sprite through enrich() once (shared frame lists are only done once)
+    var NO_ENRICH = /^(shadow|water|deco|pick|marker|alert|bird|rug|nRug|doormat|pad|landingPad|dysonPlate|window|poster|rocketPoster|calendar|clock|timetable|nPicture|nCurtains|starship|icon)/;
+    function enrichAll() {
+        var done = typeof Map !== 'undefined' ? new Map() : null;
+        Object.keys(cache).forEach(function (name) {
+            var list = cache[name];
+            if (!Array.isArray(list) || NO_ENRICH.test(name)) return;
+            var fix = function (arr) {
+                for (var k = 0; k < arr.length; k++) {
+                    var f = arr[k];
+                    if (!f || !f.getContext) continue;
+                    if (done && done.has(f)) { arr[k] = done.get(f); continue; }
+                    var e = enrich(f);
+                    if (done) { done.set(f, e); done.set(e, e); }
+                    arr[k] = e;
+                }
+            };
+            fix(list);
+            if (list.variants) list.variants.forEach(fix);
+        });
     }
 
     var ready = false, waiting = [];
@@ -1582,6 +1820,7 @@ var Art = (function () {
         icon: function (resource) { return icons[resource] || null; },
         portrait: function (look) { return portraits[look || 'foreman'] || null; },
         character: character,
-        bakeTerrain: bakeTerrain
+        bakeTerrain: bakeTerrain,
+        fx: FX
     };
 }());

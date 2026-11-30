@@ -17,6 +17,14 @@
     var deepWater = {};        // per map: tiles fully surrounded by water
     var DAY_LENGTH = 240;      // seconds for a full day on Earth
     var ambient = { birds: [], nextBird: 8, motes: [] };
+    var FX = Art.fx || {};
+    // Things that give off light: [x, y] in the sprite, radius, colour, strength, radius of the pool on the ground
+    var GLOWS = {
+        lampPost: [5, 4, 46, 'rgba(255,214,140,A)', 0.55, 40],
+        dome: [16, 18, 34, 'rgba(255,210,130,A)', 0.35, 0],
+        mast: [6, 1, 18, 'rgba(255,90,90,A)', 0.5, 0],
+        campfire: [8, 8, 70, 'rgba(255,150,70,A)', 0.7, 0]
+    };
 
     function resize() {
         view.dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -58,6 +66,61 @@
         ctx.beginPath(); ctx.ellipse(ax * 2, ay * 2, hw * 2, Math.max(3, hw * 0.55), 0, 0, Math.PI * 2); ctx.fill();
     }
 
+    /* ---------- Cast shadows (FX.shadows) ----------
+     * Every object outdoors casts a soft shadow shaped like its own silhouette,
+     * sheared away from the light. Shadows are drawn into one layer first and
+     * composited at a single opacity, so overlapping shadows don't double up.
+     */
+    var shadowLayer = null, shadowCtx = null, sun = null;
+    // A blurred silhouette of a sprite at twice its resolution, cached on the sprite
+    function silhouette(img) {
+        if (img._sil !== undefined) return img._sil;
+        var P = 4, w = img.width * 2 + P * 2, h = img.height * 2 + P * 2;
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var g = c.getContext('2d');
+        g.imageSmoothingEnabled = false; g.drawImage(img, P, P, img.width * 2, img.height * 2);
+        try {
+            var id = g.getImageData(0, 0, w, h), d = id.data, a = new Float32Array(w * h), b = new Float32Array(w * h);
+            for (var i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] > 40 ? 1 : 0;
+            // Two box-blur passes (radius 2) each way: soft edges, solid middle
+            for (var pass = 0; pass < 2; pass++) {
+                for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var s1 = 0; for (var k = -2; k <= 2; k++) { var xx = x + k; if (xx >= 0 && xx < w) s1 += a[y * w + xx]; } b[y * w + x] = s1 / 5; }
+                for (var y2 = 0; y2 < h; y2++) for (var x2 = 0; x2 < w; x2++) { var s2 = 0; for (var k2 = -2; k2 <= 2; k2++) { var yy = y2 + k2; if (yy >= 0 && yy < h) s2 += b[yy * w + x2]; } a[y2 * w + x2] = s2 / 5; }
+            }
+            for (var j = 0; j < w * h; j++) { d[j * 4] = 10; d[j * 4 + 1] = 8; d[j * 4 + 2] = 24; d[j * 4 + 3] = Math.min(255, a[j] * 300); }
+            g.putImageData(id, 0, 0);
+        } catch (e) { return (img._sil = null); }
+        img._sil = c; c._pad = P;
+        return c;
+    }
+    // Where the light comes from on this map: shear (shadow lean per unit of height) and squash
+    function sunFor(m, time) {
+        var look = m.look || {};
+        if (!FX.shadows) return null;
+        // Indoors: short, soft shadows from the ceiling light, straight down
+        if (look.room) return { shear: 0.15, squash: 0.2, a: 0.24 };
+        if (m.id === 'earth') {
+            var phase = (S.time % DAY_LENGTH) / DAY_LENGTH, ang = phase * Math.PI * 2;
+            var dark = SC.darkness();
+            // Long shadows morning and evening, short at noon, gone at night
+            return { shear: Math.sin(ang) * 0.9, squash: 0.32 + 0.22 * (1 - Math.max(0, Math.cos(ang))), a: 0.26 * (1 - dark / 0.6) };
+        }
+        var from = (look.light && look.light.from) || 'topleft';
+        var shear = { left: 0.85, right: -0.85, top: 0, topleft: 0.6, topright: -0.6 }[from];
+        return { shear: shear === undefined ? 0.5 : shear, squash: from === 'top' ? 0.42 : 0.38, a: 0.3 };
+    }
+    // Queue an object's shadow: img drawn with its top-left at (ax, ay) art px, standing on baseY
+    function castShadow(img, ax, ay, baseY) {
+        if (!sun || !img || sun.a <= 0.01) return;
+        var sil = silhouette(img); if (!sil) return;
+        var P = sil._pad, bx = ax * 2 - P, by = ay * 2 - P, base = baseY * 2;
+        // Flip the silhouette about its base, squash it and lean it away from the light
+        shadowCtx.save();
+        shadowCtx.transform(1, 0, -sun.shear, -sun.squash, sun.shear * base, base * (1 + sun.squash));
+        shadowCtx.drawImage(sil, bx, by);
+        shadowCtx.restore();
+    }
+
     function drawShadow(tx, ty) {
         var sh = Art.get('shadow');
         ctx.drawImage(sh, (tx * 16 + 1) * 2, (ty * 16 + 12) * 2, sh.width * 2, sh.height * 2);
@@ -93,6 +156,15 @@
         if (p.kind !== 'rug' && p.y > 1 && SC.tileAt(p.x, p.y) !== 21) contactShadow(p.x * 16 + p.footprint[0] * 8, p.y * 16 + 14 - baseInset(img), Math.min(p.footprint[0] * 8 - 1, img.width / 2), 0.28);
         ctx.drawImage(img, ox * 2, oy * 2, img.width * 2, img.height * 2);
         return { x: ox, y: oy };
+    }
+
+    // A character, breathing gently while they stand still (FX.breathe):
+    // every couple of seconds the head and shoulders sink by one pixel
+    function drawCharacter(img, ax, ay, moving, seed, time) {
+        var b = FX.breathe && !moving && !SC.reducedMotion && Math.sin(time * 2.4 + seed) > 0.35 ? 1 : 0;
+        if (!b) { ctx.drawImage(img, ax * 2, ay * 2, 32, 40); return; }
+        ctx.drawImage(img, 0, 12, 16, 8, ax * 2, (ay + 12) * 2, 32, 16);
+        ctx.drawImage(img, 0, 0, 16, 12, ax * 2, (ay + b) * 2, 32, 24);
     }
 
     // People turn to look at you once you've met
@@ -225,21 +297,33 @@
         m.nodes.forEach(function (n, i) {
             var st = S.nodes[S.map][i];
             if (st && st.gone) return;
-            list.push({ y: n.y * TILE + 28, draw: function () {
+            list.push({ y: n.y * TILE + 28, shadow: function () {
+                var spr = nodeSprite(n, st, time, i); if (!spr) return;
+                castShadow(spr, n.x * 16 + Math.floor((16 - spr.width) / 2), n.y * 16 + 15 - spr.height, n.y * 16 + 15 - baseInset(spr));
+            }, draw: function () {
                 var spr = nodeSprite(n, st, time, i);
                 if (spr) contactShadow(n.x * 16 + 8, n.y * 16 + 14 - baseInset(spr), Math.min(8, spr.width / 2 - 2), 0.3);
                 drawOnTile(spr, n.x, n.y);
             } });
         });
         S.buildings[S.map].forEach(function (b) {
-            list.push({ y: b.y * TILE + 28, draw: function () { drawBuildingSprite(b, time); } });
+            list.push({ y: b.y * TILE + 28, shadow: function () {
+                var img = Art.get(SC.tier(b).sprite, buildingFrame(b, time)), o = buildingOrigin(b.type, b.x, b.y, img);
+                castShadow(img, o.x, o.y, b.y * 16 + 15 - baseInset(img));
+            }, draw: function () { drawBuildingSprite(b, time); } });
         });
         // Landmarks, supply caches and furniture: centred on their footprint, standing on its bottom row
         // Rugs lie flat on the floor, under everything else
         (m.props || []).forEach(function (p) { if (p.kind === 'rug') { var rg = Art.get(p.sprite); if (rg) drawProp(p, rg); } });
         (m.props || []).forEach(function (p, i) {
             if (p.kind === 'rug' || (p.hideFlag && S.flags[p.hideFlag])) return;
-            list.push({ y: p.y * TILE + 27, draw: function () {
+            list.push({ y: p.y * TILE + 27, shadow: function () {
+                if (p.y <= 1 || SC.tileAt(p.x, p.y) === 21) return;
+                var img = Art.get(p.sprite + (p.kind === 'cache' && SC.found(S.map, i) ? 'Open' : '')) || Art.get(p.sprite);
+                if (p.doneFlag && S.flags[p.doneFlag]) img = Art.get(p.doneSprite) || img;
+                if (!img) return;
+                castShadow(img, Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), p.y * 16 + 16 - img.height, p.y * 16 + 15 - baseInset(img));
+            }, draw: function () {
                 var opened = p.kind === 'cache' && SC.found(S.map, i);
                 if (p.doneFlag && S.flags[p.doneFlag]) { var dn = Art.get(p.doneSprite, SC.reducedMotion ? 0 : Math.floor(time * 2 + i) % 2); if (dn) { drawProp(p, dn); return; } }
                 var img = Art.get(p.sprite + (opened ? 'Open' : ''), SC.reducedMotion ? 0 : Math.floor(time * 2 + i) % 2) || Art.get(p.sprite);
@@ -253,14 +337,17 @@
         });
         m.npcs.forEach(function (npc) {
             var nfx = npc.fx !== undefined ? npc.fx : npc.x, nfy = npc.fy !== undefined ? npc.fy : npc.y;
-            list.push({ y: nfy * TILE + 28, draw: function () {
+            list.push({ y: nfy * TILE + 28, shadow: function () {
+                var ax = Math.round(nfx * 16), ay = Math.round(nfy * 16) + 15 - 19;
+                castShadow(Art.character(npc.look || 'foreman', 'down', 0), ax, ay, ay + 18);
+            }, draw: function () {
             // Wanderers walk where they're heading; everyone else faces you once you've met
             var facing = npc.wander ? (npc.moving ? npc.dir : (Math.hypot(S.player.x - (npc.x + 0.5) * TILE, S.player.y - (npc.y + 0.5) * TILE) < 2 * TILE ? faceTowardPlayer(npc) : npc.dir || 'down'))
                 : (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id]) ? faceTowardPlayer(npc) : 'down';
             var img = Art.character(npc.look || 'foreman', facing || 'down', npc.moving && !SC.reducedMotion ? Math.floor(time * 8) % 4 : 0);
             var ax = Math.round(nfx * 16), ay = Math.round(nfy * 16) + 15 - 19;
             contactShadow(ax + 8, ay + 18, 6, 0.3);
-            ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
+            drawCharacter(img, ax, ay, npc.moving, (npc.x * 7 + npc.y * 3) * 0.37, time);
             // A marker over people you haven't spoken to yet
             var wantsYou = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked
                 : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada')
@@ -275,7 +362,11 @@
         if (m.lander) list.push({ y: m.lander.y * TILE + 28, draw: function () { contactShadow(m.lander.x * 16 + 8, m.lander.y * 16 + 15, 9, 0.34); drawOnTile(Art.get('lander'), m.lander.x, m.lander.y); } });
 
         var frame = S.player.moving && !SC.reducedMotion ? Math.floor(time * 8) % 4 : 0;
-        list.push({ y: S.player.y + 12, draw: function () {
+        list.push({ y: S.player.y + 12, shadow: function () {
+            if (S.flags.inBed) return;
+            var ax = Math.round(S.player.x / 2) - 8, ay = Math.round((S.player.y + 11) / 2) - 18;
+            castShadow(Art.character('player', S.player.dir, frame), ax, ay, ay + 18);
+        }, draw: function () {
             // Asleep in bed: just a head on the pillow, the body under the covers
             var bed = S.flags.inBed && (m.props || []).filter(function (p) { return p.id === 'bed'; })[0];
             if (bed) {
@@ -292,7 +383,7 @@
             var ax = Math.round(S.player.x / 2) - 8, ay = Math.round((S.player.y + 11) / 2) - 18;
             var shd = Art.get('shadow');
             ctx.drawImage(shd, (ax + 1) * 2, (ay + 16) * 2, shd.width * 2, shd.height * 2);
-            ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
+            drawCharacter(img, ax, ay, S.player.moving, 0, time);
             if (rt.action) {
                 var pick = Art.get('pick', rt.action.t / rt.action.dur < 0.55 ? 0 : 1);
                 var left = S.player.dir === 'left' || S.player.dir === 'up';
@@ -304,6 +395,18 @@
             }
         } });
         list.sort(function (a, b) { return a.y - b.y; });
+        sun = sunFor(m, time);
+        if (sun) {
+            if (!shadowLayer) { shadowLayer = document.createElement('canvas'); shadowCtx = shadowLayer.getContext('2d'); }
+            if (shadowLayer.width !== canvas.width || shadowLayer.height !== canvas.height) { shadowLayer.width = canvas.width; shadowLayer.height = canvas.height; }
+            shadowCtx.setTransform(1, 0, 0, 1, 0, 0); shadowCtx.clearRect(0, 0, shadowLayer.width, shadowLayer.height);
+            shadowCtx.setTransform(k, 0, 0, k, -Math.round(view.camX * k), -Math.round(view.camY * k));
+            shadowCtx.imageSmoothingEnabled = true;
+            // Halve: silhouettes are at 2x art resolution, i.e. one unit per world unit
+            list.forEach(function (d) { if (d.shadow) d.shadow(); });
+            ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = sun.a;
+            ctx.drawImage(shadowLayer, 0, 0); ctx.restore();
+        }
         list.forEach(function (d) { d.draw(); });
 
         // Birds (with their shadows on the ground)
@@ -379,6 +482,35 @@
             ctx.globalCompositeOperation = 'source-over';
         }
 
+        // Warm pools of light around lamps and lit machines (FX.glow): always out in
+        // space, where the sky is black, and as night falls on Earth
+        if (FX.glow && !look.room) {
+            var gl = m.id === 'earth' ? dark * 1.4 : 0.55;
+            if (gl > 0.02) {
+                ctx.globalCompositeOperation = 'lighter';
+                var pool = function (gx, gy, r, col, a) {
+                    var g2 = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
+                    g2.addColorStop(0, col.replace('A', (a * gl).toFixed(3))); g2.addColorStop(0.4, col.replace('A', (a * gl * 0.45).toFixed(3))); g2.addColorStop(1, col.replace('A', '0'));
+                    ctx.fillStyle = g2; ctx.fillRect(gx - r, gy - r, r * 2, r * 2);
+                };
+                var flick = SC.reducedMotion ? 1 : 0.92 + 0.08 * Math.sin(time * 9);
+                (m.props || []).forEach(function (p) {
+                    var L = GLOWS[p.sprite]; if (!L) return;
+                    var img = Art.get(p.sprite); if (!img) return;
+                    var ox = Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), oy = p.y * 16 + 16 - img.height;
+                    pool((ox + L[0]) * 2, (oy + L[1]) * 2, L[2], L[3], L[4] * flick);
+                    // ...and a little light on the ground below a lamp
+                    if (L[5]) pool((ox + L[0]) * 2, (p.y * 16 + 15) * 2, L[5], L[3], L[4] * 0.5 * flick);
+                });
+                if (m.id !== 'earth') S.buildings[S.map].forEach(function (b) {
+                    var def = SC.data.buildings[b.type], st = rt.status.get(b);
+                    if (!def.glow || (st && st !== 'ok' && st !== 'idle')) return;
+                    pool((b.x + 0.5) * TILE, (b.y + 0.4) * TILE, def.glowRadius || 52, def.glow, 0.35);
+                });
+                ctx.globalCompositeOperation = 'source-over';
+            }
+        }
+
         // Venus's thick, glowing air
         if (look.haze) { ctx.fillStyle = look.haze; ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8); }
 
@@ -394,6 +526,22 @@
                 else lg = ctx.createLinearGradient(X1, Y0, X0, Y1);   // top-right
                 lg.addColorStop(0, L.color.replace('A', L.a)); lg.addColorStop(0.55, L.color.replace('A', (L.a * 0.25).toFixed(3))); lg.addColorStop(1, L.color.replace('A', '0'));
                 ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = lg; ctx.fillRect(X0 - 4, Y0 - 4, vw + 8, vh + 8);
+                ctx.globalCompositeOperation = 'source-over';
+            }
+            // Colour grade (FX.grade): warm light from the star's side, cool shade on the
+            // far side, mixed in with soft-light so it tints without washing out
+            if (FX.grade) {
+                var GX0 = view.camX, GY0 = view.camY, GX1 = GX0 + vw, GY1 = GY0 + vh;
+                var fr = (L && L.from) || 'topleft', gg;
+                if (fr === 'left') gg = ctx.createLinearGradient(GX0, 0, GX1, 0);
+                else if (fr === 'right') gg = ctx.createLinearGradient(GX1, 0, GX0, 0);
+                else if (fr === 'top') gg = ctx.createLinearGradient(0, GY0, 0, GY1);
+                else if (fr === 'topright') gg = ctx.createLinearGradient(GX1, GY0, GX0, GY1);
+                else gg = ctx.createLinearGradient(GX0, GY0, GX1, GY1);
+                var warm = look.grade || (m.id === 'earth' ? 'rgba(255,205,130,A)' : 'rgba(255,190,140,A)');
+                var ga = 0.42 * (1 - dark);
+                gg.addColorStop(0, warm.replace('A', ga.toFixed(3))); gg.addColorStop(0.5, 'rgba(128,128,128,0)'); gg.addColorStop(1, 'rgba(40,60,150,' + (ga * 0.9).toFixed(3) + ')');
+                ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = gg; ctx.fillRect(GX0 - 4, GY0 - 4, vw + 8, vh + 8);
                 ctx.globalCompositeOperation = 'source-over';
             }
             // A soft vignette pulls the eye to the middle
