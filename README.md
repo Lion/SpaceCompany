@@ -66,6 +66,7 @@ Plain scripts sharing one `SC` namespace, so there is no build step and the game
 |---|---|
 | `js/core.js` | The `SC` namespace, utilities, runtime state that isn't saved |
 | `js/art/sprites.js` | Turns the sprite atlas into named sprites (with code-drawn fallbacks) and bakes terrain |
+| `js/art/town.js` | Paints town buildings from a spec, street furniture, stalls and nature, and town ground (paving, kerbs, moss, puddles, cliffs, steps) |
 | `js/data/*.js` | **Content**: resources, harvestable nodes, buildings, research, map recipes, quests |
 | `js/world/maps.js` | Generates maps from the recipes |
 | `js/world/query.js` | What's on a tile, footprints, interaction targets, pathfinding |
@@ -87,6 +88,7 @@ Most new content is data, not code:
 - **A building:** add it to `js/data/buildings.js` with its cost, footprint and tiers (what each tier makes, uses, needs in power, and costs to upgrade). If it has a special panel section, give it a `use` and add that to `USES` in `actions.js`.
 - **Research:** add it to `js/data/research.js` with its cost, prerequisites and what it unlocks.
 - **A quest:** add it to `js/data/quests.js` in order, with its objective, completion check, what it unlocks and the Foreman's hint.
+- **A town (Hartley, Ool-Kanar):** drawn by hand in `js/data/towns.js` as two layers of text the same size: `ground` (cobbles, slabs, tiles, a ringed plaza, grass, cliffs and steps, and a letter for each building's lot) and `things` (lamps, benches, stalls, trees and the rest, plus 1-9 for the people with jobs). Each lot letter has a building spec (walls, storeys, windows, roof style and material, door, signs, awnings, chimneys, dormers, ivy, archways...) that `js/art/town.js` paints. A town replaces the generated city for its civilisation; the playthrough test checks every paved tile and everyone with a job can be walked to.
 - **A camp or an alien city:** camps are listed in `js/data/maps.js` (props placed relative to the landing site, and paths); a city is `city: { civ, w, h, ... }` on a map, with the civilisation (names, chatter, plaza, loot) in `js/data/civs.js` and its colours in `CIV_ART` in `js/art/sprites.js`.
 - **A side quest:** add it to `js/data/sidequests.js` (deliver, fetch, find or talk), then give it to someone: a `givers` entry on a civilisation in `js/data/civs.js`, or a camp's `citizens` in `js/data/maps.js`. Traders are givers with `trades`.
 - **Landmarks and caches:** add them to `js/data/landmarks.js`; they're placed automatically, well away from the landing site.
@@ -102,6 +104,8 @@ Saves are versioned (`SC.SAVE_VERSION` in `js/state.js`). When the save format c
 ## Art
 
 Sprites come from two free **CC0** asset packs: [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by Pixel-boy and AAA (world, nature, characters, icons) and [Colony sim assets](https://opengameart.org/content/colony-sim-assets) by Buch (machines and the Moon's ground). Most other worlds reuse the Moon's ground recoloured, their harvestable rocks are Earth's recoloured in code, and Jupiter, the stars, the Dyson structure, the starship, Beacons and the Stargate are drawn in code. See `assets/CREDITS.md`.
+
+Town buildings, street furniture, market stalls, town trees and town ground are drawn in code (`js/art/town.js`), so they need no assets. Earth has the odd passing shower (`?weather=rain` or `?weather=clear` to force it), and lit windows and street lamps glow at night.
 
 Only the sprites used are cropped into `assets/atlas.png`, which is also embedded in `assets/atlas.js` so the game can read pixels from disk. `tools/build_atlas.py` rebuilds both from the downloaded packs; the sprite list and crop rectangles are at the top of that script. Without the atlas the game falls back to code-drawn pixel art, so it always runs.
 

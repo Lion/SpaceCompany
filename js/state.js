@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 12;
+    var VERSION = 13;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -141,6 +141,17 @@
                 if (s.found) delete s.found[id];
             });
             s.v = 12;
+            return s;
+        },
+        // Version 13 (hand-made towns): Hartley and Ool-Kanar were rebuilt, so discoveries on
+        // Earth and Proxima b (which count props by position) start afresh, and anyone standing
+        // in either town steps back to the landing site rather than inside a new building
+        12: function (s) {
+            ['earth', 'proxima'].forEach(function (id) {
+                if (s.found) delete s.found[id];
+                if (s.map === id && s.player && SC.MAPS[id]) { var sp = SC.MAPS[id].spawn; s.player.x = (sp.x + 0.5) * SC.TILE; s.player.y = (sp.y + 0.5) * SC.TILE; }
+            });
+            s.v = 13;
             return s;
         }
     };

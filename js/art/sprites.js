@@ -1388,9 +1388,9 @@ var Art = (function () {
         }
         var look = map.look || {}, space = !!look.ground;
         var layers = space
-            ? [{ tex: TEXTURES[look.ground] || TEXTURES.regolith, has: function (t) { return t === 10 || t === 12; } }]
-            : [{ tex: TEXTURES.sand,  has: function (t) { return t === 0 || t === 2 || t === 3 || t === 12; } },
-               { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3 || t === 12; } },
+            ? [{ tex: TEXTURES[look.ground] || TEXTURES.regolith, has: function (t) { return t === 10 || t === 12 || t === 13; } }]
+            : [{ tex: TEXTURES.sand,  has: function (t) { return t === 0 || t === 2 || t === 3 || t === 12 || t === 13; } },
+               { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3 || t === 12 || t === 13; } },
                { tex: TEXTURES.dirt,  has: function (t) { return t === 3; } }];
 
         var masks = [], richGround = FX.terrain && !space;
@@ -1592,6 +1592,8 @@ var Art = (function () {
             }
         }
 
+        // Towns: paving materials, kerbs, moss, puddles, cliffs and sea walls (art/town.js)
+        if (map.ground && Art.paintGround) Art.paintGround(map, d, W, H, ART);
         g.putImageData(img, 0, 0);
         decoSpots.forEach(function (sp) {
             var h = hash(sp[0], sp[1], 22), spr = decoSprites[h < 0.75 ? 2 + Math.floor(h / 0.375) % 2 : Math.floor((h - 0.75) * 8) % 2] || decoSprites[0];
@@ -1791,7 +1793,7 @@ var Art = (function () {
         });
     }
 
-    var ready = false, waiting = [];
+    var ready = false, waiting = [], lazy = [];
     function finish() { ready = true; waiting.forEach(function (cb) { cb(); }); waiting = []; }
     build();
     if (typeof ATLAS !== 'undefined' && ATLAS && ATLAS.image) {
@@ -1812,7 +1814,10 @@ var Art = (function () {
         ready: function (cb) { if (ready) cb(); else waiting.push(cb); },
         // seed picks a variant when a sprite has several (e.g. tree types)
         get: function (name, frame, seed) {
-            var f = cache[name]; if (!f) return null;
+            var f = cache[name];
+            // Sprites painted on first use (town buildings and props, see art/town.js)
+            if (!f) for (var li = 0; li < lazy.length && !f; li++) if (name.indexOf(lazy[li][0]) === 0) { f = lazy[li][1](name); if (f) cache[name] = f; }
+            if (!f) return null;
             if (f.variants && seed !== undefined) f = f.variants[Math.abs(seed) % f.variants.length];
             return f[(frame || 0) % f.length];
         },
@@ -1820,6 +1825,9 @@ var Art = (function () {
         icon: function (resource) { return icons[resource] || null; },
         portrait: function (look) { return portraits[look || 'foreman'] || null; },
         character: character,
+        // Paint sprites whose names start with prefix on first use: fn(name) -> [frames]
+        lazy: function (prefix, fn) { lazy.push([prefix, fn]); },
+        put: function (name, frames) { cache[name] = frames; },
         bakeTerrain: bakeTerrain,
         fx: FX
     };

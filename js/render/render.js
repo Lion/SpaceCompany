@@ -136,6 +136,16 @@
         ctx.drawImage(sh, (tx * 16 + 1) * 2, (ty * 16 + 12) * 2, sh.width * 2, sh.height * 2);
     }
 
+    // Now and then a light shower drifts over the valley (?weather=rain or ?weather=clear to force it)
+    var FORCE_WEATHER = (/[?&]weather=(rain|clear)/.exec(location.search) || [])[1] || null;
+    SC.raining = function () {
+        if (S.map !== 'earth' || SC.reducedMotion || FORCE_WEATHER === 'clear') return 0;
+        if (FORCE_WEATHER === 'rain') return 1;
+        var period = Math.floor(S.time / 80), t = (S.time % 80) / 80;
+        if (U.hash(period, 3, 91) > 0.25) return 0;
+        return Math.min(1, Math.min(t, 1 - t) * 6);
+    };
+
     SC.darkness = function () {
         if (S.map !== 'earth' || SC.reducedMotion) return 0;
         var phase = (S.time % DAY_LENGTH) / DAY_LENGTH;
@@ -163,7 +173,7 @@
     function drawProp(p, img) {
         var ox = Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), oy = p.y * 16 + 16 - img.height;
         // A soft contact shadow under anything standing on the floor (not on the walls or rugs)
-        if (p.kind !== 'rug' && p.y > 1 && SC.tileAt(p.x, p.y) !== 21) contactShadow(p.x * 16 + p.footprint[0] * 8, p.y * 16 + 14 - baseInset(img), Math.min(p.footprint[0] * 8 - 1, img.width / 2), 0.28);
+        if (p.kind !== 'rug' && !p.tall && !p.pass && p.y > 1 && SC.tileAt(p.x, p.y) !== 21) contactShadow(p.x * 16 + p.footprint[0] * 8, p.y * 16 + 14 - baseInset(img), Math.min(p.footprint[0] * 8 - 1, img.width / 2), 0.28);
         ctx.drawImage(img, ox * 2, oy * 2, img.width * 2, img.height * 2);
         return { x: ox, y: oy };
     }
@@ -238,7 +248,7 @@
 
     function updateAmbient(dt, m) {
         if (SC.reducedMotion) { ambient.birds = []; ambient.motes = []; return; }
-        if (m.id === 'earth' && SC.darkness() < 0.2) {
+        if (m.id === 'earth' && SC.darkness() < 0.2 && !SC.raining()) {
             ambient.nextBird -= dt;
             if (ambient.nextBird <= 0) {
                 ambient.nextBird = 18 + Math.random() * 22;
@@ -325,8 +335,11 @@
         // Landmarks, supply caches and furniture: centred on their footprint, standing on its bottom row
         // Rugs lie flat on the floor, under everything else
         (m.props || []).forEach(function (p) { if (p.kind === 'rug') { var rg = Art.get(p.sprite); if (rg) drawProp(p, rg); } });
+        // Only what's on screen (towns have hundreds of props); big sprites reach a few tiles up and out
+        var cullX0 = view.camX / TILE - 4, cullX1 = (view.camX + vw) / TILE + 4, cullY0 = view.camY / TILE - 1, cullY1 = (view.camY + vh) / TILE + 9;
         (m.props || []).forEach(function (p, i) {
             if (p.kind === 'rug' || (p.hideFlag && S.flags[p.hideFlag])) return;
+            if (p.x + p.footprint[0] < cullX0 || p.x > cullX1 || p.y < cullY0 || p.y > cullY1) return;
             list.push({ y: p.y * TILE + 27, shadow: function () {
                 if (p.y <= 1 || SC.tileAt(p.x, p.y) === 21) return;
                 var img = Art.get(p.sprite + (p.kind === 'cache' && SC.found(S.map, i) ? 'Open' : '')) || Art.get(p.sprite);
@@ -512,6 +525,18 @@
                     // ...and a little light on the ground below a lamp
                     if (L[5]) pool((ox + L[0]) * 2, (p.y * 16 + 15) * 2, L[5], L[3], L[4] * 0.5 * flick);
                 });
+                // Lit windows, shop fronts, lanterns and street lamps in towns (glow points painted with the sprite)
+                (m.props || []).forEach(function (p, i) {
+                    if (!p.glow && p.sprite.indexOf('t') !== 0) return;
+                    if (p.x + p.footprint[0] < view.camX / TILE - 3 || p.x > (view.camX + vw) / TILE + 3 || p.y < view.camY / TILE - 1 || p.y > (view.camY + vh) / TILE + 8) return;
+                    var img = Art.get(p.sprite); if (!img || !img._glows || !img._glows.length) return;
+                    var ox = Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), oy = p.y * 16 + 16 - img.height;
+                    var fl = SC.reducedMotion ? 1 : 0.9 + 0.1 * Math.sin(time * 7 + i * 1.3);
+                    img._glows.forEach(function (G) {
+                        pool((ox + G[0]) * 2, (oy + G[1]) * 2, G[2] * (G[3] ? 1 : 1.35), 'rgba(255,190,100,A)', (G[3] ? 0.6 : 0.75) * fl);
+                        if (G[3]) pool((ox + G[0]) * 2, (p.y * 16 + 15) * 2, G[2] * 0.9, 'rgba(255,190,110,A)', 0.3 * fl);
+                    });
+                });
                 if (m.id !== 'earth') S.buildings[S.map].forEach(function (b) {
                     var def = SC.data.buildings[b.type], st = rt.status.get(b);
                     if (!def.glow || (st && st !== 'ok' && st !== 'idle')) return;
@@ -559,6 +584,31 @@
             var vg = ctx.createRadialGradient(vcx, vcy, vr * 0.55, vcx, vcy, vr);
             vg.addColorStop(0, 'rgba(6,4,16,0)'); vg.addColorStop(1, 'rgba(6,4,16,' + (look.vignette || 0.32) + ')');
             ctx.fillStyle = vg; ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
+        }
+
+        // A passing shower: an overcast tint, streaks of rain and little splashes
+        var rain = SC.raining();
+        if (rain > 0.01) {
+            ctx.fillStyle = 'rgba(40,52,84,' + (0.16 * rain).toFixed(3) + ')';
+            ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
+            var nDrops = Math.round(vw * vh / 2600 * rain);
+            ctx.fillStyle = 'rgba(214,226,255,' + (0.42 * (1 - dark * 0.5)).toFixed(3) + ')';
+            for (var di = 0; di < nDrops; di++) {
+                var hx = U.hash(di, 1, 71), hy = U.hash(di, 2, 71), sp = 0.8 + U.hash(di, 3, 71) * 0.4;
+                var wx = hx * vw * 1.3 - time * 40 * sp, wy = hy * vh * 1.3 + time * 520 * sp;
+                var dx = ((wx - view.camX) % vw + vw) % vw + view.camX, dy = ((wy - view.camY) % vh + vh) % vh + view.camY;
+                dx = Math.round(dx / 2) * 2; dy = Math.round(dy / 2) * 2;
+                ctx.fillRect(dx, dy, 2, 10); ctx.fillRect(dx - 2, dy + 10, 2, 4);
+            }
+            // Splashes on the ground
+            ctx.fillStyle = 'rgba(230,238,255,' + (0.5 * rain).toFixed(3) + ')';
+            for (var si = 0; si < nDrops / 3; si++) {
+                var ph = time * 3 + U.hash(si, 4, 72) * 10, cyc = Math.floor(ph), fr = ph - cyc;
+                if (fr > 0.35) continue;
+                var sx0 = view.camX + U.hash(si, cyc, 73) * vw, sy0 = view.camY + U.hash(si, cyc, 74) * vh;
+                sx0 = Math.round(sx0 / 2) * 2; sy0 = Math.round(sy0 / 2) * 2;
+                ctx.fillRect(sx0 - 4, sy0 - 2, 2, 2); ctx.fillRect(sx0 + 4, sy0 - 2, 2, 2); ctx.fillRect(sx0, sy0, 2, 2);
+            }
         }
 
         // Pollen by day on Earth, dust everywhere else

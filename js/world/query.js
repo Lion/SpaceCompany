@@ -25,19 +25,36 @@
         return x >= x0 && x < x0 + f[0] && y <= b.y && y > b.y - f[1];
     }
 
+    // Which props stand on each tile, rebuilt when props come and go. Rugs, tall grass and
+    // the like (pass) can be walked over, and so can archways through buildings (holes).
+    function propGrid(m) {
+        var ps = m.props || [];
+        if (m._grid && m._gridN === ps.length) return m._grid;
+        var grid = {};
+        ps.forEach(function (p, i) {
+            if (p.kind === 'rug' || p.pass) return;
+            for (var yy = p.y - (p.footprint[1] || 1) + 1; yy <= p.y; yy++) for (var xx = p.x; xx < p.x + p.footprint[0]; xx++) {
+                if (p.holes && p.holes.indexOf(xx + ',' + yy) >= 0) continue;
+                var k = yy * m.W + xx;
+                (grid[k] || (grid[k] = [])).push(i);
+            }
+        });
+        m._grid = grid; m._gridN = ps.length;
+        return grid;
+    }
+
     SC.entityAt = function (x, y) {
         var m = SC.map();
         var ns = S.nodes[S.map];
         for (var i = 0; i < m.nodes.length; i++) if (m.nodes[i].x === x && m.nodes[i].y === y && !(ns[i] && ns[i].gone)) return { kind: 'node', i: i, x: x, y: y };
         var bs = S.buildings[S.map];
         for (var j = 0; j < bs.length; j++) if (inFootprint(bs[j], x, y)) return { kind: 'building', b: bs[j], x: x, y: y };
-        var ps = m.props || [];
-        for (var pi = 0; pi < ps.length; pi++) {
-            var p = ps[pi];
-            if (p.kind === 'rug') continue;   // you can walk on rugs
+        var ps = m.props || [], cell = propGrid(m)[y * m.W + x];
+        if (cell) for (var ci = 0; ci < cell.length; ci++) {
+            var pi = cell[ci], p = ps[pi];
             if (p.hideFlag && S.flags[p.hideFlag]) continue;   // picked up
-            // Tall props (the train) are approached from their top row
-            if (y <= p.y && y > p.y - (p.footprint[1] || 1) && x >= p.x && x < p.x + p.footprint[0]) return { kind: 'prop', prop: p, index: pi, x: x, y: p.y - (p.footprint[1] || 1) + 1 };
+            // Tall props (the train) are approached from their top row; town buildings from where you stand
+            return { kind: 'prop', prop: p, index: pi, x: x, y: p.tall ? y : p.y - (p.footprint[1] || 1) + 1 };
         }
         for (var k = 0; k < m.npcs.length; k++) if (m.npcs[k].x === x && m.npcs[k].y === y) return { kind: 'npc', npc: m.npcs[k], x: x, y: y };
         if (m.lander && m.lander.x === x && m.lander.y === y) return { kind: 'lander', x: x, y: y };
