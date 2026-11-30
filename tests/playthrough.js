@@ -151,7 +151,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   check(await ev(() => SC.have('wood')) >= 1, 'harvesting a tree by hand gives Wood');
 
   /* ---------- Side quests in Hartley, the village up the hill ---------- */
-  const village = await ev(() => { const m = SC.map(); return { givers: m.npcs.filter(n => n.quests || n.trades).map(n => n.id), hall: m.props.some(p => p.id === 'palace' && p.sprite === 'hartley_bTemple') }; });
+  const village = await ev(() => { const m = SC.map(); return { givers: m.npcs.filter(n => n.quests || n.trades).map(n => n.id), hall: m.props.some(p => p.id === 'palace' && p.tall) }; });
   check(['tom', 'pip', 'bram', 'okafor', 'ned', 'mo'].every(id => village.givers.includes(id)) && village.hall, 'Hartley has its village hall and six people with jobs or wares');
   const npcById = (id) => ev((id) => SC.map().npcs.find(n => n.id === id), id);
   const talkToNpc = async (id) => {
