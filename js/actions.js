@@ -20,6 +20,8 @@
             if (nd.requires && !SC.researched(nd.requires)) { SC.say(SC.data.FOREMAN, nd.locked()); return; }
             if (S.nodes[S.map][e.i].hp <= 0) return;
             rt.action = { i: e.i, t: 0, dur: SC.harvestTime() };
+        } else if (e.kind === 'prop') {
+            SC.useProp(e.prop, e.index);
         } else if (e.kind === 'npc') {
             talkTo(e.npc || SC.map().npc);
         } else if (e.kind === 'lander') {
@@ -36,6 +38,7 @@
     // they hand over); after that they pass on what to do next.
     function talkTo(npc) {
         if (npc.id === 'ada') return talkToForeman();
+        if (npc.id === 'adaOffice') return talkToAdaAtWork();
         var key = 'met_' + npc.id, q = SC.currentQuest();
         if (!S.flags[key]) {
             S.flags[key] = true;
@@ -50,6 +53,90 @@
         SC.say(npc.name, [(q && q.hint) || npc.idle], null, npc.look);
     }
     SC.talkTo = talkTo;
+
+    /* ---------- The prologue ---------- */
+
+    var YOU = ['You', 'player'], ADA = ['Ada', 'foreman'];
+    SC.prologueStart = function () {
+        SC.say('You', ['Bzzt. Your phone buzzes you awake. 7:42 PM.', 'You fell asleep at your desk. Again. Everyone else has gone home.',
+            'Well. Almost everyone.'], null, 'player');
+    };
+    // Furniture that's part of the prologue
+    SC.prologueTask = function (p) {
+        var T = SC.data.prologueTasks[p.id], step = S.prologue || 0, F = S.flags;
+        if (!T) return;
+        if (p.id === 'door') {
+            if (step < 4) return SC.say('You', T.early, null, 'player');
+            if (!F.pAda) return SC.say('You', T.notYet, null, 'player');
+            F.pLeft = true;
+            SC.travel('earth', function () {
+                SC.checkQuest();
+                SC.conversation([[ADA[0], 'Okay, boss. Here it is: a field, a few trees, some rocks and an old well. Your grandparents\' farm.', ADA[1]],
+                    [ADA[0], 'Welcome to the Space Company. Population: two. Come and find me when you\'re ready.', ADA[1]]]);
+            });
+            return;
+        }
+        if (F[T.flag]) return SC.say('You', T.after, null, 'player');
+        if (step < T.step || (T.needs && !F[T.needs])) return SC.say('You', T.early, null, 'player');
+        if (step > T.step) return SC.say('You', T.after || T.lines, null, 'player');
+        if (T.jam && !F.pJammed) { F.pJammed = true; return SC.say('You', T.jamLines, null, 'player'); }
+        F[T.flag] = true;
+        SC.say('You', T.lines, SC.checkQuest, 'player');
+    };
+    function talkToAdaAtWork() {
+        var F = S.flags, step = S.prologue || 0;
+        if (F.pAda) return SC.say('Ada', ['Go on, I\'m right behind you. I just need to find my hard hat. I\'ve always wanted a hard hat.'], null, 'foreman');
+        if (step < 4) return SC.say('Ada', ['You\'re still here too? We need to stop doing this.', 'Go and finish that report. I\'m nearly done with mine.'], null, 'foreman');
+        SC.conversation([
+            [ADA[0], 'You look... weird. Weirder than usual. What happened?', ADA[1]],
+            [YOU[0], 'I\'m quitting, Ada. Tonight. I\'m going to start a space company.', YOU[1]],
+            [ADA[0], 'A WHAT? With what money? You can\'t even fix the printer.', ADA[1]],
+            [YOU[0], 'I fixed it tonight, actually. And my grandparents left me their old farm out past the city. Rocks, trees, a well. It\'s a start.', YOU[1]],
+            [ADA[0], 'You\'re serious.', ADA[1]],
+            [YOU[0], 'I\'ve never been more serious. And I need someone who can actually build things. You run this whole floor and nobody even notices.', YOU[1]],
+            [ADA[0], '...', ADA[1]],
+            [ADA[0], 'Fine. Someone has to stop you blowing yourself up. But I want a proper title.', ADA[1]],
+            [YOU[0], 'Deal. Foreman Ada.', YOU[1]],
+            [ADA[0], 'Foreman Ada. I like that. Let\'s get out of here before I change my mind.', ADA[1]]
+        ], function () { F.pAda = true; F.met_adaOffice = true; SC.checkQuest(); });
+    }
+    // Skip straight to the valley
+    SC.skipPrologue = function () {
+        ['pEmail', 'pCoffee', 'pPrint', 'pFile', 'pWindow', 'pAda', 'pLeft'].forEach(function (k) { S.flags[k] = true; });
+        S.prologue = SC.data.prologue.length; S.flags.prologueDone = true;
+        SC.ui.dirtyQuest = true;
+        SC.travel('earth', function () { SC.say(SC.data.FOREMAN, ['Over here, boss! Come and see me. I\'m just to your left.']); });
+    };
+
+    /* ---------- Exploring: landmarks and supply caches ---------- */
+
+    SC.found = function (mapId, i) { return !!(S.found[mapId] && S.found[mapId][i]); };
+    SC.discoveries = function () { var n = 0; for (var m in S.found) n += Object.keys(S.found[m]).length; return n; };
+    function markFound(i) {
+        var first = !SC.found(S.map, i);
+        S.found[S.map] = S.found[S.map] || {};
+        S.found[S.map][i] = true;
+        if (first) { SC.addXp(5); SC.toast('Discovery! (' + SC.discoveries() + ' found)'); }
+        return first;
+    }
+    SC.useProp = function (p, i) {
+        if (p.kind === 'task') return SC.prologueTask(p);
+        if (p.kind === 'flavour') return SC.say('You', p.lines, null, 'player');
+        if (p.kind === 'cache') {
+            if (SC.found(S.map, i)) return;
+            markFound(i);
+            var got = [];
+            Object.keys(p.loot).forEach(function (r) { var n = SC.gain(r, p.loot[r]); if (n > 0) got.push(Math.round(n) + ' ' + RES[r].name); });
+            rt.floaters.push({ x: (p.x + 0.5) * TILE, y: p.y * TILE, t: 0, text: got.length ? 'Found ' + got.join(', ') : 'Storage full!', color: '#ffd27a' });
+            SC.ui.dirtyResources = true;
+            return;
+        }
+        // A landmark: its story, and a one-off reward the first time
+        var first = markFound(i);
+        SC.say(p.name, p.lines, function () {
+            if (first && p.reward) Object.keys(p.reward).forEach(function (r) { SC.gain(r, p.reward[r]); });
+        }, 'player');
+    };
 
     /* ---------- The galaxy: factions and the Overlord ---------- */
 
@@ -134,6 +221,13 @@
             S.flags.talked = true;
             SC.say(F, ['Boss! Welcome to the valley.', 'Funny, I feel like we\'ve done this before. You look like you know exactly what to do.',
                 'Grab a pickaxe and bring in 5 Metal and 5 Wood, and let\'s find out.'], SC.checkQuest);
+            return;
+        }
+        if (S.quest === 0 && S.flags.pAda) {
+            S.flags.talked = true;
+            SC.say(F, ['Right then, boss. No more spreadsheets.',
+                'Right now the Space Company is one field, a few trees and some rocks. That\'s it.',
+                'Let\'s change that. Grab a pickaxe and bring in 5 Metal from the grey rocks and 5 Wood from the trees.'], SC.checkQuest);
             return;
         }
         if (S.quest === 0) {

@@ -2,6 +2,10 @@
 
 A top-down 2D RPG take on Space Company, the science-fiction incremental game. You walk a small valley as an engineer, harvest by hand, take quests from Foreman Ada and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
 
+**The prologue**: you wake up at your desk in an office at 7:42 PM. Check your email, make a coffee, fight the printer, file the quarterly report... then look out of the window, decide to give it all up and start a space company, and talk your coworker Ada into coming with you. (There's a "Skip the intro" link, and new lives after rebirth skip it.)
+
+**Exploring**: every world is big enough to wander, with landmarks to find (an old well, a crashed satellite, a flag on the Moon, a probe crushed on Venus, a monolith on Titan...), each with a story and sometimes a reward, plus supply caches to open. Everything you find counts as a Discovery.
+
 **The Earth chapter** (about an hour of play):
 - Metal, Wood and Gems by hand and by machine; Charcoal, Oil, Energy, Science and Rocket Fuel as you discover them
 - Storage limits you raise at the Warehouse (each raise costs a full store of that resource)
@@ -78,6 +82,7 @@ Most new content is data, not code:
 - **A building:** add it to `js/data/buildings.js` with its cost, footprint and tiers (what each tier makes, uses, needs in power, and costs to upgrade). If it has a special panel section, give it a `use` and add that to `USES` in `actions.js`.
 - **Research:** add it to `js/data/research.js` with its cost, prerequisites and what it unlocks.
 - **A quest:** add it to `js/data/quests.js` in order, with its objective, completion check, what it unlocks and the Foreman's hint.
+- **Landmarks and caches:** add them to `js/data/landmarks.js`; they're placed automatically, well away from the landing site.
 - **A map:** add a recipe to `js/data/maps.js`; maps are generated and saved automatically. Give it a `travel` entry (fuel, and the research that unlocks it) to put it on the rocket's flight list, a `look` (ground, sky, dust, stars) for how it's drawn, and an `npc` with an introduction and the buildings they unlock.
 - **Where a building can go:** buildings are Earth-only unless they list `maps` (map ids, or `'any'`).
 - **A Wonder (or a Beacon):** a unique building with a `bonus` (`{ resource: multiplier }`), applied to that resource's production everywhere. Bonuses stack.

@@ -245,11 +245,20 @@
         SC.ui.dirtyBuild = true;
     };
 
-    SC.currentQuest = function () { return SC.data.quests[S.quest]; };
+    // The prologue comes before the main quest chain
+    SC.inPrologue = function () { return !S.flags.prologueDone; };
+    SC.currentQuest = function () { return SC.inPrologue() ? SC.data.prologue[S.prologue || 0] : SC.data.quests[S.quest]; };
 
     SC.checkQuest = function () {
         var q = SC.currentQuest();
         if (!q || !q.done()) return;
+        if (SC.inPrologue()) {
+            S.prologue = (S.prologue || 0) + 1;
+            if (S.prologue >= SC.data.prologue.length) S.flags.prologueDone = true;
+            if (q.complete) q.complete();
+            SC.ui.dirtyQuest = true;
+            return;
+        }
         S.quest++;
         SC.addXp(6);
         if (q.complete) q.complete();

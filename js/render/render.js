@@ -190,10 +190,25 @@
         var list = [];
         m.nodes.forEach(function (n, i) {
             var st = S.nodes[S.map][i];
+            if (st && st.gone) return;
             list.push({ y: n.y * TILE + 28, draw: function () { if (!Art.icon('wood')) drawShadow(n.x, n.y); drawOnTile(nodeSprite(n, st, time, i), n.x, n.y); } });
         });
         S.buildings[S.map].forEach(function (b) {
             list.push({ y: b.y * TILE + 28, draw: function () { drawBuildingSprite(b, time); } });
+        });
+        // Landmarks, supply caches and furniture: centred on their footprint, standing on its bottom row
+        (m.props || []).forEach(function (p, i) {
+            list.push({ y: p.y * TILE + 27, draw: function () {
+                var opened = p.kind === 'cache' && SC.found(S.map, i);
+                var img = Art.get(p.sprite + (opened ? 'Open' : ''), SC.reducedMotion ? 0 : Math.floor(time * 2 + i) % 2) || Art.get(p.sprite);
+                if (!img) return;
+                var ox = Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), oy = p.y * 16 + 16 - img.height;
+                ctx.drawImage(img, ox * 2, oy * 2, img.width * 2, img.height * 2);
+                // A sparkle over things you haven't looked at yet
+                if ((p.kind === 'lore' || p.kind === 'cache') && !SC.found(S.map, i) && !SC.reducedMotion && Math.sin(time * 3 + i * 2) > 0.6) {
+                    rect((ox + Math.round(img.width / 2)) * 2, (oy - 4) * 2, 2, 6, 'rgba(255,240,170,.9)'); rect((ox + Math.round(img.width / 2) - 2) * 2, (oy - 2) * 2, 6, 2, 'rgba(255,240,170,.9)');
+                }
+            } });
         });
         m.npcs.forEach(function (npc) { list.push({ y: npc.y * TILE + 28, draw: function () {
             var img = Art.character(npc.look || 'foreman', (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id]) ? faceTowardPlayer(npc) : 'down', 0);
@@ -269,7 +284,7 @@
         if (look.haze) { ctx.fillStyle = look.haze; ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8); }
 
         // Pollen by day on Earth, dust everywhere else
-        ambient.motes.forEach(function (p) {
+        if (look.dust !== 'none') ambient.motes.forEach(function (p) {
             ctx.globalAlpha = (look.dust ? 0.35 : 0.55) * (1 - dark);
             rect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, 2, 2, look.dust || '#f6f1c8');
         });

@@ -100,6 +100,13 @@ SPRITES = {
     'portrait_overlord': ('ninja', 'Actor/Character/SkeletonDemon/Faceset.png', None),
     'shadow':    ('ninja', 'Actor/Character/Shadow.png', None),
     'pickaxe':   ('ninja', 'Items/Tool/Pickaxe.png', None),
+    'portrait_player': ('ninja', 'Actor/Character/Eskimo/Faceset.png', None),
+    # Things to find while exploring
+    'chest':     ('ninja', 'Items/Treasure/LittleTreasureChest.png', (0, 0, 16, 16)),
+    'chestOpen': ('ninja', 'Items/Treasure/LittleTreasureChest.png', (16, 0, 16, 16)),
+    'crate':     ('ninja', 'Items/Object/CrateEmpty.png', None),
+    'well':      ('ninja', 'Backgrounds/Tilesets/TilesetDesert.png', (0, 48, 32, 32)),
+    'statue':    ('ninja', 'Actor/Character/Statue/SpriteSheet.png', (0, 0, 16, 16)),
     # Resource icons
     'icon_metal':    ('ninja', 'Items/Resource/BarIron.png', None),
     'icon_wood':     ('ninja', 'Items/Resource/Branch.png', None),

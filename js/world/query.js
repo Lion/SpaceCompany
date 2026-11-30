@@ -12,7 +12,7 @@
         if (x < 0 || y < 0 || x >= m.W || y >= m.H) return -1;
         return m.tiles[y][x];
     };
-    SC.walkableTile = function (t) { return t === 0 || t === 2 || t === 3 || t === 10; };
+    SC.walkableTile = function (t) { return t === 0 || t === 2 || t === 3 || t === 10 || t === 20; };
 
     // Tiles covered by a building of this type anchored at (x, y)
     SC.footprint = function (type, x, y) {
@@ -27,9 +27,15 @@
 
     SC.entityAt = function (x, y) {
         var m = SC.map();
-        for (var i = 0; i < m.nodes.length; i++) if (m.nodes[i].x === x && m.nodes[i].y === y) return { kind: 'node', i: i, x: x, y: y };
+        var ns = S.nodes[S.map];
+        for (var i = 0; i < m.nodes.length; i++) if (m.nodes[i].x === x && m.nodes[i].y === y && !(ns[i] && ns[i].gone)) return { kind: 'node', i: i, x: x, y: y };
         var bs = S.buildings[S.map];
         for (var j = 0; j < bs.length; j++) if (inFootprint(bs[j], x, y)) return { kind: 'building', b: bs[j], x: x, y: y };
+        var ps = m.props || [];
+        for (var pi = 0; pi < ps.length; pi++) {
+            var p = ps[pi];
+            if (y === p.y && x >= p.x && x < p.x + p.footprint[0]) return { kind: 'prop', prop: p, index: pi, x: x, y: y };
+        }
         for (var k = 0; k < m.npcs.length; k++) if (m.npcs[k].x === x && m.npcs[k].y === y) return { kind: 'npc', npc: m.npcs[k], x: x, y: y };
         if (m.lander && m.lander.x === x && m.lander.y === y) return { kind: 'lander', x: x, y: y };
         return null;
@@ -41,6 +47,7 @@
         if (!e) return false;
         if (e.kind === 'node') return S.nodes[S.map][e.i].hp > 0;
         if (e.kind === 'building') return true; // every building can be opened
+        if (e.kind === 'prop') return e.prop.kind !== 'deco' && (e.prop.kind !== 'cache' || !SC.found(S.map, e.index));
         return true;
     };
     SC.promptFor = function (e) {
@@ -49,6 +56,7 @@
             return nd.requires && !SC.researched(nd.requires) ? nd.lockedLabel || 'Inspect' : nd.label;
         }
         if (e.kind === 'npc') return 'Talk';
+        if (e.kind === 'prop') return e.prop.label || (e.prop.kind === 'cache' ? 'Open' : 'Inspect');
         if (e.kind === 'lander') return 'Rocket';
         var use = SC.data.buildings[e.b.type].use;
         if (use === 'lab') return 'Enter Lab';
