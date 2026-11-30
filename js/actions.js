@@ -79,6 +79,8 @@
         if (T.jam && !F.pJammed) { F.pJammed = true; return SC.say('You', T.jamLines, null, 'player'); }
         if (p.id === 'door' && !F.pAda) return SC.say('You', T.notYet, null, 'player');
         F[T.flag] = true;
+        // Out of bed, standing next to it
+        if (p.id === 'alarm' && F.inBed) { F.inBed = false; S.player.x = (p.x + 0.5) * TILE; S.player.y = (p.y + 1.5) * TILE; S.player.dir = 'down'; }
         if (!T.travel) return SC.say('You', T.lines, SC.checkQuest, 'player');
         // Doors and trains take you somewhere
         SC.travel(T.travel, function () {
@@ -110,7 +112,7 @@
     // Skip straight to the valley
     SC.skipPrologue = function () {
         ['aAlarm', 'aPlant', 'aDishes', 'aFish', 'aLetter', 'aLeft', 'sTicket', 'sTrain', 'pEmail', 'pCoffee', 'pPrint', 'pFile', 'pWindow', 'pAda', 'pLeft'].forEach(function (k) { S.flags[k] = true; });
-        S.prologue = SC.data.prologue.length; S.flags.prologueDone = true;
+        S.prologue = SC.data.prologue.length; S.flags.prologueDone = true; S.flags.inBed = false;
         SC.ui.dirtyQuest = true;
         SC.travel('earth', function () { SC.say(SC.data.FOREMAN, ['Over here, boss! Come and see me. I\'m just to your left.']); });
     };
@@ -485,6 +487,7 @@
 
     // If a save left the player standing inside something, move them out
     SC.unstick = function () {
+        if (S.flags.inBed) return;   // asleep in bed is exactly where you should be
         var p = SC.playerTile();
         if (!SC.blocked(p.x, p.y)) return;
         var sp = SC.safeSpot(p.x, p.y);

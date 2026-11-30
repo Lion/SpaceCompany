@@ -24,28 +24,40 @@
         // 'flavour' (something to say) or 'deco'.
         apartment: {
             name: 'Flat 4B, Grey Street', generator: 'room', W: 14, H: 10, seed: 2,
-            spawn: { x: 3, y: 4 },
-            look: { room: true, floor: 'wood', sky: '#14141e', dust: 'none' },
+            spawn: { x: 1, y: 3 },
+            // A dingy morning: dim, a cold light from the window, the lamp and the TV
+            look: { room: true, floor: 'wood', wall: 'wallpaper', sky: '#14141e', dust: 'none', dim: 0.32,
+                lights: [{ x: 12.5, y: 6.6, r: 3.5, color: 'rgba(255,200,120,A)', a: 0.55 }, { x: 9.5, y: 4.2, r: 2.6, color: 'rgba(120,170,255,A)', a: 0.45, flicker: true },
+                    { x: 3.5, y: 2.6, r: 1.6, color: 'rgba(255,90,80,A)', a: 0.35, flag: 'aAlarm', off: true }],
+                shaft: { x: 9, w: 2, color: 'rgba(170,200,255,A)', a: 0.16 } },
             nodes: [],
             props: [
-                { x: 9, y: 1, footprint: [2, 1], kind: 'flavour', sprite: 'windowRain', label: 'Look outside', lines: ['Rain. Grey buildings. A grey pigeon on a grey ledge.', 'Somewhere above the clouds there\'s a sky. You haven\'t seen it in weeks.'] },
                 { x: 4, y: 1, kind: 'flavour', sprite: 'calendar', label: 'Read', lines: ['MONDAY. Circled in red: "RENT DUE".', 'Every Monday is circled in red.'] },
-                { x: 1, y: 3, footprint: [2, 1], kind: 'flavour', sprite: 'bed', label: 'Look', lines: ['Your bed. Lumpy, creaky, and very tempting.', 'No. Monday waits for no one.'] },
-                { x: 3, y: 2, kind: 'task', id: 'alarm', sprite: 'alarm', label: 'Turn off alarm', doneFlag: 'aAlarm', doneSprite: 'alarmOff' },
-                { x: 6, y: 2, kind: 'flavour', sprite: 'fridge', label: 'Open', lines: ['Half a lemon and a jar of mustard.', 'Breakfast of champions.'] },
-                { x: 7, y: 2, footprint: [2, 1], kind: 'task', id: 'dishes', sprite: 'sink', label: 'Wash up', doneFlag: 'aDishes', doneSprite: 'sinkClean' },
-                { x: 12, y: 2, kind: 'task', id: 'plant', sprite: 'plantSad', label: 'Water plant', doneFlag: 'aPlant', doneSprite: 'plantHappy' },
-                { x: 12, y: 5, kind: 'task', id: 'fish', sprite: 'fishbowl', label: 'Feed fish' },
-                { x: 9, y: 5, footprint: [2, 1], kind: 'flavour', sprite: 'tv', label: 'Watch', lines: ['The morning news: "...and tonight, the launch of the first private rocket to the Moon has been CANCELLED due to budget cuts..."', 'You switch it off.'] },
+                { x: 6, y: 1, kind: 'flavour', sprite: 'nPicture', label: 'Look', lines: ['A faded photo of you, aged eight, and Great-Uncle Gus, squinting through his old telescope at the night sky.', 'You haven\'t called him in years.'] },
+                { x: 9, y: 1, footprint: [2, 1], kind: 'flavour', sprite: 'windowRain', label: 'Look outside', lines: ['Rain. Grey buildings. A grey pigeon on a grey ledge.', 'Somewhere above the clouds there\'s a sky. You haven\'t seen it in weeks.'] },
+                { x: 1, y: 3, footprint: [1, 2], kind: 'flavour', id: 'bed', sprite: 'bedBlue', label: 'Look', lines: ['Your bed. Lumpy, creaky, and very tempting.', 'No. Monday waits for no one.'] },
+                { x: 2, y: 2, kind: 'task', id: 'alarm', sprite: 'alarm', label: 'Turn off alarm', doneFlag: 'aAlarm', doneSprite: 'alarmOff' },
+                { x: 4, y: 2, kind: 'flavour', sprite: 'nBookshelf', label: 'Look', lines: ['Books you mean to read one day. "Rocketry for Beginners" is on top. Its spine has never been cracked.'] },
+                { x: 7, y: 2, kind: 'flavour', sprite: 'fridge', label: 'Open', lines: ['Half a lemon and a jar of mustard.', 'Breakfast of champions.'] },
+                { x: 8, y: 2, footprint: [2, 1], kind: 'task', id: 'dishes', sprite: 'sink', label: 'Wash up', doneFlag: 'aDishes', doneSprite: 'sinkClean' },
+                { x: 12, y: 2, kind: 'task', id: 'plant', sprite: 'plantSad', label: 'Water plant', doneFlag: 'aPlant', doneSprite: 'nPlant' },
+                { x: 1, y: 6, kind: 'deco', sprite: 'nRadiator' },
+                { x: 9, y: 7, footprint: [3, 3], kind: 'rug', sprite: 'rugWorn' },
+                { x: 9, y: 4, footprint: [2, 1], kind: 'flavour', sprite: 'tv', label: 'Watch', lines: ['The morning news: "...and tonight\'s launch of the first private rocket to the Moon has been CANCELLED due to budget cuts..."', 'You switch it off.'] },
                 { x: 9, y: 7, footprint: [2, 1], kind: 'deco', sprite: 'sofa' },
+                { x: 12, y: 5, kind: 'task', id: 'fish', sprite: 'fishbowl', label: 'Feed fish' },
+                { x: 12, y: 7, kind: 'deco', sprite: 'lamp' },
+                { x: 5, y: 6, kind: 'deco', sprite: 'nTable' },
+                { x: 4, y: 6, kind: 'deco', sprite: 'nChair' },
                 { x: 6, y: 8, kind: 'task', id: 'letter', sprite: 'letter', label: 'Read letter', doneFlag: 'aLetter', doneSprite: 'letterRead' },
-                { x: 6, y: 9, footprint: [2, 1], kind: 'task', id: 'aptDoor', sprite: 'homeDoor', label: 'Leave' }
+                { x: 6, y: 9, kind: 'task', id: 'aptDoor', sprite: 'nDoor', label: 'Leave' }
             ]
         },
         station: {
             name: 'Grey Street Station', generator: 'room', W: 22, H: 12, seed: 3, tracks: [9, 10],
             spawn: { x: 2, y: 6 },
-            look: { room: true, floor: 'platform', sky: '#14141e', dust: 'none' },
+            look: { room: true, floor: 'platform', wall: 'tiles', sky: '#14141e', dust: 'none', dim: 0.12,
+                lights: [{ x: 5, y: 3, r: 4, color: 'rgba(255,240,200,A)', a: 0.3 }, { x: 11, y: 3, r: 4, color: 'rgba(255,240,200,A)', a: 0.3 }, { x: 17, y: 3, r: 4, color: 'rgba(255,240,200,A)', a: 0.3 }] },
             nodes: [],
             props: [
                 { x: 4, y: 1, kind: 'flavour', sprite: 'rocketPoster', label: 'Read', lines: ['A faded poster of a rocket climbing into a starry sky.', '"THE FUTURE IS UP THERE." Someone has scribbled underneath: "not for us lol".'] },
@@ -63,7 +75,8 @@
         office: {
             name: 'Monday Corp, Floor 12', generator: 'room', W: 18, H: 13, seed: 1,
             spawn: { x: 4, y: 6 },
-            look: { room: true, sky: '#14141e', dust: 'none' },
+            look: { room: true, floor: 'carpet', wall: 'office', sky: '#14141e', dust: 'none', dim: 0.18,
+                lights: [{ x: 4.5, y: 5, r: 2.2, color: 'rgba(120,190,255,A)', a: 0.4 }, { x: 6, y: 4, r: 5, color: 'rgba(255,245,220,A)', a: 0.25 }, { x: 13, y: 8, r: 5, color: 'rgba(255,245,220,A)', a: 0.25 }] },
             nodes: [],
             props: [
                 { x: 4, y: 1, footprint: [2, 1], kind: 'task', id: 'window', sprite: 'window', label: 'Look outside' },
@@ -78,9 +91,14 @@
                 { x: 15, y: 2, kind: 'task', id: 'coffee', sprite: 'coffee', label: 'Make coffee' },
                 { x: 1, y: 6, kind: 'task', id: 'printer', sprite: 'printer', label: 'Use printer' },
                 { x: 1, y: 9, kind: 'task', id: 'cabinet', sprite: 'cabinet', label: 'File report' },
+                { x: 9, y: 6, kind: 'deco', sprite: 'officeChair' },
+                { x: 4, y: 10, kind: 'deco', sprite: 'officeChair' },
+                { x: 9, y: 10, kind: 'deco', sprite: 'officeChair' },
+                { x: 12, y: 7, kind: 'deco', sprite: 'officeChair' },
                 { x: 16, y: 6, kind: 'flavour', sprite: 'cooler', label: 'Drink', lines: ['You drink a paper cup of water. It tastes of paper cup.'] },
-                { x: 1, y: 2, kind: 'deco', sprite: 'plant' },
-                { x: 16, y: 11, kind: 'deco', sprite: 'plant' },
+                { x: 1, y: 2, kind: 'deco', sprite: 'nPlant' },
+                { x: 16, y: 11, kind: 'deco', sprite: 'nPlant' },
+                { x: 16, y: 9, kind: 'deco', sprite: 'nBookshelf' },
                 { x: 8, y: 12, footprint: [2, 1], kind: 'task', id: 'door', sprite: 'door', label: 'Leave' }
             ],
             npc: { x: 14, y: 7, id: 'adaOffice', name: 'Ada', look: 'foreman' }

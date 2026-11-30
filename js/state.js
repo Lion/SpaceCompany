@@ -27,7 +27,7 @@
             map: 'apartment',
             player: { x: (spawn.x + 0.5) * SC.TILE, y: (spawn.y + 0.5) * SC.TILE, dir: 'down' },
             res: {}, seen: {}, caps: {}, xp: 0, level: 1,
-            quest: 0, flags: {}, research: [],
+            quest: 0, flags: { inBed: true }, research: [],   // a new game starts asleep
             unlocked: [], unseenUnlocks: [],
             buildings: {}, nodes: {},
             rocket: false,
@@ -181,7 +181,7 @@
         if (meta) {
             // A new life wakes up back at the office desk (skipping the apartment and the station)
             var sp = SC.MAPS.office.spawn;
-            SC.S.meta = meta; SC.S.map = 'office'; SC.S.prologue = SC.data.prologueStep('clockin');
+            SC.S.meta = meta; SC.S.map = 'office'; SC.S.prologue = SC.data.prologueStep('clockin'); SC.S.flags.inBed = false;
             ['aAlarm', 'aPlant', 'aDishes', 'aFish', 'aLetter', 'aLeft', 'sTicket', 'sTrain'].forEach(function (k) { SC.S.flags[k] = true; });
             SC.S.player = { x: (sp.x + 0.5) * SC.TILE, y: (sp.y + 0.5) * SC.TILE, dir: 'up' };
             applyLifePerks(SC.S);

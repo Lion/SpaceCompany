@@ -36,6 +36,11 @@
         }
         var p = SC.playerTile();
         var target = SC.entityAt(t.x, t.y);
+        if (SC.S.flags.inBed) {
+            // Still in bed: the alarm is the only thing you can reach
+            SC.interact(target && target.kind === 'prop' && target.prop.id === 'alarm' ? target : SC.nearbyTarget());
+            return;
+        }
         if (target && SC.interactable(target)) {
             if (Math.abs(target.x - p.x) <= 1 && Math.abs(target.y - p.y) <= 1) { SC.interact(target); return; }
             rt.path = SC.findPath(p.x, p.y, function (x, y) { return Math.abs(x - target.x) <= 1 && Math.abs(y - target.y) <= 1; });

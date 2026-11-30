@@ -34,6 +34,7 @@
         var ps = m.props || [];
         for (var pi = 0; pi < ps.length; pi++) {
             var p = ps[pi];
+            if (p.kind === 'rug') continue;   // you can walk on rugs
             // Tall props (the train) are approached from their top row
             if (y <= p.y && y > p.y - (p.footprint[1] || 1) && x >= p.x && x < p.x + p.footprint[0]) return { kind: 'prop', prop: p, index: pi, x: x, y: p.y - (p.footprint[1] || 1) + 1 };
         }
@@ -68,6 +69,11 @@
 
     // The thing you would interact with: adjacent, preferring the one you face
     SC.nearbyTarget = function () {
+        // In bed, the only thing within reach is that alarm clock
+        if (S.flags.inBed) {
+            var m0 = SC.map(), ai = (m0.props || []).findIndex(function (p) { return p.id === 'alarm'; });
+            if (ai >= 0) return { kind: 'prop', prop: m0.props[ai], index: ai, x: m0.props[ai].x, y: m0.props[ai].y };
+        }
         var p = SC.playerTile(), best = null, bestScore = 9;
         var face = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[S.player.dir];
         for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {

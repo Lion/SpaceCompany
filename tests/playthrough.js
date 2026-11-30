@@ -90,6 +90,9 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await tap(pr.x, pr.y); for (let i = 0; i < 90 && !(await dialogueOpen()) && !(await ev(() => document.getElementById('fade').classList.contains('on'))); i++) await page.waitForTimeout(100);
     await page.waitForTimeout(100); await closeDialogue();
   };
+  const bed0 = await ev(() => ({ inBed: SC.S.flags.inBed, tile: SC.playerTile(), prompt: SC.promptFor(SC.nearbyTarget()) }));
+  await page.keyboard.down('ArrowDown'); await page.waitForTimeout(300); await page.keyboard.up('ArrowDown');
+  check(bed0.inBed && bed0.prompt === 'Turn off alarm' && JSON.stringify(await ev(() => SC.playerTile())) === JSON.stringify(bed0.tile), 'you wake up in bed, and can\'t get up until the alarm is off');
   await useProp('letter');
   check(await ev(() => !SC.S.flags.aLetter), 'the letter waits until the chores are done');
   await useProp('alarm'); await useProp('plant'); await useProp('dishes'); await useProp('fish');
