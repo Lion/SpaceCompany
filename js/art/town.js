@@ -90,11 +90,21 @@ var Town = (function () {
         '&': ['010', '101', '010', '101', '011'], '-': ['00', '00', '11', '00', '00'], '.': ['0', '0', '0', '0', '1'], '\'': ['1', '1', '0', '0', '0'], '!': ['1', '1', '1', '0', '1'],
         ' ': ['00', '00', '00', '00', '00'], '/': ['001', '001', '010', '100', '100']
     };
-    function textWidth(s) { var n = 0; for (var i = 0; i < s.length; i++) n += (GLYPHS[s[i]] || GLYPHS[' '])[0].length + 1; return Math.max(0, n - 1); }
+    // Alien script: every letter becomes a made-up 3x5 glyph (the same one each time)
+    function alienize(s) { return s.split('').map(function (ch) { return ch === ' ' ? ' ' : '\u0001' + ch; }).join(''); }
+    function glyphFor(ch) {
+        if (GLYPHS[ch]) return GLYPHS[ch];
+        var code = ch.charCodeAt(0), rows = [];
+        for (var r = 0; r < 5; r++) { var row = ''; for (var k = 0; k < 3; k++) row += hash(code, r * 3 + k, 7) > (r === 0 || r === 4 ? 0.35 : 0.55) ? '1' : '0'; rows.push(row); }
+        rows[2] = rows[2].replace(/^0(.)0$/, '1$11');
+        return rows;
+    }
+    function textWidth(s) { var n = 0; for (var i = 0; i < s.length; i++) { if (s[i] === '\u0001') continue; n += (s[i - 1] === '\u0001' ? 3 : (GLYPHS[s[i]] || GLYPHS[' '])[0].length) + 1; } return Math.max(0, n - 1); }
     function text(b, s, x, y, c) {
         c = C(c);
         for (var i = 0; i < s.length; i++) {
-            var g = GLYPHS[s[i]] || GLYPHS[' '];
+            if (s[i] === '\u0001') continue;
+            var g = s[i - 1] === '\u0001' ? glyphFor(String.fromCharCode(s.charCodeAt(i) + 300)) : (GLYPHS[s[i]] || GLYPHS[' ']);
             for (var r = 0; r < 5; r++) for (var k = 0; k < g[r].length; k++) if (g[r][k] === '1') b.set(x + k, y + r, c);
             x += g[0].length + 1;
         }
@@ -203,8 +213,9 @@ var Town = (function () {
         for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
             var px = x + xx, py = y + yy;
             if (arch && yy < 2 && (xx < 2 - yy || xx >= w - 2 + yy)) continue;
-            if (round) { var dx = xx - (w - 1) / 2, dy = yy - (h - 1) / 2; if (dx * dx + dy * dy > (w / 2) * (w / 2) + 0.5) continue; }
-            var edge = xx === 0 || yy === 0 || xx === w - 1 || yy === h - 1 || (arch && yy < 3 && (xx <= 2 - yy || xx >= w - 3 + yy));
+            var rd = 0;
+            if (round) { var dx = xx - (w - 1) / 2, dy = yy - (h - 1) / 2; rd = Math.sqrt(dx * dx + dy * dy); if (rd > w / 2 + 0.2) continue; }
+            var edge = round ? rd > w / 2 - 1.2 : xx === 0 || yy === 0 || xx === w - 1 || yy === h - 1 || (arch && yy < 3 && (xx <= 2 - yy || xx >= w - 3 + yy));
             if (edge) { b.set(px, py, xx === 0 || yy === 0 ? F[3] : F[1]); continue; }
             var t = (yy - 1) / Math.max(1, h - 2), c = G[t < 0.25 ? 0 : t < 0.55 ? 1 : t < 0.85 ? 2 : 3];
             if (!lit && (xx + yy) % 7 === 0 && yy < h - 2) c = G[0];        // a reflection streak
@@ -361,7 +372,7 @@ var Town = (function () {
      * Signs, awnings and extras
      * ------------------------------------------------------------------ */
     function fasciaSign(b, s, x, y, w) {
-        var B = ramp(s.col || '#2a3a4a'), txt = (s.text || '').toUpperCase(), tw = textWidth(txt);
+        var B = ramp(s.col || '#2a3a4a'), txt = (s.text || '').toUpperCase(); if (s.alien) txt = alienize(txt); var tw = textWidth(txt);
         var h = 9;
         b.rect(x, y, w, h, B[2]); b.rect(x, y, w, 1, B[3]); b.rect(x, y + h - 1, w, 1, B[0]); b.rect(x, y, 1, h, B[3]); b.rect(x + w - 1, y, 1, h, B[1]);
         b.rect(x + 1, y + 1, w - 2, 1, B[1]);
@@ -405,8 +416,8 @@ var Town = (function () {
         b.rect(x - 1, y + 2, 1, 2, IRON[1]); b.rect(x - 1, y + h - 4, 1, 2, IRON[1]);
         var ty = y + 2;
         for (var i = 0; i < txt.length && ty + 5 < y + h; i++) {
-            var g = GLYPHS[txt[i]] || GLYPHS[' '], gw = g[0].length;
-            text(b, txt[i], x + Math.floor((7 - gw) / 2), ty, C(s.textCol || '#f2d36b'));
+            var one = s.alien ? alienize(txt[i]) : txt[i], gw = textWidth(one);
+            text(b, one, x + Math.floor((7 - gw) / 2), ty, C(s.textCol || '#f2d36b'));
             ty += 6;
         }
     }
@@ -528,7 +539,7 @@ var Town = (function () {
         function winOpt(seedK) {
             var rr = hash(seedK, spec.seed, 31);
             return { lit: rr < litP, curtain: hash(seedK, spec.seed, 32) < 0.6 ? curtains[Math.floor(hash(seedK, spec.seed, 33) * curtains.length)] : null,
-                plant: hash(seedK, spec.seed, 34) > 0.7, shutters: spec.shutters, flowers: spec.flowers && hash(seedK, spec.seed, 35) < 0.8, style: spec.win === 'arch' ? 'arch' : null, seed: seedK, boxCol: spec.boxCol };
+                plant: hash(seedK, spec.seed, 34) > 0.7, shutters: spec.shutters, flowers: spec.flowers && hash(seedK, spec.seed, 35) < 0.8, style: spec.win === 'arch' || spec.win === 'round' ? spec.win : null, seed: seedK, boxCol: spec.boxCol };
         }
         if (spec.shop) {
             // A shop front: big display windows either side of the door, a fascia sign over them
@@ -557,12 +568,12 @@ var Town = (function () {
                     doorAt(b, spec, mid - Math.floor(dW / 2), g.y + g.h - dH, dW, dH, { col: spec.door && spec.door.col, double: spec.door && spec.door.double, glass: spec.door && spec.door.glass, arch: spec.win === 'arch' });
                     if (spec.lantern !== false && mid + Math.floor(dW / 2) + 6 < wx1) lantern(b, mid + Math.floor(dW / 2) + 3, g.y + g.h - dH + 2, frame);
                 } else {
-                    var wwid = spec.win === 'tall' ? 8 : 9, wh = spec.win === 'tall' ? 14 : 11;
+                    var wwid = spec.win === 'tall' ? 8 : spec.win === 'round' ? 10 : 9, wh = spec.win === 'tall' ? 14 : spec.win === 'round' ? 10 : 11;
                     windowAt(b, spec, mid - Math.floor(wwid / 2), g.y + g.h - wh - 7, wwid, wh, winOpt(i));
                 }
             }
             if (spec.sign) {
-                var sw = Math.min(ww - 8, textWidth(spec.sign.text.toUpperCase()) + 8);
+                var sw = Math.min(ww - 8, textWidth(spec.sign.alien ? alienize(spec.sign.text.toUpperCase()) : spec.sign.text.toUpperCase()) + 8);
                 fasciaSign(b, spec.sign, Math.round((wx0 + wx1 - sw) / 2), g.y + 1, sw);
             }
         }
@@ -570,7 +581,7 @@ var Town = (function () {
         floors.forEach(function (f) {
             if (!f.upper) return;
             for (var i = 0; i < nb; i++) {
-                var mid = bayMid(i), wwid = spec.win === 'tall' ? 8 : 9, wh = spec.win === 'tall' ? 14 : 11;
+                var mid = bayMid(i), wwid = spec.win === 'tall' ? 8 : spec.win === 'round' ? 10 : 9, wh = spec.win === 'tall' ? 14 : spec.win === 'round' ? 10 : 11;
                 if (spec.clock && i === Math.floor(nb / 2) && f.idx === storeys - 1) { clockFace(b, mid, f.y + 10); continue; }
                 windowAt(b, spec, mid - Math.floor(wwid / 2), f.y + 5, wwid, wh, winOpt(i + f.idx * 17));
                 if (spec.balcony && f.idx === 1 && i === (spec.balcony.at !== undefined ? spec.balcony.at : nb - 1)) balcony(b, mid - 7, f.y + f.h - 12, 14, spec.seed);
@@ -639,6 +650,23 @@ var Town = (function () {
                 windowAt(b, spec, Math.round(apexX) - 4, apexY + Math.round((baseY - apexY) * 0.42), 9, 9, { lit: hash(5, spec.seed, 1) < litP, style: spec.gableWin || 'round', seed: 99 });
                 b.rect(wx0, eaveY - 1, ww, 1, R[0]);
                 for (var shy = 0; shy < 3; shy++) for (var shx = Math.round(apexX - half); shx < apexX + half; shx++) b.shade(shx, baseY + 1 + shy, 0.75 + shy * 0.08);
+            } else if (style === 'dome') {
+                // A round dome (Ool-Kanar): scaled like a shell, lit from the top left, with an ornament on top
+                var dcx = W / 2, drx = W / 2 - 0.5, dry = eaveY - rTop + 2;
+                var inDome = function (x, y) { var dx = (x + 0.5 - dcx) / drx, dy = (y + 0.5 - (eaveY + 1)) / dry; return dy <= 0 && dx * dx + dy * dy <= 1; };
+                roofTexture(b, spec, 0, rTop - 2, W, eaveY - rTop + 3, inDome);
+                for (var dy0 = rTop - 2; dy0 <= eaveY; dy0++) for (var dx0 = 0; dx0 < W; dx0++) {
+                    if (!inDome(dx0, dy0)) continue;
+                    var ux = (dx0 + 0.5 - dcx) / drx, uy = (dy0 + 0.5 - (eaveY + 1)) / dry, uz = Math.sqrt(Math.max(0, 1 - ux * ux - uy * uy));
+                    var lit = -ux * 0.45 - uy * 0.35 + uz * 0.5;
+                    b.shade(dx0, dy0, 0.72 + lit * 0.42);
+                    if (ux * ux + uy * uy > 0.9) b.shade(dx0, dy0, 0.8);
+                }
+                // Ribs
+                [-0.5, 0, 0.5].forEach(function (f) { for (var ry2 = rTop; ry2 <= eaveY; ry2++) { var t2 = (eaveY + 1 - ry2) / dry, rx2 = Math.round(dcx + f * drx * Math.sqrt(Math.max(0, 1 - t2 * t2))); if (inDome(rx2, ry2)) b.set(rx2, ry2, tone(R[2], f < 0 ? 1.2 : f > 0 ? 0.8 : 1.05)); } });
+                var orn = ramp(spec.ornCol || '#f2c14e');
+                b.rect(Math.round(dcx) - 1, rTop - 6, 3, 4, orn[2]); b.set(Math.round(dcx) - 1, rTop - 6, orn[4]); b.set(Math.round(dcx), rTop - 8, orn[3]); b.set(Math.round(dcx), rTop - 7, orn[2]);
+                b.rect(0, eaveY - 1, W, 1, R[0]);
             } else {
                 // Side gable (ridge along the street) or mansard
                 var mans = style === 'mansard';
@@ -691,11 +719,26 @@ var Town = (function () {
         }
         if (spec.dish) dish(b, spec.dish === 'left' ? 6 : W - 16, roofTop + 4);
         if (spec.cupola) cupola(b, spec, Math.round(W / 2), roofTop, frame);
+        if (spec.eye) bigEye(b, Math.round(W / 2), Math.round((roofTop + wallTop) / 2) + 2, frame);
 
         b.outline(0.36);
         // A soft ambient line where the walls meet the ground
         for (var bx = wx0; bx < wx1; bx++) b.shade(bx, H - 1, 0.7);
         return b.canvas();
+    }
+
+    // The Great Eye: a huge carved eye, its pupil glowing
+    function bigEye(b, cx, cy, f) {
+        var G = ramp('#f2c14e');
+        for (var y = -7; y <= 7; y++) for (var x = -14; x <= 14; x++) {
+            var lens = Math.abs(y) <= 7 * (1 - Math.pow(x / 14.5, 2));
+            if (!lens) continue;
+            var edge = Math.abs(y) > 7 * (1 - Math.pow(x / 14.5, 2)) - 1.3;
+            var d = Math.sqrt(x * x + y * y);
+            b.set(cx + x, cy + y, edge ? G[1] : d < 2 ? C('#fff8e0') : d < 4.5 ? C(f ? '#5af0c8' : '#3ad8b0') : d < 6 ? C('#1a6a5a') : C('#f2ecd8'));
+        }
+        b.set(cx - 1, cy - 2, C('#ffffff'));
+        b.glows.push([cx, cy, 60, 1]);
     }
 
     // A little bell tower on the ridge (the hall)
@@ -1012,6 +1055,17 @@ var Town = (function () {
             for (var y = 0; y < hgt; y++) b.set(Math.round(x + lean * y), 15 - y, y > hgt - 3 ? G[4] : y > hgt / 2 ? G[3] : G[1]);
         }
     }, 2, true);
+    prop('tallGrassAlien', 16, 16, function (b, f, r) {
+        var G = ramp(r() > 0.5 ? '#b8508a' : '#8a5ac8');
+        for (var k = 0; k < 8; k++) {
+            var x = 2 + Math.floor(r() * 12), hgt = 5 + Math.floor(r() * 8), lean = (r() - 0.5) * 0.8 + (f ? 0.25 : 0);
+            for (var y = 0; y < hgt; y++) b.set(Math.round(x + lean * y), 15 - y, y > hgt - 3 ? G[4] : y > hgt / 2 ? G[3] : G[1]);
+            if (k % 3 === 0) b.set(Math.round(x + lean * hgt), 15 - hgt, C('#ffe080'));
+        }
+    }, 2, true);
+    prop('sprouts', 16, 12, function (b, f, r) {
+        for (var k = 0; k < 5; k++) { var x = 2 + Math.floor(r() * 12), hgt = 3 + Math.floor(r() * 5); b.rect(x, 12 - hgt, 1, hgt, C('#6a8a5a')); b.rect(x - 1, 11 - hgt, 3, 2, C(k % 2 ? '#7af0d0' : '#ffd060')); b.set(x, 11 - hgt, C('#ffffff')); }
+    }, 1, true);
     prop('flowers', 16, 12, function (b, f, r) { flowerClump(b, 8, 11, 7, r, [['#f2f2f2', '#ffd85a'], ['#e85a6a', '#ffb0c0'], ['#c86ad8', '#f2f2f2']][Math.floor(r() * 3)]); }, 1, true);
     prop('mushrooms', 14, 12, function (b, f, r) {
         [[3, 6, 4], [8, 4, 5], [11, 8, 3]].forEach(function (m) {
@@ -1096,6 +1150,69 @@ var Town = (function () {
         b.rect(23, 0, 2, 2, IRON[2]);
         b.glows.push([24, 16, 150, 1]);
         b.rect(10, 100, 28, 4, STONE[1]); b.rect(10, 100, 28, 1, STONE[3]);
+    }, 2);
+
+    /* Ool-Kanar */
+    prop('lampOrb', 14, 40, function (b, f) {
+        var S = ramp('#4a3a6a');
+        b.rect(5, 36, 4, 4, S[1]); b.rect(4, 38, 6, 2, S[0]);
+        for (var y = 10; y < 36; y++) { var x = 6 + Math.round(Math.sin((y - 10) / 26 * Math.PI) * 2); b.set(x, y, S[3]); b.set(x + 1, y, S[2]); }
+        for (var y2 = 0; y2 < 11; y2++) for (var x2 = 0; x2 < 11; x2++) { var dx = x2 - 5, dy = y2 - 5, d = Math.sqrt(dx * dx + dy * dy); if (d > 5.3) continue; b.set(x2 + 1, y2, d < 1.8 ? C('#f8fff8') : d < 3.5 ? C(f ? '#9affe0' : '#7af0d0') : d < 4.6 ? C('#3ac8a8') : C('#2a8a78')); }
+        b.set(4, 2, C('#ffffff'));
+        b.glows.push([6, 5, 52, 1]);
+    }, 2);
+    prop('treeAlien', 44, 56, function (b, f, r) {
+        var T = ramp('#5a3a5a'), L = ramp(r() > 0.5 ? '#c8506a' : '#b8486a');
+        for (var y = 26; y < 54; y++) { var w = 5 + Math.round(Math.abs(Math.sin(y / 5)) * 2); var x0 = 22 - Math.floor(w / 2) + Math.round(Math.sin(y / 7) * 2); for (var x = x0; x < x0 + w; x++) b.set(x, y, x === x0 ? T[3] : x === x0 + w - 1 ? T[1] : T[2]); }
+        b.rect(16, 53, 13, 2, T[1]);
+        [[22, 16, 16, 11], [12, 22, 9, 7], [32, 21, 10, 8], [22, 9, 11, 8]].forEach(function (c, i) { blob(b, c[0] + (i === 3 && f ? 1 : 0), c[1], c[2], c[3], L, 211 + i * 7 + Math.floor(r() * 5)); });
+        // Glowing seed pods hanging from the canopy
+        for (var k = 0; k < 7; k++) { var px = 8 + Math.floor(r() * 28), py = 20 + Math.floor(r() * 10); if (!b.opaque(px, py - 2)) continue; b.rect(px, py, 2, 3, C(f && k % 2 ? '#fff0a0' : '#ffd060')); b.set(px, py, C('#fff8d0')); b.glows.push([px + 1, py + 1, 14]); }
+    }, 2);
+    prop('mushroomGlow', 22, 30, function (b, f) {
+        var S = ramp('#e8dcd0'), Cp = ramp('#7a4ac8');
+        b.rect(9, 14, 5, 16, S[2]); b.rect(9, 14, 1, 16, S[3]); b.rect(13, 14, 1, 16, S[1]); b.rect(7, 28, 9, 2, S[1]);
+        for (var y = 0; y < 14; y++) for (var x = 0; x < 22; x++) { var dx = (x - 10.5) / 10.5, dy = (y - 13) / 13; if (dx * dx + dy * dy > 1) continue; var l = -dx * 0.4 - dy * 0.5; b.set(x, y, y > 11 ? Cp[0] : l > 0.55 ? Cp[4] : l > 0.3 ? Cp[3] : l > 0 ? Cp[2] : Cp[1]); }
+        [[5, 7], [11, 4], [16, 8], [8, 10], [14, 11]].forEach(function (p) { b.rect(p[0], p[1], 2, 2, C(f ? '#d8fff8' : '#a8f8e8')); });
+        b.glows.push([11, 8, 40, 1]);
+    }, 2);
+    prop('crystals', 20, 22, function (b) {
+        var P = ramp('#e070c8');
+        [[4, 10, 4], [9, 2, 5], [14, 8, 4]].forEach(function (c) { var x = c[0], top = c[1], w = c[2]; for (var y = top; y < 22; y++) { var hw = Math.min(w, Math.floor((y - top) * 0.8) + 1); for (var xx = -hw; xx < hw; xx++) b.set(x + xx + 2, y, xx < -hw / 2 ? P[4] : xx < 0 ? P[3] : xx < hw / 2 ? P[2] : P[1]); } });
+        b.glows.push([10, 12, 26]);
+    });
+    prop('pods', 26, 18, function (b) {
+        var P = ramp('#5a8aa8');
+        [[0, 6, 12], [12, 4, 13]].forEach(function (p) { for (var y = p[1]; y < 18; y++) for (var x = 0; x < p[2]; x++) { var dx = (x - p[2] / 2 + 0.5) / (p[2] / 2), dy = (y - (p[1] + 18) / 2) / ((18 - p[1]) / 2); if (dx * dx + dy * dy > 1) continue; b.set(p[0] + x, y, -dx - dy > 0.6 ? P[4] : -dx - dy > 0 ? P[3] : dx + dy > 0.8 ? P[1] : P[2]); } b.rect(p[0] + 2, p[1] + 6, p[2] - 4, 1, C('#f2c14e')); });
+    });
+    prop('stallMoss', 48, 40, stall({ col: '#3aa890', tiled: true, back: ['cabbage', 'jar'], front: ['cabbage', 'cabbage', 'lemon', 'cabbage'], sign: '\u0001M\u0001O\u0001S\u0001S', seed: 6, hang: ['#6cb04a', '#8ad06a', '#6cb04a'] }), 2);
+    prop('stallGlow', 48, 40, stall({ col: '#7a4ac8', stripe: '#f0d8ff', back: ['flower', 'jar'], front: ['aubergine', 'lemon', 'aubergine', 'flower'], sign: '\u0001G\u0001L\u0001O', seed: 7, hang: ['#a8f8e8', '#ffd060', '#a8f8e8', '#ffd060'] }), 2);
+    prop('stallCoral', 48, 40, stall({ col: '#e0706a', stripe: '#fff0e0', back: ['apple', 'tomato'], front: ['apple', 'potato', 'tomato', 'apple'], sign: '\u0001F\u0001R\u0001U', seed: 8 }), 2);
+    prop('welcome', 48, 48, function (b, f) {
+        // The First Welcome: a one-eyed figure with open arms over a round pool
+        var S = ramp('#7ad8b8'), Wt = ramp('#5ac8d8');
+        for (var y = 26; y < 48; y++) for (var x = 0; x < 48; x++) { var dx = (x - 23.5) / 23.5, dy = (y - 38) / 10, d = dx * dx + dy * dy; if (d > 1) continue; var c = d > 0.72 ? (y < 38 ? S[3] : S[1]) : d > 0.6 ? S[4] : (y < 35 ? Wt[2] : Wt[1]); if (d <= 0.6 && hash(x, y + f, 3) > 0.94) c = C('#e8ffff'); if (d > 0.72 && y > 44) c = S[0]; b.set(x, y, c); }
+        b.rect(19, 18, 10, 16, S[2]); b.rect(19, 18, 2, 16, S[3]); b.rect(27, 18, 2, 16, S[1]);
+        for (var k = 0; k < 9; k++) { b.rect(10 + k, 16 - Math.floor(k / 2), 2, 3, S[3]); b.rect(36 - k, 16 - Math.floor(k / 2), 2, 3, S[1]); }
+        for (var y2 = 2; y2 < 18; y2++) for (var x2 = 16; x2 < 32; x2++) { var dx2 = (x2 - 23.5) / 8, dy2 = (y2 - 10) / 8; if (dx2 * dx2 + dy2 * dy2 > 1) continue; b.set(x2, y2, -dx2 - dy2 > 0.5 ? S[4] : -dx2 - dy2 > -0.3 ? S[3] : S[2]); }
+        for (var y3 = 6; y3 < 14; y3++) for (var x3 = 19; x3 < 29; x3++) { var dd = Math.hypot(x3 - 23.5, (y3 - 9.5) * 1.3); if (dd < 4.6) b.set(x3, y3, dd < 1.5 ? C('#1a2a3a') : dd < 3 ? C(f ? '#5af0c8' : '#3ad8b0') : C('#f2ecd8')); }
+        var sp = f ? 1 : 0;
+        [[14 - sp, 30], [33 + sp, 30], [12, 33 + sp], [35, 33 + sp]].forEach(function (p) { b.set(p[0], p[1], C('#e8ffff')); b.set(p[0], p[1] + 1, Wt[3]); });
+    }, 2);
+    prop('ship', 96, 56, function (b, f) {
+        // Captain Zorl's ship, a fat coral-coloured hull on three legs
+        var H = ramp('#d88a6a'), M = ramp('#8a8aa8');
+        [[16, 40], [46, 44], [78, 40]].forEach(function (l) { b.rect(l[0], l[1], 3, 56 - l[1] - 2, M[1]); b.rect(l[0] - 3, 54, 9, 2, M[0]); });
+        for (var y = 8; y < 44; y++) for (var x = 0; x < 96; x++) {
+            var dx = (x - 47.5) / 47.5, dy = (y - 28) / 16, d = dx * dx + dy * dy; if (d > 1) continue;
+            var l = -dx * 0.35 - dy * 0.6;
+            b.set(x, y, l > 0.55 ? H[4] : l > 0.25 ? H[3] : l > -0.2 ? H[2] : l > -0.5 ? H[1] : H[0]);
+            if (Math.abs(y - 30) < 1 && d < 0.95) b.set(x, y, M[2]);
+        }
+        for (var k = 0; k < 6; k++) { var wx = 24 + k * 9; b.rect(wx, 20, 5, 5, GLASS_LIT[1]); b.rect(wx, 20, 5, 1, GLASS_LIT[0]); b.set(wx + 4, 24, GLASS_LIT[3]); b.glows.push([wx + 2, 22, 18]); }
+        for (var y2 = 0; y2 < 12; y2++) for (var x2 = 36; x2 < 60; x2++) { var dx2 = (x2 - 47.5) / 12, dy2 = (y2 - 12) / 11; if (dx2 * dx2 + dy2 * dy2 > 1) continue; b.set(x2, y2, -dx2 - dy2 > 0.6 ? C('#d8f8ff') : C('#6ac8e8')); }
+        b.rect(6, 34, 6, 4, C(f ? '#ffd060' : '#ff9a4a')); b.rect(84, 34, 6, 4, C(f ? '#ff9a4a' : '#ffd060'));
+        text(b, alienize('ZORL'), 40, 34, C('#3a2a3a'));
     }, 2);
 
     function flowerClump(b, cx, by, rad, r, cols) {

@@ -109,9 +109,9 @@
             '.................................r.................*..',
             '............................B.....VVV.JJJ.AAA.WWW....B',
             '.P....................T...........VVV.JJJ.AAA.WWW.....',
-            '......................................................',
+            '..y...................................................',
             '............................T.......SS..6...ww...XX.T.',
-            '..y....1.CCCu..F.u.F...i.....LL..*.................*..',
+            '.......1.CCCu..F.u.F...i.....LL..*.................*..',
             '..fyfffff.............................................'
             ],
             lots: {
@@ -146,6 +146,143 @@
                 I: { name: 'Gus\'s old workshop', lines: ['Gus\'s old workshop, boarded up. Through a gap in the boards: a workbench, a pile of rocket magazines, and a model of the Moon.', 'Painted over the door, faded: "MIND THE GAP BETWEEN HERE AND THE STARS".'],
                     b: { storeys: 2, wall: 'wood', wallCol: '#8a8a80', trimCol: '#c8c0b0', roof: 'shingle', roofCol: '#5a5048', lit: 0, moss: true, door: { at: 0, col: '#4a4038' }, bays: 2, lantern: false, ivy: 'right' } }
             }
+        },
+        // Ool-Kanar on Proxima b: coral domes and jade walls under a red sun that never sets
+        ooli: {
+            name: 'Ool-Kanar',
+            anchor: { x: 32, y: 24 },     // this tile of the layout sits on the landing site
+            palette: { cobble: '#9a6a62', slab: '#c8a490', tile: '#c09088', tile2: '#a8787a', ring: '#c49a84', steps: '#7a5a8a', cliff: '#4a2a3a', moss: '#8a5ac8', boards: '#8a6a8a', grass: '#b0605a', puddle: '#8a4ad8' },
+            puddles: 0.45,
+            wild: ['tallGrassAlien', 'sprouts'],
+            legend: {
+                '*': { sprite: 'lampOrb' }, 'T': { sprite: 'treeAlien' }, 'B': { sprite: 'mushroomGlow' }, 'K': { sprite: 'crystals' }, 'x': { sprite: 'pods' },
+                'V': { sprite: 'stallMoss', fp: [3, 2], label: 'Browse', lines: ['Moss bread, moss cakes, moss tea and, for the adventurous, plain moss.'] },
+                'W': { sprite: 'stallGlow', fp: [3, 2], label: 'Browse', lines: ['Fruit that glows softly. The stallholder says it is "mostly" safe to eat.'] },
+                'U': { sprite: 'stallCoral', fp: [3, 2], label: 'Browse', lines: ['Coral-red fruit in neat pyramids. One blinks at you. It was a fruit. You are fairly sure it was a fruit.'] },
+                'G': { sprite: 'welcome', fp: [3, 2], plaza: true },
+                'Z': { sprite: 'ship', fp: [6, 2], label: 'Look', lines: ['Captain Zorl\'s ship, the Very Patient. It has three legs, six portholes and a dent shaped exactly like a moon.'] },
+                '_': { raw: 'landingPad', fp: [3, 1], rug: true }
+            },
+            ground: [
+            ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,',
+            ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,',
+            ',,.......................EEEEEEEEEEEEEE.......................,,',
+            ',,.......................EEEEEEEEEEEEEE.......................,,',
+            ',,.......................EEEEEEEEEEEEEE.....OOOOO.............,,',
+            ',,...........AAAAAAA.....EEEEEEEEEEEEEE.....OOOOO.............,,',
+            ',,...HHHHHH..AAAAAAA.....EEEEEEEEEEEEEE.....OOOOO..JJJJJJ.....,,',
+            ',,...HHHHHH..AAAAAAA.....EEEEEEEEEEEEEE.....OOOOO..JJJJJJ.....,,',
+            ',,...HHHHHH..AAAAAAA.....EEEEEEEEEEEEEE.....OOOOO..JJJJJJ.....,,',
+            ',,...HHHHHH..AAAAAAA.....EEEEEEEEEEEEEE.....OOOOO..JJJJJJ.....,,',
+            ',,.ssssssssssssssssssssssssssssssssssssssssssssssssssssssssss.,,',
+            ',,.ssssssssssssssssssssssssssssssssssssssssssssssssssssssssss.,,',
+            ',,######==####################====####################==######,,',
+            ',,######==####################====####################==######,,',
+            ',,cccccccccccccccccccctttttttttttttttttttttccccccccccccccccccc,,',
+            ',,cccccccooooocccccccctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,cccccooooooooocccccctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,cccooooooooooooocccctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,ccoooooooooooooooccctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,ccoooooooooooooooccctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,cooooooooooooooooocctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,cooooooooooooooooocctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,cooooooooooooooooocctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,ccoooooooooooooooccctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,ccoooooooooooooooccctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,cccooooooooooooocccctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,cccccooooooooocccccctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,cccccccooooocccccccctttttttttttttttttttttccttttttttttttttttc,,',
+            ',,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,,',
+            ',,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,,',
+            ',,ssssssssssssssssssccssssssssssssssssssssccssssssssssssssssss,,',
+            ',,BBBBBCCCCCDDDDDFFFccGGGGGGIIIIKKKKKKLLLLccMMMMMMNNNNNPPPPPPP,,',
+            ',,BBBBBCCCCCDDDDDFFFccGGGGGGIIIIKKKKKKLLLLccMMMMMMNNNNNPPPPPPP,,',
+            ',,BBBBBCCCCCDDDDDFFFccGGGGGGIIIIKKKKKKLLLLccMMMMMMNNNNNPPPPPPP,,',
+            ',,BBBBBCCCCCDDDDDFFFccGGGGGGIIIIKKKKKKLLLLccMMMMMMNNNNNPPPPPPP,,',
+            ',,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,,',
+            ',,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,,',
+            ',,QQQQQQRRRRRSSSSSSSccTTTTTUUUUUUVVVVWWWWWccXXXXXYYYYYYYZZZZZZ,,',
+            ',,QQQQQQRRRRRSSSSSSSccTTTTTUUUUUUVVVVWWWWWccXXXXXYYYYYYYZZZZZZ,,',
+            ',,QQQQQQRRRRRSSSSSSSccTTTTTUUUUUUVVVVWWWWWccXXXXXYYYYYYYZZZZZZ,,',
+            ',,QQQQQQRRRRRSSSSSSSccTTTTTUUUUUUVVVVWWWWWccXXXXXYYYYYYYZZZZZZ,,',
+            ',,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,,',
+            ',,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,,',
+            ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,'
+            ],
+            things: [
+            '.....B..............T...........................................',
+            '............................................T.............K.....',
+            '................................................................',
+            '...........K.............................T........K...........B.',
+            '.....................T..........................................',
+            '...T.......................................................T....',
+            'T...............................................................',
+            '................................................................',
+            '.......................B................B.......................',
+            '................................................................',
+            '....*.......*...bb....*..................*....bb..*........*...T',
+            '...........................B........B...........................',
+            '................................................................',
+            '................................................................',
+            '.B..........*.......................................*...........',
+            '...................T...*..x..............*..................B...',
+            '...B....................xx..........ZZZZZZ......................',
+            '....................................ZZZZZZ....VVV.WWW.UUU.....B.',
+            '.....bb........bb.............................VVV.WWW.UUU.......',
+            '...............................___...4..........................',
+            '.T........GGG...............................*...................',
+            '..........GGG...................................................',
+            '..............................................WWW.UUU.VVV.......',
+            '..............................................WWW.UUU.VVV.......',
+            '.....bb........3.......................xx.....................T.',
+            '........................................x...........1.....xx....',
+            '...................B...*K................*...K..............*...',
+            '...T............................................................',
+            '.K..............................................................',
+            '........................2.......................................',
+            '......*.....B.....*.......*....x.....*.........*....K.....*.....',
+            '..............................................................K.',
+            '................................................................',
+            'T...............................................................',
+            '................................................................',
+            '................................................................',
+            '................................................................',
+            '................................................................',
+            '...............................................................T',
+            '................................................................',
+            'B...............................................................',
+            '................................................................',
+            '..........*.....B.............*.........K.........*......x......',
+            '..........T..............K....T.........B...........T...........'
+            ],
+            lots: (function () {
+                // Houses in the Ool style: round windows under a coral, jade or violet dome
+                var walls = ['#5ab0a0', '#d8b890', '#c8a0d8', '#7ac8b8', '#e8c8a8', '#9ac0d8', '#d89a8a'], roofs = ['#e0706a', '#3a8a7a', '#7a4ac8', '#e0a050', '#c8506a'];
+                var lines = SC.data.civs.ooli.houseLines;
+                function house(i, extra) {
+                    var b = { storeys: 2, wall: i % 3 ? 'plaster' : 'stone', wallCol: walls[i % walls.length], trimCol: i % 2 ? '#f2e8d0' : '#6a4a9a', roof: i % 4 === 3 ? 'slate' : 'tile', roofCol: roofs[(i * 3) % roofs.length],
+                        roofStyle: i % 5 === 4 ? 'flat' : 'dome', win: 'round', lit: 0.6, door: { at: i % 2, col: ['#6a4a9a', '#3a6a8a', '#8a3a4a'][i % 3] }, lantern: i % 3 !== 1, pipe: i % 4 === 1 ? 'right' : undefined, roofExtra: [8, 14, 4, 18][i % 4] };
+                    for (var k in extra || {}) b[k] = extra[k];
+                    return { name: null, lines: [lines[i % lines.length]], b: b };
+                }
+                var L = {};
+                'BCDFHIJLNPQRSTVWXYZ'.split('').forEach(function (ch, i) { L[ch] = house(i); });
+                L.F.b.vsign = { text: 'OOL', alien: true, col: '#2a4a5a', textCol: '#ffd060' }; L.F.b.roofExtra = 20;
+                L.E = { id: 'palace', b: { storeys: 2, floorH: [30, 28], wall: 'stone', wallCol: '#4aa890', trimCol: '#f2c14e', roof: 'tile', roofCol: '#3a8a7a', roofStyle: 'dome', win: 'round', eye: true, lit: 0.6, door: { at: 3, double: true, col: '#6a4a9a' }, bays: 7, extraTop: 10 } };
+                L.A = { name: 'The Archive', lines: ['The Archive of the Red Sun. Every visitor in four hundred years is written down here. There are eleven entries. You are the twelfth.'],
+                    b: { storeys: 2, wall: 'stone', wallCol: '#c8a0d8', trimCol: '#f2c14e', roof: 'tile', roofCol: '#7a4ac8', roofStyle: 'dome', win: 'round', lit: 0.8, door: { at: 1, col: '#3a2a6a' }, hang: { icon: 'book', bg: '#f2e8d0' }, sign: { text: 'ARCHIVE', alien: true, col: '#3a2a6a', textCol: '#7af0d0' } } };
+                L.O = { name: 'The Star Tower', lines: ['A tall tower with a telescope poking out of the top. It is pointed at Sol. Someone has drawn a little smiley face on the lens cap.'],
+                    b: { storeys: 3, floorH: [22, 20, 20], wall: 'plaster', wallCol: '#9ac0d8', trimCol: '#f2e8d0', roof: 'slate', roofCol: '#3a4a7a', roofStyle: 'dome', win: 'round', lit: 0.7, dish: 'right', roofExtra: 10, door: { at: 1, col: '#2a3a6a' } } };
+                L.G = { name: 'Teeb\'s moss bakery', lines: ['A bakery that smells of warm moss. That turns out to be a good smell.'],
+                    b: { storeys: 2, wall: 'plaster', wallCol: '#e8c8a8', trimCol: '#3a8a5a', roof: 'tile', roofCol: '#3a8a5a', roofStyle: 'dome', win: 'round', shop: { goods: 'bread', frame: '#3a6a4a' }, sign: { text: 'MOSS BREAD', alien: true, col: '#2a4a3a', textCol: '#a8f8b8' }, awning: { col: '#3a8a5a', stripe: '#f2e8d0' }, lit: 0.8 } };
+                L.K = { name: 'Kib\'s Exotic Emporium', lines: ['Kib\'s Exotic Emporium. "BEST PRICES THIS SIDE OF THE RED SUN", in seven languages. Kib is out at the market, shouting the same thing.'],
+                    b: { storeys: 2, wall: 'stone', wallCol: '#d8b890', trimCol: '#6a4a9a', roof: 'tile', roofCol: '#e0706a', roofStyle: 'dome', win: 'round', shop: { goods: 'jars' }, sign: { text: 'EMPORIUM', alien: true, col: '#4a2a6a', textCol: '#7af0d0' }, awning: { col: '#7a4ac8', stripe: '#f0d8ff' }, lit: 0.7, ac: 'left' } };
+                L.M = { name: 'The Glow-Tea House', lines: ['A tea house. The tea glows. So, after a cup, do you.'],
+                    b: { storeys: 2, wall: 'plaster', wallCol: '#7ac8b8', trimCol: '#f2e8d0', roof: 'tile', roofCol: '#c8506a', roofStyle: 'dome', win: 'round', shop: { goods: 'jars', frame: '#6a3a5a' }, sign: { text: 'GLOW TEA', alien: true, col: '#5a2a4a', textCol: '#ffd060' }, awning: { col: '#c8506a', stripe: '#fff0e0' }, lit: 0.8 } };
+                L.U = { name: 'The Red Sun Rest', lines: ['An inn for travellers. The sign on the door says "VACANCIES: ALWAYS". Nobody ever comes. Until now.'],
+                    b: { storeys: 3, floorH: [22, 20, 20], wall: 'stone', wallCol: '#d89a8a', trimCol: '#f2e8d0', roof: 'tile', roofCol: '#e0a050', roofStyle: 'dome', win: 'round', lit: 0.8, door: { at: 1, double: true, col: '#6a3a3a' }, hang: { icon: 'star' }, balcony: { at: 0 } } };
+                return L;
+            }())
         }
     };
 }(SC));

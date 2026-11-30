@@ -267,13 +267,16 @@
      * nature and the people with jobs. Citizens wander the paving.
      */
     var GROUND_TILE = { '~': 1, ':': 2, '.': 0, ',': 0, 'd': 3, '#': 13 };
+    var GROUND_TILE_PLANET = { '~': 11, ':': 10, '.': 10, ',': 10, 'd': 10, '#': 13 };
     function buildTown(map, def, tiles, fixed, r) {
         var C = def.city, civ = SC.data.civs[C.civ], T = SC.data.towns[C.civ], W = map.W, H = map.H;
         var TH = T.ground.length, TW = 0;
         T.ground.forEach(function (row) { TW = Math.max(TW, row.length); });
         var centre = C.at ? { x: Math.round(C.at.fx * W), y: Math.round(C.at.fy * H) } : def.spawn;
-        var x0 = T.at ? T.at.x : Math.max(0, Math.min(W - TW, centre.x - Math.floor(TW / 2)));
-        var y0 = T.at ? T.at.y : Math.max(0, Math.min(H - TH, centre.y - Math.floor(TH / 2)));
+        var x0 = T.anchor ? def.spawn.x - T.anchor.x : Math.max(0, Math.min(W - TW, centre.x - Math.floor(TW / 2)));
+        var y0 = T.anchor ? def.spawn.y - T.anchor.y : Math.max(0, Math.min(H - TH, centre.y - Math.floor(TH / 2)));
+        var GT = def.generator === 'planet' ? GROUND_TILE_PLANET : GROUND_TILE;
+        var isFixed = function (x, y) { return fixed.some(function (f) { return f.x === x && f.y === y; }); };
         function gch(lx, ly) { var row = T.ground[ly] || ''; return row[lx] || ' '; }
         function tch(lx, ly) { var row = T.things[ly] || ''; return row[lx] || '.'; }
         map.town = { x0: x0, y0: y0, W: TW, H: TH, civ: C.civ, palette: T.palette, puddles: T.puddles || 0, rows: T.ground };
@@ -285,7 +288,7 @@
         for (var ly = 0; ly < TH; ly++) for (var lx = 0; lx < TW; lx++) {
             var ch = gch(lx, ly), X = x0 + lx, Y = y0 + ly;
             if (ch === ' ' || X < 0 || Y < 0 || X >= W || Y >= H) continue;
-            tiles[Y][X] = GROUND_TILE[ch] !== undefined ? GROUND_TILE[ch] : 12;
+            tiles[Y][X] = GT[ch] !== undefined ? GT[ch] : 12;
         }
         // Buildings: one per lettered lot
         var lots = {};
@@ -324,7 +327,8 @@
             for (var y3 = lot.y0; y3 <= lot.y1; y3++) for (var x3 = lot.x0; x3 <= lot.x1; x3++) occ[(x0 + x3) + ',' + (y0 + y3)] = true;
         });
         // Things: street furniture, stalls, nature, and the people with jobs
-        var TH2 = SC.data.townThings, seen = {};
+        var TH2 = {}, seen = {};
+        [SC.data.townThings, T.legend || {}].forEach(function (src) { for (var k in src) TH2[k] = src[k]; });
         for (var ly3 = 0; ly3 < TH; ly3++) for (var lx3 = 0; lx3 < TW; lx3++) {
             var c = tch(lx3, ly3), X3 = x0 + lx3, Y3 = y0 + ly3;
             if (c === '.' || c === ' ' || seen[lx3 + ',' + ly3]) continue;
@@ -334,22 +338,25 @@
                 continue;
             }
             var d = TH2[c]; if (!d) continue;
-            var fp = d.fp || [1, 1];
+            var fp = d.fp || [1, 1], onFixed = false;
+            for (var fy0 = 0; fy0 < fp[1]; fy0++) for (var fx0 = 0; fx0 < fp[0]; fx0++) if (isFixed(X3 + fx0, Y3 + fy0)) onFixed = true;
+            if (onFixed && !d.rug) continue;
             for (var oy = 0; oy < fp[1]; oy++) for (var ox = 0; ox < fp[0]; ox++) seen[(lx3 + ox) + ',' + (ly3 + oy)] = true;
             var variant = /^(tree|bush|tallGrass|flowers|hedge)/.test(d.sprite) ? '#' + Math.floor(Town.hash(X3, Y3, 5) * 4) : '';
-            var q = { x: X3, y: Y3 + fp[1] - 1, footprint: fp, kind: d.lines ? 'flavour' : 'deco', sprite: 'tp_' + d.sprite + variant };
+            var q = { x: X3, y: Y3 + fp[1] - 1, footprint: fp, kind: d.rug ? 'rug' : d.lines ? 'flavour' : 'deco', sprite: d.raw || 'tp_' + d.sprite + variant };
             if (d.lines) { q.label = d.label; q.lines = d.lines; }
             if (d.pass) q.pass = true;
             if (d.plaza) { q.kind = 'lore'; q.id = 'plaza'; q.name = civ.plaza.name; q.lines = civ.plaza.lines; }
             map.props.push(q);
-            if (!d.pass) for (var oy2 = 0; oy2 < fp[1]; oy2++) for (var ox2 = 0; ox2 < fp[0]; ox2++) occ[(X3 + ox2) + ',' + (q.y - oy2)] = true;
+            if (!d.pass && !d.rug) for (var oy2 = 0; oy2 < fp[1]; oy2++) for (var ox2 = 0; ox2 < fp[0]; ox2++) occ[(X3 + ox2) + ',' + (q.y - oy2)] = true;
         }
         // Wild grass: tall grass and flowers you can walk through
         for (var ly4 = 0; ly4 < TH; ly4++) for (var lx4 = 0; lx4 < TW; lx4++) {
             if (gch(lx4, ly4) !== ',' || tch(lx4, ly4) !== '.') continue;
-            var X4 = x0 + lx4, Y4 = y0 + ly4, hv = Town.hash(X4, Y4, 77);
-            if (hv < 0.5) map.props.push({ x: X4, y: Y4, footprint: [1, 1], kind: 'deco', pass: true, sprite: 'tp_tallGrass#' + Math.floor(hv * 8) });
-            else if (hv < 0.62) map.props.push({ x: X4, y: Y4, footprint: [1, 1], kind: 'deco', pass: true, sprite: 'tp_flowers#' + Math.floor(hv * 8) });
+            var X4 = x0 + lx4, Y4 = y0 + ly4, hv = Town.hash(X4, Y4, 77), wild = T.wild || ['tallGrass', 'flowers'];
+            if (isFixed(X4, Y4)) continue;
+            if (hv < 0.5) map.props.push({ x: X4, y: Y4, footprint: [1, 1], kind: 'deco', pass: true, sprite: 'tp_' + wild[0] + '#' + Math.floor(hv * 8) });
+            else if (hv < 0.62) map.props.push({ x: X4, y: Y4, footprint: [1, 1], kind: 'deco', pass: true, sprite: 'tp_' + wild[1] + '#' + Math.floor(hv * 8) });
         }
         // A track from the town down to the farm, from the middle of the road out of town
         if (C.track && def.base) {

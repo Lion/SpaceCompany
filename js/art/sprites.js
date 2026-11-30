@@ -1388,7 +1388,7 @@ var Art = (function () {
         }
         var look = map.look || {}, space = !!look.ground;
         var layers = space
-            ? [{ tex: TEXTURES[look.ground] || TEXTURES.regolith, has: function (t) { return t === 10 || t === 12; } }]
+            ? [{ tex: TEXTURES[look.ground] || TEXTURES.regolith, has: function (t) { return t === 10 || t === 12 || t === 13; } }]
             : [{ tex: TEXTURES.sand,  has: function (t) { return t === 0 || t === 2 || t === 3 || t === 12 || t === 13; } },
                { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3 || t === 12 || t === 13; } },
                { tex: TEXTURES.dirt,  has: function (t) { return t === 3; } }];
