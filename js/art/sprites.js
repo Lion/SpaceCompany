@@ -1161,6 +1161,33 @@ var Art = (function () {
             if (t2 === 3 && r > 0.6) { var p = hex('#7f5a3a'); set(tx2 * ART + 4 + Math.floor(r * 8), ty2 * ART + 6 + Math.floor(hash(tx2, ty2, 25) * 6), p); }
         }
 
+        if (space) {
+            // Scattered pebbles and small stones, in shades of the ground they lie on
+            if (look.ground !== 'station') for (var pb = 0; pb < W * H / 700; pb++) {
+                var bx0 = Math.floor(hash(pb, 7, 91) * W), by0 = Math.floor(hash(pb, 8, 91) * H), bi = (by0 * W + bx0) * 4;
+                if (d[bi + 3] !== 255) continue;
+                var base = [d[bi], d[bi + 1], d[bi + 2]], big = hash(pb, 9, 91) > 0.8;
+                var dk = base.map(function (v) { return Math.floor(v * 0.62); }), lt = base.map(function (v) { return Math.min(255, Math.floor(v * 1.22 + 10)); });
+                var sw0 = big ? 4 : 2, sh0 = big ? 3 : 2;
+                for (var oy2 = 0; oy2 < sh0; oy2++) for (var ox2 = 0; ox2 < sw0; ox2++) {
+                    var xx2 = bx0 + ox2, yy3 = by0 + oy2;
+                    if (xx2 < W && yy3 < H && d[(yy3 * W + xx2) * 4 + 3] === 255) set(xx2, yy3, oy2 === 0 ? lt : dk);
+                }
+                if (big && by0 + sh0 < H) for (var ox3 = 0; ox3 < sw0; ox3++) { var si = ((by0 + sh0) * W + bx0 + ox3) * 4; if (d[si + 3] === 255) set(bx0 + ox3, by0 + sh0, [d[si] * 0.75, d[si + 1] * 0.75, d[si + 2] * 0.75].map(Math.floor)); }
+            }
+            // Cliff faces where the ground ends, so each world reads as a raised plateau in space
+            var faceDepth = look.ground === 'station' ? 5 : 9, mainTex = layers[0].tex, er = mainTex.edgeRgb;
+            for (var fx = 0; fx < W; fx++) for (var fy = 0; fy < H - 1; fy++) {
+                if (d[(fy * W + fx) * 4 + 3] !== 255 || d[((fy + 1) * W + fx) * 4 + 3] === 255) continue;
+                for (var k2 = 1; k2 <= faceDepth && fy + k2 < H; k2++) {
+                    var fi = ((fy + k2) * W + fx) * 4;
+                    if (d[fi + 3] === 255) break;
+                    var shade = 0.78 - k2 / faceDepth * 0.42 + ((fx + k2 * 3) % 7 === 0 ? -0.08 : 0) + (k2 === 1 ? 0.12 : 0);
+                    set(fx, fy + k2, er.map(function (v) { return Math.max(0, Math.min(255, Math.floor(v * shade))); }));
+                }
+            }
+        }
+
         // Space: craters, stars (or clouds), and Earth hanging in the Moon's sky
         if (space) {
             (map.craters || []).forEach(function (cr) {
