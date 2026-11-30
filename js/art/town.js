@@ -172,12 +172,16 @@ var Town = (function () {
             beam(x0, f.y - 2, w, 2);
             bays.forEach(function (bx, i) { if (i) beam(bx - 1, f.y, 2, f.h); });
             beam(x0, f.y, 2, f.h); beam(x0 + w - 2, f.y, 2, f.h);
-            if (f.upper) bays.forEach(function (bx, i) {
-                var nx = i + 1 < bays.length ? bays[i + 1] : x0 + w;
-                // Diagonal braces in the narrow gaps beside windows
-                var gx = bx + 1, gw = Math.min(5, nx - bx - 2);
-                if (gw < 3) return;
-                for (var t = 0; t < f.h - 2; t++) { var xx = gx + Math.floor(t * gw / (f.h - 2)); b.set(xx, f.y + t, T[1]); b.set(xx + 1, f.y + t, T[2]); }
+            if (f.upper) [0, bays.length - 1].forEach(function (i, n) {
+                // A pair of braces in the end panels, leaning in towards the middle
+                var bx = bays[i], nx = i + 1 < bays.length ? bays[i + 1] : x0 + w;
+                var mid = Math.round((bx + nx) / 2), half = 5;
+                var gx0 = n === 0 ? bx + 2 : mid + half + 1, gx1 = n === 0 ? mid - half - 1 : nx - 2;
+                if (gx1 - gx0 < 2) return;
+                for (var t = 0; t < f.h - 1; t++) {
+                    var u = t / (f.h - 2), xx = Math.round(n === 0 ? gx0 + u * (gx1 - gx0) : gx1 - u * (gx1 - gx0));
+                    b.set(xx, f.y + f.h - 1 - t, T[1]); b.set(xx + (n === 0 ? 1 : -1), f.y + f.h - 1 - t, T[2]);
+                }
             });
         });
     }
@@ -319,9 +323,9 @@ var Town = (function () {
             if (spec.moss && ty !== 0 && vnoise(x / 4, y / 3, seed + 21) > 0.74 - (ly / h) * 0.12) c = mix(c, MOSS[hash(x, y, 3) > 0.5 ? 2 : 3], 0.65);
             b.set(x, y, c);
         }
-        // Light falls on the upper roof; the lower roof is a little darker
+        // Light falls on the upper roof; the lower roof is darker
         for (var y2 = y0; y2 < y0 + h; y2++) {
-            var k = 1.06 - ((y2 - y0) / Math.max(1, h)) * 0.14;
+            var k = 1.1 - ((y2 - y0) / Math.max(1, h)) * 0.26;
             if (Math.abs(k - 1) > 0.02) for (var x2 = x0; x2 < x0 + w; x2++) if (!inside || inside(x2, y2)) b.shade(x2, y2, k);
         }
     }
@@ -481,7 +485,7 @@ var Town = (function () {
      *          cupola, passage: [from, to] (tile columns of an archway), joinL, joinR, seed }
      * ------------------------------------------------------------------ */
     function paintBuilding(spec, frame) {
-        var W = spec.w * 16, H = (spec.h + 1) * 16 + (spec.extraTop || 0);
+        var W = spec.w * 16, H = (spec.h + 1) * 16 + (spec.extraTop || 0) + (spec.roofExtra === undefined ? 8 : spec.roofExtra);
         var b = new Buf(W, H), r = rng(spec.seed * 7 + 1);
         var plinth = 3, storeys = spec.storeys || 2;
         var floorH = spec.floorH || [spec.shop || spec.groundH ? 26 : 24, 22, 22];
@@ -649,13 +653,27 @@ var Town = (function () {
                     b.rect(x0r, my2, W, 1, ramp(spec.trimCol || '#e8e0cc')[3]); b.rect(x0r, my2 + 1, W, 1, R[0]);
                     for (var my3 = my2 + 2; my3 < eaveY; my3++) for (var mx3 = x0r; mx3 < x1r; mx3++) b.shade(mx3, my3, 0.9);
                 }
-                // Ends: a little barge board where the roof is free-standing
-                if (!spec.joinL) for (var e1 = rTop; e1 < eaveY; e1++) { b.set(0, e1, R[0]); b.set(1, e1, R[1]); }
-                if (!spec.joinR) for (var e2 = rTop; e2 < eaveY; e2++) { b.set(W - 1, e2, R[0]); b.set(W - 2, e2, R[1]); }
+                // Free-standing ends are hipped: the end of the roof slopes away, lit on the left, shaded on the right
+                var rh = eaveY - rTop, hipW = spec.hip === false ? 0 : Math.min(Math.round(W * 0.22), Math.round(rh * 0.7));
+                [[!spec.joinL, 1], [!spec.joinR, -1]].forEach(function (end) {
+                    if (!end[0]) return;
+                    for (var hy = rTop; hy < eaveY; hy++) {
+                        var inset = Math.round((eaveY - hy) / rh * hipW);
+                        for (var hx = 0; hx < inset; hx++) {
+                            var xx = end[1] > 0 ? hx : W - 1 - hx;
+                            if (hy < rTop + 3 && hx < inset - 1) { b.clear(xx, hy); continue; }
+                            b.shade(xx, hy, end[1] > 0 ? 1.12 : 0.7);
+                        }
+                        var lx = end[1] > 0 ? inset : W - 1 - inset;
+                        b.set(lx, hy, end[1] > 0 ? R[4] : R[0]);
+                        if (end[1] > 0) b.set(lx + 1, hy, R[1]); else b.set(lx - 1, hy, R[3]);
+                    }
+                    if (!hipW) for (var e1 = rTop; e1 < eaveY; e1++) { b.set(end[1] > 0 ? 0 : W - 1, e1, R[0]); b.set(end[1] > 0 ? 1 : W - 2, e1, R[1]); }
+                });
             }
             // Eaves: a fascia board and gutter
             var Tr = ramp(spec.trimCol || '#e8e0cc');
-            b.rect(0, eaveY, W, 1, Tr[2]); b.rect(0, eaveY + 1, W, 1, Tr[0]);
+            b.rect(0, eaveY - 1, W, 1, R[0]); b.rect(0, eaveY, W, 1, Tr[3]); b.rect(0, eaveY + 1, W, 1, Tr[1]); b.rect(0, eaveY + 2, W, 1, Tr[0]);
             if (!spec.joinL) { b.clear(0, eaveY + 1); }
             if (!spec.joinR) { b.clear(W - 1, eaveY + 1); }
         }
@@ -782,9 +800,14 @@ var Town = (function () {
             [y0 + 3, y0 + 9].forEach(function (yy) { if (yy < 20) b.rect(x + 1, yy, 11, 1, I[2]); });
         });
     });
-    prop('sacks', 24, 14, function (b) {
+    prop('sacks', 18, 16, function (b) {
         var S = ramp('#c8b080');
-        [[0, 3], [8, 1], [15, 4]].forEach(function (p) { var x = p[0], y = p[1]; b.rect(x + 1, y + 2, 8, 14 - y - 2, S[2]); b.rect(x + 2, y, 6, 2, S[3]); b.rect(x + 3, y - 1, 4, 1, S[1]); b.rect(x + 1, y + 2, 1, 12 - y - 2, S[3]); b.rect(x + 8, y + 2, 1, 12 - y - 2, S[1]); b.rect(x + 4, y + 4, 2, 2, S[1]); });
+        [[0, 5, 9], [7, 3, 10]].forEach(function (p) {
+            var x = p[0], y = p[1], w = p[2];
+            for (var yy = y + 2; yy < 16; yy++) { var t = (yy - y - 2) / (14 - y), ins = t < 0.25 ? 1 : t > 0.9 ? 1 : 0; for (var xx = x + ins; xx < x + w - ins; xx++) b.set(xx, yy, xx === x + ins ? S[3] : xx >= x + w - ins - 2 ? S[1] : (t > 0.75 ? S[1] : S[2])); }
+            b.rect(x + 3, y, w - 6, 2, S[3]); b.rect(x + 3, y + 2, w - 6, 1, C('#8a6a3a')); b.set(x + 2, y - 1, S[3]); b.set(x + w - 3, y - 1, S[2]);
+            b.rect(x + 2, y + 6, w - 4, 2, S[3]); b.set(x + 3, y + 7, C('#a8603a')); b.set(x + 4, y + 7, C('#a8603a'));
+        });
     });
     // A red pillar box
     prop('postbox', 12, 22, function (b) {
@@ -1141,19 +1164,23 @@ var Town = (function () {
         var ocx = X0 + (oMinX + oMaxX + 1) * ART / 2, ocy = Y0 + (oMinY + oMaxY + 1) * ART / 2, orx = (oMaxX - oMinX + 1) * ART / 2, ory = (oMaxY - oMinY + 1) * ART / 2;
 
         function cobble(X, Y, near) {
-            var row = Math.floor(Y / 4), yy = Y % 4, off = Math.floor(hash(row, 0, 41) * 5);
-            var seg = Math.floor((X + off) / 5), xx = (X + off) % 5, id = hash(seg, row, 42);
-            if (yy === 3 || xx === 4) {
+            var row = Math.floor(Y / 5), yy = Y % 5, off = Math.floor(hash(row, 0, 41) * 7);
+            var sw = 6 + Math.floor(hash(Math.floor((X + off) / 6), row, 40) * 2);
+            var seg = Math.floor((X + off) / 6), xx = (X + off) % 6, id = hash(seg, row, 42);
+            if (yy === 4 || xx === 5) {
                 // The gaps between stones: dark, with moss where it's damp and near the grass
-                var mossy = vnoise(X / 7, Y / 7, 43) > 0.62 - near * 0.25;
-                return mossy ? MO[hash(X, Y, 44) > 0.5 ? 1 : 2] : RC[0];
+                var mossy = vnoise(X / 9, Y / 9, 43) > 0.8 - near * 0.5;
+                return mossy ? MO[hash(X, Y, 44) > 0.5 ? 1 : 2] : mix(RC[0], RC[1], 0.45);
             }
-            var c = RC[id < 0.18 ? 1 : id > 0.82 ? 3 : 2];
-            if (id > 0.95) c = tone(C('#9a7a64'), 1);
-            if (yy === 0 && xx < 3) c = tone(c, 1.12);
-            if (yy === 2) c = tone(c, 0.88);
-            if ((xx === 0 || xx === 3) && (yy === 0 || yy === 2)) c = mix(c, RC[0], 0.45);
-            return c;
+            var c = mix(RC[id < 0.2 ? 1 : id > 0.8 ? 3 : 2], RC[2], 0.45);
+            if (id > 0.96) c = mix(c, C('#9a7a64'), 0.5);
+            if (yy === 0 && xx > 0 && xx < 4) c = tone(c, 1.1);
+            if (yy === 3) c = tone(c, 0.9);
+            if ((xx === 0 || xx === 4) && (yy === 0 || yy === 3)) c = mix(c, RC[0], 0.4);
+            // Big, soft light and dark patches so a road isn't one flat texture
+            var pn = vnoise(X / 26, Y / 20, 45);
+            if (pn > 0.66) c = tone(c, 1.05); else if (pn < 0.3) c = tone(c, 0.94);
+            return sw ? c : c;
         }
         function slab(X, Y) {
             var row = Math.floor(Y / 8), yy = Y % 8, off = (row % 2) * 5, sw = 10;
@@ -1183,13 +1210,13 @@ var Town = (function () {
             var dist = n * orx, band = 4.6, ri = Math.floor(dist / band), rr = dist - ri * band;
             if (n > 0.95) return n > 0.985 ? RS[1] : RS[3];      // a border of pale stone
             if (dist < 7) return dist < 5.5 ? (dist < 1.5 ? RO[4] : RO[3]) : RO[0];
-            if (rr < 1) return mix(RO[0], MO[1], vnoise(X / 6, Y / 6, 71) > 0.68 ? 0.6 : 0);
+            if (rr < 1) return mix(mix(RO[0], RO[1], 0.5), MO[1], vnoise(X / 8, Y / 8, 71) > 0.78 ? 0.6 : 0);
             var ang = Math.atan2(dy, dx), nseg = Math.max(8, Math.round(2 * Math.PI * dist / 5.2));
             var f = ((ang + Math.PI) / (2 * Math.PI)) * nseg + ri * 0.5, si = Math.floor(f), fr = f - si;
             if (fr < 1 / 5.2) return RO[0];
-            var id = hash(si, ri, 72), c = RO[id < 0.2 ? 1 : id > 0.8 ? 3 : 2];
-            if (ri % 3 === 2) c = mix(c, RT[2], 0.35);
-            if (rr < 2) c = tone(c, 1.08); else if (rr > band - 1) c = tone(c, 0.9);
+            var id = hash(si, ri, 72), c = mix(RO[id < 0.2 ? 1 : id > 0.8 ? 3 : 2], RO[2], 0.5);
+            if (ri % 4 === 3) c = mix(c, RT[2], 0.3);
+            if (rr < 2) c = tone(c, 1.06); else if (rr > band - 1) c = tone(c, 0.93);
             return c;
         }
         function steps(X, Y, lx, ly) {
@@ -1265,22 +1292,30 @@ var Town = (function () {
             var DX = X0 + tx2 * ART + 4, DY = Y0 + ty2 * ART + 5;
             for (var yy = 0; yy < 6; yy++) for (var xx = 0; xx < 8; xx++) set(DX + xx, DY + yy, (xx === 0 || yy === 0) ? IRON[3] : (xx === 7 || yy === 5) ? IRON[0] : (xx % 2 ? IRON[0] : IRON[1]));
         }
-        // Puddles after the rain: dark, sky-coloured, with a glint
+        // Puddles after the rain: a few smooth pools, dark with sky reflected, a lit far edge
         if (T.puddles) for (var ty3 = 0; ty3 < T.H; ty3++) for (var tx3 = 0; tx3 < T.W; tx3++) {
             var pc = kind(gc(tx3, ty3));
             if (pc !== 'c' && pc !== 'o' && pc !== 's' && pc !== 't') continue;
             for (var fy2 = 0; fy2 < ART; fy2++) for (var fx2 = 0; fx2 < ART; fx2++) {
                 var PX = X0 + tx3 * ART + fx2, PY = Y0 + ty3 * ART + fy2;
-                var v = vnoise(PX / 11, PY / 7, 131) * 0.75 + vnoise(PX / 4, PY / 3, 132) * 0.25;
-                var th = 1 - T.puddles * 0.38;
+                var th = 1 - T.puddles * 0.3;
+                var pv = function (x, y) { return vnoise(x / 17, y / 9, 131) * 0.85 + vnoise(x / 6, y / 4, 132) * 0.15; };
+                var v = pv(PX, PY);
                 if (v < th) continue;
-                var base = get(PX, PY), e = v - th;
-                var col = e < 0.02 ? tone(base, 0.7) : mix(base, PUD[e > 0.06 ? 1 : 2], 0.75);
-                if (e > 0.05 && hash(Math.floor(PX / 3), PY, 133) > 0.93) col = PUD[4];
+                var base = get(PX, PY), up = pv(PX, PY - 1) >= th, dn = pv(PX, PY + 1) >= th;
+                var col = mix(tone(base, 0.62), PUD[1], 0.55);
+                if (!up) col = mix(base, PUD[3], 0.5);            // far edge catches the sky
+                else if (!dn) col = tone(base, 0.55);            // near edge: a dark lip
+                else if ((PX + PY * 2) % 23 < 3 && pv(PX, PY - 2) >= th) col = mix(col, PUD[4], 0.6);   // ripples of sky
                 set(PX, PY, col);
             }
         }
-
+        // Buildings sit in their own shadow: a dark band along the ground in front of each one
+        for (var ty5 = 0; ty5 < T.H; ty5++) for (var tx5 = 0; tx5 < T.W; tx5++) {
+            var L5 = gc(tx5, ty5);
+            if (!/[A-Z]/.test(L5) || gc(tx5, ty5 + 1) === L5) continue;
+            for (var sy5 = 0; sy5 < 4; sy5++) for (var sx5 = 0; sx5 < ART; sx5++) shadePx(X0 + tx5 * ART + sx5, Y0 + (ty5 + 1) * ART + sy5, 0.66 + sy5 * 0.08);
+        }
         // A cliff face: a lip of grass, then layered earth with stones and roots, darker as it goes down
         function cliff(X, Y, lx, ly, fx, fy) {
             var top = ly; while (gc(lx, top - 1) === '#') top--;

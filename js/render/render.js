@@ -126,6 +126,16 @@
         ctx.drawImage(sh, (tx * 16 + 1) * 2, (ty * 16 + 12) * 2, sh.width * 2, sh.height * 2);
     }
 
+    // Now and then a light shower drifts over the valley (?weather=rain or ?weather=clear to force it)
+    var FORCE_WEATHER = (/[?&]weather=(rain|clear)/.exec(location.search) || [])[1] || null;
+    SC.raining = function () {
+        if (S.map !== 'earth' || SC.reducedMotion || FORCE_WEATHER === 'clear') return 0;
+        if (FORCE_WEATHER === 'rain') return 1;
+        var period = Math.floor(S.time / 80), t = (S.time % 80) / 80;
+        if (U.hash(period, 3, 91) > 0.25) return 0;
+        return Math.min(1, Math.min(t, 1 - t) * 6);
+    };
+
     SC.darkness = function () {
         if (S.map !== 'earth' || SC.reducedMotion) return 0;
         var phase = (S.time % DAY_LENGTH) / DAY_LENGTH;
@@ -228,7 +238,7 @@
 
     function updateAmbient(dt, m) {
         if (SC.reducedMotion) { ambient.birds = []; ambient.motes = []; return; }
-        if (m.id === 'earth' && SC.darkness() < 0.2) {
+        if (m.id === 'earth' && SC.darkness() < 0.2 && !SC.raining()) {
             ambient.nextBird -= dt;
             if (ambient.nextBird <= 0) {
                 ambient.nextBird = 18 + Math.random() * 22;
@@ -513,7 +523,7 @@
                     var ox = Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), oy = p.y * 16 + 16 - img.height;
                     var fl = SC.reducedMotion ? 1 : 0.9 + 0.1 * Math.sin(time * 7 + i * 1.3);
                     img._glows.forEach(function (G) {
-                        pool((ox + G[0]) * 2, (oy + G[1]) * 2, G[2], 'rgba(255,196,110,A)', (G[3] ? 0.6 : 0.42) * fl);
+                        pool((ox + G[0]) * 2, (oy + G[1]) * 2, G[2] * (G[3] ? 1 : 1.35), 'rgba(255,190,100,A)', (G[3] ? 0.6 : 0.75) * fl);
                         if (G[3]) pool((ox + G[0]) * 2, (p.y * 16 + 15) * 2, G[2] * 0.9, 'rgba(255,190,110,A)', 0.3 * fl);
                     });
                 });
@@ -564,6 +574,31 @@
             var vg = ctx.createRadialGradient(vcx, vcy, vr * 0.55, vcx, vcy, vr);
             vg.addColorStop(0, 'rgba(6,4,16,0)'); vg.addColorStop(1, 'rgba(6,4,16,' + (look.vignette || 0.32) + ')');
             ctx.fillStyle = vg; ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
+        }
+
+        // A passing shower: an overcast tint, streaks of rain and little splashes
+        var rain = SC.raining();
+        if (rain > 0.01) {
+            ctx.fillStyle = 'rgba(40,52,84,' + (0.16 * rain).toFixed(3) + ')';
+            ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8);
+            var nDrops = Math.round(vw * vh / 2600 * rain);
+            ctx.fillStyle = 'rgba(214,226,255,' + (0.42 * (1 - dark * 0.5)).toFixed(3) + ')';
+            for (var di = 0; di < nDrops; di++) {
+                var hx = U.hash(di, 1, 71), hy = U.hash(di, 2, 71), sp = 0.8 + U.hash(di, 3, 71) * 0.4;
+                var wx = hx * vw * 1.3 - time * 40 * sp, wy = hy * vh * 1.3 + time * 520 * sp;
+                var dx = ((wx - view.camX) % vw + vw) % vw + view.camX, dy = ((wy - view.camY) % vh + vh) % vh + view.camY;
+                dx = Math.round(dx / 2) * 2; dy = Math.round(dy / 2) * 2;
+                ctx.fillRect(dx, dy, 2, 10); ctx.fillRect(dx - 2, dy + 10, 2, 4);
+            }
+            // Splashes on the ground
+            ctx.fillStyle = 'rgba(230,238,255,' + (0.5 * rain).toFixed(3) + ')';
+            for (var si = 0; si < nDrops / 3; si++) {
+                var ph = time * 3 + U.hash(si, 4, 72) * 10, cyc = Math.floor(ph), fr = ph - cyc;
+                if (fr > 0.35) continue;
+                var sx0 = view.camX + U.hash(si, cyc, 73) * vw, sy0 = view.camY + U.hash(si, cyc, 74) * vh;
+                sx0 = Math.round(sx0 / 2) * 2; sy0 = Math.round(sy0 / 2) * 2;
+                ctx.fillRect(sx0 - 4, sy0 - 2, 2, 2); ctx.fillRect(sx0 + 4, sy0 - 2, 2, 2); ctx.fillRect(sx0, sy0, 2, 2);
+            }
         }
 
         // Pollen by day on Earth, dust everywhere else
