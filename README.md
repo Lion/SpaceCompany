@@ -6,6 +6,8 @@ A top-down 2D RPG take on Space Company, the science-fiction incremental game. Y
 
 **Exploring**: every world is big enough to wander, with landmarks to find (an old well, a crashed satellite, a flag on the Moon, a probe crushed on Venus, a monolith on Titan...), each with a story and sometimes a reward, plus supply caches to open. Everything you find counts as a Discovery.
 
+**Camps and alien cities**: the solar system's worlds have little camps around their residents (L-7's survey outpost on the Moon, Dr. Vega's tents on Venus, Mars Colony One with its domes, greenhouse and colonists, Sol's camp in the Belt, Juno's igloos on Europa, Professor Hale's field lab on Titan). The worlds around other stars are twice the size, with a whole alien city around the landing site to explore: Ool-Kanar on Proxima b, the Silent City on Barnard's World and Brightspire on Sirius Prime, each with its own look, streets of houses, plazas, markets and parks, and citizens wandering about who stop to chat.
+
 **The Earth chapter** (about an hour of play):
 - Metal, Wood and Gems by hand and by machine; Charcoal, Oil, Energy, Science and Rocket Fuel as you discover them
 - Storage limits you raise at the Warehouse (each raise costs a full store of that resource)
@@ -82,6 +84,7 @@ Most new content is data, not code:
 - **A building:** add it to `js/data/buildings.js` with its cost, footprint and tiers (what each tier makes, uses, needs in power, and costs to upgrade). If it has a special panel section, give it a `use` and add that to `USES` in `actions.js`.
 - **Research:** add it to `js/data/research.js` with its cost, prerequisites and what it unlocks.
 - **A quest:** add it to `js/data/quests.js` in order, with its objective, completion check, what it unlocks and the Foreman's hint.
+- **A camp or an alien city:** camps are listed in `js/data/maps.js` (props placed relative to the landing site, and paths); a city is `city: { civ, w, h, ... }` on a map, with the civilisation (names, chatter, plaza, loot) in `js/data/civs.js` and its colours in `CIV_ART` in `js/art/sprites.js`.
 - **Landmarks and caches:** add them to `js/data/landmarks.js`; they're placed automatically, well away from the landing site.
 - **A map:** add a recipe to `js/data/maps.js`; maps are generated and saved automatically. Give it a `travel` entry (fuel, and the research that unlocks it) to put it on the rocket's flight list, a `look` (ground, sky, dust, stars) for how it's drawn, and an `npc` with an introduction and the buildings they unlock.
 - **Where a building can go:** buildings are Earth-only unless they list `maps` (map ids, or `'any'`).

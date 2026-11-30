@@ -513,6 +513,95 @@ var Art = (function () {
         });
     }
 
+    // Shift a sprite's hue (degrees) and scale its saturation and lightness, keeping its shading
+    function hueShift(src, deg, sat, light) {
+        if (!src) return src;
+        var c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+        var g = c.getContext('2d'); g.drawImage(src, 0, 0);
+        var id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+        for (var i = 0; i < d.length; i += 4) {
+            if (!d[i + 3]) continue;
+            var r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), h = 0, s, l = (mx + mn) / 2;
+            if (mx === mn) { s = 0; } else {
+                var dd = mx - mn; s = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn);
+                h = mx === r ? (gg - b) / dd + (gg < b ? 6 : 0) : mx === gg ? (b - r) / dd + 2 : (r - gg) / dd + 4; h /= 6;
+            }
+            h = (h + deg / 360 + 1) % 1; s = Math.min(1, s * (sat === undefined ? 1 : sat)); l = Math.min(1, l * (light === undefined ? 1 : light));
+            var q = l < 0.5 ? l * (1 + s) : l + s - l * s, pp = 2 * l - q;
+            function hue(t) { t = (t + 1) % 1; return t < 1 / 6 ? pp + (q - pp) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? pp + (q - pp) * (2 / 3 - t) * 6 : pp; }
+            d[i] = Math.round(hue(h + 1 / 3) * 255); d[i + 1] = Math.round(hue(h) * 255); d[i + 2] = Math.round(hue(h - 1 / 3) * 255);
+        }
+        g.putImageData(id, 0, 0);
+        return c;
+    }
+
+    /*
+     * Camps on the solar system's worlds, and the alien cities around other stars.
+     * Cities reuse the CC0 village buildings, recoloured per civilisation:
+     *   ooli    (Proxima b, Ool-Kanar): jade walls and teal roofs
+     *   barnard (the Silent City):      ghostly, icy ruins
+     *   sirius  (Brightspire):          white and gold
+     */
+    var CIV_ART = {
+        ooli:    { recolor: function (s) { return hueShift(s, 150, 0.95, 1.02); }, citizen: 'envoy', shifts: [0, 35, -40, 80, 150, -90] },
+        barnard: { recolor: function (s) { return colorize(s, '#0e1830', '#c8dcf8'); }, citizen: 'watcher', shifts: [0, 20, -25, 60, 180, -60] },
+        sirius:  { recolor: function (s) { return colorize(s, '#4a2c10', '#fffbe8'); }, citizen: 'ember', shifts: [0, 20, -18, 40, 190, 150] }
+    };
+    var CITY_BASES = ['bHouseA', 'bHouseB', 'bHouseC', 'bHouseRed', 'bShop', 'bTeahouse', 'bTower', 'bHouseWood', 'bHut', 'bIgloo', 'bIglooSmall', 'bIglooBrick',
+        'bAwning', 'bBarrels', 'rWide', 'rTower', 'rHouse', 'rSmall'];
+    function deriveCityArt() {
+        function draw(w, h, fn) {
+            var c = document.createElement('canvas'); c.width = w; c.height = h;
+            var g = c.getContext('2d'); fn(function (x, y, ww, hh, col) { g.fillStyle = col; g.fillRect(x, y, ww || 1, hh || 1); });
+            return outline(c);
+        }
+        function two(w, h, fn) { return [draw(w, h, function (px) { fn(px, 0); }), draw(w, h, function (px) { fn(px, 1); })]; }
+        // Camp pieces
+        cache.dome = [draw(32, 26, function (px) {
+            px(1, 18, 30, 8, '#7c8494'); px(1, 18, 30, 2, '#aab4c4'); px(1, 24, 30, 2, '#5a6070');
+            for (var y = 0; y < 18; y++) { var hw = Math.round(Math.sqrt(1 - Math.pow((18 - y) / 18, 2)) * 14); px(16 - hw, y + 1, hw * 2, 1, y < 6 ? '#c8ecff' : '#8fc8e8'); }
+            px(9, 5, 3, 6, '#ffffff'); px(13, 12, 6, 8, '#3a404c'); px(14, 13, 4, 7, '#ffd27a');
+        })];
+        cache.greenhouse = [draw(32, 26, function (px) {
+            px(1, 18, 30, 8, '#7c8494'); px(1, 18, 30, 2, '#aab4c4');
+            for (var y = 0; y < 18; y++) { var hw = Math.round(Math.sqrt(1 - Math.pow((18 - y) / 18, 2)) * 14); px(16 - hw, y + 1, hw * 2, 1, '#a8e0c8'); }
+            [[6, 12], [11, 9], [17, 11], [22, 13], [14, 14]].forEach(function (pl) { px(pl[0], pl[1], 4, 6, '#4b9d4b'); px(pl[0] + 1, pl[1] - 1, 2, 2, '#6cc05a'); });
+            px(9, 5, 3, 5, '#ffffff');
+        })];
+        cache.dish = [draw(22, 30, function (px) {
+            px(9, 14, 3, 16, '#7c8494'); px(5, 27, 11, 3, '#5a6070');
+            px(1, 2, 20, 12, '#d8dce6'); px(3, 4, 16, 8, '#b8bcc8'); px(1, 2, 20, 1, '#ffffff'); px(10, 0, 2, 7, '#7c8494'); px(9, 0, 4, 2, '#e05a4f');
+        })];
+        cache.mast = two(12, 34, function (px, f) {
+            px(5, 6, 2, 28, '#9aa2b4'); px(3, 31, 6, 3, '#5a6070'); px(1, 5, 10, 1, '#7c8494');
+            px(f ? 1 : 9, 3, 2, 2, '#d8dce6'); px(f ? 9 : 1, 7, 2, 2, '#d8dce6'); px(5, 0, 2, 2, f ? '#ff6b6b' : '#a83030'); px(4, 14, 4, 4, '#3a404c'); px(5, 15, 2, 2, '#7dff8a');
+        });
+        cache.lampPost = two(10, 30, function (px, f) { px(4, 6, 2, 24, '#3a3e4c'); px(2, 28, 6, 2, '#2a2e3a'); px(1, 1, 8, 6, '#5a5e6c'); px(2, 2, 6, 4, f ? '#fff4c0' : '#ffe8a0'); });
+        cache.landingPad = [draw(48, 20, function (px) { px(0, 4, 48, 16, '#5a6070'); px(2, 6, 44, 12, '#7c8494'); px(20, 8, 8, 8, '#f2d36b'); px(22, 10, 4, 4, '#7c8494'); px(2, 6, 44, 1, '#9aa2b4'); })];
+        cache.signpost = [draw(16, 22, function (px) { px(7, 8, 2, 14, '#6a4a34'); px(1, 1, 14, 8, '#a8603a'); px(1, 1, 14, 1, '#c8784a'); px(3, 4, 10, 1, '#4a2c1a'); })];
+        // Fountains and trees for each civilisation
+        function fountain(stone, water) {
+            return two(32, 26, function (px, f) {
+                px(1, 12, 30, 14, stone[1]); px(1, 12, 30, 2, stone[0]); px(3, 14, 26, 8, water[1]); px(3, 14, 26, 2, water[0]);
+                px(14, 2, 4, 12, stone[1]); px(12, 0, 8, 3, stone[0]);
+                px(10 + f, 4, 2, 9, water[0]); px(20 - f, 4, 2, 9, water[0]); px(8 + f * 2, 16, 3, 1, '#ffffff'); px(20 - f * 2, 18, 3, 1, '#ffffff');
+            });
+        }
+        cache.fountain_ooli = fountain(['#7ad8b8', '#3a8a6a'], ['#c8fff0', '#5ac8d8']);
+        cache.fountain_barnard = fountain(['#a8b8d8', '#5a6888'], ['#e0f0ff', '#7a9ac8']);
+        cache.fountain_sirius = fountain(['#fff4d0', '#d8b870'], ['#fff8e0', '#ffc860']);
+        var tree = cache.tree && cache.tree.variants ? cache.tree.variants[0][0] : (cache.tree || [null])[0];
+        cache.tree_ooli = [hueShift(tree, 200, 1.1, 1)];      // coral-red alien trees
+        cache.tree_barnard = [colorize(tree, '#0e1830', '#9ab8e0')];
+        cache.tree_sirius = [hueShift(tree, 140, 0.8, 1.15)];
+        // Each civilisation's buildings and citizens
+        Object.keys(CIV_ART).forEach(function (civ) {
+            var A = CIV_ART[civ];
+            CITY_BASES.forEach(function (base) { if (cache[base]) cache[civ + '_' + base] = [A.recolor(cache[base][0])]; });
+            if (sheets[A.citizen]) A.shifts.forEach(function (deg, i) { sheets[civ + 'Citizen' + i] = deg ? hueShift(sheets[A.citizen], deg, 1, 1) : sheets[A.citizen]; });
+        });
+    }
+
     // The office (prologue) and landmarks to discover, drawn in code with the same outline as characters
     function deriveWorldArt() {
         function draw(w, h, fn) {
@@ -749,6 +838,7 @@ var Art = (function () {
         deriveOuterArt();
         deriveStarArt();
         deriveWorldArt();
+        deriveCityArt();
         ['charcoal', 'oil', 'energy', 'fuel'].forEach(function (r) {
             var key = 'icon' + r.charAt(0).toUpperCase() + r.slice(1);
             icons[r] = fromRows(DEFS[key]).toDataURL();
@@ -815,7 +905,7 @@ var Art = (function () {
             cache[key] = pc;
             return pc;
         }
-        var L = LOOKS[lookName];
+        var L = LOOKS[lookName] || LOOKS.player;
         var c = document.createElement('canvas'); c.width = 16; c.height = 20;
         var g = c.getContext('2d');
         function px(x, y, col, w, h) { g.fillStyle = col; g.fillRect(x, y, w || 1, h || 1); }
@@ -1109,7 +1199,7 @@ var Art = (function () {
         }
         var look = map.look || {}, space = !!look.ground;
         var layers = space
-            ? [{ tex: TEXTURES[look.ground] || TEXTURES.regolith, has: function (t) { return t === 10; } }]
+            ? [{ tex: TEXTURES[look.ground] || TEXTURES.regolith, has: function (t) { return t === 10 || t === 12; } }]
             : [{ tex: TEXTURES.sand,  has: function (t) { return t === 0 || t === 2 || t === 3; } },
                { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3; } },
                { tex: TEXTURES.dirt,  has: function (t) { return t === 3; } }];
@@ -1161,11 +1251,39 @@ var Art = (function () {
             if (t2 === 3 && r > 0.6) { var p = hex('#7f5a3a'); set(tx2 * ART + 4 + Math.floor(r * 8), ty2 * ART + 6 + Math.floor(hash(tx2, ty2, 25) * 6), p); }
         }
 
+        // Paving for camps and city streets: slabs in the settlement's colours, with worn edges
+        if (map.paving) {
+            var pv = map.paving, pa = hex(pv.a), pbc = hex(pv.b), pl = hex(pv.line), pf = hex(pv.fleck);
+            for (var ty3 = 0; ty3 < map.H; ty3++) for (var tx3 = 0; tx3 < map.W; tx3++) {
+                if (map.tiles[ty3][tx3] !== 12) continue;
+                for (var yy4 = 0; yy4 < ART; yy4++) for (var xx4 = 0; xx4 < ART; xx4++) {
+                    var X = tx3 * ART + xx4, Y = ty3 * ART + yy4;
+                    // Two slabs per tile, offset on alternate rows
+                    var half = (yy4 < 8 ? 0 : 1), sx4 = (xx4 + (half ^ (ty3 & 1)) * 8) % 16;
+                    var col = (sx4 === 0 || yy4 === 0 || yy4 === 8) ? pl : (((tx3 * 2 + half + ty3) % 3) ? pa : pbc);
+                    if (col !== pl && hash(X, Y, 61) > 0.94) col = pf;
+                    if ((sx4 === 1 || yy4 === 1 || yy4 === 9) && col !== pl) col = pf;
+                    set(X, Y, col);
+                }
+                // Soften where paving meets bare ground
+                [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (dv) {
+                    var nt = map.tiles[ty3 + dv[1]] && map.tiles[ty3 + dv[1]][tx3 + dv[0]];
+                    if (nt === 12) return;
+                    for (var k5 = 0; k5 < ART; k5++) {
+                        if (hash(tx3 * 31 + k5, ty3 + dv[0] * 3 + dv[1] * 7, 62) > 0.55) continue;
+                        var ex = dv[0] === 0 ? tx3 * ART + k5 : (dv[0] < 0 ? tx3 * ART : tx3 * ART + ART - 1);
+                        var ey = dv[1] === 0 ? ty3 * ART + k5 : (dv[1] < 0 ? ty3 * ART : ty3 * ART + ART - 1);
+                        set(ex, ey, pl);
+                    }
+                });
+            }
+        }
+
         if (space) {
             // Scattered pebbles and small stones, in shades of the ground they lie on
             if (look.ground !== 'station') for (var pb = 0; pb < W * H / 700; pb++) {
                 var bx0 = Math.floor(hash(pb, 7, 91) * W), by0 = Math.floor(hash(pb, 8, 91) * H), bi = (by0 * W + bx0) * 4;
-                if (d[bi + 3] !== 255) continue;
+                if (d[bi + 3] !== 255 || map.tiles[Math.floor(by0 / ART)][Math.floor(bx0 / ART)] === 12) continue;
                 var base = [d[bi], d[bi + 1], d[bi + 2]], big = hash(pb, 9, 91) > 0.8;
                 var dk = base.map(function (v) { return Math.floor(v * 0.62); }), lt = base.map(function (v) { return Math.min(255, Math.floor(v * 1.22 + 10)); });
                 var sw0 = big ? 4 : 2, sh0 = big ? 3 : 2;
@@ -1364,6 +1482,7 @@ var Art = (function () {
         }
         if (rockIcon) icons.meteorite = colorize(rockIcon, '#1e1030', '#d0b0ff').toDataURL();
         cache.dysonPlate = crop('dyson');
+        CITY_BASES.concat(['tent', 'tent2', 'tentTorn', 'campfire']).forEach(function (k) { var c = crop(k); if (c) cache[k] = [c]; });
         ['chest', 'chestOpen', 'crate', 'well', 'statue', 'bedBlue', 'bedRed', 'nPlant', 'nDrawers', 'nBookshelf', 'nShelf', 'nDresser', 'nBookcase',
             'nChair', 'nNightstand', 'nTable', 'nCurtains', 'nVase', 'nPictureSmall', 'nPicture', 'nKettle', 'nRadiator', 'nDoor', 'nRug', 'nLongTable'
         ].forEach(function (k) { var c = crop(k); if (c) cache[k] = [c]; });
@@ -1372,6 +1491,7 @@ var Art = (function () {
         deriveOuterArt();
         deriveStarArt();
         deriveWorldArt();
+        deriveCityArt();
 
         var grassTiles = tiles('grass'), sandTiles = tiles('sand'), dirtTiles = tiles('dirt'), moonTiles = tiles('moon');
         if (grassTiles.length) { TEXTURES.grass.tiles = grassTiles; TEXTURES.grass.edgeRgb = edgeOf(grassTiles[0], 0.62); }

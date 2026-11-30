@@ -251,10 +251,15 @@
                 }
             } });
         });
-        m.npcs.forEach(function (npc) { list.push({ y: npc.y * TILE + 28, draw: function () {
-            var img = Art.character(npc.look || 'foreman', (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id]) ? faceTowardPlayer(npc) : 'down', 0);
-            var ax = npc.x * 16, ay = npc.y * 16 + 15 - 19;
-            drawShadow(npc.x, npc.y);
+        m.npcs.forEach(function (npc) {
+            var nfx = npc.fx !== undefined ? npc.fx : npc.x, nfy = npc.fy !== undefined ? npc.fy : npc.y;
+            list.push({ y: nfy * TILE + 28, draw: function () {
+            // Wanderers walk where they're heading; everyone else faces you once you've met
+            var facing = npc.wander ? (npc.moving ? npc.dir : (Math.hypot(S.player.x - (npc.x + 0.5) * TILE, S.player.y - (npc.y + 0.5) * TILE) < 2 * TILE ? faceTowardPlayer(npc) : npc.dir || 'down'))
+                : (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id]) ? faceTowardPlayer(npc) : 'down';
+            var img = Art.character(npc.look || 'foreman', facing || 'down', npc.moving && !SC.reducedMotion ? Math.floor(time * 8) % 4 : 0);
+            var ax = Math.round(nfx * 16), ay = Math.round(nfy * 16) + 15 - 19;
+            contactShadow(ax + 8, ay + 18, 6, 0.3);
             ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
             // A marker over people you haven't spoken to yet
             var wantsYou = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked

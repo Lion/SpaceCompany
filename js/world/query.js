@@ -12,7 +12,7 @@
         if (x < 0 || y < 0 || x >= m.W || y >= m.H) return -1;
         return m.tiles[y][x];
     };
-    SC.walkableTile = function (t) { return t === 0 || t === 2 || t === 3 || t === 10 || t === 20; };
+    SC.walkableTile = function (t) { return t === 0 || t === 2 || t === 3 || t === 10 || t === 12 || t === 20; };
 
     // Tiles covered by a building of this type anchored at (x, y)
     SC.footprint = function (type, x, y) {

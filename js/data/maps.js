@@ -330,6 +330,58 @@
         hub:     { from: 'top',      color: 'rgba(190,160,255,A)', a: 0.14 },
         core:    { from: 'top',      color: 'rgba(255,140,200,A)', a: 0.18, vignette: 0.45 }
     };
+    /*
+     * Camps on the solar system's worlds: props placed relative to the landing site
+     * (after the map has grown), and paths of paving between them. Items that would
+     * land on someone, or on each other, are skipped.
+     */
+    function item(dx, dy, sprite, fp, more) { var o = { dx: dx, dy: dy, sprite: sprite, footprint: fp || [1, 1], kind: 'deco' }; for (var k in more || {}) o[k] = more[k]; return o; }
+    function say(lines) { return { kind: 'flavour', label: 'Look', lines: lines }; }
+    var CAMPS = {
+        moon: { paving: { a: '#7c7e86', b: '#76787f', line: '#5a5c64', fleck: '#8e9098' }, paths: [[-10, 1, 9, 2]],
+            items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
+                item(-8, -3, 'dome', [2, 1], say(['L-7\'s survey dome. Inside: one chair, one desk, forty-one years of very tidy notes.'])),
+                item(-11, 0, 'dome', [2, 1]), item(8, -4, 'dish', [1, 1], say(['A dish antenna, still pointed at Earth. It\'s been listening for 41 years.'])),
+                item(6, 3, 'solar', [1, 1]), item(7, 3, 'solar', [1, 1]), item(8, 3, 'solar', [1, 1]),
+                item(-4, 4, 'crate'), item(-3, 4, 'crate'), item(-9, 4, 'mast', [1, 1]), item(10, 0, 'lampPost'), item(-6, 0, 'lampPost')] },
+        venus: { paving: { a: '#8a6a3a', b: '#846436', line: '#5a4424', fleck: '#a07c48' }, paths: [[-9, 1, 8, 2]],
+            items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
+                item(-7, -3, 'tent2', [3, 2], say(['Dr. Vega\'s pressure tent. A sign: "DO NOT OPEN THE FLAP. I MEAN IT. ACID."'])),
+                item(-7, 5, 'tent', [3, 2]), item(7, -4, 'mast', [1, 1], say(['A weather mast. Wind: 350 km/h. Temperature: 465 degrees. Forecast: same again tomorrow.'])),
+                item(6, 4, 'crate'), item(7, 4, 'crate'), item(9, 0, 'lampPost'), item(-4, 3, 'lampPost')] },
+        mars: { paving: { a: '#8a5a44', b: '#84543e', line: '#5a3424', fleck: '#a06a50' }, paths: [[-12, 1, 12, 2], [-1, -8, 0, 7]],
+            items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
+                item(-8, -4, 'dome', [2, 1], say(['Habitat 1: the Commander\'s quarters. Very neat. A photo of Earth is pinned above the bunk.'])),
+                item(-11, -1, 'dome', [2, 1], say(['Habitat 2: the bunkhouse. Somebody is snoring.'])),
+                item(-6, 5, 'dome', [2, 1]), item(6, -5, 'greenhouse', [2, 1], say(['The greenhouse. Potatoes. Rows and rows of potatoes. Someone has named every one.'])),
+                item(9, -2, 'dish', [1, 1]), item(5, 4, 'solar', [1, 1]), item(6, 4, 'solar', [1, 1]), item(7, 4, 'solar', [1, 1]), item(8, 4, 'solar', [1, 1]),
+                item(-3, -5, 'lampPost'), item(3, 5, 'lampPost'), item(11, 4, 'crate'), item(-10, 4, 'mast', [1, 1])],
+            citizens: [{ look: 'scientist', name: 'Colonist Priya', idle: 'First Martian-grown potato salad tonight. You\'re invited. Bring your own fork.' },
+                { look: 'robot', name: 'Maintenance Bot', idle: 'BEEP. Dust levels: high. Morale: also high. BEEP.' },
+                { look: 'busker', name: 'Colonist Theo', idle: 'I was a barista on Earth. Now I\'m a barista on MARS. Career growth!' }] },
+        belt: { paving: { a: '#5a544c', b: '#565048', line: '#3a3530', fleck: '#6a645c' }, paths: [],
+            items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
+                item(-7, -3, 'tentTorn', [3, 2], say(['Sol\'s tent. It has more patches than tent.'])),
+                item(-4, 2, 'campfire', [2, 1], say(['A campfire. In space. Sol says not to ask how.'])),
+                item(5, 3, 'bBarrels', [3, 1]), item(6, -3, 'crate'), item(7, -3, 'crate'), item(7, -2, 'crate'),
+                item(8, 1, 'signpost', [1, 1], say(['"SOL\'S CLAIM. KEEP OFF. THIS MEANS YOU." Underneath, smaller: "unless you brought beans"']))] },
+        europa: { paving: { a: '#9ab8c8', b: '#94b2c2', line: '#7090a4', fleck: '#b8d4e2' }, paths: [[-9, 1, 9, 2]],
+            items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
+                item(-7, -3, 'bIgloo', [3, 2], say(['Juno\'s igloo. Warmer than it looks. There\'s a wetsuit drying by the door.'])),
+                item(7, -3, 'bIglooSmall', [2, 2]), item(6, 4, 'mast', [1, 1]), item(-5, 4, 'crate'), item(-4, 4, 'crate'), item(9, 3, 'dish', [1, 1]), item(-9, 2, 'lampPost')] },
+        titan: { paving: { a: '#6a4a2e', b: '#64462c', line: '#40281a', fleck: '#7e5a38' }, paths: [[-9, 1, 9, 2]],
+            items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
+                item(-7, -3, 'tent2', [3, 2], say(['Professor Hale\'s field lab. Every surface is covered in labelled rocks.'])),
+                item(7, -3, 'tent', [3, 2]), item(-4, 3, 'lampPost'), item(4, 3, 'lampPost'), item(7, 4, 'crate'), item(8, 4, 'crate'),
+                item(-8, 3, 'bBarrels', [3, 1]), item(10, 0, 'dish', [1, 1])] }
+    };
+    Object.keys(CAMPS).forEach(function (id) { SC.data.maps[id].camp = CAMPS[id]; });
+
+    // Alien cities around other stars: generated around the landing site (see world/maps.js)
+    SC.data.maps.proxima.city = { civ: 'ooli', w: 50, h: 34, bw: 10, bh: 7, street: 2, citizens: 18 };
+    SC.data.maps.barnard.city = { civ: 'barnard', w: 42, h: 28, bw: 10, bh: 7, street: 2, citizens: 10 };
+    SC.data.maps.sirius.city = { civ: 'sirius', w: 50, h: 34, bw: 10, bh: 7, street: 2, citizens: 16 };
+
     Object.keys(LIGHT).forEach(function (id) {
         var d = SC.data.maps[id]; d.look = d.look || {};
         d.look.light = LIGHT[id]; if (LIGHT[id].vignette) d.look.vignette = LIGHT[id].vignette;
@@ -341,10 +393,19 @@
      * things scale with the area, and `shift` records how far the landing site
      * moved so older saves can move their buildings to match (see state.js).
      */
+    // The worlds with alien cities are the biggest: a reward for getting that far
     var GROW = { earth: 1.5, moon: 1.4, venus: 1.4, mars: 1.4, belt: 1.4, europa: 1.4, titan: 1.4, sol: 1.3,
-        proxima: 1.4, barnard: 1.4, sirius: 1.4, hub: 1.2, core: 1.4 };
+        proxima: 2.0, barnard: 1.8, sirius: 2.0, hub: 1.2, core: 1.4 };
+    // Earlier sizes, so older saves can move their buildings to match (see state.js)
+    SC.data.mapGrowHistory = { proxima: [1.4], barnard: [1.4], sirius: [1.4] };
+    // Where the landing site ends up for a given growth factor
+    SC.data.mapShiftFor = function (id, k) {
+        var o = SC.data.maps[id].origin, nW = Math.round(o.W * k), nH = Math.round(o.H * k);
+        return { x: Math.round((o.spawn.x - o.W / 2) * k + nW / 2) - o.spawn.x, y: Math.round((o.spawn.y - o.H / 2) * k + nH / 2) - o.spawn.y };
+    };
     function grow(def, k) {
         var W = def.W, H = def.H, nW = Math.round(W * k), nH = Math.round(H * k);
+        def.origin = { W: W, H: H, spawn: { x: def.spawn.x, y: def.spawn.y } };
         function sx(x) { return (x - W / 2) * k + nW / 2; }
         function sy(y) { return (y - H / 2) * k + nH / 2; }
         function pt(p) { if (!p) return p; var o = {}; for (var key in p) o[key] = p[key]; o.x = Math.round(sx(p.x)); o.y = Math.round(sy(p.y)); return o; }
