@@ -83,13 +83,25 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await page.waitForTimeout(1200);
   await closeDialogue();
 
-  /* ---------- The prologue: the office ---------- */
-  check(await ev(() => SC.S.map) === 'office' && await ev(() => SC.currentQuest().title) === 'Working late', 'a new game starts asleep at a desk in the office');
+  /* ---------- The prologue: the apartment, the station and the office ---------- */
+  check(await ev(() => SC.S.map) === 'apartment' && await ev(() => SC.currentQuest().title) === 'Another Monday', 'a new game starts in a dingy apartment on a Monday morning');
   const useProp = async (id) => {
     const pr = await ev((id) => SC.map().props.find(p => p.id === id), id);
-    await tap(pr.x, pr.y); for (let i = 0; i < 90 && !(await dialogueOpen()); i++) await page.waitForTimeout(100);
-    await closeDialogue();
+    await tap(pr.x, pr.y); for (let i = 0; i < 90 && !(await dialogueOpen()) && !(await ev(() => document.getElementById('fade').classList.contains('on'))); i++) await page.waitForTimeout(100);
+    await page.waitForTimeout(100); await closeDialogue();
   };
+  await useProp('letter');
+  check(await ev(() => !SC.S.flags.aLetter), 'the letter waits until the chores are done');
+  await useProp('alarm'); await useProp('plant'); await useProp('dishes'); await useProp('fish');
+  check(await ev(() => SC.currentQuest().title) === 'You\'ve got mail', 'turning off the alarm and doing the chores');
+  await useProp('letter');
+  check(await ev(() => SC.S.flags.aLetter), 'reading the letter about Great-Uncle Gus\'s farm');
+  await useProp('aptDoor'); await page.waitForTimeout(1300); await closeDialogue();
+  check(await ev(() => SC.S.map) === 'station', 'heading out to the station');
+  await useProp('train');
+  check(await ev(() => SC.S.map) === 'station', 'no getting on the train without a ticket');
+  await useProp('ticket'); await useProp('train'); await page.waitForTimeout(1300); await closeDialogue();
+  check(await ev(() => SC.S.map) === 'office' && await ev(() => SC.currentQuest().title) === 'Clock in', 'buying a ticket and catching the train to the office');
   await useProp('window');
   check(await ev(() => !SC.S.flags.pWindow), 'looking out of the window too early does nothing yet');
   await useProp('computer'); await useProp('coffee');
@@ -459,9 +471,9 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   // Tribute builds reputation; Friendly and Allied grant their effects
   const metalMult = await ev(() => SC.prodMult('metal'));
-  await talkTo('kitrinos');                 // introduction
-  await talkTo('kitrinos');                 // now the faction panel opens
-  check(await ev(() => document.querySelector('#actionPanel h3').textContent) === 'Kitrinos Corporation', 'talking to an envoy again opens their faction');
+  await talkTo('kitrinos');                 // introduction, then the faction panel opens by itself
+  for (let i = 0; i < 20 && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100);
+  check(await ev(() => SC.rt.panelOpen && document.querySelector('#actionPanel h3').textContent) === 'Kitrinos Corporation', 'an envoy\'s introduction opens their tribute panel');
   for (let i = 0; i < 3; i++) { await fill({ metal: 3000 }); await clickRow('An investment of Metal', 'Offer'); }
   check(await ev(() => SC.standing('kitrinos')) === 1 && await ev(() => SC.prodMult('metal')) === metalMult * 2, 'three tributes make the Kitrinos Corporation Friendly, doubling Metal');
   const capBefore = await ev(() => SC.cap('gold'));
@@ -488,8 +500,11 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   check(dm >= 40, 'a full run earns a good amount of Dark Matter (' + dm + ')');
   page.once('dialog', d => d.accept());
   await clickRow('Begin a new life', 'Ascend'); await page.waitForTimeout(1500);
-  const reborn = await ev(() => { const s = SC.S; return { quest: s.quest, map: s.map, dm: s.meta.darkMatter, lives: s.meta.rebirths, buildings: s.buildings.earth.length, metal: s.res.metal || 0 }; });
-  check(reborn.quest === 0 && reborn.map === 'earth' && reborn.dm === dm && reborn.lives === 1 && reborn.buildings === 0 && reborn.metal === 0, 'ascending starts a new life and keeps the Dark Matter');
+  const reborn = await ev(() => { const s = SC.S; return { quest: s.quest, map: s.map, dm: s.meta.darkMatter, lives: s.meta.rebirths, buildings: s.buildings.earth.length, metal: s.res.metal || 0, step: SC.currentQuest().title }; });
+  await closeDialogue();
+  check(reborn.map === 'office' && reborn.step === 'Clock in', 'ascending wakes you up back at your desk in the office');
+  await ev(() => SC.skipPrologue()); await page.waitForTimeout(1300); await closeDialogue();
+  check(reborn.quest === 0 && reborn.dm === dm && reborn.lives === 1 && reborn.buildings === 0 && reborn.metal === 0, 'ascending starts a new life and keeps the Dark Matter');
   check(await ev(() => SC.prodMult('metal')) === 1 + dm / 100, 'unspent Dark Matter boosts production');
   // Gifts carry into the next life
   await ev(() => { SC.S.meta.darkMatter = 200; SC.buyUpgrade('headStart'); SC.buyUpgrade('vaults'); SC.buyUpgrade('strongArms'); });

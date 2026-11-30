@@ -65,6 +65,13 @@
         return deepWater[m.id][y][x];
     }
 
+    // A prop's sprite, centred on its footprint and standing on its bottom row
+    function drawProp(p, img) {
+        var ox = Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), oy = p.y * 16 + 16 - img.height;
+        ctx.drawImage(img, ox * 2, oy * 2, img.width * 2, img.height * 2);
+        return { x: ox, y: oy };
+    }
+
     // People turn to look at you once you've met
     function faceTowardPlayer(npc) {
         var dx = S.player.x - (npc.x + 0.5) * TILE, dy = S.player.y - (npc.y + 0.5) * TILE;
@@ -200,10 +207,10 @@
         (m.props || []).forEach(function (p, i) {
             list.push({ y: p.y * TILE + 27, draw: function () {
                 var opened = p.kind === 'cache' && SC.found(S.map, i);
+                if (p.doneFlag && S.flags[p.doneFlag]) { var dn = Art.get(p.doneSprite, SC.reducedMotion ? 0 : Math.floor(time * 2 + i) % 2); if (dn) { drawProp(p, dn); return; } }
                 var img = Art.get(p.sprite + (opened ? 'Open' : ''), SC.reducedMotion ? 0 : Math.floor(time * 2 + i) % 2) || Art.get(p.sprite);
                 if (!img) return;
-                var ox = Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), oy = p.y * 16 + 16 - img.height;
-                ctx.drawImage(img, ox * 2, oy * 2, img.width * 2, img.height * 2);
+                var o = drawProp(p, img), ox = o.x, oy = o.y;
                 // A sparkle over things you haven't looked at yet
                 if ((p.kind === 'lore' || p.kind === 'cache') && !SC.found(S.map, i) && !SC.reducedMotion && Math.sin(time * 3 + i * 2) > 0.6) {
                     rect((ox + Math.round(img.width / 2)) * 2, (oy - 4) * 2, 2, 6, 'rgba(255,240,170,.9)'); rect((ox + Math.round(img.width / 2) - 2) * 2, (oy - 2) * 2, 6, 2, 'rgba(255,240,170,.9)');
@@ -216,7 +223,10 @@
             drawShadow(npc.x, npc.y);
             ctx.drawImage(img, ax * 2, ay * 2, 32, 40);
             // A marker over people you haven't spoken to yet
-            if (npc.id === 'ada' ? S.quest === 0 : !S.flags['met_' + npc.id]) {
+            var wantsYou = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked
+                : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada')
+                : !!npc.intro && !S.flags['met_' + npc.id];
+            if (wantsYou) {
                 var bob = SC.reducedMotion ? 0 : (Math.sin(time * 4) > 0 ? 1 : 0);
                 var mk = Art.get('marker');
                 ctx.drawImage(mk, (ax + 5) * 2, (ay - 11 - bob) * 2, mk.width * 2, mk.height * 2);

@@ -101,6 +101,8 @@ SPRITES = {
     'shadow':    ('ninja', 'Actor/Character/Shadow.png', None),
     'pickaxe':   ('ninja', 'Items/Tool/Pickaxe.png', None),
     'portrait_player': ('ninja', 'Actor/Character/Eskimo/Faceset.png', None),
+    'busker':    ('ninja', 'Actor/Character/Boy/SpriteSheet.png', (0, 0, 64, 64)),
+    'portrait_busker': ('ninja', 'Actor/Character/Boy/Faceset.png', None),
     # Things to find while exploring
     'chest':     ('ninja', 'Items/Treasure/LittleTreasureChest.png', (0, 0, 16, 16)),
     'chestOpen': ('ninja', 'Items/Treasure/LittleTreasureChest.png', (16, 0, 16, 16)),

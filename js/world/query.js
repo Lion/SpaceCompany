@@ -34,7 +34,8 @@
         var ps = m.props || [];
         for (var pi = 0; pi < ps.length; pi++) {
             var p = ps[pi];
-            if (y === p.y && x >= p.x && x < p.x + p.footprint[0]) return { kind: 'prop', prop: p, index: pi, x: x, y: y };
+            // Tall props (the train) are approached from their top row
+            if (y <= p.y && y > p.y - (p.footprint[1] || 1) && x >= p.x && x < p.x + p.footprint[0]) return { kind: 'prop', prop: p, index: pi, x: x, y: p.y - (p.footprint[1] || 1) + 1 };
         }
         for (var k = 0; k < m.npcs.length; k++) if (m.npcs[k].x === x && m.npcs[k].y === y) return { kind: 'npc', npc: m.npcs[k], x: x, y: y };
         if (m.lander && m.lander.x === x && m.lander.y === y) return { kind: 'lander', x: x, y: y };

@@ -2,7 +2,7 @@
 
 A top-down 2D RPG take on Space Company, the science-fiction incremental game. You walk a small valley as an engineer, harvest by hand, take quests from Foreman Ada and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
 
-**The prologue**: you wake up at your desk in an office at 7:42 PM. Check your email, make a coffee, fight the printer, file the quarterly report... then look out of the window, decide to give it all up and start a space company, and talk your coworker Ada into coming with you. (There's a "Skip the intro" link, and new lives after rebirth skip it.)
+**The prologue**: an ordinary Monday. Wake up in a dingy city apartment, turn off the alarm, do the chores, and find a letter: Great-Uncle Gus has left you his old farm, "of no commercial value". Catch the 8:15 to work, check your email, make a coffee, fight the printer, file the quarterly report... until 7:42 PM, when you look out of the window, decide to give it all up and start a space company, and talk your coworker Ada into coming with you. (There's a "Skip the intro" link. After ascending you wake up back at your office desk.)
 
 **Exploring**: every world is big enough to wander, with landmarks to find (an old well, a crashed satellite, a flag on the Moon, a probe crushed on Venus, a monolith on Titan...), each with a story and sometimes a reward, plus supply caches to open. Everything you find counts as a Discovery.
 

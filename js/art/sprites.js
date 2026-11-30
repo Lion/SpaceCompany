@@ -568,6 +568,59 @@ var Art = (function () {
         })];
         cache.clock = [draw(12, 12, function (px) { px(1, 1, 10, 10, '#f2f2e9'); px(5, 3, 1, 4, '#1a1c2c'); px(5, 6, 3, 1, '#1a1c2c'); px(1, 1, 10, 1, '#c8ccd4'); })];
         cache.poster = [draw(12, 14, function (px) { px(0, 0, 12, 14, '#f2d36b'); px(2, 2, 8, 7, '#8fd8ff'); px(4, 4, 4, 3, '#c58b4a'); px(2, 10, 8, 2, '#1a1c2c'); })];
+        // The apartment
+        cache.bed = [draw(32, 26, function (px) {
+            px(0, 4, 32, 22, '#6a4a34'); px(1, 6, 30, 16, '#8a94b0'); px(1, 6, 30, 3, '#aab4cc');
+            px(2, 2, 10, 8, '#e8e4d8'); px(2, 2, 10, 2, '#f6f2e8'); px(14, 10, 16, 11, '#5a6a9a'); px(14, 10, 16, 2, '#7a8ab8');
+        })];
+        cache.alarm = two(14, 18, function (px, f) {
+            px(0, 8, 14, 10, '#6a4a34'); px(0, 8, 14, 2, '#8a6a4a');
+            px(3, 1, 8, 7, f ? '#ff6b6b' : '#e05a4f'); px(4, 2, 6, 4, '#f2f2e9'); px(6, 3, 1, 2, '#1a1c2c'); px(2, 0 + f, 2, 2, '#c8ccd4'); px(10, 1 - f, 2, 2, '#c8ccd4');
+        });
+        cache.alarmOff = [draw(14, 18, function (px) {
+            px(0, 8, 14, 10, '#6a4a34'); px(0, 8, 14, 2, '#8a6a4a'); px(3, 1, 8, 7, '#a84a40'); px(4, 2, 6, 4, '#f2f2e9'); px(6, 3, 1, 2, '#1a1c2c');
+        })];
+        cache.fridge = [draw(14, 28, function (px) { px(0, 0, 14, 28, '#d8dce4'); px(0, 0, 14, 2, '#f0f2f6'); px(0, 10, 14, 1, '#a8acb8'); px(11, 3, 1, 5, '#8a8f9c'); px(11, 13, 1, 8, '#8a8f9c'); px(3, 4, 3, 3, '#f2d36b'); })];
+        cache.sink = [draw(32, 20, function (px) {
+            px(0, 4, 32, 16, '#8a7a6a'); px(0, 4, 32, 3, '#b8a898'); px(4, 5, 14, 5, '#6a7080'); px(5, 6, 12, 3, '#9aa2b4'); px(10, 0, 2, 6, '#c8ccd4');
+            [[6, 6], [9, 7], [13, 6], [20, 3], [24, 3]].forEach(function (d) { px(d[0], d[1] - 1, 4, 2, '#f2f2e9'); px(d[0] + 1, d[1] - 1, 2, 1, '#e0a070'); });
+        })];
+        cache.sinkClean = [draw(32, 20, function (px) {
+            px(0, 4, 32, 16, '#8a7a6a'); px(0, 4, 32, 3, '#b8a898'); px(4, 5, 14, 5, '#6a7080'); px(5, 6, 12, 3, '#9aa2b4'); px(10, 0, 2, 6, '#c8ccd4'); px(21, 2, 8, 3, '#f2f2e9');
+        })];
+        cache.plantSad = [draw(14, 20, function (px) { px(3, 12, 8, 8, '#a8603a'); px(6, 4, 2, 8, '#8a7a3a'); px(2, 6, 4, 2, '#9a8a4a'); px(8, 5, 4, 2, '#9a8a4a'); px(3, 8, 3, 1, '#8a7a3a'); })];
+        cache.plantHappy = [draw(14, 22, function (px) { px(3, 14, 8, 8, '#a8603a'); px(6, 2, 2, 12, '#4b9d4b'); px(2, 4, 4, 4, '#6cc05a'); px(8, 3, 4, 4, '#6cc05a'); px(3, 9, 3, 3, '#4b9d4b'); px(9, 9, 3, 3, '#4b9d4b'); })];
+        cache.fishbowl = two(16, 20, function (px, f) {
+            px(0, 10, 16, 10, '#6a4a34'); px(0, 10, 16, 2, '#8a6a4a'); px(2, 1, 12, 9, '#8fd8ff'); px(3, 2, 10, 1, '#c8f0ff'); px(5 + f * 3, 5, 3, 2, '#ff9a3c'); px(4 + f * 5, 5, 1, 1, '#ff9a3c');
+        });
+        cache.tv = two(32, 22, function (px, f) {
+            px(2, 14, 28, 8, '#4a3424'); px(2, 14, 28, 2, '#6a4a34'); px(4, 0, 24, 14, '#20222a'); px(6, 2, 20, 10, f ? '#3a5a8a' : '#2a4a7a');
+            px(8, 4, 6, 3, '#ffffff'); px(15, 8, 9, 1, '#d8f0ff'); px(15, 10, 6, 1, '#d8f0ff'); px(19, 3, 2, 4, '#e05a4f');
+        });
+        cache.sofa = [draw(32, 18, function (px) { px(0, 2, 32, 16, '#7a4a5a'); px(0, 2, 32, 4, '#9a6a7a'); px(0, 2, 4, 16, '#6a3a4a'); px(28, 2, 4, 16, '#6a3a4a'); px(10, 9, 4, 3, '#a8a49a'); })];
+        cache.letter = two(14, 10, function (px, f) { px(0, 2, 14, 8, '#c8b48a'); px(2, 0, 10, 7, '#f2f2e9'); px(2, 0, 10, 1, '#d8d4c8'); px(6, 3, 2, 2, f ? '#e05a4f' : '#c8403a'); });
+        cache.letterRead = [draw(14, 10, function (px) { px(0, 2, 14, 8, '#c8b48a'); })];
+        cache.windowRain = two(32, 14, function (px, f) {
+            px(0, 0, 32, 14, '#8a8a7a'); px(2, 2, 28, 10, '#5a6070'); px(15, 2, 2, 10, '#8a8a7a');
+            px(4, 6, 8, 6, '#4a4e5a'); px(19, 5, 9, 7, '#4a4e5a'); for (var i = 0; i < 6; i++) px(3 + i * 5 + f * 2 - (i > 2 ? 0 : 0), 3 + ((i * 3 + f * 4) % 7), 1, 2, '#9aa8c4');
+        });
+        cache.homeDoor = [draw(32, 16, function (px) { px(6, 0, 20, 16, '#6a4a34'); px(8, 2, 16, 14, '#8a5a3a'); px(9, 3, 14, 5, '#7a4a2a'); px(9, 9, 14, 6, '#7a4a2a'); px(20, 8, 2, 2, '#f2d36b'); px(4, 14, 24, 2, '#a8603a'); })];
+        cache.calendar = [draw(10, 12, function (px) { px(0, 0, 10, 12, '#f2f2e9'); px(0, 0, 10, 3, '#e05a4f'); px(3, 6, 4, 4, '#e05a4f'); px(4, 7, 2, 2, '#f2f2e9'); })];
+        // The station
+        cache.ticketMachine = two(16, 26, function (px, f) {
+            px(1, 0, 14, 26, '#3a6aa0'); px(1, 0, 14, 3, '#5a8ac0'); px(3, 4, 10, 7, '#1a2a3a'); px(4, 5, 8, 2, f ? '#7dff8a' : '#5ad86a'); px(4, 8, 5, 1, '#7dff8a');
+            px(4, 13, 8, 2, '#1a1c2c'); px(5, 18, 6, 3, '#d8dce4');
+        });
+        cache.bench = [draw(32, 14, function (px) { px(0, 2, 32, 4, '#8a5a3a'); px(0, 2, 32, 1, '#a87a4a'); px(0, 7, 32, 3, '#8a5a3a'); px(2, 10, 2, 4, '#3a3a48'); px(28, 10, 2, 4, '#3a3a48'); })];
+        cache.pigeon = two(10, 8, function (px, f) { px(1, 2, 7, 5, '#8a8f9c'); px(6, 0 + f, 3, 3, '#7a7f8c'); px(8, 1 + f, 1, 1, '#1a1c2c'); px(9, 2 + f, 1, 1, '#e0a070'); px(3, 7, 1, 1, '#e0a070'); px(5, 7, 1, 1, '#e0a070'); px(2, 3, 3, 1, '#7ac0a0'); });
+        cache.rocketPoster = [draw(12, 16, function (px) { px(0, 0, 12, 16, '#141c3a'); px(5, 3, 2, 8, '#f2f2e9'); px(4, 9, 4, 2, '#e05a4f'); px(5, 11, 2, 3, '#ffd27a'); px(2, 2, 1, 1, '#ffffff'); px(9, 5, 1, 1, '#ffffff'); px(0, 14, 12, 2, '#f2d36b'); })];
+        cache.timetable = [draw(28, 12, function (px) { px(0, 0, 28, 12, '#1a1c2c'); [2, 5, 8].forEach(function (y, i) { px(2, y, 14, 1, '#f2d36b'); px(19, y, 6, 1, i === 1 ? '#ff6b6b' : '#7dff8a'); }); })];
+        cache.train = two(160, 32, function (px, f) {
+            px(0, 4, 160, 24, '#3a6aa0'); px(0, 4, 160, 3, '#5a8ac0'); px(0, 19, 160, 3, '#f2d36b'); px(0, 26, 160, 3, '#2a3a5a');
+            for (var x = 6; x < 156; x += 22) { px(x, 9, 14, 7, '#8fd8ff'); px(x + 1, 10, 4, 2, '#d8f0ff'); }
+            px(68, 8, 22, 16, '#2a4a7a'); px(69, 9, 9, 14, f ? '#8fd8ff' : '#6fb8df'); px(80, 9, 9, 14, f ? '#8fd8ff' : '#6fb8df');
+            for (var w = 8; w < 160; w += 30) { px(w, 27, 8, 5, '#1a1c2c'); px(w + 12, 27, 8, 5, '#1a1c2c'); }
+        });
         // Landmarks
         cache.telescope = [draw(16, 24, function (px) {
             px(3, 14, 2, 10, '#5a4a3a'); px(11, 14, 2, 10, '#5a4a3a'); px(7, 14, 2, 10, '#4a3a2a');
@@ -684,6 +737,7 @@ var Art = (function () {
         kitrinos: { suit: '#e0b040', suitDark: '#b08a20', helmet: '#c8c0b8', helmetShade: '#a8a098', visor: '#20142a', shine: '#ff6b6b', pack: '#3a3040', legs: '#2a2430', boots: '#1a1c2c' },
         moviton: { suit: '#7a8290', suitDark: '#5a606c', helmet: '#c8c0b8', helmetShade: '#a8a098', visor: '#20142a', shine: '#ff6b6b', pack: '#3a3040', legs: '#2a2430', boots: '#1a1c2c' },
         overlord: { suit: '#d8d0c8', suitDark: '#a8a098', helmet: '#c8c0b8', helmetShade: '#a8a098', visor: '#20142a', shine: '#ff6b6b', pack: '#3a3040', legs: '#2a2430', boots: '#1a1c2c' },
+        busker:     { suit: '#c8783a', suitDark: '#a05a2a', helmet: '#f0c9a0', helmetShade: '#d9a97c', face: true, hat: '#4a3a2a', hatDark: '#2a2018', pack: '#6a4a2a', legs: '#3a3a5a', boots: '#1a1c2c' },
         robot:      { suit: '#8f9a8c', suitDark: '#6b756a', helmet: '#b9c2b5', helmetShade: '#8f9a8c', visor: '#e0454f', shine: '#ffb3b8', pack: '#6b756a', legs: '#5a6159', boots: '#2a2e2a' },
         scientist:  { suit: '#7a5230', suitDark: '#5a3a20', helmet: '#e7b48a', helmetShade: '#c98f63', face: true, hat: '#f2efe6', hatDark: '#c9c4b5', pack: '#5a3a20', legs: '#3a2a20', boots: '#1a1c2c' },
         commander:  { suit: '#d9a441', suitDark: '#a87a2a', helmet: '#8a5a3a', helmetShade: '#6a422a', face: true, hat: '#e0454f', hatDark: '#a83038', pack: '#a87a2a', legs: '#4a3a2a', boots: '#1a1c2c' },
@@ -818,23 +872,45 @@ var Art = (function () {
         var t = TEXTURES[k]; t.rgb = t.shades.map(hex); t.speckRgb = hex(t.speck); t.edgeRgb = hex(t.edge);
     });
 
-    // Indoors: carpet tiles, a wall face along the top, dark wall tops everywhere else
+    // Indoors: a floor (carpet, wooden boards or station platform), a wall face along the top,
+    // dark wall tops everywhere else, and railway tracks (tile 22) at the station
+    var ROOM_STYLES = {
+        carpet:   { a: '#4a5470', b: '#46506a', line: '#3e4862', fleck: '#56607c', wall: '#c8c0b0', wallDark: '#8a8270', wallLine: '#b4ac9c' },
+        wood:     { a: '#6a4a34', b: '#644630', line: '#4a3424', fleck: '#7a5840', wall: '#7a8a68', wallDark: '#4a5440', wallLine: '#8a9a78', peel: '#a8b096' },
+        platform: { a: '#9a9ca4', b: '#94969e', line: '#7c7e86', fleck: '#aaacb4', wall: '#b8a88a', wallDark: '#6a5a44', wallLine: '#c8b89a' }
+    };
     function bakeRoom(map) {
         var c = document.createElement('canvas'); c.width = map.W * ART; c.height = map.H * ART;
-        var g = c.getContext('2d');
+        var g = c.getContext('2d'), st = ROOM_STYLES[map.look.floor || 'carpet'];
         function px(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
         for (var ty = 0; ty < map.H; ty++) for (var tx = 0; tx < map.W; tx++) {
             var x = tx * ART, y = ty * ART, t = map.tiles[ty][tx];
             if (t === 20) {
-                px(x, y, ART, ART, (tx + ty) % 2 ? '#4a5470' : '#46506a');
-                px(x, y, ART, 1, '#3e4862'); px(x, y, 1, ART, '#3e4862');
-                if (hash(tx, ty, 3) > 0.7) px(x + 5 + Math.floor(hash(tx, ty, 4) * 6), y + 6, 1, 1, '#56607c');
+                if (map.look.floor === 'wood') {
+                    // Boards running across, scuffed
+                    px(x, y, ART, ART, ty % 2 ? st.a : st.b);
+                    px(x, y + 7, ART, 1, st.line); px(x, y + 15, ART, 1, st.line);
+                    px(x + ((tx * 7 + ty * 3) % 16), y, 1, 7, st.line); px(x + ((tx * 5 + ty * 11 + 8) % 16), y + 8, 1, 7, st.line);
+                    if (hash(tx, ty, 3) > 0.75) px(x + 4 + Math.floor(hash(tx, ty, 4) * 8), y + 3, 3, 1, st.fleck);
+                } else {
+                    px(x, y, ART, ART, (tx + ty) % 2 ? st.a : st.b);
+                    px(x, y, ART, 1, st.line); px(x, y, 1, ART, st.line);
+                    if (hash(tx, ty, 3) > 0.7) px(x + 5 + Math.floor(hash(tx, ty, 4) * 6), y + 6, 1, 1, st.fleck);
+                }
+                // The yellow safety line along the platform edge
+                if (map.tiles[ty + 1] && map.tiles[ty + 1][tx] === 22) { px(x, y + 12, ART, 2, '#f2d36b'); px(x, y + 14, ART, 2, '#5a5c64'); }
+            } else if (t === 22) {
+                // Gravel, sleepers and two shiny rails
+                px(x, y, ART, ART, '#4a4640'); if (hash(tx, ty, 5) > 0.4) px(x + 3, y + 5, 2, 1, '#6a6458');
+                for (var sx = 1; sx < ART; sx += 5) px(x + sx, y + 2, 3, 12, '#5a4030');
+                px(x, y + 4, ART, 2, '#b8bcc8'); px(x, y + 11, ART, 2, '#b8bcc8');
             } else if (ty === 1 && tx > 0 && tx < map.W - 1) {
-                px(x, y, ART, ART, '#c8c0b0'); px(x, y + 12, ART, 4, '#8a8270'); px(x, y + 11, ART, 1, '#a8a090');
-                if (tx % 3 === 0) px(x, y, 1, 11, '#b4ac9c');
+                px(x, y, ART, ART, st.wall); px(x, y + 12, ART, 4, st.wallDark); px(x, y + 11, ART, 1, st.wallLine);
+                if (tx % 3 === 0) px(x, y, 1, 11, st.wallLine);
+                if (st.peel && hash(tx, ty, 6) > 0.6) { px(x + 4, y + 3, 4, 3, st.peel); px(x + 5, y + 6, 2, 1, st.peel); }
             } else {
                 px(x, y, ART, ART, '#2a2e3a');
-                if (map.tiles[ty + 1] && map.tiles[ty + 1][tx] === 20) px(x, y + ART - 2, ART, 2, '#3a3e4c');
+                if (map.tiles[ty + 1] && map.tiles[ty + 1][tx] >= 20 && map.tiles[ty + 1][tx] !== 21) px(x, y + ART - 2, ART, 2, '#3a3e4c');
                 if (map.tiles[ty][tx + 1] === 20) px(x + ART - 2, y, 2, ART, '#3a3e4c');
                 if (map.tiles[ty][tx - 1] === 20) px(x, y, 2, ART, '#3a3e4c');
             }
@@ -1161,7 +1237,7 @@ var Art = (function () {
         cache.deco = [0, 1, 2, 3].map(function (k) { return crop('deco_' + k); }).filter(Boolean);
         sheets.player = crop('player'); sheets.foreman = crop('foreman');
         portraits.foreman = crop('portrait');
-        ['robot', 'scientist', 'commander', 'prospector', 'diver', 'professor', 'keeper', 'envoy', 'watcher', 'ember', 'nyx', 'carnelian', 'prasnian', 'hyacinite', 'kitrinos', 'moviton', 'overlord'].forEach(function (look) {
+        ['robot', 'scientist', 'commander', 'prospector', 'diver', 'professor', 'keeper', 'envoy', 'watcher', 'ember', 'nyx', 'carnelian', 'prasnian', 'hyacinite', 'kitrinos', 'moviton', 'overlord', 'busker'].forEach(function (look) {
             var sh = crop(look); if (sh) sheets[look] = sh;
             var face = crop('portrait_' + look); if (face) portraits[look] = face;
         });

@@ -19,8 +19,47 @@
     'use strict';
 
     SC.data.maps = {
-        // The prologue: the office where it all started (and ended). Furniture is fixed
-        // props: 'task' (part of the prologue), 'flavour' (something to say) or 'deco'.
+        // The prologue: a dingy apartment, the station, and the office where it all started
+        // (and ended). Furniture is fixed props: 'task' (part of the prologue),
+        // 'flavour' (something to say) or 'deco'.
+        apartment: {
+            name: 'Flat 4B, Grey Street', generator: 'room', W: 14, H: 10, seed: 2,
+            spawn: { x: 3, y: 4 },
+            look: { room: true, floor: 'wood', sky: '#14141e', dust: 'none' },
+            nodes: [],
+            props: [
+                { x: 9, y: 1, footprint: [2, 1], kind: 'flavour', sprite: 'windowRain', label: 'Look outside', lines: ['Rain. Grey buildings. A grey pigeon on a grey ledge.', 'Somewhere above the clouds there\'s a sky. You haven\'t seen it in weeks.'] },
+                { x: 4, y: 1, kind: 'flavour', sprite: 'calendar', label: 'Read', lines: ['MONDAY. Circled in red: "RENT DUE".', 'Every Monday is circled in red.'] },
+                { x: 1, y: 3, footprint: [2, 1], kind: 'flavour', sprite: 'bed', label: 'Look', lines: ['Your bed. Lumpy, creaky, and very tempting.', 'No. Monday waits for no one.'] },
+                { x: 3, y: 2, kind: 'task', id: 'alarm', sprite: 'alarm', label: 'Turn off alarm', doneFlag: 'aAlarm', doneSprite: 'alarmOff' },
+                { x: 6, y: 2, kind: 'flavour', sprite: 'fridge', label: 'Open', lines: ['Half a lemon and a jar of mustard.', 'Breakfast of champions.'] },
+                { x: 7, y: 2, footprint: [2, 1], kind: 'task', id: 'dishes', sprite: 'sink', label: 'Wash up', doneFlag: 'aDishes', doneSprite: 'sinkClean' },
+                { x: 12, y: 2, kind: 'task', id: 'plant', sprite: 'plantSad', label: 'Water plant', doneFlag: 'aPlant', doneSprite: 'plantHappy' },
+                { x: 12, y: 5, kind: 'task', id: 'fish', sprite: 'fishbowl', label: 'Feed fish' },
+                { x: 9, y: 5, footprint: [2, 1], kind: 'flavour', sprite: 'tv', label: 'Watch', lines: ['The morning news: "...and tonight, the launch of the first private rocket to the Moon has been CANCELLED due to budget cuts..."', 'You switch it off.'] },
+                { x: 9, y: 7, footprint: [2, 1], kind: 'deco', sprite: 'sofa' },
+                { x: 6, y: 8, kind: 'task', id: 'letter', sprite: 'letter', label: 'Read letter', doneFlag: 'aLetter', doneSprite: 'letterRead' },
+                { x: 6, y: 9, footprint: [2, 1], kind: 'task', id: 'aptDoor', sprite: 'homeDoor', label: 'Leave' }
+            ]
+        },
+        station: {
+            name: 'Grey Street Station', generator: 'room', W: 22, H: 12, seed: 3, tracks: [9, 10],
+            spawn: { x: 2, y: 6 },
+            look: { room: true, floor: 'platform', sky: '#14141e', dust: 'none' },
+            nodes: [],
+            props: [
+                { x: 4, y: 1, kind: 'flavour', sprite: 'rocketPoster', label: 'Read', lines: ['A faded poster of a rocket climbing into a starry sky.', '"THE FUTURE IS UP THERE." Someone has scribbled underneath: "not for us lol".'] },
+                { x: 11, y: 1, kind: 'flavour', sprite: 'clock', label: 'Look', lines: ['8:14. The 8:15 is never on time. Except when you\'re late.'] },
+                { x: 16, y: 1, footprint: [2, 1], kind: 'flavour', sprite: 'timetable', label: 'Read', lines: ['DEPARTURES: 8:15 Business District (on time, apparently). 8:30 Business District (cancelled). 8:45 The Countryside (who goes there?)'] },
+                { x: 2, y: 3, kind: 'task', id: 'ticket', sprite: 'ticketMachine', label: 'Buy ticket' },
+                { x: 8, y: 4, footprint: [2, 1], kind: 'flavour', sprite: 'bench', label: 'Look', lines: ['A bench. Someone has carved "GET OUT WHILE YOU CAN" into it.'] },
+                { x: 14, y: 4, footprint: [2, 1], kind: 'deco', sprite: 'bench' },
+                { x: 12, y: 7, kind: 'flavour', sprite: 'pigeon', label: 'Look', lines: ['A pigeon. It looks at you with deep disappointment.'] },
+                { x: 6, y: 10, footprint: [10, 2], kind: 'task', id: 'train', sprite: 'train', label: 'Board the train' }
+            ],
+            npc: { x: 18, y: 5, id: 'busker', name: 'Busker', look: 'busker',
+                idle: 'He\'s playing an old song about flying to the Moon. You drop a coin in his hat. He winks.' }
+        },
         office: {
             name: 'Monday Corp, Floor 12', generator: 'room', W: 18, H: 13, seed: 1,
             spawn: { x: 4, y: 6 },

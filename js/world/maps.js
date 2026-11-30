@@ -1,7 +1,7 @@
 /*
  * Builds playable maps from the recipes in data/maps.js.
  * Tile kinds: 0 grass, 1 water, 2 sand, 3 dirt, 10 ground (planets and moons), 11 space,
- * 20 floor and 21 wall (indoors)
+ * 20 floor, 21 wall and 22 railway track (indoors)
  */
 (function (SC) {
     'use strict';
@@ -168,7 +168,12 @@
         var W = def.W, H = def.H, tiles = [];
         for (var y = 0; y < H; y++) {
             tiles.push([]);
-            for (var x = 0; x < W; x++) tiles[y].push(y < 2 || y === H - 1 || x === 0 || x === W - 1 ? 21 : 20);
+            for (var x = 0; x < W; x++) {
+                var wall = y < 2 || y === H - 1 || x === 0 || x === W - 1;
+                // Railway tracks run right through the side walls
+                var track = def.tracks && y >= def.tracks[0] && y <= def.tracks[1];
+                tiles[y].push(track ? 22 : wall ? 21 : 20);
+            }
         }
         var map = { id: id, name: def.name, W: W, H: H, tiles: tiles, nodes: [], spawn: def.spawn, look: def.look || {}, props: [] };
         (def.props || []).forEach(function (p) {
