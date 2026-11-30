@@ -212,7 +212,7 @@
         // Rugs lie flat on the floor, under everything else
         (m.props || []).forEach(function (p) { if (p.kind === 'rug') { var rg = Art.get(p.sprite); if (rg) drawProp(p, rg); } });
         (m.props || []).forEach(function (p, i) {
-            if (p.kind === 'rug') return;
+            if (p.kind === 'rug' || (p.hideFlag && S.flags[p.hideFlag])) return;
             list.push({ y: p.y * TILE + 27, draw: function () {
                 var opened = p.kind === 'cache' && SC.found(S.map, i);
                 if (p.doneFlag && S.flags[p.doneFlag]) { var dn = Art.get(p.doneSprite, SC.reducedMotion ? 0 : Math.floor(time * 2 + i) % 2); if (dn) { drawProp(p, dn); return; } }

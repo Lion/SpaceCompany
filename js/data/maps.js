@@ -49,7 +49,9 @@
                 { x: 12, y: 7, kind: 'deco', sprite: 'lamp' },
                 { x: 5, y: 6, kind: 'deco', sprite: 'nTable' },
                 { x: 4, y: 6, kind: 'deco', sprite: 'nChair' },
-                { x: 6, y: 8, kind: 'task', id: 'letter', sprite: 'letter', label: 'Read letter', doneFlag: 'aLetter', doneSprite: 'letterRead' },
+                { x: 6, y: 8, kind: 'rug', sprite: 'doormat' },
+                // Once read, the letter goes in your pocket (hideFlag removes it from the floor)
+                { x: 6, y: 8, kind: 'task', id: 'letter', sprite: 'letter', label: 'Read letter', hideFlag: 'aLetter' },
                 { x: 6, y: 9, kind: 'task', id: 'aptDoor', sprite: 'nDoor', label: 'Leave' }
             ]
         },

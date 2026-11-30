@@ -626,10 +626,9 @@ var Art = (function () {
         });
         cache.lamp = [draw(12, 30, function (px) { px(2, 26, 8, 4, '#3a3a48'); px(5, 9, 2, 17, '#5a5a6a'); px(1, 1, 10, 8, '#f2e0b0'); px(1, 1, 10, 1, '#fff4d0'); px(9, 2, 2, 7, '#d8c090'); px(3, 9, 6, 1, '#fff4d0'); })];
         cache.letter = two(16, 10, function (px, f) {
-            px(0, 3, 16, 7, '#8a4a3a'); px(1, 4, 14, 5, '#a85a48'); for (var x = 2; x < 15; x += 3) px(x, 5, 1, 3, '#c87a5a');
             px(3, 0 + f, 10, 6, '#f4f2e8'); px(3, 0 + f, 10, 1, '#ffffff'); px(3, 0 + f, 5, 3, '#e8e4d8'); px(8, 0 + f, 5, 3, '#e8e4d8'); px(7, 2 + f, 2, 2, '#c8403a');
         });
-        cache.letterRead = [draw(16, 10, function (px) { px(0, 3, 16, 7, '#8a4a3a'); px(1, 4, 14, 5, '#a85a48'); for (var x = 2; x < 15; x += 3) px(x, 5, 1, 3, '#c87a5a'); })];
+        cache.doormat = [draw(16, 9, function (px) { px(0, 2, 16, 7, '#8a4a3a'); px(1, 3, 14, 5, '#a85a48'); for (var x = 2; x < 15; x += 3) px(x, 4, 1, 3, '#c87a5a'); })];
         cache.windowRain = two(32, 16, function (px, f) {
             px(1, 1, 30, 15, '#e8e0cc'); px(3, 3, 26, 11, '#5a6478'); px(3, 3, 26, 3, '#6a7488');
             px(4, 8, 6, 6, '#3a4050'); px(11, 6, 5, 8, '#454b5c'); px(18, 9, 9, 5, '#3a4050'); px(5, 10, 1, 1, '#ffd27a'); px(20, 11, 1, 1, '#ffd27a'); px(13, 8, 1, 1, '#ffd27a');

@@ -99,6 +99,10 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   check(await ev(() => SC.currentQuest().title) === 'You\'ve got mail', 'turning off the alarm and doing the chores');
   await useProp('letter');
   check(await ev(() => SC.S.flags.aLetter), 'reading the letter about Great-Uncle Gus\'s farm');
+  check(await ev(() => { const d = SC.map().props.find(p => p.id === 'aptDoor'); return !SC.blocked(d.x, d.y - 1) && SC.nearbyTarget && true; }), 'once read, the letter is picked up and nothing blocks the door');
+  // Walk onto the doormat and press E: it's the door you reach
+  await ev(() => { const d = SC.map().props.find(p => p.id === 'aptDoor'); SC.S.player.x = (d.x + 0.5) * 32; SC.S.player.y = (d.y - 0.5) * 32; SC.S.player.dir = 'down'; });
+  check(await ev(() => { const t = SC.nearbyTarget(); return t && t.prop && t.prop.id; }) === 'aptDoor', 'standing on the doormat facing down, E opens the front door');
   await useProp('aptDoor'); await page.waitForTimeout(1300); await closeDialogue();
   check(await ev(() => SC.S.map) === 'station', 'heading out to the station');
   await useProp('train');

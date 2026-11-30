@@ -35,6 +35,7 @@
         for (var pi = 0; pi < ps.length; pi++) {
             var p = ps[pi];
             if (p.kind === 'rug') continue;   // you can walk on rugs
+            if (p.hideFlag && S.flags[p.hideFlag]) continue;   // picked up
             // Tall props (the train) are approached from their top row
             if (y <= p.y && y > p.y - (p.footprint[1] || 1) && x >= p.x && x < p.x + p.footprint[0]) return { kind: 'prop', prop: p, index: pi, x: x, y: p.y - (p.footprint[1] || 1) + 1 };
         }
