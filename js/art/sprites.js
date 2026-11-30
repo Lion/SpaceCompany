@@ -31,6 +31,15 @@ var Art = (function () {
         return on;
     }());
 
+    // Tall 16x32 characters (js/art/tallchars.js), opt-in with ?chars=tall while we evaluate them.
+    // Looks without a tall version yet keep their pack sprite.
+    var TALL = typeof TallChars !== 'undefined' && typeof location !== 'undefined' && /[?&]chars=tall\b/.test(location.search || '');
+    function tallCharacter(look, dir, anim, frame) {
+        if (!TALL) return null;
+        var t = TallChars.forGameLook(look || 'foreman');
+        return t ? TallChars.canvas(t, dir || 'down', anim || 'idle', frame || 0) : null;
+    }
+
     /* ------------------------------------------------------------------ *
      * Palette (one per letter, shared by every sprite)
      * ------------------------------------------------------------------ */
@@ -1820,6 +1829,8 @@ var Art = (function () {
         icon: function (resource) { return icons[resource] || null; },
         portrait: function (look) { return portraits[look || 'foreman'] || null; },
         character: character,
+        tall: TALL,
+        tallCharacter: tallCharacter,
         bakeTerrain: bakeTerrain,
         fx: FX
     };

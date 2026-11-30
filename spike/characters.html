@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tall Characters Spike</title>
+<style>
+  :root {
+    --bg: #12162a; --panel: #1b2140; --panel2: #232a50; --ink: #e8ecf8; --mute: #9aa4c8; --line: #2e3766;
+    --accent: #f2b544; --grass: #6f9a4e; --grass2: #5f8a44;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Exo 2", system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 80px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: .3px; }
+  h2 { font-size: 19px; margin: 44px 0 6px; color: var(--accent); }
+  p.lead { color: var(--mute); margin: 0 0 8px; max-width: 760px; }
+  p.note { color: var(--mute); margin: 4px 0 14px; max-width: 820px; font-size: 14px; }
+  a { color: #8fc8ff; }
+  code { background: var(--panel2); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  canvas, img.px { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-x: auto; }
+  .ground { background: linear-gradient(180deg, var(--grass) 0, var(--grass2) 100%); border-radius: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+  figure { margin: 0; text-align: center; }
+  figcaption { font-size: 12px; color: var(--mute); margin-top: 6px; }
+  .scale-label { font-size: 12px; color: var(--mute); width: 34px; align-self: center; }
+  .vs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .vs figure { background: var(--panel2); border-radius: 10px; padding: 10px 6px; }
+  .pair { display: flex; gap: 6px; justify-content: center; align-items: flex-end; }
+  .tag { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--mute); }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .shots img { width: 100%; height: auto; border-radius: 8px; display: block; border: 1px solid var(--line); }
+  @media (max-width: 760px) { .shots { grid-template-columns: 1fr; } }
+  select, button { font: inherit; background: var(--panel2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; font-size: 14px; color: var(--mute); }
+  .ramps { display: flex; flex-wrap: wrap; gap: 18px; }
+  .ramp { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--mute); }
+  .ramp span { display: inline-block; width: 22px; height: 22px; }
+  table.sheet td { padding: 2px; text-align: center; font-size: 11px; color: var(--mute); }
+  .layers { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .layers figure { background: var(--panel2); border-radius: 8px; padding: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tall characters: a code-drawn 16&times;32 spike</h1>
+  <p class="lead">Every pixel here is composed at runtime from hand-authored pixel maps and colour ramps in <code>js/art/tallchars.js</code>: layered heads, faces, hair, tops, bottoms, shoes and hats, each re-coloured from a single hex. No image files and no generation model.
+  To see them in the game, open <a href="../index.html?chars=tall">the game with <code>?chars=tall</code></a>.</p>
+
+  <h2>The cast at 1&times;, 3&times; and 6&times;</h2>
+  <p class="note">The player, Foreman Iris, Farmer Tom, Mrs. Okafor, Old Ned, Pip, a spacesuit worker (Prospector Sol), an Ool-Kanar citizen and a Brightspire citizen. 1&times; is the true size; the game draws them at the camera's pixel scale.</p>
+  <div class="card ground" id="cast"></div>
+
+  <h2>Walk cycles and idle breathing</h2>
+  <p class="note">Four directions, a 4-frame walk (step, pass, step, pass; the body rises a pixel on the passing frames) at 8&nbsp;fps, as in the game, and a 2-frame idle where the shoulders and head settle a pixel.</p>
+  <div class="controls">
+    <label>Speed <select id="speed"><option value="8">8 fps (game)</option><option value="4">4 fps</option><option value="2">2 fps</option></select></label>
+    <label>Scale <select id="animScale"><option>3</option><option selected>4</option><option>6</option></select></label>
+  </div>
+  <div class="card ground" id="anim"></div>
+
+  <h2>Old vs new</h2>
+  <p class="note">Left: today's 16&times;16 pack sprites (Ninja Adventure, CC0, with the game's shading pass), as drawn in the game (padded to 16&times;20). Right: the tall version of the same character. Both at 3&times; on the same ground line.</p>
+  <div class="card"><div class="vs" id="vs"></div></div>
+
+  <h2>In the game</h2>
+  <p class="note">Real screenshots of Hartley, the village, from the same spot. Left: the default look. Right: <code>?chars=tall</code>. Taken at device scale 2.</p>
+  <div class="shots">
+    <figure><img src="img/village-old.png" alt="Hartley with the current 16x16 characters"><figcaption>Default (16&times;16 pack sprites)</figcaption></figure>
+    <figure><img src="img/village-tall.png" alt="Hartley with the tall code-drawn characters"><figcaption><code>?chars=tall</code> (16&times;32, code-drawn)</figcaption></figure>
+    <figure><img src="img/farm-old.png" alt="The farm with Foreman Iris, current sprites"><figcaption>Default: the farm, Foreman Iris</figcaption></figure>
+    <figure><img src="img/farm-tall.png" alt="The farm with Foreman Iris, tall sprites"><figcaption><code>?chars=tall</code>: the farm, Foreman Iris</figcaption></figure>
+  </div>
+
+  <h2>Every frame of one character, at 6&times;</h2>
+  <div class="controls"><label>Character <select id="pick"></select></label></div>
+  <div class="card ground" id="sheet"></div>
+
+  <h2>How a character is built</h2>
+  <p class="note">Layers are stacked per direction. Each layer drops a 1px contact shadow on what's under it (the fringe on the forehead, the shirt hem on the trousers). Last comes a selective outline: each outline pixel takes the darkest tone of whatever it borders, so there are no black lines.</p>
+  <div class="card ground"><div class="layers" id="layers"></div></div>
+  <p class="note">Each colour becomes a five-tone ramp: line, shadow, base, light and highlight. Shadows turn toward blue-violet and get a little more saturated; lights turn toward warm yellow. Skin ramps are hand-tuned, because generated skin goes muddy.</p>
+  <div class="card"><div class="ramps" id="ramps"></div></div>
+
+  <h2>Mix and match</h2>
+  <p class="note">Random villagers from the same parts: 7 hair styles, 5 tops, 4 bottoms, 5 hats, 5 skin tones, 3 head types and any colours.</p>
+  <div class="controls"><button id="reroll" type="button">Make more villagers</button></div>
+  <div class="card ground" id="mix"></div>
+</main>
+
+<script src="../assets/atlas.js"></script>
+<script src="../js/art/tallchars.js"></script>
+<script src="../js/art/sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = TallChars;
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function (c) { e.appendChild(c); });
+    return e;
+  }
+  function blit(src, scale, w, h) {
+    var c = el('canvas'); c.width = (w || src.width) * scale; c.height = (h || src.height) * scale;
+    var g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.drawImage(src, 0, 0, src.width, src.height, 0, 0, src.width * scale, src.height * scale);
+    return c;
+  }
+  var CAST = [['player', 'The player'], ['iris', 'Foreman Iris'], ['farmer', 'Farmer Tom'], ['okafor', 'Mrs. Okafor'], ['ned', 'Old Ned'],
+    ['child', 'Pip'], ['sol', 'Spacesuit worker'], ['ooli2', 'Ool-Kanar citizen'], ['sirian0', 'Brightspire citizen']];
+
+  // Cast at 1x, 3x, 6x
+  var cast = document.getElementById('cast');
+  [1, 3, 6].forEach(function (s) {
+    var row = el('div', { class: 'row', style: 'margin-bottom:16px' }, [el('div', { class: 'scale-label', text: s + '×' })]);
+    CAST.forEach(function (c) {
+      var f = el('figure', {}, [blit(T.canvas(c[0], 'down', 'idle', 0), s)]);
+      if (s === 6) f.appendChild(el('figcaption', { text: c[1] }));
+      row.appendChild(f);
+    });
+    cast.appendChild(row);
+  });
+
+  // Animations
+  var anim = document.getElementById('anim'), animCanvases = [];
+  function buildAnim() {
+    anim.innerHTML = ''; animCanvases = [];
+    var s = +document.getElementById('animScale').value;
+    CAST.forEach(function (c) {
+      var row = el('div', { class: 'row', style: 'margin-bottom:10px' });
+      ['down', 'left', 'up', 'right'].forEach(function (d) {
+        var cv = el('canvas'); cv.width = 16 * s; cv.height = 32 * s;
+        animCanvases.push({ c: cv, look: c[0], dir: d, anim: 'walk', s: s });
+        row.appendChild(el('figure', {}, [cv]));
+      });
+      var idle = el('canvas'); idle.width = 16 * s; idle.height = 32 * s;
+      animCanvases.push({ c: idle, look: c[0], dir: 'down', anim: 'idle', s: s });
+      row.appendChild(el('figure', {}, [idle, el('figcaption', { text: 'idle' })]));
+      row.appendChild(el('div', { class: 'scale-label', style: 'width:auto;color:#eef', text: c[1] }));
+      anim.appendChild(row);
+    });
+  }
+  document.getElementById('animScale').addEventListener('change', buildAnim);
+  buildAnim();
+  function tick(t) {
+    var fps = +document.getElementById('speed').value;
+    animCanvases.forEach(function (a) {
+      var f = a.anim === 'walk' ? Math.floor(t / 1000 * fps) % 4 : (Math.sin(t / 1000 * 2.4) > 0.35 ? 1 : 0);
+      var g = a.c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, a.c.width, a.c.height);
+      g.drawImage(T.canvas(a.look, a.dir, a.anim, f), 0, 0, 16 * a.s, 32 * a.s);
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // Every frame of one character
+  var pick = document.getElementById('pick');
+  Object.keys(T.looks).forEach(function (k) { pick.appendChild(el('option', { value: k, text: k })); });
+  pick.value = 'player';
+  function sheet() {
+    var box = document.getElementById('sheet'); box.innerHTML = '';
+    var table = el('table', { class: 'sheet' }), head = el('tr');
+    ['', 'idle 0', 'idle 1', 'walk 0', 'walk 1', 'walk 2', 'walk 3'].forEach(function (h) { head.appendChild(el('td', { text: h })); });
+    table.appendChild(head);
+    ['down', 'up', 'left', 'right'].forEach(function (d) {
+      var tr = el('tr', {}, [el('td', { text: d })]);
+      [['idle', 0], ['idle', 1], ['walk', 0], ['walk', 1], ['walk', 2], ['walk', 3]].forEach(function (f) { tr.appendChild(el('td', {}, [blit(T.canvas(pick.value, d, f[0], f[1]), 6)])); });
+      table.appendChild(tr);
+    });
+    box.appendChild(table);
+  }
+  pick.addEventListener('change', sheet);
+  sheet();
+
+  // Layer breakdown for Iris
+  var base = T.looks.iris;
+  var layerLooks = [
+    ['Body', { skin: 'tan', face: 'smile', top: { style: 'tee', color: '#e59c72' }, bottom: { style: 'pants', color: '#e59c72' }, shoes: '#e59c72' }],
+    ['+ trousers, boots', { skin: 'tan', face: 'smile', top: { style: 'tee', color: '#e59c72' }, bottom: base.bottom, shoes: base.shoes }],
+    ['+ jacket', { skin: 'tan', face: 'smile', top: base.top, bottom: base.bottom, shoes: base.shoes }],
+    ['+ hair', { skin: 'tan', face: 'smile', hair: base.hair, top: base.top, bottom: base.bottom, shoes: base.shoes }],
+    ['+ hard hat = Iris', base],
+    ['Same parts, new colours', { skin: 'deep', face: 'bright', hair: { style: 'ponytail', color: '#1e1614' }, top: { style: 'jacket', color: '#5a6ad8', accent: '#f2ecda' }, bottom: { style: 'pants', color: '#3a3a4a' }, shoes: '#8a3a2a', hat: { style: 'hardhat', color: '#e8e8f0' } }]
+  ];
+  var layers = document.getElementById('layers');
+  layerLooks.forEach(function (l) {
+    var img = T.compose(l[1], 'down', 'idle', 0), c = el('canvas'); c.width = 16; c.height = 32;
+    var g = c.getContext('2d'), id = g.createImageData(16, 32); id.data.set(img.data); g.putImageData(id, 0, 0);
+    layers.appendChild(el('figure', {}, [blit(c, 5), el('figcaption', { text: l[0] })]));
+  });
+
+  // Ramps
+  var ramps = document.getElementById('ramps');
+  [['Jacket #e2802c', '#e2802c'], ['Trousers #3c5a8a', '#3c5a8a'], ['Hair #b8452c', '#b8452c'], ['Hard hat #f2c230', '#f2c230'], ['Spacesuit #e6e8ee', '#e6e8ee'], ['Robe #8a5aa8', '#8a5aa8']].forEach(function (r) {
+    var sw = el('div');
+    T.ramp(r[1]).forEach(function (h) { var s = el('span', { title: h }); s.style.background = h; sw.appendChild(s); });
+    ramps.appendChild(el('div', { class: 'ramp' }, [sw, el('div', { text: r[0] })]));
+  });
+
+  // Mix and match
+  var seed = 100;
+  function mix() {
+    var box = document.getElementById('mix'); box.innerHTML = '';
+    var row = el('div', { class: 'row' });
+    for (var i = 0; i < 14; i++) row.appendChild(el('figure', {}, [blit(T.canvas(T.villager(seed + i), ['down', 'down', 'right', 'left'][i % 4], 'idle', 0), 3)]));
+    box.appendChild(row); seed += 14;
+  }
+  document.getElementById('reroll').addEventListener('click', mix);
+  mix();
+
+  // Old vs new needs the pack atlas, which loads asynchronously
+  var PAIRS = [['player', 'player', 'The player'], ['foreman', 'iris', 'Foreman Iris'], ['villager1', 'farmer', 'Farmer Tom'], ['villager2', 'bram', 'Bram the blacksmith'],
+    ['villager4', 'okafor', 'Mrs. Okafor'], ['elder', 'ned', 'Old Ned'], ['child', 'child', 'Pip'], ['prospector', 'sol', 'Prospector Sol'],
+    ['diver', 'juno', 'Diver Juno'], ['professor', 'elder', 'Professor Hale'], ['ooliCitizen1', 'ooli1', 'Ool-Kanar citizen'], ['siriusCitizen2', 'sirian2', 'Brightspire citizen']];
+  Art.ready(function () {
+    var vs = document.getElementById('vs');
+    PAIRS.forEach(function (p) {
+      var old = Art.character(p[0], 'down', 0), neu = T.canvas(p[1], 'down', 'idle', 0);
+      // Same ground line: old feet on row 17 of 20, new on row 30 of 32
+      var oc = el('canvas'); oc.width = 16 * 3; oc.height = 32 * 3;
+      var g = oc.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(old, 0, (30 - 17) * 3, 16 * 3, 20 * 3);
+      vs.appendChild(el('figure', {}, [
+        el('div', { class: 'pair' }, [el('div', {}, [oc, el('div', { class: 'tag', text: 'old' })]), el('div', {}, [blit(neu, 3), el('div', { class: 'tag', text: 'new' })])]),
+        el('figcaption', { text: p[2] })
+      ]));
+    });
+  });
+}());
+</script>
+</body>
+</html>
