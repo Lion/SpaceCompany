@@ -57,7 +57,8 @@ var SC = window.SC = window.SC || {};
             var s = seed % 2147483647; if (s <= 0) s += 2147483646;
             return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
         },
-        fmt: function (n) { return n >= 100 ? Math.floor(n).toString() : (Math.floor(n * 10) / 10).toString().replace(/\.0$/, ''); },
+        // Rounded, not cut off: 49.98 shows as 50 (and counts as 50, see SC.enough)
+        fmt: function (n) { return n >= 100 ? Math.round(n).toString() : (Math.round(n * 10) / 10).toString().replace(/\.0$/, ''); },
         costText: function (cost, mult) {
             return Object.keys(cost).map(function (r) { return Math.ceil(cost[r] * (mult || 1)) + ' ' + SC.data.resources[r].name; }).join(', ');
         }

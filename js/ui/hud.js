@@ -128,7 +128,7 @@
             b.disabled = !SC.canAfford(def.cost, mult);
             var costHtml = Object.keys(def.cost).map(function (r) {
                 var need = Math.ceil(def.cost[r] * mult);
-                return '<span class="' + (SC.have(r) < need ? 'short' : '') + '">' + need + ' ' + SC.data.resources[r].name + '</span>';
+                return '<span class="' + (!SC.enough(r, need) ? 'short' : '') + '">' + need + ' ' + SC.data.resources[r].name + '</span>';
             }).join(', ');
             var isNew = S.unseenUnlocks.indexOf(type) !== -1;
             b.appendChild(iconCanvas(type));

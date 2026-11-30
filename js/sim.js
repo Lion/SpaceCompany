@@ -69,8 +69,9 @@
             SC.toast('Power shortage! Machines that need Energy have stopped until the grid recovers.');
         }
 
-        // 3. Everything else
-        all.forEach(function (e) {
+        // 3. Everything else: machines that use things run first and ones that only make
+        //    things run last, so a store being emptied and refilled ends the tick full
+        all.slice().sort(function (a, b) { return (a.t.consume ? 0 : 1) - (b.t.consume ? 0 : 1); }).forEach(function (e) {
             var t = e.t;
             if (t.produce && t.produce.energy) return;
             if (!t.produce && !t.consume) { status.set(e.b, 'idle'); return; }

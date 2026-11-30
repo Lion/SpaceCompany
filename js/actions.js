@@ -260,7 +260,7 @@
     function costHtml(cost, mult) {
         return Object.keys(cost).map(function (r) {
             var need = Math.ceil(cost[r] * (mult || 1));
-            return '<span class="' + (SC.have(r) < need ? 'short' : '') + '">' + need + ' ' + RES[r].name + '</span>';
+            return '<span class="' + (!SC.enough(r, need) ? 'short' : '') + '">' + need + ' ' + RES[r].name + '</span>';
         }).join(', ');
     }
     SC.costHtml = costHtml;

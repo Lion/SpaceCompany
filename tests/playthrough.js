@@ -585,6 +585,20 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const moved = await ev(() => { const b = SC.S.buildings.proxima[0], o = SC.data.mapShiftFor('proxima', 1.4), n = SC.data.maps.proxima.shift; return b.x === 30 + n.x - o.x && b.y === 20 + n.y - o.y && SC.S.v === SC.SAVE_VERSION; });
   check(moved, 'buildings on the alien worlds move with them when they grow');
 
+  // Wood being used and topped up at the same time still counts as a full store,
+  // so raising the storage limit is possible (it used to hover at 49.9 for ever)
+  const fullStore = await ev(() => {
+    const S = SC.S, keep = JSON.stringify({ b: S.buildings.earth, res: S.res, caps: S.caps });
+    // (built mills first, burner last: the order that used to leave it short)
+    S.buildings.earth = [{ type: 'lumber', x: 3, y: 1, tier: 0, acc: 0 }, { type: 'lumber', x: 5, y: 1, tier: 0, acc: 0 }, { type: 'lumber', x: 7, y: 1, tier: 0, acc: 0 }, { type: 'woodburner', x: 1, y: 1, tier: 0, acc: 0 }];
+    S.caps.wood = 50; S.res.wood = 49; S.res.metal = 50;
+    for (let i = 0; i < 300; i++) SC.produce(1 / 60, true);
+    const out = { wood: SC.have('wood'), shown: SC.util.fmt(SC.have('wood')), afford: SC.canAfford(SC.storageUpgradeCost('wood')) };
+    const k = JSON.parse(keep); S.buildings.earth = k.b; S.res = Object.assign(S.res, k.res); S.caps = Object.assign(S.caps, k.caps);
+    return out;
+  });
+  check(fullStore.shown === '50' && fullStore.afford, 'a store that machines are emptying and refilling still counts as full (' + fullStore.wood.toFixed(3) + ' Wood, shown as ' + fullStore.shown + ')');
+
   check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();
   console.log(failures ? failures + ' check(s) failed' : 'All checks passed');
