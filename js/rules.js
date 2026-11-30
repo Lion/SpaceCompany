@@ -165,7 +165,7 @@
             SC.toast('Level ' + S.level + '! You harvest faster and carry more.');
         }
     };
-    SC.harvestTime = function () { return 1.1 * Math.pow(0.88, S.level - 1) / SC.factionEffect('harvestSpeed'); };
+    SC.harvestTime = function () { return 1.1 * Math.pow(0.88, S.level - 1) / SC.factionEffect('harvestSpeed') / SC.perkEffect('harvestSpeed'); };
     SC.harvestYield = function () {
         return (1 + Math.floor((S.level - 1) / 2)) * SC.factionEffect('harvestYield') * Math.pow(2, SC.upgradeLevel('strongArms'));
     };

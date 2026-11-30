@@ -60,12 +60,16 @@
             if (tiles[qy][qx] === 0) tiles[qy][qx] = 3;
             if (tiles[qy + 1] && tiles[qy + 1][qx] === 0 && qx % 3 === 0) tiles[qy + 1][qx] = 3;
         }
+        // A village (Hartley) and the track that leads to it
+        map.props = []; map.reserved = []; setNpcs(map, def); map.npcs = map.npcs.slice();
+        if (def.city) buildCity(map, def, tiles, [def.spawn, def.base, def.npc].filter(Boolean), U.rng(def.seed + 501), 0);
+        var villageProps = map.props;
         // Ponds out in the countryside, with sandy shores
         if (f.lakes) {
             var lr = U.rng(def.seed + 7), made = 0, lt = 0;
             while (made < f.lakes && lt++ < 400) {
                 var lx = 6 + lr() * (W - 12), ly = 6 + lr() * (H - 12), rad = 2 + lr() * 1.8;
-                if (Math.hypot(lx - cx, ly - cy) < 17) continue;
+                if (Math.hypot(lx - cx, ly - cy) < 17 || inReserved(map, Math.round(lx), Math.round(ly))) continue;
                 var clear = true;
                 for (var yy0 = Math.floor(ly - rad - 2); yy0 <= ly + rad + 2 && clear; yy0++) for (var xx0 = Math.floor(lx - rad * 1.4 - 2); xx0 <= lx + rad * 1.4 + 2; xx0++) {
                     if (!tiles[yy0] || tiles[yy0][xx0] !== 0) { clear = false; break; }
@@ -78,12 +82,13 @@
                 made++;
             }
         }
-        placePois(map, def, function (x, y) { return tiles[y] && tiles[y][x] === 0 && (Math.abs(x - cx) >= def.clearing.rx || Math.abs(y - cy) >= def.clearing.ry); });
+        placePois(map, def, function (x, y) { return tiles[y] && tiles[y][x] === 0 && !inReserved(map, x, y) && (Math.abs(x - cx) >= def.clearing.rx || Math.abs(y - cy) >= def.clearing.ry); });
+        map.props = villageProps.concat(map.props);
         function free(x, y) {
             if (tiles[y][x] !== 0) return false;
             if (Math.abs(x - cx) < def.clearing.rx && Math.abs(y - cy) < def.clearing.ry) return false;
             for (var i = 0; i < map.nodes.length; i++) if (Math.abs(map.nodes[i].x - x) < 2 && Math.abs(map.nodes[i].y - y) < 2) return false;
-            return !nearProp(map, x, y);
+            return !nearProp(map, x, y) && !inReserved(map, x, y);
         }
         def.nodes.forEach(function (spec) {
             var n = spec.count, tries = 0;
@@ -94,7 +99,6 @@
                 n--;
             }
         });
-        setNpcs(map, def);
         return map;
     }
 
@@ -122,9 +126,10 @@
      * blocks of houses, plazas, markets and parks. Blocks near the landing site stay
      * open as the spaceport. Citizens wander the streets.
      */
-    function buildCity(map, def, tiles, fixed, r) {
-        var C = def.city, civ = SC.data.civs[C.civ], W = map.W, H = map.H;
-        var x0 = Math.max(2, def.spawn.x - Math.floor(C.w / 2)), y0 = Math.max(2, def.spawn.y - Math.floor(C.h / 2));
+    function buildCity(map, def, tiles, fixed, r, ground) {
+        var C = def.city, civ = SC.data.civs[C.civ], W = map.W, H = map.H, G = ground === undefined ? 10 : ground;
+        var centre = C.at ? { x: Math.round(C.at.fx * W), y: Math.round(C.at.fy * H) } : def.spawn;
+        var x0 = Math.max(2, centre.x - Math.floor(C.w / 2)), y0 = Math.max(2, centre.y - Math.floor(C.h / 2));
         var x1 = Math.min(W - 3, x0 + C.w - 1), y1 = Math.min(H - 3, y0 + C.h - 1);
         var px = C.bw + C.street, py = C.bh + C.street, occ = {};
         // Trim to whole blocks, with a street all the way round
@@ -134,12 +139,12 @@
         map.paving = civ.paving;
         for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
             var street = (x - x0) % px < C.street || (y - y0) % py < C.street;
-            tiles[y][x] = street ? 12 : 10;
+            tiles[y][x] = street ? 12 : G;
         }
         fixed.forEach(function (f) { occ[f.x + ',' + f.y] = true; });
         function free(x, y, fw, fh) {
             for (var yy = y - fh + 1; yy <= y; yy++) for (var xx = x; xx < x + fw; xx++) {
-                if (occ[xx + ',' + yy] || !tiles[yy] || (tiles[yy][xx] !== 10 && tiles[yy][xx] !== 12)) return false;
+                if (occ[xx + ',' + yy] || !tiles[yy] || (tiles[yy][xx] !== G && tiles[yy][xx] !== 12)) return false;
                 if (fixed.some(function (f) { return Math.abs(f.x - xx) <= 1 && Math.abs(f.y - yy) <= 1; })) return false;
             }
             return true;
@@ -155,13 +160,23 @@
         var blocks = [];
         for (var by = y0 + C.street; by + C.bh - 1 <= y1; by += py) for (var bx = x0 + C.street; bx + C.bw - 1 <= x1; bx += px) {
             var near = fixed.some(function (f) { return f.x >= bx && f.x < bx + C.bw && f.y >= by && f.y < by + C.bh; });
-            blocks.push({ x: bx, y: by, w: C.bw, h: C.bh, port: near, d: Math.hypot(bx + C.bw / 2 - def.spawn.x, by + C.bh / 2 - def.spawn.y) });
+            blocks.push({ x: bx, y: by, w: C.bw, h: C.bh, port: near, d: Math.hypot(bx + C.bw / 2 - centre.x, by + C.bh / 2 - centre.y) });
         }
-        var mainPlaza = blocks.filter(function (b) { return !b.port; }).sort(function (a, b) { return a.d - b.d; })[0];
+        // The main plaza nearest the middle, and the palace (or hall) right next to it
+        var open = blocks.filter(function (b) { return !b.port; }).sort(function (a, b) { return a.d - b.d; });
+        var mainPlaza = open[0], palace = civ.palace ? open[1] : null;
         var caches = 0, signed = false;
         blocks.forEach(function (b) {
-            var type = b.port ? 'port' : b === mainPlaza ? 'plaza' : (function () { var v = r(); return v < 0.5 ? 'houses' : v < 0.62 ? 'plaza' : v < 0.8 ? 'market' : 'park'; }());
+            var type = b.port ? 'port' : b === mainPlaza ? 'plaza' : b === palace ? 'palace' : (function () { var v = r(); return v < 0.5 ? 'houses' : v < 0.62 ? 'plaza' : v < 0.8 ? 'market' : 'park'; }());
             function pave() { for (var yy = b.y; yy < b.y + b.h; yy++) for (var xx = b.x; xx < b.x + b.w; xx++) tiles[yy][xx] = 12; }
+            b.type = type;
+            if (type === 'palace') {
+                pave();
+                put({ x: b.x + Math.floor(b.w / 2) - 2, y: b.y + b.h - 2, footprint: [4, 3], kind: 'lore', id: 'palace', name: civ.palace.name, lines: civ.palace.lines, sprite: C.civ + '_bTemple' });
+                put({ x: b.x, y: b.y + b.h - 1, kind: 'deco', sprite: 'lampPost' }); put({ x: b.x + b.w - 1, y: b.y + b.h - 1, kind: 'deco', sprite: 'lampPost' });
+                put({ x: b.x + 1, y: b.y + 1, kind: 'deco', sprite: 'tree_' + C.civ }); put({ x: b.x + b.w - 2, y: b.y + 1, kind: 'deco', sprite: 'tree_' + C.civ });
+                return;
+            }
             if (type === 'port') {
                 pave();
                 if (signed) return;
@@ -206,9 +221,35 @@
                 if (caches < 4 && put({ x: b.x + Math.floor(r() * b.w), y: b.y + Math.floor(r() * b.h), kind: 'cache', sprite: 'chest', loot: civ.loot })) caches++;
             }
         });
+        // A sign at the way in, if nobody lands here (the village)
+        if (!signed) for (var sx = Math.floor((x0 + x1) / 2), t0 = 0; t0 < 6; t0++, sx++) {
+            if (put({ x: sx, y: y1 + 1, kind: 'flavour', sprite: 'signpost', label: 'Read', lines: ['"' + civ.name.toUpperCase() + '. Please drive carefully." Someone has added: "and launch carefully".'] })) break;
+        }
+        map.npcs = map.npcs || [];
+        // People with jobs for you, standing by the plaza or the market
+        (civ.givers || []).forEach(function (g, gi) {
+            var want = blocks.filter(function (b) { return b.type === (g.near || 'houses'); });
+            if (!want.length) want = blocks.filter(function (b) { return !b.port; });
+            for (var tries2 = 0; tries2 < 400; tries2++) {
+                var b = want[(gi + tries2) % want.length], side = tries2 % 4;
+                var gx = side < 2 ? b.x + Math.floor(r() * b.w) : (side === 2 ? b.x - 1 : b.x + b.w);
+                var gy = side >= 2 ? b.y + Math.floor(r() * b.h) : (side === 0 ? b.y - 1 : b.y + b.h);
+                if (!tiles[gy] || tiles[gy][gx] !== 12 || occ[gx + ',' + gy]) continue;
+                if (fixed.some(function (f) { return Math.abs(f.x - gx) <= 1 && Math.abs(f.y - gy) <= 1; })) continue;
+                occ[gx + ',' + gy] = true;
+                map.npcs.push({ x: gx, y: gy, id: g.id, name: g.name, look: g.look, idle: g.idle, quests: g.quests, trades: g.trades });
+                return;
+            }
+        });
+        // A track from the village down to the farm
+        if (C.track && def.base) {
+            for (var ty = y1 + 1; ty < def.base.y - 3; ty++) {
+                var tx = Math.round((x0 + x1) / 2 + Math.sin(ty * 0.35) * 2);
+                for (var dx2 = 0; dx2 < 2; dx2++) if (tiles[ty] && tiles[ty][tx + dx2] === 0) tiles[ty][tx + dx2] = 3;
+            }
+        }
         // Citizens out and about
         var placed = 0, tries = 0;
-        map.npcs = map.npcs || [];
         while (placed < C.citizens && tries++ < 2000) {
             var cx = x0 + Math.floor(r() * (x1 - x0)), cy = y0 + Math.floor(r() * (y1 - y0));
             if (tiles[cy][cx] !== 12 || occ[cx + ',' + cy] || fixed.some(function (f) { return Math.abs(f.x - cx) <= 2 && Math.abs(f.y - cy) <= 2; })) continue;
@@ -247,7 +288,7 @@
                 var x = sx - 10 + ((i * 7 + t * 13) % 21), y = sy - 8 + ((i * 5 + t * 7) % 17);
                 if (!tiles[y] || tiles[y][x] !== 12 || occ[x + ',' + y] || fixed.some(function (f) { return Math.abs(f.x - x) <= 1 && Math.abs(f.y - y) <= 1; })) continue;
                 occ[x + ',' + y] = true;
-                map.npcs.push({ x: x, y: y, id: 'camper' + i, name: c.name, look: c.look, idle: c.idle, wander: true });
+                map.npcs.push({ x: x, y: y, id: c.id || 'camper' + i, name: c.name, look: c.look, idle: c.idle, quests: c.quests, trades: c.trades, wander: !c.quests && !c.trades });
                 return;
             }
         });

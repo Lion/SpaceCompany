@@ -122,13 +122,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const ada0 = await ev(() => SC.map().npc);
   await tap(ada0.x, ada0.y); for (let i = 0; i < 90 && !(await dialogueOpen()); i++) await page.waitForTimeout(100);
   await closeDialogue();
-  check(await ev(() => SC.S.flags.pAda) && await ev(() => SC.currentQuest().title) === 'Leave it all behind', 'deciding to quit and persuading Ada to join');
+  check(await ev(() => SC.S.flags.pAda) && await ev(() => SC.currentQuest().title) === 'Leave it all behind', 'deciding to quit and persuading Iris to join');
   await useProp('door'); await page.waitForTimeout(1500); await closeDialogue();
   check(await ev(() => SC.S.map) === 'earth' && await ev(() => SC.S.flags.prologueDone) && await quest() === 0, 'walking out of the door into the valley');
 
   /* ---------- Exploring ---------- */
   const valley = await ev(() => { const m = SC.map(); return { W: m.W, H: m.H, lore: m.props.filter(p => p.kind === 'lore').length, caches: m.props.filter(p => p.kind === 'cache').length }; });
-  check(valley.W === 72 && valley.lore === 3 && valley.caches === 5, 'the valley is bigger, with landmarks and supply caches to find');
+  check(valley.W === 96 && valley.lore >= 4 && valley.caches >= 5, 'the valley is bigger, with landmarks and supply caches to find');
   const visit = async (kind) => {
     const pr = await ev((kind) => { const m = SC.map(), i = m.props.findIndex(p => p.kind === kind); return Object.assign({ i }, m.props[i]); }, kind);
     await tap(pr.x, pr.y);
@@ -150,10 +150,42 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await page.waitForTimeout(5000);
   check(await ev(() => SC.have('wood')) >= 1, 'harvesting a tree by hand gives Wood');
 
+  /* ---------- Side quests in Hartley, the village up the hill ---------- */
+  const village = await ev(() => { const m = SC.map(); return { givers: m.npcs.filter(n => n.quests || n.trades).map(n => n.id), hall: m.props.some(p => p.id === 'palace' && p.sprite === 'hartley_bTemple') }; });
+  check(['tom', 'pip', 'bram', 'okafor', 'ned', 'mo'].every(id => village.givers.includes(id)) && village.hall, 'Hartley has its village hall and six people with jobs or wares');
+  const npcById = (id) => ev((id) => SC.map().npcs.find(n => n.id === id), id);
+  const talkToNpc = async (id) => {
+    const n = await npcById(id); await tap(n.x, n.y);
+    for (let i = 0; i < 150 && !(await dialogueOpen()) && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100);
+    await closeDialogue();
+  };
+  // Biscuit the cat: accept, find him out in the valley, bring him back
+  check(await ev(() => SC.sideMarker(SC.map().npcs.find(n => n.id === 'pip'))) === null, 'side quests appear only once you\'re ready (none before talking to Iris)');
+
   // Talk to the Foreman
   const npc = await ev(() => SC.map().npc);
+
   await tap(npc.x, npc.y); await page.waitForTimeout(3000); await closeDialogue();
   check(await quest() === 1, 'talking to the Foreman completes the first quest');
+  check(await ev(() => SC.sideMarker(SC.map().npcs.find(n => n.id === 'pip'))) === 'new', 'Pip has a gold ? over them: a side quest');
+  await talkToNpc('pip');
+  check(await ev(() => SC.sideState('biscuit')) === 'active' && await ev(() => SC.map().props.some(p => p.questId === 'biscuit')), 'accepting Pip\'s quest puts Biscuit out in the valley');
+  const cat = await ev(() => { const p = SC.map().props.find(p => p.questId === 'biscuit'); return { x: p.x, y: p.y }; });
+  await tap(cat.x, cat.y); for (let i = 0; i < 150 && !(await dialogueOpen()); i++) await page.waitForTimeout(100); await closeDialogue();
+  check(await ev(() => SC.sideReady('biscuit')) && await ev(() => SC.sideMarker(SC.map().npcs.find(n => n.id === 'pip'))) === 'ready', 'finding Biscuit; Pip now has a green tick');
+  const gems0 = await ev(() => SC.have('gem'));
+  await talkToNpc('pip');
+  check(await ev(() => SC.sideState('biscuit')) === 'done' && await ev(() => SC.have('gem')) > gems0, 'handing Biscuit back to Pip for a reward');
+  // Old Ned wants you to find the well; Mo trades
+  await talkToNpc('ned');
+  check(await ev(() => SC.sideState('gusStory')) === 'active' && (await ev(() => document.querySelector('#quest').textContent)).includes('The old well'), 'side quests in progress show under the main quest');
+  await ev(() => { SC.S.res.wood = 30; SC.S.seen.wood = true; SC.S.seen.metal = true; SC.S.seen.gem = true; SC.ui.dirtyResources = true; });
+  await talkToNpc('mo');
+  check(await ev(() => SC.rt.panelOpen && document.querySelector('#actionPanel h3').textContent) === 'Mo, the General Store', 'Mo opens the General Store');
+  const metal0 = await ev(() => SC.have('metal'));
+  await clickRow('12 Metal', 'Trade'); await closePanel();
+  check(await ev(() => SC.have('metal')) === metal0 + 12 && await ev(() => SC.have('wood')) === 10, 'trading 20 Wood for 12 Metal');
+  await ev(() => { SC.S.res.wood = 0; SC.S.res.metal = 0; SC.S.res.gem = 0; SC.ui.dirtyResources = true; const sp = SC.MAPS.earth.spawn; SC.S.player.x = (sp.x + 0.5) * 32; SC.S.player.y = (sp.y + 0.5) * 32; });
 
   // First haul, then a Miner from the build menu
   await fill({ metal: 5, wood: 5 }); await ev(() => game.checkQuest()); await settle();
@@ -237,6 +269,11 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const pad = await place('pad'); await settle();
   check(await quest() === 10, 'researching Rocketry and building a Launch Pad');
 
+  // Bram's pickaxe: a lasting perk
+  const pick = await ev(() => { const t0 = SC.harvestTime(); SC.S.side.ore = 'done'; SC.S.res.metal = 60; SC.S.res.gem = 20; const bram = SC.MAPS.earth.npcs.find(n => n.id === 'bram');
+    SC.sideTalk(bram); SC.advanceDialogue(); while (SC.dialogue.open) SC.advanceDialogue(); SC.sideTalk(bram); while (SC.dialogue.open) SC.advanceDialogue(); return { before: t0, after: SC.harvestTime(), state: SC.sideState('pickaxe') }; });
+  check(pick.state === 'done' && Math.abs(pick.after - pick.before / 1.25) < 1e-9, 'Bram\'s gem-tipped pickaxe makes harvesting 25% faster');
+
   // Rocket fuel: a Chemical Plant (needs more Metal than 100, so raise storage first)
   await ev(() => { SC.S.caps.metal = 400; SC.S.caps.gem = 200; SC.S.caps.oil = 200; });
   await fill({ metal: 400, gem: 200, oil: 100 });
@@ -297,7 +334,15 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   // Something in the air: Dr. Vega, a Methane Pump by a vent, then a Power Station
   await talk();
   const vent = await nearNode('vent');
-  const pumpRule = await ev(() => { const s = game.state(), p = SC.playerTile(); return SC.placeProblem('methanepump', p.x - 4, p.y); });
+  const pumpRule = await ev(() => {
+    // Open ground well away from any vent
+    const m = SC.map();
+    for (let y = 1; y < m.H - 1; y++) for (let x = 1; x < m.W - 1; x++) {
+      if (SC.blocked(x, y) || m.nodes.some(n => Math.abs(n.x - x) <= 2 && Math.abs(n.y - y) <= 2)) continue;
+      return SC.placeProblem('methanepump', x, y);
+    }
+    return null;
+  });
   check(/methane vent/.test(pumpRule || ''), 'Methane Pumps have to go next to a vent');
   await fill({ metal: 300, lunarite: 100 }); await place('methanepump');
   await fill({ methane: 20 }); await ev(() => game.checkQuest()); await settle();
@@ -443,12 +488,12 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   // An alien city: streets, houses, a plaza, and citizens who wander and chat
   const city = await ev(() => {
     const m = SC.map(), p = SC.playerTile();
-    const streets = []; for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if (m.tiles[y][x] === 12) streets.push([x, y]);
+    const streets = []; for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if (m.tiles[y][x] === 12 && !SC.entityAt(x, y)) streets.push([x, y]);
     const reach = (gx, gy) => SC.findPath(p.x, p.y, (x, y) => Math.abs(x - gx) + Math.abs(y - gy) <= 1) !== null;
     return { W: m.W, houses: m.props.filter(q => /^ooli_b/.test(q.sprite)).length, plaza: m.props.some(q => q.id === 'plaza'), citizens: m.npcs.filter(n => n.wander).length,
       streetsReachable: streets.filter((s, i) => i % 7 === 0).every(s => reach(s[0], s[1])), nodesReachable: m.nodes.every(n => reach(n.x, n.y)) };
   });
-  check(city.W === 96 && city.houses >= 12 && city.plaza && city.citizens >= 12, 'Proxima b is twice the size, with the city of Ool-Kanar: houses, a plaza and citizens (' + city.houses + ' houses, ' + city.citizens + ' citizens)');
+  check(city.W === 125 && city.houses >= 20 && city.plaza && city.citizens >= 12, 'Proxima b is much bigger, with the city of Ool-Kanar: houses, a plaza and citizens (' + city.houses + ' houses, ' + city.citizens + ' citizens)');
   check(city.streetsReachable && city.nodesReachable, 'every street and everything to harvest in and around the city can be walked to');
   const before = await ev(() => SC.map().npcs.filter(n => n.wander).map(n => n.x + ',' + n.y).join(' '));
   await page.waitForTimeout(4000);

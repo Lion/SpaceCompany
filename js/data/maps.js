@@ -103,7 +103,7 @@
                 { x: 16, y: 9, kind: 'deco', sprite: 'nBookshelf' },
                 { x: 8, y: 12, footprint: [2, 1], kind: 'task', id: 'door', sprite: 'door', label: 'Leave' }
             ],
-            npc: { x: 14, y: 7, id: 'adaOffice', name: 'Ada', look: 'foreman' }
+            npc: { x: 14, y: 7, id: 'adaOffice', name: 'Iris', look: 'foreman' }
         },
         earth: {
             name: 'The Valley', generator: 'island', W: 48, H: 36, seed: 1337,
@@ -116,7 +116,7 @@
                 // Oil seeps along the south coast (added last so earlier nodes keep their places)
                 { type: 'oil',     count: 7,  region: function (x, y, W, H) { return y > H * 0.66; } }
             ],
-            npc: { x: 21, y: 16, id: 'ada', name: 'Foreman Ada', look: 'foreman' },
+            npc: { x: 21, y: 16, id: 'ada', name: 'Foreman Iris', look: 'foreman' },
             travel: { fuel: 0 }
         },
         moon: {
@@ -356,9 +356,9 @@
                 item(-6, 5, 'dome', [2, 1]), item(6, -5, 'greenhouse', [2, 1], say(['The greenhouse. Potatoes. Rows and rows of potatoes. Someone has named every one.'])),
                 item(9, -2, 'dish', [1, 1]), item(5, 4, 'solar', [1, 1]), item(6, 4, 'solar', [1, 1]), item(7, 4, 'solar', [1, 1]), item(8, 4, 'solar', [1, 1]),
                 item(-3, -5, 'lampPost'), item(3, 5, 'lampPost'), item(11, 4, 'crate'), item(-10, 4, 'mast', [1, 1])],
-            citizens: [{ look: 'scientist', name: 'Colonist Priya', idle: 'First Martian-grown potato salad tonight. You\'re invited. Bring your own fork.' },
-                { look: 'robot', name: 'Maintenance Bot', idle: 'BEEP. Dust levels: high. Morale: also high. BEEP.' },
-                { look: 'busker', name: 'Colonist Theo', idle: 'I was a barista on Earth. Now I\'m a barista on MARS. Career growth!' }] },
+            citizens: [{ id: 'priya', look: 'scientist', name: 'Colonist Priya', quests: ['heaters'], idle: 'First Martian-grown potato salad tonight. You\'re invited. Bring your own fork.' },
+                { id: 'mbot', look: 'robot', name: 'Maintenance Bot', idle: 'BEEP. Spare parts for sale. BEEP.', trades: [{ give: { lunarite: 30 }, get: { titanium: 10 } }, { give: { methane: 30 }, get: { silicon: 12 } }] },
+                { id: 'theo', look: 'busker', name: 'Colonist Theo', quests: ['roverPart'], idle: 'I was a barista on Earth. Now I\'m a barista on MARS. Career growth!' }] },
         belt: { paving: { a: '#5a544c', b: '#565048', line: '#3a3530', fleck: '#6a645c' }, paths: [],
             items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
                 item(-7, -3, 'tentTorn', [3, 2], say(['Sol\'s tent. It has more patches than tent.'])),
@@ -378,9 +378,11 @@
     Object.keys(CAMPS).forEach(function (id) { SC.data.maps[id].camp = CAMPS[id]; });
 
     // Alien cities around other stars: generated around the landing site (see world/maps.js)
-    SC.data.maps.proxima.city = { civ: 'ooli', w: 50, h: 34, bw: 10, bh: 7, street: 2, citizens: 18 };
-    SC.data.maps.barnard.city = { civ: 'barnard', w: 42, h: 28, bw: 10, bh: 7, street: 2, citizens: 10 };
-    SC.data.maps.sirius.city = { civ: 'sirius', w: 50, h: 34, bw: 10, bh: 7, street: 2, citizens: 16 };
+    SC.data.maps.proxima.city = { civ: 'ooli', w: 74, h: 48, bw: 10, bh: 7, street: 2, citizens: 30 };
+    SC.data.maps.barnard.city = { civ: 'barnard', w: 60, h: 40, bw: 10, bh: 7, street: 2, citizens: 16 };
+    SC.data.maps.sirius.city = { civ: 'sirius', w: 74, h: 48, bw: 10, bh: 7, street: 2, citizens: 26 };
+    // Hartley, the village up the hill from Gus's farm (centre as a fraction of the map; a track leads there)
+    SC.data.maps.earth.city = { civ: 'hartley', at: { fx: 0.5, fy: 0.17 }, w: 42, h: 20, bw: 8, bh: 7, street: 2, citizens: 10, track: true };
 
     Object.keys(LIGHT).forEach(function (id) {
         var d = SC.data.maps[id]; d.look = d.look || {};
@@ -394,10 +396,11 @@
      * moved so older saves can move their buildings to match (see state.js).
      */
     // The worlds with alien cities are the biggest: a reward for getting that far
-    var GROW = { earth: 1.5, moon: 1.4, venus: 1.4, mars: 1.4, belt: 1.4, europa: 1.4, titan: 1.4, sol: 1.3,
-        proxima: 2.0, barnard: 1.8, sirius: 2.0, hub: 1.2, core: 1.4 };
-    // Earlier sizes, so older saves can move their buildings to match (see state.js)
-    SC.data.mapGrowHistory = { proxima: [1.4], barnard: [1.4], sirius: [1.4] };
+    var GROW = { earth: 2.0, moon: 1.7, venus: 1.7, mars: 1.9, belt: 1.7, europa: 1.7, titan: 1.7, sol: 1.3,
+        proxima: 2.6, barnard: 2.3, sirius: 2.6, hub: 1.2, core: 1.6 };
+    // Earlier sizes, oldest first, so older saves can move their buildings to match (see state.js)
+    SC.data.mapGrowHistory = { earth: [1.5], moon: [1.4], venus: [1.4], mars: [1.4], belt: [1.4], europa: [1.4], titan: [1.4],
+        proxima: [1.4, 2.0], barnard: [1.4, 1.8], sirius: [1.4, 2.0], core: [1.4] };
     // Where the landing site ends up for a given growth factor
     SC.data.mapShiftFor = function (id, k) {
         var o = SC.data.maps[id].origin, nW = Math.round(o.W * k), nH = Math.round(o.H * k);

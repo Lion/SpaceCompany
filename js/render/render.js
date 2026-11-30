@@ -265,9 +265,10 @@
             var wantsYou = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked
                 : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada')
                 : !!npc.intro && !S.flags['met_' + npc.id];
-            if (wantsYou) {
+            var side = npc.quests && SC.sideMarker(npc);
+            if (wantsYou || side) {
                 var bob = SC.reducedMotion ? 0 : (Math.sin(time * 4) > 0 ? 1 : 0);
-                var mk = Art.get('marker');
+                var mk = side === 'new' ? Art.get('markerQuest', bob) : side === 'ready' ? Art.get('markerReady', bob) : Art.get('marker');
                 ctx.drawImage(mk, (ax + 5) * 2, (ay - 11 - bob) * 2, mk.width * 2, mk.height * 2);
             }
         } }); });

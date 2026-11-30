@@ -543,12 +543,13 @@ var Art = (function () {
      *   sirius  (Brightspire):          white and gold
      */
     var CIV_ART = {
+        hartley: { recolor: function (s) { return s; }, citizens: ['villager1', 'villager2', 'villager3', 'villager4', 'villager5', 'child'] },
         ooli:    { recolor: function (s) { return hueShift(s, 150, 0.95, 1.02); }, citizen: 'envoy', shifts: [0, 35, -40, 80, 150, -90] },
         barnard: { recolor: function (s) { return colorize(s, '#0e1830', '#c8dcf8'); }, citizen: 'watcher', shifts: [0, 20, -25, 60, 180, -60] },
         sirius:  { recolor: function (s) { return colorize(s, '#4a2c10', '#fffbe8'); }, citizen: 'ember', shifts: [0, 20, -18, 40, 190, 150] }
     };
     var CITY_BASES = ['bHouseA', 'bHouseB', 'bHouseC', 'bHouseRed', 'bShop', 'bTeahouse', 'bTower', 'bHouseWood', 'bHut', 'bIgloo', 'bIglooSmall', 'bIglooBrick',
-        'bAwning', 'bBarrels', 'rWide', 'rTower', 'rHouse', 'rSmall'];
+        'bAwning', 'bBarrels', 'rWide', 'rTower', 'rHouse', 'rSmall', 'bTemple'];
     function deriveCityArt() {
         function draw(w, h, fn) {
             var c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -590,15 +591,41 @@ var Art = (function () {
         cache.fountain_ooli = fountain(['#7ad8b8', '#3a8a6a'], ['#c8fff0', '#5ac8d8']);
         cache.fountain_barnard = fountain(['#a8b8d8', '#5a6888'], ['#e0f0ff', '#7a9ac8']);
         cache.fountain_sirius = fountain(['#fff4d0', '#d8b870'], ['#fff8e0', '#ffc860']);
+        cache.fountain_hartley = fountain(['#c8c4b8', '#8a867a'], ['#c8ecff', '#5aa8d8']);
+        // Side quests: a gold "?" over people with a job for you, a green tick when it's done
+        cache.markerQuest = two(9, 11, function (px, f) {
+            px(0, 0, 9, 9, '#1a1c2c'); px(1, 1, 7, 7, f ? '#ffe27a' : '#f2c14e'); px(3, 2, 3, 1, '#1a1c2c'); px(5, 3, 1, 2, '#1a1c2c'); px(4, 4, 1, 1, '#1a1c2c'); px(4, 6, 1, 1, '#1a1c2c'); px(3, 9, 3, 2, '#1a1c2c');
+        });
+        cache.markerReady = two(9, 11, function (px, f) {
+            px(0, 0, 9, 9, '#1a1c2c'); px(1, 1, 7, 7, f ? '#9dff9a' : '#6cd46a'); px(2, 4, 1, 1, '#1a1c2c'); px(3, 5, 1, 1, '#1a1c2c'); px(4, 4, 1, 1, '#1a1c2c'); px(5, 3, 1, 1, '#1a1c2c'); px(6, 2, 1, 1, '#1a1c2c'); px(3, 9, 3, 2, '#1a1c2c');
+        });
+        // Lost things to find
+        cache.questCat = two(14, 11, function (px, f) {
+            px(1, 4, 10, 6, '#e8913a'); px(1, 4, 10, 1, '#f8b060'); px(8, 1 + f, 5, 5, '#e8913a'); px(8, 0 + f, 1, 2, '#e8913a'); px(12, 0 + f, 1, 2, '#e8913a');
+            px(9, 3 + f, 1, 1, '#1a1c2c'); px(11, 3 + f, 1, 1, '#1a1c2c'); px(0, 2 - f, 1, 4, '#e8913a'); px(3, 6, 4, 1, '#c8701a'); px(2, 9, 2, 2, '#c8701a'); px(8, 9, 2, 2, '#c8701a');
+        });
+        cache.questGear = two(12, 12, function (px, f) {
+            px(3, 0, 6, 12, '#c8ccd4'); px(0, 3, 12, 6, '#c8ccd4'); px(1, 1, 10, 10, '#aab0bc'); px(4, 4, 4, 4, '#5a6070'); px(5, 5, 2, 2, '#1a1c2c'); if (f) { px(2, 2, 2, 1, '#ffffff'); }
+        });
+        cache.questBread = two(14, 9, function (px, f) { px(1, 2, 12, 7, '#6cb04a'); px(2, 1, 10, 2, '#8ad06a'); px(3, 3, 2, 1, '#4a8a30'); px(8, 4, 2, 1, '#4a8a30'); px(5, 6, 3, 1, '#4a8a30'); if (f) px(10, 1, 1, 1, '#ffffff'); });
+        cache.questMusicBox = two(14, 12, function (px, f) {
+            px(1, 4, 12, 8, '#7a5a8a'); px(1, 4, 12, 1, '#9a7aaa'); px(0, 1, 14, 4, '#c8dcf8'); px(3, 6, 8, 3, '#e8f0ff'); px(5, 7, 1, 1, '#7a5a8a'); px(8, 7, 1, 1, '#7a5a8a');
+            if (f) { px(12, 0, 1, 1, '#ffffff'); px(1, 0, 1, 1, '#ffffff'); }
+        });
+        cache.questEmber = two(10, 12, function (px, f) {
+            px(2, 4, 6, 8, '#ff7a3a'); px(3, 2 - f, 4, 4, '#ffb04a'); px(4, 0, 2, 3 - f, '#fff0a0'); px(3, 7, 1, 1, '#1a1c2c'); px(6, 7, 1, 1, '#1a1c2c'); px(1 + f, 9, 1, 2, '#ff9a3c');
+        });
         var tree = cache.tree && cache.tree.variants ? cache.tree.variants[0][0] : (cache.tree || [null])[0];
         cache.tree_ooli = [hueShift(tree, 200, 1.1, 1)];      // coral-red alien trees
         cache.tree_barnard = [colorize(tree, '#0e1830', '#9ab8e0')];
         cache.tree_sirius = [hueShift(tree, 140, 0.8, 1.15)];
+        cache.tree_hartley = cache.tree ? [cache.tree[0]] : [tree];
         // Each civilisation's buildings and citizens
         Object.keys(CIV_ART).forEach(function (civ) {
             var A = CIV_ART[civ];
             CITY_BASES.forEach(function (base) { if (cache[base]) cache[civ + '_' + base] = [A.recolor(cache[base][0])]; });
-            if (sheets[A.citizen]) A.shifts.forEach(function (deg, i) { sheets[civ + 'Citizen' + i] = deg ? hueShift(sheets[A.citizen], deg, 1, 1) : sheets[A.citizen]; });
+            if (A.citizens) A.citizens.forEach(function (look, i) { if (sheets[look]) sheets[civ + 'Citizen' + i] = sheets[look]; });
+            else if (sheets[A.citizen]) A.shifts.forEach(function (deg, i) { sheets[civ + 'Citizen' + i] = deg ? hueShift(sheets[A.citizen], deg, 1, 1) : sheets[A.citizen]; });
         });
     }
 
@@ -1200,8 +1227,8 @@ var Art = (function () {
         var look = map.look || {}, space = !!look.ground;
         var layers = space
             ? [{ tex: TEXTURES[look.ground] || TEXTURES.regolith, has: function (t) { return t === 10 || t === 12; } }]
-            : [{ tex: TEXTURES.sand,  has: function (t) { return t === 0 || t === 2 || t === 3; } },
-               { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3; } },
+            : [{ tex: TEXTURES.sand,  has: function (t) { return t === 0 || t === 2 || t === 3 || t === 12; } },
+               { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3 || t === 12; } },
                { tex: TEXTURES.dirt,  has: function (t) { return t === 3; } }];
 
         // Each layer's outline comes from a smoothed membership field with a little
@@ -1467,7 +1494,7 @@ var Art = (function () {
         cache.deco = [0, 1, 2, 3].map(function (k) { return crop('deco_' + k); }).filter(Boolean);
         sheets.player = crop('player'); sheets.foreman = crop('foreman');
         portraits.foreman = crop('portrait');
-        ['robot', 'scientist', 'commander', 'prospector', 'diver', 'professor', 'keeper', 'envoy', 'watcher', 'ember', 'nyx', 'carnelian', 'prasnian', 'hyacinite', 'kitrinos', 'moviton', 'overlord', 'busker'].forEach(function (look) {
+        ['robot', 'scientist', 'commander', 'prospector', 'diver', 'professor', 'keeper', 'envoy', 'watcher', 'ember', 'nyx', 'carnelian', 'prasnian', 'hyacinite', 'kitrinos', 'moviton', 'overlord', 'busker', 'villager1', 'villager2', 'villager3', 'villager4', 'villager5', 'elder', 'child'].forEach(function (look) {
             var sh = crop(look); if (sh) sheets[look] = sh;
             var face = crop('portrait_' + look); if (face) portraits[look] = face;
         });
