@@ -50,6 +50,8 @@
     function drawPortrait(look) {
         var c = $('portrait'), g = c.getContext('2d');
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 72, 72); g.imageSmoothingEnabled = false;
+        var tall = Art.tallCharacter && Art.tallCharacter(look, 'down', 'idle', 0);
+        if (tall) { g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, 0, 72, 72); g.drawImage(tall, 0, 0, 16, 18, 4, 0, 64, 72); return; }
         var face = Art.portrait(look);
         if (face) g.drawImage(face, 0, 0, face.width, face.height, 0, 0, 72, 72);
         else g.drawImage(Art.character(look, 'down', 0), 0, 0, 16, 12, 4, 6, 64, 48);

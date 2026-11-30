@@ -171,11 +171,26 @@
     // A character, breathing gently while they stand still (FX.breathe):
     // every couple of seconds the head and shoulders sink by one pixel
     function drawCharacter(img, ax, ay, moving, seed, time) {
+        // Tall characters stand on the same row but reach 13 art pixels higher; they breathe with their own idle frames
+        if (img.tall) { ctx.drawImage(img, ax * 2, (ay - TALL_LIFT) * 2, 32, 64); return; }
         var b = FX.breathe && !moving && !SC.reducedMotion && Math.sin(time * 2.4 + seed) > 0.35 ? 1 : 0;
         if (!b) { ctx.drawImage(img, ax * 2, ay * 2, 32, 40); return; }
         ctx.drawImage(img, 0, 12, 16, 8, ax * 2, (ay + 12) * 2, 32, 16);
         ctx.drawImage(img, 0, 0, 16, 12, ax * 2, (ay + b) * 2, 32, 24);
     }
+
+    // A character's frame: tall (?chars=tall) when there's a tall version of the look, otherwise the pack sprite
+    var TALL_LIFT = 13;
+    function charFrame(look, dir, moving, time, seed) {
+        var walking = moving && !SC.reducedMotion;
+        if (Art.tall) {
+            var breath = FX.breathe && !walking && !SC.reducedMotion && Math.sin(time * 2.4 + seed) > 0.35 ? 1 : 0;
+            var t = Art.tallCharacter(look, dir, walking ? 'walk' : 'idle', walking ? Math.floor(time * 8) % 4 : breath);
+            if (t) return t;
+        }
+        return Art.character(look, dir, walking ? Math.floor(time * 8) % 4 : 0);
+    }
+    function lift(img) { return img && img.tall ? TALL_LIFT : 0; }
 
     // People turn to look at you once you've met
     function faceTowardPlayer(npc) {
@@ -349,12 +364,13 @@
             var nfx = npc.fx !== undefined ? npc.fx : npc.x, nfy = npc.fy !== undefined ? npc.fy : npc.y;
             list.push({ y: nfy * TILE + 28, shadow: function () {
                 var ax = Math.round(nfx * 16), ay = Math.round(nfy * 16) + 15 - 19;
-                castShadow(Art.character(npc.look || 'foreman', 'down', 0), ax, ay, ay + 18);
+                var simg = charFrame(npc.look || 'foreman', 'down', false, 0, 0);
+                castShadow(simg, ax, ay - lift(simg), ay + 18);
             }, draw: function () {
             // Wanderers walk where they're heading; everyone else faces you once you've met
             var facing = npc.wander ? (npc.moving ? npc.dir : (Math.hypot(S.player.x - (npc.x + 0.5) * TILE, S.player.y - (npc.y + 0.5) * TILE) < 2 * TILE ? faceTowardPlayer(npc) : npc.dir || 'down'))
                 : (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id]) ? faceTowardPlayer(npc) : 'down';
-            var img = Art.character(npc.look || 'foreman', facing || 'down', npc.moving && !SC.reducedMotion ? Math.floor(time * 8) % 4 : 0);
+            var img = charFrame(npc.look || 'foreman', facing || 'down', npc.moving, time, (npc.x * 7 + npc.y * 3) * 0.37);
             var ax = Math.round(nfx * 16), ay = Math.round(nfy * 16) + 15 - 19;
             contactShadow(ax + 8, ay + 18, 6, 0.3);
             drawCharacter(img, ax, ay, npc.moving, (npc.x * 7 + npc.y * 3) * 0.37, time);
@@ -366,7 +382,7 @@
             if (wantsYou || side) {
                 var bob = SC.reducedMotion ? 0 : (Math.sin(time * 4) > 0 ? 1 : 0);
                 var mk = side === 'new' ? Art.get('markerQuest', bob) : side === 'ready' ? Art.get('markerReady', bob) : Art.get('marker');
-                ctx.drawImage(mk, (ax + 5) * 2, (ay - 11 - bob) * 2, mk.width * 2, mk.height * 2);
+                ctx.drawImage(mk, (ax + 5) * 2, (ay - 11 - bob - (lift(img) ? lift(img) - 1 : 0)) * 2, mk.width * 2, mk.height * 2);
             }
         } }); });
         if (m.lander) list.push({ y: m.lander.y * TILE + 28, draw: function () { contactShadow(m.lander.x * 16 + 8, m.lander.y * 16 + 15, 9, 0.34); drawOnTile(Art.get('lander'), m.lander.x, m.lander.y); } });
@@ -375,21 +391,23 @@
         list.push({ y: S.player.y + 12, shadow: function () {
             if (S.flags.inBed) return;
             var ax = Math.round(S.player.x / 2) - 8, ay = Math.round((S.player.y + 11) / 2) - 18;
-            castShadow(Art.character('player', S.player.dir, frame), ax, ay, ay + 18);
+            var simg = charFrame('player', S.player.dir, S.player.moving, time, 0);
+            castShadow(simg, ax, ay - lift(simg), ay + 18);
         }, draw: function () {
             // Asleep in bed: just a head on the pillow, the body under the covers
             var bed = S.flags.inBed && (m.props || []).filter(function (p) { return p.id === 'bed'; })[0];
             if (bed) {
-                var bimg = Art.get(bed.sprite), head = Art.character('player', 'down', 0);
+                var bimg = Art.get(bed.sprite), head = Art.character('player', 'down', 0), tallHead = Art.tallCharacter('player', 'down', 'idle', 0);
                 var bx = Math.round(bed.x * 16 + 8 - bimg.width / 2), by = bed.y * 16 + 16 - bimg.height;
                 ctx.drawImage(bimg, bx * 2, by * 2, bimg.width * 2, bimg.height * 2);
                 var breathe = SC.reducedMotion ? 0 : (Math.sin(time * 2) > 0 ? 1 : 0);
-                ctx.drawImage(head, 0, 0, 16, 11, (bx) * 2, (by + 1 + breathe) * 2, 32, 22);
+                if (tallHead) ctx.drawImage(tallHead, 0, 2, 16, 13, bx * 2, (by - 1 + breathe) * 2, 32, 26);
+                else ctx.drawImage(head, 0, 0, 16, 11, (bx) * 2, (by + 1 + breathe) * 2, 32, 22);
                 ctx.drawImage(bimg, 0, 13, bimg.width, bimg.height - 13, bx * 2, (by + 13) * 2, bimg.width * 2, (bimg.height - 13) * 2);
                 if (!SC.reducedMotion && Math.sin(time * 1.5) > 0) { ctx.fillStyle = '#e8ecf2'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('z', (bx + 14) * 2, (by - 1 - Math.floor((time * 4) % 4)) * 2); }
                 return;
             }
-            var img = Art.character('player', S.player.dir, frame);
+            var img = charFrame('player', S.player.dir, S.player.moving, time, 0);
             var ax = Math.round(S.player.x / 2) - 8, ay = Math.round((S.player.y + 11) / 2) - 18;
             var shd = Art.get('shadow');
             if (!(sun && sun.a > 0.01)) ctx.drawImage(shd, (ax + 1) * 2, (ay + 16) * 2, shd.width * 2, shd.height * 2);

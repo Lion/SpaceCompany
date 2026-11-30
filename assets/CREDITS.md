@@ -13,3 +13,5 @@ The sprites in `atlas.png` / `atlas.js` are cropped from two free asset packs. B
 The rocket, lunar lander, solar panel, oil seeps (also recoloured as Venus's methane vents), quest and warning markers, birds, the apartment, the station and the office and their furniture (and the train), the landmarks (telescope, satellite, flags, rovers, probe, shack, ice hole, monolith, terminal, wreck, crystal spire), Jupiter, the Sun and other stars, the galaxy, the black hole, the Dyson Ring and Sphere, the starship, the Beacons, the Stargate, and the Charcoal, Oil, Energy and Rocket Fuel icons are drawn in code in `js/art/sprites.js`.
 
 To rebuild the atlas, download both packs and run `tools/build_atlas.py` (see the instructions at the top of that file).
+
+The tall 16x32 characters behind the `?chars=tall` flag (`js/art/tallchars.js`, exported to `assets/tallchars.png` by `tools/export_tallchars.js`) are drawn in code for this project and use no third-party art.
