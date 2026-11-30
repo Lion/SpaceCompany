@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite Experiments</title>
+<style>
+  :root { --bg: #14141e; --fg: #e8e8f0; --muted: #9a9ab0; --card: #1e1e2c; --accent: #ffd27a; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, sans-serif; }
+  main { max-width: 1400px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { margin: 40px 0 10px; color: var(--accent); }
+  p, li { color: var(--muted); max-width: 900px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .tabs button { background: var(--card); color: var(--fg); border: 1px solid #333348; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  .tabs button.on { border-color: var(--accent); color: var(--accent); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 800px) { .pair { grid-template-columns: 1fr; } }
+  figure { margin: 0; background: var(--card); border-radius: 8px; overflow: hidden; }
+  figure img { width: 100%; display: block; image-rendering: pixelated; }
+  figcaption { padding: 6px 10px; font-size: 13px; color: var(--muted); }
+  code { color: var(--fg); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sprite experiments</h1>
+  <p>The same four scenes on <code>gh-pages</code> (left) and on this branch (right). Pick which version to show on the right:
+  every effect on (the branch default), only the rendering effects, or only the art changes. Effects can be switched in the game with
+  <code>?fx=none</code>, <code>?fx=all</code> or a list such as <code>?fx=shadows,terrain</code>.</p>
+  <div class="tabs" id="tabs">
+    <button data-set="after" class="on">All effects</button>
+    <button data-set="render-only">Rendering only (shadows, breathing, grade, glow)</button>
+    <button data-set="art-only">Art only (shading, ground, props, characters)</button>
+  </div>
+  <div id="scenes"></div>
+</main>
+<script>
+  var SCENES = [['valley', 'The valley (Earth)'], ['mars', 'Mars camp'], ['proxima', 'Ool-Kanar, Proxima b'], ['apartment', 'The apartment (new game)']];
+  var set = 'after';
+  function render() {
+    document.getElementById('scenes').innerHTML = SCENES.map(function (s) {
+      return '<h2>' + s[1] + '</h2><div class="pair">' +
+        '<figure><img src="before/' + s[0] + '.png" alt="' + s[1] + ' before"><figcaption>Before (gh-pages)</figcaption></figure>' +
+        '<figure><img src="' + set + '/' + s[0] + '.png" alt="' + s[1] + ' after"><figcaption>After: ' + set + '</figcaption></figure></div>';
+    }).join('');
+  }
+  document.getElementById('tabs').addEventListener('click', function (e) {
+    if (!e.target.dataset.set) return;
+    set = e.target.dataset.set;
+    [].forEach.call(this.children, function (b) { b.classList.toggle('on', b === e.target); });
+    render();
+  });
+  render();
+</script>
+</body>
+</html>
