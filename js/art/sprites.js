@@ -1388,9 +1388,9 @@ var Art = (function () {
         }
         var look = map.look || {}, space = !!look.ground;
         var layers = space
-            ? [{ tex: TEXTURES[look.ground] || TEXTURES.regolith, has: function (t) { return t === 10 || t === 12; } }]
-            : [{ tex: TEXTURES.sand,  has: function (t) { return t === 0 || t === 2 || t === 3 || t === 12; } },
-               { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3 || t === 12; } },
+            ? [{ tex: TEXTURES[look.ground] || TEXTURES.regolith, has: function (t) { return t === 10 || t === 12 || t === 13; } }]
+            : [{ tex: TEXTURES.sand,  has: function (t) { return t === 0 || t === 2 || t === 3 || t === 12 || t === 13; } },
+               { tex: TEXTURES.grass, has: function (t) { return t === 0 || t === 3 || t === 12 || t === 13; } },
                { tex: TEXTURES.dirt,  has: function (t) { return t === 3; } }];
 
         var masks = [], richGround = FX.terrain && !space;
@@ -1489,9 +1489,13 @@ var Art = (function () {
 
         // Paving for camps and city streets: slabs in the settlement's colours, with worn edges
         if (map.paving) {
-            var pv = map.paving, pa = hex(pv.a), pbc = hex(pv.b), pl = hex(pv.line), pf = hex(pv.fleck);
+            var pvCache = {};
             for (var ty3 = 0; ty3 < map.H; ty3++) for (var tx3 = 0; tx3 < map.W; tx3++) {
                 if (map.tiles[ty3][tx3] !== 12) continue;
+                // Towns pave their squares in another colour (map.pavingAt), streets in the usual one
+                var pv = (map.pavingAt && map.pavingAt(tx3, ty3)) || map.paving;
+                var pvc = pvCache[pv.a] || (pvCache[pv.a] = [hex(pv.a), hex(pv.b), hex(pv.line), hex(pv.fleck)]);
+                var pa = pvc[0], pbc = pvc[1], pl = pvc[2], pf = pvc[3];
                 for (var yy4 = 0; yy4 < ART; yy4++) for (var xx4 = 0; xx4 < ART; xx4++) {
                     var X = tx3 * ART + xx4, Y = ty3 * ART + yy4;
                     // Two slabs per tile, offset on alternate rows
@@ -1592,6 +1596,8 @@ var Art = (function () {
             }
         }
 
+        // Towns: banks, steps, boardwalks and farmland (art/town.js)
+        if (map.ground && Art.paintGround) Art.paintGround(map, d, W, H, ART);
         g.putImageData(img, 0, 0);
         decoSpots.forEach(function (sp) {
             var h = hash(sp[0], sp[1], 22), spr = decoSprites[h < 0.75 ? 2 + Math.floor(h / 0.375) % 2 : Math.floor((h - 0.75) * 8) % 2] || decoSprites[0];
@@ -1724,7 +1730,7 @@ var Art = (function () {
         }
         if (rockIcon) icons.meteorite = colorize(rockIcon, '#1e1030', '#d0b0ff').toDataURL();
         cache.dysonPlate = crop('dyson');
-        CITY_BASES.concat(['tent', 'tent2', 'tentTorn', 'campfire']).forEach(function (k) { var c = crop(k); if (c) cache[k] = [c]; });
+        CITY_BASES.concat(['tent', 'tent2', 'tentTorn', 'campfire', 'bHutStraw']).forEach(function (k) { var c = crop(k); if (c) cache[k] = [c]; });
         ['chest', 'chestOpen', 'crate', 'well', 'statue', 'bedBlue', 'bedRed', 'nPlant', 'nDrawers', 'nBookshelf', 'nShelf', 'nDresser', 'nBookcase',
             'nChair', 'nNightstand', 'nTable', 'nCurtains', 'nVase', 'nPictureSmall', 'nPicture', 'nKettle', 'nRadiator', 'nDoor', 'nRug', 'nLongTable'
         ].forEach(function (k) { var c = crop(k); if (c) cache[k] = [c]; });
@@ -1791,7 +1797,7 @@ var Art = (function () {
         });
     }
 
-    var ready = false, waiting = [];
+    var ready = false, waiting = [], lazy = [];
     function finish() { ready = true; waiting.forEach(function (cb) { cb(); }); waiting = []; }
     build();
     if (typeof ATLAS !== 'undefined' && ATLAS && ATLAS.image) {
@@ -1812,7 +1818,10 @@ var Art = (function () {
         ready: function (cb) { if (ready) cb(); else waiting.push(cb); },
         // seed picks a variant when a sprite has several (e.g. tree types)
         get: function (name, frame, seed) {
-            var f = cache[name]; if (!f) return null;
+            var f = cache[name];
+            // Sprites painted on first use (town buildings and props, see art/town.js)
+            if (!f) for (var li = 0; li < lazy.length && !f; li++) if (name.indexOf(lazy[li][0]) === 0) { f = lazy[li][1](name); if (f) cache[name] = f; }
+            if (!f) return null;
             if (f.variants && seed !== undefined) f = f.variants[Math.abs(seed) % f.variants.length];
             return f[(frame || 0) % f.length];
         },
@@ -1820,6 +1829,9 @@ var Art = (function () {
         icon: function (resource) { return icons[resource] || null; },
         portrait: function (look) { return portraits[look || 'foreman'] || null; },
         character: character,
+        // Paint sprites whose names start with prefix on first use: fn(name) -> [frames]
+        lazy: function (prefix, fn) { lazy.push([prefix, fn]); },
+        cityBases: CITY_BASES,
         bakeTerrain: bakeTerrain,
         fx: FX
     };
