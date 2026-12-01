@@ -517,7 +517,7 @@
                 });
                 // Lit windows, shop fronts, lanterns and street lamps in towns (glow points painted with the sprite)
                 (m.props || []).forEach(function (p, i) {
-                    if (!p.glow && p.sprite.indexOf('t') !== 0) return;
+                    if (!p.glow) return;
                     if (p.x + p.footprint[0] < view.camX / TILE - 3 || p.x > (view.camX + vw) / TILE + 3 || p.y < view.camY / TILE - 1 || p.y > (view.camY + vh) / TILE + 8) return;
                     var img = Art.get(p.sprite); if (!img || !img._glows || !img._glows.length) return;
                     var ox = Math.round(p.x * 16 + p.footprint[0] * 8 - img.width / 2), oy = p.y * 16 + 16 - img.height;

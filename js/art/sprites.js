@@ -1489,9 +1489,13 @@ var Art = (function () {
 
         // Paving for camps and city streets: slabs in the settlement's colours, with worn edges
         if (map.paving) {
-            var pv = map.paving, pa = hex(pv.a), pbc = hex(pv.b), pl = hex(pv.line), pf = hex(pv.fleck);
+            var pvCache = {};
             for (var ty3 = 0; ty3 < map.H; ty3++) for (var tx3 = 0; tx3 < map.W; tx3++) {
                 if (map.tiles[ty3][tx3] !== 12) continue;
+                // Towns pave their squares in another colour (map.pavingAt), streets in the usual one
+                var pv = (map.pavingAt && map.pavingAt(tx3, ty3)) || map.paving;
+                var pvc = pvCache[pv.a] || (pvCache[pv.a] = [hex(pv.a), hex(pv.b), hex(pv.line), hex(pv.fleck)]);
+                var pa = pvc[0], pbc = pvc[1], pl = pvc[2], pf = pvc[3];
                 for (var yy4 = 0; yy4 < ART; yy4++) for (var xx4 = 0; xx4 < ART; xx4++) {
                     var X = tx3 * ART + xx4, Y = ty3 * ART + yy4;
                     // Two slabs per tile, offset on alternate rows
@@ -1592,7 +1596,7 @@ var Art = (function () {
             }
         }
 
-        // Towns: paving materials, kerbs, moss, puddles, cliffs and sea walls (art/town.js)
+        // Towns: banks, steps, boardwalks and farmland (art/town.js)
         if (map.ground && Art.paintGround) Art.paintGround(map, d, W, H, ART);
         g.putImageData(img, 0, 0);
         decoSpots.forEach(function (sp) {
@@ -1726,7 +1730,7 @@ var Art = (function () {
         }
         if (rockIcon) icons.meteorite = colorize(rockIcon, '#1e1030', '#d0b0ff').toDataURL();
         cache.dysonPlate = crop('dyson');
-        CITY_BASES.concat(['tent', 'tent2', 'tentTorn', 'campfire']).forEach(function (k) { var c = crop(k); if (c) cache[k] = [c]; });
+        CITY_BASES.concat(['tent', 'tent2', 'tentTorn', 'campfire', 'bHutStraw']).forEach(function (k) { var c = crop(k); if (c) cache[k] = [c]; });
         ['chest', 'chestOpen', 'crate', 'well', 'statue', 'bedBlue', 'bedRed', 'nPlant', 'nDrawers', 'nBookshelf', 'nShelf', 'nDresser', 'nBookcase',
             'nChair', 'nNightstand', 'nTable', 'nCurtains', 'nVase', 'nPictureSmall', 'nPicture', 'nKettle', 'nRadiator', 'nDoor', 'nRug', 'nLongTable'
         ].forEach(function (k) { var c = crop(k); if (c) cache[k] = [c]; });
@@ -1827,7 +1831,7 @@ var Art = (function () {
         character: character,
         // Paint sprites whose names start with prefix on first use: fn(name) -> [frames]
         lazy: function (prefix, fn) { lazy.push([prefix, fn]); },
-        put: function (name, frames) { cache[name] = frames; },
+        cityBases: CITY_BASES,
         bakeTerrain: bakeTerrain,
         fx: FX
     };

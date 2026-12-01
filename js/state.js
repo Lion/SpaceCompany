@@ -144,17 +144,51 @@
             return s;
         },
         // Version 13 (hand-made towns): Hartley and Ool-Kanar were rebuilt, so discoveries on
-        // Earth and Proxima b (which count props by position) start afresh, and anyone standing
-        // in either town steps back to the landing site rather than inside a new building
+        // Earth and Proxima b (which count props by position) start afresh, anyone standing
+        // in either town steps back to the landing site rather than inside a new building, and
+        // any machine that now stands on a house, a bank or the water moves to open ground nearby
         12: function (s) {
             ['earth', 'proxima'].forEach(function (id) {
                 if (s.found) delete s.found[id];
+                if (s.buildings && s.buildings[id]) moveOutOfTown(SC.MAPS[id], s.buildings[id]);
                 if (s.map === id && s.player && SC.MAPS[id]) { var sp = SC.MAPS[id].spawn; s.player.x = (sp.x + 0.5) * SC.TILE; s.player.y = (sp.y + 0.5) * SC.TILE; }
             });
             s.v = 13;
             return s;
         }
     };
+
+    // Move machines off anything a rebuilt town put where they stood, to the nearest open ground
+    function moveOutOfTown(m, bs) {
+        if (!m || !m.town) return;
+        var taken = {}, people = (m.npcs || []).concat([m.spawn, m.lander]).filter(Boolean);
+        (m.props || []).forEach(function (p) {
+            if (p.kind === 'rug' || p.pass) return;
+            for (var yy = p.y - p.footprint[1] + 1; yy <= p.y; yy++) for (var xx = p.x; xx < p.x + p.footprint[0]; xx++) taken[xx + ',' + yy] = true;
+        });
+        people.forEach(function (n) { taken[n.x + ',' + n.y] = true; });
+        // (the same footprint as SC.footprint; saves load before world/query.js)
+        function tiles(b, x, y) {
+            var d = SC.data.buildings[b.type], f = (d && d.footprint) || [1, 1], x0 = x - Math.floor((f[0] - 1) / 2), out = [];
+            if (d) for (var yy = y - f[1] + 1; yy <= y; yy++) for (var xx = x0; xx < x0 + f[0]; xx++) out.push({ x: xx, y: yy });
+            return out;
+        }
+        function open(t) { var row = m.tiles[t.y]; return !!row && [0, 3, 10, 12].indexOf(row[t.x]) >= 0 && !taken[t.x + ',' + t.y]; }
+        var stuck = bs.filter(function (b) { return !tiles(b, b.x, b.y).every(open); });
+        bs.forEach(function (b) { if (stuck.indexOf(b) < 0) tiles(b, b.x, b.y).forEach(function (t) { taken[t.x + ',' + t.y] = true; }); });
+        stuck.forEach(function (b) {
+            for (var r = 1; r < 40; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
+                if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+                var ts = tiles(b, b.x + dx, b.y + dy);
+                // Clear of the town itself, so it doesn't land in someone's garden
+                if (!ts.every(function (t) { return open(t) && !inTown(m.town, t.x, t.y); })) continue;
+                b.x += dx; b.y += dy;
+                ts.forEach(function (t) { taken[t.x + ',' + t.y] = true; });
+                return;
+            }
+        });
+    }
+    function inTown(T, x, y) { var row = T.rows[y - T.y0]; return !!row && x >= T.x0 && x < T.x0 + T.W && (row[x - T.x0] || ' ') !== ' '; }
 
     // Fill anything missing (new maps, nodes added to a map) from a fresh state
     function normalise(s) {

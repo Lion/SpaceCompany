@@ -158,10 +158,14 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     const m = SC.map(), sp = m.spawn, W = m.W, seen = new Uint8Array(W * m.H), q = [sp.x + sp.y * W]; seen[q[0]] = 1;
     while (q.length) { const c = q.pop(), x = c % W, y = (c / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = nx + ny * W; if (nx < 0 || ny < 0 || nx >= W || ny >= m.H || seen[k] || SC.blocked(nx, ny)) continue; seen[k] = 1; q.push(k); } }
     let streets = 0, cut = 0; for (let y = 0; y < m.H; y++) for (let x = 0; x < W; x++) if (m.tiles[y][x] === 12 && !SC.entityAt(x, y)) { streets++; if (!seen[x + y * W]) cut++; }
-    const givers = m.npcs.filter(n => n.quests || n.trades).every(n => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen[(n.x + dx) + (n.y + dy) * W]));
-    return { streets, cut, givers, buildings: m.props.filter(p => p.tall).length };
+    const near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen[(x + dx) + (y + dy) * W]);
+    const givers = m.npcs.filter(n => n.quests || n.trades).every(n => near(n.x, n.y));
+    // Caches and landmarks tucked away in the town's nooks can be reached too
+    const T = m.town, secrets = m.props.filter(p => (p.kind === 'cache' || p.kind === 'lore') && p.x >= T.x0 && p.x < T.x0 + T.W && p.y >= T.y0 && p.y < T.y0 + T.H);
+    return { streets, cut, givers, buildings: m.props.filter(p => p.tall).length, secrets: secrets.length, lost: secrets.filter(p => !near(p.x, p.y)).map(p => p.id || p.kind) };
   });
-  check(townReach.streets > 300 && townReach.cut === 0 && townReach.givers && townReach.buildings >= 12, 'Hartley\'s streets, and everyone with a job, can be walked to from the farm (' + townReach.buildings + ' buildings, ' + townReach.streets + ' paved tiles)');
+  check(townReach.streets > 300 && townReach.cut === 0 && townReach.givers && townReach.buildings >= 20 && townReach.secrets >= 10 && !townReach.lost.length,
+    'Hartley\'s streets, everyone with a job and every secret can be walked to from the farm (' + townReach.buildings + ' buildings, ' + townReach.streets + ' paved tiles, ' + townReach.secrets + ' caches and landmarks' + (townReach.lost.length ? '; cut off: ' + townReach.lost.join(', ') : '') + ')');
   const npcById = (id) => ev((id) => SC.map().npcs.find(n => n.id === id), id);
   const talkToNpc = async (id) => {
     const n = await npcById(id); await tap(n.x, n.y);
@@ -638,6 +642,24 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
   const moved = await ev(() => { const b = SC.S.buildings.proxima[0], o = SC.data.mapShiftFor('proxima', 1.4), n = SC.data.maps.proxima.shift; return b.x === 30 + n.x - o.x && b.y === 20 + n.y - o.y && SC.S.v === SC.SAVE_VERSION; });
   check(moved, 'buildings on the alien worlds move with them when they grow');
+
+  // A save from before the hand-made towns (version 12): a machine where Hartley's market now has a stall,
+  // and the player standing inside Ool-Kanar's palace, both end up somewhere safe
+  const stall = await ev(() => SC.MAPS.earth.props.find(p => /bAwning/.test(p.sprite)));
+  const palace = await ev(() => SC.MAPS.proxima.props.find(p => p.id === 'palace'));
+  await ev(([stall, palace]) => {
+    SC.save(); window.removeEventListener('beforeunload', SC.save);
+    const s = JSON.parse(localStorage.getItem('spaceCompanyRpg')); s.v = 12; s.map = 'proxima'; s.player = { x: (palace.x + 1.5) * 32, y: (palace.y - 1 + 0.5) * 32, dir: 'down' };
+    s.buildings.earth = [{ type: 'miner', x: stall.x + 1, y: stall.y, acc: 0, tier: 0 }];
+    localStorage.clear(); localStorage.setItem('spaceCompanyRpg', JSON.stringify(s));
+  }, [stall, palace]);
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
+  const safe = await ev(() => {
+    const b = SC.S.buildings.earth[0], m = SC.MAPS.earth, p = SC.playerTile();
+    const clear = SC.footprint(b.type, b.x, b.y).every(t => SC.walkableTile(m.tiles[t.y][t.x]) && !m.props.some(q => !q.pass && q.kind !== 'rug' && t.x >= q.x && t.x < q.x + q.footprint[0] && t.y <= q.y && t.y > q.y - q.footprint[1]));
+    return { clear, standing: SC.S.map === 'proxima' && !SC.blocked(p.x, p.y), v: SC.S.v === SC.SAVE_VERSION };
+  });
+  check(safe.clear && safe.standing && safe.v, 'after the towns were rebuilt, old machines and players inside them are moved somewhere safe');
 
   // Wood being used and topped up at the same time still counts as a full store,
   // so raising the storage limit is possible (it used to hover at 49.9 for ever)
