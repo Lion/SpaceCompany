@@ -1160,14 +1160,31 @@ var Art = (function () {
         return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
     }
 
-    // Richer grass (FX.terrain): a deeper green, with big soft patches of warm, sunlit
-    // grass and cooler, shaded grass so the meadow doesn't read as one flat colour
-    function grassTone(r, g, b, x, y) {
-        var n = vnoise(x / 16, y / 16, 71) * 0.65 + vnoise(x / 5, y / 5, 72) * 0.35;
-        r = r * 0.8; g = g * 0.94; b = b * 1.0 + 12;
-        if (n > 0.58) { var k = (n - 0.58) * 2.2; r += 30 * k; g += 18 * k; b -= 4 * k; }
-        else if (n < 0.42) { var k2 = (0.42 - n) * 2.2; r -= 26 * k2; g -= 22 * k2; b += 6 * k2; }
-        return [r, g, b].map(function (v) { return Math.max(0, Math.min(255, Math.floor(v))); });
+    // Broad, stepped colour fields. Stretch the strata on windswept worlds
+    // and cut diagonally through the ice so each landscape has its own grain.
+    var SURFACES = {
+        grass:    ['#39835e','#499964','#60aa63','#76bc65','#95cb69'],
+        sand:     ['#ce8b67','#e2aa71','#efbf7b','#f6cf8b','#ffdf9a'],
+        dirt:     ['#995d50','#ad7052','#bf8358','#cf9360','#daa76c'],
+        regolith: ['#656683','#777e99','#898fa6','#969eb6','#a6afc3'],
+        venus:    ['#b45937','#cd7339','#df903d','#eba44a','#ffc569'],
+        mars:     ['#863b45','#a94c40','#bd5c43','#d06d48','#db8559'],
+        asteroid: ['#443747','#534954','#685a5c','#776965','#85786d'],
+        ice:      ['#71accc','#96c8df','#b6dfec','#d4f0f5','#e4faf9'],
+        titan:    ['#613743','#77433a','#925238','#a46338','#ba773f'],
+        proxima:  ['#633054','#843d58','#9a505b','#b16061','#c97765'],
+        barnard:  ['#31356a','#414c80','#515f99','#5e72ac','#6987b4'],
+        sirius:   ['#998ebf','#b6abd6','#c7c7e7','#d9dcf2','#eeefff'],
+        void:     ['#1d1942','#2c2154','#402762','#542c6d','#71367c']
+    };
+    Object.keys(SURFACES).forEach(function (k) { SURFACES[k] = SURFACES[k].map(hex); });
+    function groundTone(name, x, y) {
+        var dune = name === 'venus' || name === 'mars' || name === 'titan' || name === 'sand';
+        var ice = name === 'ice' || name === 'sirius';
+        var u = ice ? x + 1.7 * y : x, v = dune ? y * 2.5 : y;
+        var field = vnoise(u / 37, v / 24, 70) * 0.6 + vnoise(u / 12, v / 8, 71) * 0.3 + vnoise(x / 4, y / 2, 72) * 0.1;
+        if (ice && (u % 43 < 1.5 || (x - y + 2048) % 93 < 1) && field < 0.45) return SURFACES[name][4];
+        return ramp(SURFACES[name], (field - 0.5) * 1.29 + 0.5);
     }
 
     var TEXTURES = {
@@ -1187,7 +1204,7 @@ var Art = (function () {
         station:  { shades: ['#7c8494', '#788090', '#80889a'], speck: '#646c7c', edge: '#3a404c' }
     };
     Object.keys(TEXTURES).forEach(function (k) {
-        var t = TEXTURES[k]; t.rgb = t.shades.map(hex); t.speckRgb = hex(t.speck); t.edgeRgb = hex(t.edge);
+        var t = TEXTURES[k]; t.name = k; t.rgb = t.shades.map(hex); t.speckRgb = hex(t.speck); t.edgeRgb = hex(t.edge);
     });
 
     // Indoors: a floor (carpet, wooden boards or station platform), a wall face along the top,
@@ -1230,7 +1247,23 @@ var Art = (function () {
         for (var ty = 0; ty < map.H; ty++) for (var tx = 0; tx < map.W; tx++) {
             var x = tx * ART, y = ty * ART, t = map.tiles[ty][tx];
             if (t === 20) {
-                if (look.floor === 'wood') {
+                if (FX.terrain && look.floor === 'wood') {
+                    // Long boards, offset butt joints, nails and the occasional knot.
+                    for (var j = 0; j < ART; j += 8) {
+                        var course = (y + j) / 8, offset = (course * 19) % 43;
+                        for (var a = 0; a < ART; a++) {
+                            var u = x + a + offset, start = u % 43;
+                            var tone = hash(Math.floor(u / 43), course, 36);
+                            px(x + a, y + j, 1, 8, tone < 0.3 ? '#99634c' : tone < 0.7 ? '#8e5945' : '#805044');
+                            px(x + a, y + j, 1, 1, '#563848');
+                            px(x + a, y + j + 1, 1, 1, '#b07954');
+                            if (start === 0) px(x + a, y + j, 1, 8, '#573745');
+                            if (start === 2 || start === 41) px(x + a, y + j + 4, 1, 1, '#61424b');
+                            if (start > 6 && start < 28) px(x + a, y + j + (start < 17 ? 4 : 5), 1, 1, '#66384266');
+                            if (start > 27 && tone > 0.68) px(x + a, y + j + 3, 1, 1, '#b7805555');
+                        }
+                    }
+                } else if (look.floor === 'wood') {
                     // Floorboards: four planks per tile, each with its own tone, staggered joints and a little grain
                     for (var pr = 0; pr < 4; pr++) {
                         var row = ty * 4 + pr, py = y + pr * 4;
@@ -1250,8 +1283,21 @@ var Art = (function () {
                     px(x, y, ART, 1, st.line); px(x, y, 1, ART, st.line);
                     px(x + 1, y + 1, ART - 1, 1, st.fleck);
                 }
+                if (FX.terrain && look.floor === 'carpet') {
+                    for (var stripe = 2; stripe < 15; stripe += 3) {
+                        if ((tx + ty) % 2) px(x + stripe, y + 1, 1, 15, '#a2b4df14');
+                        else px(x + 1, y + stripe, 15, 1, '#1124501c');
+                    }
+                }
                 // The yellow safety line along the platform edge
                 if (map.tiles[ty + 1] && map.tiles[ty + 1][tx] === 22) { px(x, y + 12, ART, 2, '#f2d36b'); px(x, y + 14, ART, 2, '#5a5c64'); }
+                if (FX.terrain && map.tiles[ty + 1] && map.tiles[ty + 1][tx] === 22) {
+                    px(x, y + 8, ART, 4, '#d78c44');
+                    for (var stud = 1; stud < ART; stud += 4) {
+                        px(x + stud, y + 9, 2, 2, '#945249'); px(x + stud, y + 9, 2, 1, '#ffdf79');
+                    }
+                    px(x, y + 15, ART, 1, '#262536');
+                }
             } else if (t === 22) {
                 // Gravel, sleepers and two shiny rails
                 px(x, y, ART, ART, '#4a4640'); if (hash(tx, ty, 5) > 0.4) px(x + 3, y + 5, 2, 1, '#6a6458');
@@ -1259,6 +1305,15 @@ var Art = (function () {
                 px(x, y + 4, ART, 2, '#b8bcc8'); px(x, y + 11, ART, 2, '#b8bcc8'); px(x, y + 4, ART, 1, '#e0e4ec'); px(x, y + 11, ART, 1, '#e0e4ec');
             } else if (ty === 1 && tx > 0 && tx < map.W - 1) {
                 wallFn(px, x, y, tx);
+                if (FX.terrain) {
+                    px(x, y, ART, 2, '#251d3950');
+                    px(x, y + 2, ART, 1, '#fff2c644');
+                    px(x, y + 15, ART, 1, '#393046');
+                    if (look.wall === 'office') {
+                        px(x, y + 10, ART, 2, '#3a5269'); px(x, y + 10, ART, 1, '#428596');
+                        px(x, y + 1, 1, 9, '#aca297'); px(x + 1, y + 2, 1, 8, '#f3dbb9');
+                    }
+                }
             } else {
                 // Wall tops: dark, with a lighter lip where they meet the room
                 px(x, y, ART, ART, '#2a2e3a');
@@ -1268,6 +1323,24 @@ var Art = (function () {
                 if (map.tiles[ty][tx - 1] === 20) { px(x, y, 3, ART, '#3a3e4c'); px(x, y, 1, ART, '#4a4f60'); }
                 if (ty === 1 || (ty === 0 && map.tiles[1] && map.tiles[1][tx] !== 21)) px(x, y + ART - 1, ART, 1, '#1e212c');
             }
+        }
+        if (FX.props && map.id === 'apartment') apartmentFloor(g);
+        // Window mullions break up the light falling across the floor.
+        if (FX.terrain) {
+            (map.props || []).forEach(function (p) {
+                if (p.sprite !== 'window' && p.sprite !== 'windowRain') return;
+                var rainy = p.sprite === 'windowRain';
+                for (var row = 0; row < 48; row++) {
+                    if (row === 19 || row === 20) continue;
+                    var left = p.x * ART + Math.floor(row / 2);
+                    g.globalAlpha = (1 - row / 48) * (rainy ? 0.23 : 0.16);
+                    for (var side = 0; side < 2; side++) px(left + 1 + side * ART, 36 + row, 14, 1, rainy ? '#abdaff' : '#ffdca4');
+                }
+                g.globalAlpha = 1;
+            });
+            px(ART, 12, c.width - 32, 3, '#41405a');
+            px(ART, 12, c.width - 32, 1, '#66617a');
+            px(ART, c.height - ART, c.width - 32, 1, '#6a5862');
         }
         // Soft shading where the floor meets the walls
         var W = map.W * ART;
@@ -1283,6 +1356,14 @@ var Art = (function () {
 
     function bakeTerrain(map) {
         if (map.look && map.look.room) return bakeRoom(map);
+        // A narrow scattering rim and a curved transition into night.
+        function atmosphere(col, x, y, r) {
+            var u = x / r, v = y / r, z = Math.sqrt(Math.max(0, 1 - u * u - v * v));
+            var light = z * 0.46 - u * 0.7 - v * 0.42;
+            var gain = light < -0.12 ? 0.29 : light < 0.04 ? 0.5 : light < 0.3 ? 0.78 : light < 0.66 ? 1 : 1.11;
+            var rim = z < 0.32 ? 80 : z < 0.46 ? 28 : 0;
+            return [col[0] * gain + rim / 3, col[1] * gain + rim * 0.7, col[2] * gain + rim + 19];
+        }
         // A star: a bright disc with a soft glow of its own colour
         function paintStar(bx, by, br, color, core) {
             var glowR = br * 0.5 + 12;
@@ -1352,7 +1433,8 @@ var Art = (function () {
                     col = [[214, 170, 120], [240, 214, 170], [190, 120, 80], [246, 230, 200], [200, 140, 90], [236, 206, 160], [180, 110, 70]][((bandIx % 7) + 7) % 7];
                     // The Great Red Spot
                     if (Math.hypot((x - bx - br * 0.3) / 1.6, y - by - br * 0.3) < br * 0.12) col = [200, 80, 60];
-                    if (dist > br - 0.8) col = [26, 28, 44];
+                    if (FX.terrain) col = atmosphere(col, x - bx, y - by, br);
+                    else if (dist > br - 0.8) col = [26, 28, 44];
                     else if (x - bx + (y - by) * 0.3 > br * 0.4) col = col.map(function (v) { return Math.floor(v * 0.5); });
                     set(x, y, col);
                 } else {
@@ -1371,12 +1453,12 @@ var Art = (function () {
             var i = (y * W + x) * 4; d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = a === undefined ? 255 : a;
         }
         function texel(tex, x, y) {
+            if (FX.terrain && SURFACES[tex.name]) return groundTone(tex.name, x, y);
             if (tex.tiles) {
                 var tx = x >> 4, ty = y >> 4, h = hash(tx, ty, 13);
                 // Mostly the plain tile, with occasional detailed variants
                 var t = tex.tiles[h < 0.86 ? 0 : 1 + Math.floor((h - 0.86) / 0.14 * (tex.tiles.length - 1)) % Math.max(1, tex.tiles.length - 1)] || tex.tiles[0];
                 var i = ((y & 15) * 16 + (x & 15)) * 4;
-                if (tex === TEXTURES.grass && richGround) return grassTone(t[i], t[i + 1], t[i + 2], x, y);
                 if (!tex.noise) return [t[i], t[i + 1], t[i + 2]];
                 // Large, soft light/dark patches so a single plain tile doesn't look flat
                 var m = 0.93 + vnoise(x / 9, y / 9, 17) * 0.12 + (hash(x, y, 18) > 0.985 ? -0.12 : 0);
@@ -1436,7 +1518,19 @@ var Art = (function () {
             }
             var cool = [4, 6, 18], warm = [14, 12, 0];
             for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-                var t = top(x, y); if (t < 0) continue;
+                var t = top(x, y);
+                if (t < 0) {
+                    // Turquoise coastal shelf and broken lines of sea foam.
+                    // Leave the animated glints underneath visible through the wash.
+                    if (d[(y * W + x) * 4 + 3]) continue;
+                    var wave = vnoise(x / 12, y / 4, 502);
+                    var reach = 4 + Math.floor(wave * 7);
+                    var shallow = top(x - reach, y) >= 0 || top(x + reach, y) >= 0 ||
+                        top(x, y - reach) >= 0 || top(x, y + reach) >= 0;
+                    if (shallow) set(x, y, wave > 0.74 ? [183, 245, 225] : [45, 197, 185], 168);
+                    else set(x, y, wave > 0.66 ? [38, 166, 194] : [27, 117, 173], 174);
+                    continue;
+                }
                 if (t === 2) {
                     if (top(x, y - 1) !== 2) mul(x, y, 0.62, cool);
                     else if (top(x, y - 2) !== 2) mul(x, y, 0.76, cool);
@@ -1448,14 +1542,27 @@ var Art = (function () {
                     else if (top(x, y - 1) === 0) mul(x, y, 1.16, warm);    // lit top lip
                     else if (below === 2) mul(x, y, 0.92);
                 } else if (t === 0) {
-                    if (top(x, y - 1) === 1) mul(x, y, 0.74, cool);
+                    if (top(x, y + 1) < 0 || top(x - 1, y) < 0 || top(x + 1, y) < 0) set(x, y, [241, 167, 107]);
+                    else if (top(x, y - 1) === 1) set(x, y, [133, 86, 64]);
+                    else if (top(x, y - 2) === 1 && hash(x >> 2, y, 33) < 0.7) set(x, y, [176, 110, 74]);
                     else if (top(x, y - 2) === 1) mul(x, y, 0.86);
                 }
             }
+            // Half-buried cobbles catch the light along the worn paths.
+            for (var stone = 0; stone < W * H / 66; stone++) {
+                var ax = Math.floor(hash(stone, 1, 220) * W), ay = Math.floor(hash(stone, 2, 220) * H);
+                if (top(ax, ay) !== 2 || top(ax - 2, ay - 2) !== 2 || top(ax + 3, ay + 2) !== 2) continue;
+                var w = 2 + Math.floor(hash(stone, 3, 220) * 4);
+                for (var sx = 0; sx < w; sx++) {
+                    set(ax + sx - 1, ay + 1, [160, 98, 74]);
+                    set(ax + sx - 1, ay, [217, 155, 97]);
+                    if (sx && sx < w - 1) set(ax + sx - 1, ay - 1, [238, 180, 117]);
+                }
+            }
             // Grass tufts and a few tiny wildflowers on open grass
-            for (var n = 0; n < W * H / 40; n++) {
+            for (var n = 0; n < W * H / 56; n++) {
                 var tx = Math.floor(hash(n, 3, 301) * W), ty = Math.floor(hash(n, 4, 301) * H);
-                if (top(tx, ty) !== 1 || top(tx, ty + 1) !== 1 || top(tx, ty - 3) !== 1) continue;
+                if (tx < 2 || tx >= W - 2 || top(tx, ty) !== 1 || top(tx, ty + 1) !== 1 || top(tx, ty - 3) !== 1) continue;
                 var ti = (ty * W + tx) * 4, base = [d[ti], d[ti + 1], d[ti + 2]];
                 var dk = [base[0] * 0.72, base[1] * 0.8, base[2] * 0.78 + 10].map(Math.floor), lt = [Math.min(255, base[0] * 1.12 + 18), Math.min(255, base[1] * 1.1 + 14), Math.min(255, base[2] + 6)].map(Math.floor);
                 var r = hash(n, 5, 301);
@@ -1532,11 +1639,21 @@ var Art = (function () {
             // Cliff faces where the ground ends, so each world reads as a raised plateau in space
             var faceDepth = look.ground === 'station' ? 5 : 9, mainTex = layers[0].tex, er = mainTex.edgeRgb;
             for (var fx = 0; fx < W; fx++) for (var fy = 0; fy < H - 1; fy++) {
-                if (d[(fy * W + fx) * 4 + 3] !== 255 || d[((fy + 1) * W + fx) * 4 + 3] === 255) continue;
+                // Test the original outline so the face we just drew cannot grow another face.
+                if (!masks[0][fy * W + fx] || masks[0][(fy + 1) * W + fx]) continue;
                 for (var k2 = 1; k2 <= faceDepth && fy + k2 < H; k2++) {
                     var fi = ((fy + k2) * W + fx) * 4;
                     if (d[fi + 3] === 255) break;
                     var shade = 0.78 - k2 / faceDepth * 0.42 + ((fx + k2 * 3) % 7 === 0 ? -0.08 : 0) + (k2 === 1 ? 0.12 : 0);
+                    if (FX.terrain) {
+                        var band = hash(fx >> 2, Math.floor(fy / 6), 811);
+                        var depth = k2 / faceDepth;
+                        shade = (depth < 0.3 ? 1.25 : depth < 0.72 ? 0.87 : 0.46) + band * 0.32;
+                        if (look.ground === 'station' && k2 === 3 && fx % 16 < 6) {
+                            set(fx, fy + k2, [91, 228, 250]); continue;
+                        }
+                        set(fx, fy + k2, [er[0] * shade, er[1] * shade + 3, er[2] * shade + 19]); continue;
+                    }
                     set(fx, fy + k2, er.map(function (v) { return Math.max(0, Math.min(255, Math.floor(v * shade))); }));
                 }
             }
@@ -1552,13 +1669,28 @@ var Art = (function () {
                     var dd = Math.pow((x - cx) / rx, 2) + Math.pow((y - cy) / ry, 2);
                     // Shade whatever ground is there, so craters match any texture
                     var k = 1;
-                    if (dd < 1) k = (dd > 0.72 && y > cy) ? 0.66 : (dd > 0.72 && y < cy ? 1.14 : 0.82);
+                    if (FX.terrain) {
+                        if (dd > 1.35 || !masks[0][i / 4]) continue;
+                        dd += (vnoise(x / 5, y / 3, 81) - 0.5) * 0.17;
+                        var facing = (x - cx) / rx * 0.48 + (y - cy) / ry;
+                        if (dd < 0.5) k = 0.84;
+                        else if (dd < 0.92) k = facing < 0 ? 0.59 : 1.1;
+                        else if (dd < 1.12) k = facing < 0 ? 1.2 : 0.69;
+                        else if (dd < 1.21) k = facing < 0 ? 1.09 : 0.86;
+                    } else if (dd < 1) k = (dd > 0.72 && y > cy) ? 0.66 : (dd > 0.72 && y < cy ? 1.14 : 0.82);
                     else if (dd < 1.18 && y < cy) k = 1.1;
                     if (k !== 1) set(x, y, [Math.min(255, d[i] * k), Math.min(255, d[i + 1] * k), Math.min(255, d[i + 2] * k)].map(Math.floor));
                 }
             });
             if (look.stars) for (var s = 0; s < W * H / 60; s++) {
                 var sx2 = Math.floor(hash(s, 1, 31) * W), sy2 = Math.floor(hash(s, 2, 31) * H);
+                if (FX.terrain && hash(s, 5, 31) > 0.988 && sx2 > 2 && sx2 < W - 3 && sy2 > 2 && sy2 < H - 3) {
+                    for (var ray = -2; ray <= 2; ray++) {
+                        var opacity = 255 - Math.abs(ray) * 94;
+                        if (!d[((sy2 + ray) * W + sx2) * 4 + 3]) set(sx2, sy2 + ray, [184, 219, 255], opacity);
+                        if (!d[(sy2 * W + sx2 + ray) * 4 + 3]) set(sx2 + ray, sy2, [224, 204, 255], opacity);
+                    }
+                }
                 if (!d[(sy2 * W + sx2) * 4 + 3]) set(sx2, sy2, hash(s, 3, 31) > 0.8 ? [255, 236, 200] : [220, 228, 255], 120 + Math.floor(hash(s, 4, 31) * 135));
             } else if (look.body !== 'sun') {
                 var cl = look.clouds || [[214, 150, 80], [255, 214, 140]];
@@ -1586,7 +1718,8 @@ var Art = (function () {
                 if (dist > er + 0.5) continue;
                 var land = vnoise(x3 / 6, y3 / 6, 44) > 0.56, cloud = vnoise(x3 / 4 + 9, y3 / 3, 45) > 0.68;
                 var col = cloud ? [236, 244, 255] : land ? [74, 158, 84] : [47, 111, 174];
-                if (dist > er - 0.6) col = [26, 28, 44];
+                if (FX.terrain) col = atmosphere(col, x3 - ex, y3 - ey, er);
+                else if (dist > er - 0.6) col = [26, 28, 44];
                 else if (x3 - ex + (y3 - ey) * 0.3 > er * 0.35) col = col.map(function (v) { return Math.floor(v * 0.45); });
                 set(x3, y3, col);
             }
@@ -1767,6 +1900,13 @@ var Art = (function () {
         if (stationTiles.length) { TEXTURES.station.tiles = stationTiles; TEXTURES.station.noise = true; TEXTURES.station.edgeRgb = [40, 44, 54]; }
         if (moonTiles.length) { TEXTURES.mars.tiles = recolour(moonTiles, '#3e140c', '#d8784e'); TEXTURES.mars.noise = true; TEXTURES.mars.edgeRgb = edgeOf(TEXTURES.mars.tiles[0], 0.55); }
         if (FX.shade) enrichAll();
+        if (FX.props) {
+            upgradeIndustry(cache);
+            upgradeHome(cache);
+            upgradeOffice(cache);
+            upgradeField(cache, icons);
+            upgradePlaces(cache);
+        }
     }
 
     // Run every world sprite through enrich() once (shared frame lists are only done once)
@@ -1792,7 +1932,12 @@ var Art = (function () {
     }
 
     var ready = false, waiting = [];
-    function finish() { ready = true; waiting.forEach(function (cb) { cb(); }); waiting = []; }
+    function finish() {
+        if (FX.chars) upgradePeople(cache, portraits);
+        ready = true;
+        waiting.forEach(function (cb) { cb(); });
+        waiting = [];
+    }
     build();
     if (typeof ATLAS !== 'undefined' && ATLAS && ATLAS.image) {
         var atlasImg = new Image();

@@ -597,6 +597,12 @@
             var label = (rt.touchUsed ? 'Tap · ' : 'E · ') + SC.promptFor(tgt);
             ctx.font = '600 9px "Exo 2", system-ui, sans-serif';
             var w = ctx.measureText(label).width + 10, lx = tgt.x * TILE + 16 - w / 2, ly = tgt.y * TILE - 20;
+            if (look.room && tgt.kind === 'prop') {
+                var prop = tgt.prop, sprite = Art.get(prop.sprite);
+                lx = (prop.x + prop.footprint[0] / 2) * TILE - w / 2;
+                if (sprite) ly = (prop.y + 1) * TILE - sprite.height * 2 - 18;
+                ly = Math.max(view.camY + 2, ly);
+            }
             if (tgt.kind === 'node') {
                 var tn = m.nodes[tgt.i], ns = nodeSprite(tn, S.nodes[S.map][tgt.i], time, tgt.i), sprH = ns ? ns.height : 16;
                 ly = (tn.y * 16 + 16 - sprH) * 2 - 16; lx = tn.x * TILE + 16 - w / 2;
