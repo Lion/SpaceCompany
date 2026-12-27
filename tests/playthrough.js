@@ -155,8 +155,10 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   check(['tom', 'pip', 'bram', 'okafor', 'ned', 'mo'].every(id => village.givers.includes(id)) && village.hall, 'Hartley has its village hall and six people with jobs or wares');
   // The town is hand-made: every paved tile, and everyone with a job, can be walked to from the farm
   const townReach = await ev(() => {
+    // Citizens out for a stroll may stand in a gap for a moment: they don't count as blocking it
+    const passing = (x, y) => { const e = SC.entityAt(x, y); return !!e && e.kind === 'npc' && !!e.npc.wander; };
     const m = SC.map(), sp = m.spawn, W = m.W, seen = new Uint8Array(W * m.H), q = [sp.x + sp.y * W]; seen[q[0]] = 1;
-    while (q.length) { const c = q.pop(), x = c % W, y = (c / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = nx + ny * W; if (nx < 0 || ny < 0 || nx >= W || ny >= m.H || seen[k] || SC.blocked(nx, ny)) continue; seen[k] = 1; q.push(k); } }
+    while (q.length) { const c = q.pop(), x = c % W, y = (c / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = nx + ny * W; if (nx < 0 || ny < 0 || nx >= W || ny >= m.H || seen[k] || (SC.blocked(nx, ny) && !passing(nx, ny))) continue; seen[k] = 1; q.push(k); } }
     let streets = 0, cut = 0; for (let y = 0; y < m.H; y++) for (let x = 0; x < W; x++) if (m.tiles[y][x] === 12 && !SC.entityAt(x, y)) { streets++; if (!seen[x + y * W]) cut++; }
     const near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen[(x + dx) + (y + dy) * W]);
     const givers = m.npcs.filter(n => n.quests || n.trades).every(n => near(n.x, n.y));
@@ -503,7 +505,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     const m = SC.map(), p = SC.playerTile();
     const streets = []; for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if (m.tiles[y][x] === 12 && !SC.entityAt(x, y)) streets.push([x, y]);
     const reach = (gx, gy) => SC.findPath(p.x, p.y, (x, y) => Math.abs(x - gx) + Math.abs(y - gy) <= 1) !== null;
-    return { W: m.W, houses: m.props.filter(q => q.tall && /^tb_ooli/.test(q.sprite)).length, plaza: m.props.some(q => q.id === 'plaza'), citizens: m.npcs.filter(n => n.wander).length,
+    return { W: m.W, houses: m.props.filter(q => q.tall && /^o_/.test(q.sprite)).length, plaza: m.props.some(q => q.id === 'plaza'), citizens: m.npcs.filter(n => n.wander).length,
       streetsReachable: streets.filter((s, i) => i % 7 === 0).every(s => reach(s[0], s[1])), nodesReachable: m.nodes.every(n => reach(n.x, n.y)) };
   });
   check(city.W === 125 && city.houses >= 20 && city.plaza && city.citizens >= 12, 'Proxima b is much bigger, with the city of Ool-Kanar: houses, a plaza and citizens (' + city.houses + ' houses, ' + city.citizens + ' citizens)');
@@ -645,7 +647,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   // A save from before the hand-made towns (version 12): a machine where Hartley's market now has a stall,
   // and the player standing inside Ool-Kanar's palace, both end up somewhere safe
-  const stall = await ev(() => SC.MAPS.earth.props.find(p => /bAwning/.test(p.sprite)));
+  const stall = await ev(() => SC.MAPS.earth.props.find(p => /^stall_/.test(p.sprite)));
   const palace = await ev(() => SC.MAPS.proxima.props.find(p => p.id === 'palace'));
   await ev(([stall, palace]) => {
     SC.save(); window.removeEventListener('beforeunload', SC.save);

@@ -4,8 +4,8 @@
  *
  * Cities (def.city on a map) are generated around the landing site: a grid of
  * streets, with blocks of houses, plazas, markets and parks. Citizens wander the
- * streets and chat. Art comes from the CC0 village buildings, recoloured per
- * civilisation (see CIV_ART in sprites.js; sprite names are '<civ>_<base>').
+ * streets and chat. Each civilisation has its own buildings (sprites '<civ>_<base>',
+ * modelled in tools/blender/worlds.py).
  *
  * Camps (def.camp) are hand-placed: props relative to the landing site, and
  * paths (rectangles of paving) between them.
@@ -67,7 +67,7 @@
             ]
         },
         barnard: {
-            name: 'The Silent City', buildings: ['rWide', 'rTower', 'rHouse', 'rSmall'],
+            name: 'The Silent City', lamp: 'lamp_barnard', buildings: ['rWide', 'rTower', 'rHouse', 'rSmall'],
             paving: { a: '#4a5674', b: '#46526e', line: '#2e3850', fleck: '#5e6a88' },
             names: ['An echo', 'A memory', 'A flicker', 'A whisper', 'A shade'],
             chatter: ['...we are still here... we were always here...', '...do you remember the music? there used to be music...',
@@ -84,7 +84,7 @@
             ]
         },
         sirius: {
-            name: 'Brightspire', buildings: ['bIgloo', 'bIglooSmall', 'bIglooBrick', 'bTower', 'bTeahouse', 'bHut'],
+            name: 'Brightspire', lamp: 'lamp_sirius', buildings: ['bIgloo', 'bIglooSmall', 'bIglooBrick', 'bTower', 'bTeahouse', 'bHut'],
             paving: { a: '#e8dcb8', b: '#e0d4ae', line: '#b8a878', fleck: '#f8f0d8' },
             names: ['Spark', 'Cinder', 'Glow', 'Flicker', 'Blaze', 'Ash', 'Wick', 'Kindle'],
             chatter: ['Two suns! Two sunrises! Two breakfasts! You should live here.', 'Is it true you are mostly made of water? That sounds dreadful.',

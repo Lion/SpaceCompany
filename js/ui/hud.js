@@ -46,9 +46,9 @@
             root.classList.toggle('collapsed', collapsed);
             root.innerHTML = '<button type="button" class="res-head" aria-expanded="' + !collapsed + '">Resources <span aria-hidden="true">' + (collapsed ? '▸' : '▾') + '</span></button>' +
                 '<div class="res-grid">' + shown.map(function (r) {
-                    var ico = Art.icon(r);
+                    var ico = Art.css('i_' + r, 22);
                     return '<div class="res" id="res_' + r + '">' +
-                        (ico ? '<img class="res-icon" src="' + ico + '" alt="">' : '<i style="background:' + RES[r].color + '"></i>') +
+                        (ico ? '<span class="res-icon"><span style="' + ico + '"></span></span>' : '<i style="background:' + RES[r].color + '"></i>') +
                         '<span class="res-name">' + (RES[r].short || RES[r].name) + '</span>' +
                         '<span class="res-val" id="resv_' + r + '"></span><span class="res-trend" id="resr_' + r + '"></span>' +
                         '<span class="res-bar"><span id="resb_' + r + '" style="background:' + RES[r].color + '"></span></span></div>';
@@ -106,13 +106,8 @@
     };
 
     function iconCanvas(type) {
-        var c = document.createElement('canvas'); c.width = 76; c.height = 76;
-        var g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-        var img = SC.buildingIcon(type);
-        // Whole-pixel scaling where it fits; tall sprites (Labs, Wonders) are shrunk to fit instead
-        var big = Math.max(img.width, img.height), k = big <= 60 ? Math.floor(60 / big) : 68 / big;
-        g.imageSmoothingEnabled = k < 1 ? true : false;
-        g.drawImage(img, Math.round((76 - img.width * k) / 2), Math.round((76 - img.height * k) / 2), img.width * k, img.height * k);
+        var c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        Art.whenLoaded([Art.page(SC.buildingIcon(type))], function () { Art.fit(c.getContext('2d'), SC.buildingIcon(type), 128, 128); });
         return c;
     }
 
