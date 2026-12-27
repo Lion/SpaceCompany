@@ -20,7 +20,10 @@
         view.dpr = Math.min(window.devicePixelRatio || 1, 2);
         view.w = window.innerWidth; view.h = window.innerHeight;
         // Tile size on screen: a whole number of device pixels, so chunks of ground meet exactly
-        var css = Math.min(view.w, view.h) < 560 ? 44 : view.w > 2000 ? 72 : 56;
+        var css = Math.min(view.w, view.h) < 560 ? 44 : view.w > 2000 ? 72 : 56, m = SC.map && SC.map();
+        // Rooms are small: move in until one fills the screen
+        view.room = m && (m.look || {}).room ? m.id : null;
+        if (view.room) css = U.clamp(Math.min(view.w / (m.W + 0.4), view.h / (m.H + 1.4)), css, css * 1.6);
         view.scale = Math.round(css * view.dpr) / view.dpr / TILE;
         canvas.width = Math.round(view.w * view.dpr); canvas.height = Math.round(view.h * view.dpr);
         vignette = null; sky = null;
@@ -246,6 +249,7 @@
     SC.render = function (time) {
         var m = SC.map(), look = m.look || {}, dt = Math.min(0.1, time - (lastRender || time)); lastRender = time;
         var s = view.scale, vw = view.w / s, vh = view.h / s, mw = m.W * TILE, mh = m.H * TILE, k = view.dpr * s, i;
+        if ((look.room ? m.id : null) !== view.room) { resize(); return SC.render(time); }
         if (!Art.loaded(m.id)) { if (loading !== m.id) { loading = m.id; Art.enter(m.id); } ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1a1430'; ctx.fillRect(0, 0, canvas.width, canvas.height); return; }
         loading = null;
         // On a phone the quest panel covers the bottom, so look a little further down
@@ -351,7 +355,7 @@
         }
         // Then what glows by itself: windows, lamps, screens and hot metal
         if (lamps > 0.02) {
-            ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, lamps);
+            ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = look.room ? 0.42 : m.id === 'earth' ? Math.min(1, lamps) : lamps * 0.75;
             list.forEach(function (d) { if (d.n && !d.off) Art.glow(ctx, d.n, d.x, d.ay); });
             ctx.globalAlpha = 1;
             list.forEach(function (d) { var sp = d.n && !d.off && Art.sprite(d.n); if (sp && sp.pts) sp.pts.forEach(function (p) { if (p[0] === 'beam') beam(d.x + p[1] * TILE, d.ay + p[2] * TILE, time, lamps); }); });

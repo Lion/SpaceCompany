@@ -27,17 +27,17 @@ var Terrain = (function () {
         for (var k in more || {}) o[k] = more[k]; return o;
     }
     SETS.moon = world('moon', [30, 32, 58], [120, 126, 148], [255, 255, 255], [70, 76, 130], '#8f95a8');
-    SETS.venus = world('venus', [60, 26, 20], [150, 92, 44], [255, 236, 150], [150, 60, 30], '#b47a3a');
+    SETS.venus = world('venus', [74, 34, 24], [176, 120, 60], [255, 250, 200], [200, 90, 60], '#c8954c');
     SETS.mars = world('mars', [44, 14, 26], [142, 66, 46], [255, 190, 130], [120, 30, 50], '#a8573a');
     SETS.belt = world('belt', [18, 14, 26], [92, 82, 76], [255, 230, 190], [40, 30, 70], '#6d6258');
     SETS.europa = world('europa', [22, 52, 104], [140, 192, 226], [255, 255, 255], [70, 140, 210], '#8fbedb');
-    SETS.titan = world('titan', [40, 16, 18], [122, 72, 36], [255, 200, 110], [96, 36, 30], '#95602f');
+    SETS.titan = world('titan', [26, 20, 22], [100, 84, 52], [240, 214, 130], [40, 66, 62], '#84714a');
     SETS.sol = world('sol', [24, 12, 16], [120, 88, 70], [255, 220, 170], [90, 30, 20], '#8a6a58', { deck: true, crater: null });
     SETS.hub = world('hub', [16, 10, 38], [84, 76, 130], [220, 210, 255], [50, 30, 110], '#5f588e', { deck: true, crater: null });
-    SETS.proxima = world('ooli', [40, 10, 44], [150, 74, 112], [255, 214, 170], [130, 40, 110], '#c0687c', { square: 'sq_ooli', field: 'fd_ooli', dirt: 'rgba(255,205,180,.55)', boards: 'bd_ooli', post: '#6a55a8', lip: 'lipO', bank: 'bankO', step: 'stepO', town: true });
-    SETS.barnard = world('barnard', [12, 16, 52], [92, 108, 164], [220, 240, 255], [50, 60, 140], '#5a689e', { town: true });
-    SETS.sirius = world('sirius', [44, 54, 118], [160, 172, 214], [255, 250, 225], [110, 130, 210], '#e0bd72', { town: true });
-    SETS.core = world('core', [12, 4, 30], [92, 62, 150], [255, 190, 255], [50, 14, 100], '#6c4aac');
+    SETS.proxima = world('ooli', [52, 26, 62], [168, 122, 152], [255, 232, 200], [140, 80, 140], '#c79a94', { square: 'sq_ooli', field: 'fd_ooli', dirt: 'rgba(255,236,212,.5)', boards: 'bd_ooli', post: '#6a55a8', lip: 'lipO', bank: 'bankO', step: 'stepO', town: true });
+    SETS.barnard = world('barnard', [22, 28, 66], [112, 126, 172], [255, 255, 255], [96, 116, 186], '#8590b4', { town: true });
+    SETS.sirius = world('sirius', [44, 54, 118], [160, 172, 214], [255, 250, 225], [96, 118, 200], '#d8b060', { town: true });
+    SETS.core = world('core', [18, 10, 36], [104, 88, 140], [255, 214, 255], [54, 26, 96], '#7d6ca0');
     function setFor(m) { return (m.look || {}).room ? SETS.room : SETS[m.id] || SETS.moon; }
 
     /* ---------- Outlines ---------- */
@@ -266,10 +266,10 @@ var Terrain = (function () {
         B.Y -= 2; B.H += 2;                         // the rock hanging below the edge reaches down into the next tiles
         var top = path(B, solid, 0.5, S.deck ? 0 : 0.34, 30); if (!top.any) return;
         // Layers of rock, darkest at the bottom
-        var D = S.deck ? 34 : 58, cols = S.side, n = 14;
+        var D = S.deck ? 34 : S.lip ? 40 : 58, cols = S.side, n = 14;
         for (var i = 0; i < n; i++) { var q = i / (n - 1), c = [0, 1, 2].map(function (k) { return Math.round(cols[0][k] + (cols[1][k] - cols[0][k]) * q); }); shift(g, 0, D * (1 - q), function () { g.globalAlpha = i === 0 ? 0.55 : 1; g.fillStyle = 'rgb(' + c + ')'; g.fill(top); g.globalAlpha = 1; }); }
         // Real rock along every edge that faces you
-        for (var row = 1; row >= 0; row--) for (var y = B.Y - 1; y < B.Y + B.H; y++) for (var x = B.X - 1; x < B.X + B.W + 1; x++) {
+        for (var row = S.lip ? 0 : 1; row >= 0; row--) for (var y = B.Y - 1; y < B.Y + B.H; y++) for (var x = B.X - 1; x < B.X + B.W + 1; x++) {
             if (isSpace(x, y) || !isSpace(x, y + 1)) continue;
             var h = hash(x, y, 43 + row); g.save(); g.translate((x + 0.5) * T, (y + 1.78 + row * 0.62) * T); if (!S.deck) { g.scale(h > 0.5 ? 1 : -1, 1); if (row) g.scale(0.92, 0.9); }
             if (!row || !S.deck) { if (row && isSpace(x - 1, y) !== isSpace(x + 1, y)) { g.restore(); continue; } Art.draw(g, S.rock + (S.deck ? 0 : Math.floor(hash(x, y, 47 + row) * 3)), 0, 0); }
@@ -313,13 +313,13 @@ var Terrain = (function () {
         if (tr !== null) {
             // The platform's edge, and the track beyond it
             var ty = tr * T; g.fillStyle = '#3a3640'; g.fillRect(0, ty, W * T, 2 * T); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, ty, W * T, 9);
-            for (i = Math.floor(B.x0 * 2); i < (B.x0 + CH) * 2 + 1; i++) { g.fillStyle = '#6a5040'; rr(g, i * T / 2 + 2, ty + 14, 9, 42, 2); g.fill(); g.fillStyle = 'rgba(255,230,200,.2)'; g.fillRect(i * T / 2 + 2, ty + 14, 9, 2); }
+            for (i = Math.floor(B.x0 * 2); i < Math.min(W, B.x0 + CH + 1) * 2; i++) { g.fillStyle = '#6a5040'; rr(g, i * T / 2 + 2, ty + 14, 9, 42, 2); g.fill(); g.fillStyle = 'rgba(255,230,200,.2)'; g.fillRect(i * T / 2 + 2, ty + 14, 9, 2); }
             [20, 46].forEach(function (d) { g.fillStyle = '#c3ccdb'; g.fillRect(0, ty + d, W * T, 4); g.fillStyle = '#5c6378'; g.fillRect(0, ty + d + 4, W * T, 3); });
             g.fillStyle = '#ffc93a'; g.fillRect(x0, ty - 15, x1 - x0, 6); g.fillStyle = '#efe7da'; g.fillRect(x0, ty - 6, x1 - x0, 6); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x0, ty - 6, x1 - x0, 1.5);
         }
         // The back wall
         var wg = g.createLinearGradient(0, 0, 0, 2 * T); wg.addColorStop(0, R.wall[1]); wg.addColorStop(1, R.wall[0]); g.fillStyle = wg; g.fillRect(x0, 0, x1 - x0, 2 * T);
-        if (R.stripe) { g.fillStyle = R.stripe; for (i = 0; i < W * 2; i++) g.fillRect(x0 + i * T / 2, 0, T / 4, 2 * T); }
+        if (R.stripe) { g.fillStyle = R.stripe; for (i = 0; i < (W - 2) * 2; i++) g.fillRect(x0 + i * T / 2, 0, T / 4, 2 * T); }
         if (R.tiles) { g.strokeStyle = R.tiles; g.lineWidth = 1; g.beginPath(); for (i = 0; i <= 8; i++) { g.moveTo(x0, i * 8); g.lineTo(x1, i * 8); } for (var j = 0; j < 8; j++) for (i = 0; i < W * 2; i++) { var tx = x0 + i * 16 + (j % 2) * 8; if (tx < x1) { g.moveTo(tx, j * 8); g.lineTo(tx, j * 8 + 8); } } g.stroke(); }
         g.fillStyle = R.band; g.fillRect(x0, 2 * T - 17, x1 - x0, 17); g.fillStyle = R.trim; g.fillRect(x0, 2 * T - 20, x1 - x0, 3); g.fillRect(x0, 2 * T - 5, x1 - x0, 5); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x0, 2 * T - 5, x1 - x0, 1.4); g.fillStyle = R.trim; g.fillRect(x0, 0, x1 - x0, 4);
         // Soft corners

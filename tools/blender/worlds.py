@@ -11,13 +11,13 @@ S = lambda c: mat(c, 'stone')
 C = lambda c: mat(c, 'cloth')
 
 # ---------------------------------------------------------------- ground, rock and sky
-def ground_kit(w, rig, base, pebs, rock, pave=None, pavef=None, n=70, big=3, relief=.05, kind='soil', stonek='stone', glowgem=None, extra=None):
+def ground_kit(w, rig, base, pebs, rock, pave=None, pavef=None, n=70, big=3, relief=.05, kind='dust', stonek='stone', glowgem=None, extra=None):
     """What a world is made of: g_<w> underfoot, pv_<w> paving, rk_<w>0-2 rock for its edges, dc_<w>0-2 things lying about, cr_<w> a crater."""
     def under(put):
         pebbly(pebs, n, (.015, .05), big)(put)
         if extra: extra(put)
     patch('g_' + w, w, under, rig=rig, base=base, bk=kind, relief=relief)
-    if pave: patch('pv_' + w, w, pavef(pave) if pavef else flags(pave, cell=3), rig=rig, base=rock[-1])
+    if pave: patch('pv_' + w, w, pavef(pave) if pavef else flags(pave, cell=3, gap=.03), rig=rig, base=rock[0])
     for i in range(3): add(f'rk_{w}{i}', w, cliff_piece(rock, i + 21, 2 + i % 2, stonek, glowgem if i == 1 else None), rig=rig, shadow=False, glow=bool(glowgem) and i == 1)
     def rocks_(i): return lambda: [N.boulder(r, (x, y, r * .5), mat(pebs[(k + i) % len(pebs)], stonek), k + i * 5) for k, (x, y, r) in enumerate([[(-.12, 0, .17), (.14, -.08, .10), (.05, .14, .07)], [(0, 0, .11), (.2, .05, .06), (-.18, -.05, .05)], [(-.1, .02, .22), (.2, -.02, .15), (.02, -.18, .08), (-.32, -.06, .07)]][i])]
     for i in range(3): add(f'dc_{w}{i}', w, rocks_(i), rig=rig)
@@ -28,18 +28,18 @@ def ground_kit(w, rig, base, pebs, rock, pave=None, pavef=None, n=70, big=3, rel
     add('cr_' + w, w, crater, rig=rig, shadow=False)
 
 ground_kit('moon', 'space', '#b9bdca', ['#c9cdd8', '#a6abba', '#d8dbe4'], ['#a2a7b6', '#b4b9c7', '#8f94a4', '#5a5f72'], ['#c3c8d4', '#b7bcc9', '#ced2dc'], n=110)
-ground_kit('venus', 'day', '#e0a04a', ['#eeb765', '#c98838', '#f4cc86'], ['#c07f38', '#d2924a', '#a86a2c', '#6d4220'], ['#eac07a', '#dfb068', '#f2cd90'], relief=.08)
+ground_kit('venus', 'day', '#efc86e', ['#f8dc94', '#dcae54', '#fff0bc'], ['#d49a4a', '#e2ac5c', '#c0863c', '#7d5228'], ['#f6dfa6', '#efd496', '#fbe8b8'], relief=.08)
 ground_kit('mars', 'day', '#d0704a', ['#e08a60', '#b75a38', '#eaa27a'], ['#b4583a', '#c66a48', '#9c4a30', '#5f2c22'], ['#e29a72', '#d68c64', '#ecab86'], relief=.06)
 ground_kit('belt', 'space', '#8b8074', ['#a3978a', '#74695e', '#b6aa9c'], ['#7a6f64', '#8d8175', '#685e55', '#3f3834'], relief=.09, n=140, big=6)
 ground_kit('europa', 'cold', '#d8eefa', ['#ffffff', '#bfe0f4', '#e8f6ff'], ['#a4d0ec', '#bfe2f6', '#8fc0e2', '#5b8fbc'], ['#c4e2f2', '#b6d8ec', '#d4ecf8'], n=60, relief=.04, kind='ice', stonek='ice')
-ground_kit('titan', 'day', '#b87438', ['#cd8c4c', '#9a5c2a', '#dca468'], ['#965a2c', '#aa6b38', '#824a22', '#4a2816'], ['#d69c5e', '#ca8f52', '#e2ac70'], relief=.09)
+ground_kit('titan', 'day', '#a08a52', ['#b8a268', '#7f6c3e', '#cdb982'], ['#7d6a44', '#8f7b50', '#6a5838', '#3a2f20'], ['#c4b07c', '#b8a470', '#d0be8c'], relief=.09)
 def glowmoss(cols, n): 
     def f(put): me = _disc(.05, .035); [put.one(me, mat(c, 'leaf', glow=.15), x, y, .015, (0, 0, 0), put.R.uniform(.5, 1.6)) for c in cols for x, y in put.spots(n)]
     return f
-ground_kit('ooli', 'red', '#d97f86', ['#eb9c9a', '#c2666f', '#f6b8a8'], ['#a85a80', '#bd6c90', '#93496f', '#54264c'], relief=.05, extra=glowmoss(['#e88fb0', '#c96a9a', '#f2a8a0'], 110), kind='clay')
-ground_kit('barnard', 'cold', '#8f9fd0', ['#a9b8e2', '#7788bc', '#c8d6f4'], ['#6878b0', '#7a8ac0', '#5a689e', '#2c3666'], ['#8695c6', '#7a89bb', '#93a2d0'], pavef=lambda c: setts(c, rows=2, wmin=.9, wmax=1.1, r=.04, moss='#dff2ff'), kind='ice', stonek='stone', glowgem='#9fe8ff')
-ground_kit('sirius', 'bright', '#ccd4f2', ['#ffffff', '#b4bee6', '#e6ecff'], ['#b0badf', '#c6cff0', '#9ca7d2', '#6d78aa'], ['#fff0cc', '#f8e6ba', '#fff6de'], pavef=lambda c: flags(c, cell=3, r=.05), glowgem='#ffd97a')
-ground_kit('core', 'violet', '#7a54b8', ['#9a74d8', '#5f3f9a', '#b48cf0'], ['#5a3c94', '#6c4aac', '#4a2f80', '#231344'], relief=.09, glowgem='#ff8fe0', extra=glowmoss(['#c86bff', '#ff8fe0'], 12))
+ground_kit('ooli', 'red', '#d3a09a', ['#e6bcae', '#ba8684', '#f2d0bc'], ['#b98aa6', '#c89ab4', '#a87a98', '#6a4468'], relief=.05, extra=glowmoss(['#7fc8b4', '#e0a0b8', '#9fd8c4'], 70), kind='clay')
+ground_kit('barnard', 'cold', '#d3dcf0', ['#eef4ff', '#aab8dc', '#ffffff'], ['#7f8cb8', '#909dc8', '#707da8', '#3a4470'], ['#a7b0cc', '#9aa4c2', '#b4bdd6'], pavef=lambda c: setts(c, rows=2, line_w=.035, wmin=.9, wmax=1.1, r=.04, moss='#ffffff'), kind='ice', stonek='stone', glowgem='#9fe8ff')
+ground_kit('sirius', 'bright', '#a9bce8', ['#d8e2ff', '#8fa4d8', '#c2d0f8'], ['#b0badf', '#c6cff0', '#9ca7d2', '#6d78aa'], ['#ecd3a0', '#e3c78f', '#f3deb2'], pavef=lambda c: flags(c, cell=3, r=.05, gap=.03), glowgem='#ffd97a')
+ground_kit('core', 'violet', '#8a7ba6', ['#a899c4', '#6b5c88', '#c0b2dc'], ['#6c5c8c', '#7d6ca0', '#5a4b78', '#2a2040'], relief=.09, glowgem='#ff8fe0', extra=glowmoss(['#c86bff', '#ff8fe0'], 12))
 def deckplates(cols, line):
     def f(put):
         n = put.n
@@ -52,14 +52,14 @@ for w, r, cols in (('sol', 'space', ['#8a6a58', '#9a7864', '#7a5c4c', '#3c2a26']
     def hull(cols=cols, w=w): return lambda: [box(.98, .3, .42, (0, .2, z), M(cols[k % 3]), r=.05) for k, z in enumerate((.02, .47, .92))] + [box(.5, .05, .08, (0, .04, .62), mat('#ffb04a' if w == 'sol' else '#7df4ff', 'paint', glow=1.2, lit=4), r=.02)]
     add('rk_' + w + '0', w, hull(), rig=r, shadow=False, glow=True)
 # Ool-Kanar's streets and terraces
-patch('pv_ooli', 'ooli', setts(['#f2b6a0', '#e8a592', '#f8c6b0', '#dd9686'], rows=2, r=.1, wmin=.75, wmax=1.3, moss='#c96a9a'), rig='red', base='#a8586a')
-patch('sq_ooli', 'ooli', flags(['#ffd9c4', '#f8cbb8', '#ffe4d2', '#f0bfb0'], cell=4, r=.12), rig='red', base='#b56a78')
+patch('pv_ooli', 'ooli', setts(['#f3d2b4', '#eac4a6', '#f9dfc4', '#dfb698'], rows=2, r=.1, wmin=.75, wmax=1.3, moss='#7fc8b4'), rig='red', base='#b98a86')
+patch('sq_ooli', 'ooli', flags(['#ffeeda', '#f8e2ce', '#fff5e6', '#f0d6c4'], cell=4, r=.12), rig='red', base='#c79a94')
 patch('bd_ooli', 'ooli', planks(['#8f7ad0', '#806bc2', '#9f8adc', '#735fb4'], 4, .03, .03, .08, 'paint', 6), rig='red', base='#3a2a5a')
 patch('fd_ooli', 'ooli', lambda put: [put.one(_disc(.06, .05), mat(c, 'leaf', glow=.1), x, y, .02, (0, 0, 0), put.R.uniform(.8, 1.8)) for c in ('#5fc8a8', '#4ab498', '#7fdcb8') for x, y in put.spots(420)], rig='red', base='#3f9a88')
-for i in range(3): add(f'lipO{i}', 'ooli', lip('#d868a8', '#b04a90', i + 1), rig='red', shadow=False)
+for i in range(3): add(f'lipO{i}', 'ooli', lip('#6fc8b0', '#d880b0', i + 1), rig='red', shadow=False)
 from ground import bank_piece
-for i in range(4): add(f'bankO{i}', 'ooli', bank_piece(['#a85a80', '#bd6c90', '#93496f', '#54264c'], '#d868a8', '#4fc0a0', i), rig='red')
-add('stepO', 'ooli', steps(('#ffd9c4', '#f8cbb8', '#ffe4d2'), '#a8586a'), rig='red', shadow=False, bounds=(-.5, -.5, .5, .5), pad=0)
+for i in range(4): add(f'bankO{i}', 'ooli', bank_piece(['#b98aa6', '#c89ab4', '#a87a98', '#6a4468'], '#d868a8', '#4fc0a0', i), rig='red')
+add('stepO', 'ooli', steps(('#ffeeda', '#f8e2ce', '#fff5e6'), '#b07a80'), rig='red', shadow=False, bounds=(-.5, -.5, .5, .5), pad=0)
 
 def ramp_mat(stops, wob=.12, glow=0, sc=1.6, stretch=5):
     m = bpy.data.materials.new('pl'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; L = nt.links; A = nt.nodes.new
