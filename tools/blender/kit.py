@@ -245,8 +245,11 @@ def lathe(prof, at=(0, 0, 0), m=None, n=40, rot=(0, 0, 0), parent=None, sq=1):
             if len(a) == 1: bm.faces.new((a[0], b[j], b[i])) if False else bm.faces.new((a[0], b[i], b[j]))
             elif len(b) == 1: bm.faces.new((a[i], a[j], b[0]))
             else: bm.faces.new((a[i], a[j], b[j], b[i]))
-    if len(rings[0]) > 1: bm.faces.new(rings[0][::-1])
-    if len(rings[-1]) > 1: bm.faces.new(rings[-1])
+    if abs(prof[0][1] - prof[-1][1]) < 1e-6 and prof[0][0] > 1e-4 and prof[-1][0] > 1e-4:      # a flat ring: join it up rather than capping it
+        for i in range(n): j = (i + 1) % n; bm.faces.new((rings[-1][i], rings[-1][j], rings[0][j], rings[0][i]))
+    else:
+        if len(rings[0]) > 1: bm.faces.new(rings[0][::-1])
+        if len(rings[-1]) > 1: bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     o = _finish(bm, 'lathe', at, m, rot, parent, .02, 2, 35)
     return o

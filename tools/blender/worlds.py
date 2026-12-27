@@ -70,20 +70,22 @@ def ramp_mat(stops, wob=.12, glow=0, sc=1.6, stretch=5):
     if glow: L.new(r.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = glow
     return m
 def sphere(stops, r=2.2, **k): return lambda: ball(r, (0, 0, 0), ramp_mat(stops, **k), sub=6)
-def sky(n, page, fn): add(n, page, fn, rig='space', shadow=False, glow=False, ppt=64, pad=.3)
+def sky(n, page, fn):
+    def f(): bpy.data.objects['GROUND'].hide_render = True; fn()
+    add(n, page, f, rig='space', shadow=False, glow=False, ppt=64, pad=.3)
 sky('sky_earth', 'moon', sphere([(0, '#e8f6ff'), (.2, '#3f8fd8'), (.42, '#3f8fd8'), (.5, '#6fbf5a'), (.58, '#e8d8a0'), (.64, '#3f9ae0'), (.8, '#5fb8e8'), (.95, '#ffffff')], wob=.45, sc=.75, stretch=1.3))
 def jup(): ball(3.0, (0, 0, 0), ramp_mat([(0, '#a8694a'), (.18, '#e8b98a'), (.3, '#c07a50'), (.42, '#ffe6c0'), (.52, '#d08a5a'), (.62, '#fff0d8'), (.74, '#b86f4a'), (.9, '#e0b088')], wob=.05, sc=1.2, stretch=7), sub=6); ball(.42, (.9, -2.55, .5), mat('#c8503a', 'clay'), ry=.3, rz=.2)
 sky('sky_jupiter', 'europa', jup)
 def saturn(): ball(2.0, (0, 0, 0), ramp_mat([(0, '#c89858'), (.3, '#ffe0a0'), (.5, '#e8b870'), (.7, '#ffecc0'), (1, '#d0a060')], wob=.04, stretch=7), sub=6); [lathe([(a, 0), (b, 0), (b, .02), (a, .02)], m=mat(c, 'clay', alpha=.85), n=96, rot=(18, 14, 0)) for a, b, c in ((2.5, 3.0, '#f0c88a'), (3.08, 3.6, '#d8a868'), (3.66, 3.85, '#b88850'))]
 sky('sky_saturn', 'titan', saturn)
 def star(stops, r, halo): 
-    def f(): ball(r, (0, 0, 0), ramp_mat(stops, wob=.35, glow=1.5, sc=1.4, stretch=1.2), sub=6); 
+    def f(): ball(r, (0, 0, 0), ramp_mat(stops, wob=.35, glow=.75, sc=1.4, stretch=1.2), sub=6); 
     return f
 sky('sky_sun', 'sol', star([(0, '#ff6a1e'), (.4, '#ff9a2e'), (.6, '#ffc94a'), (1, '#fff0a8')], 3.4, 0)); sky('sky_redsun', 'ooli', star([(0, '#d8303a'), (.5, '#ff6a4a'), (1, '#ffb08a')], 2.6, 0)); sky('sky_barnard', 'barnard', star([(0, '#8a2a3a'), (.5, '#d8584a'), (1, '#ff9a78')], 1.2, 0))
-sky('sky_sirius', 'sirius', lambda: (ball(2.4, (0, 0, 0), ramp_mat([(0, '#a8d0ff'), (.5, '#e0f0ff'), (1, '#ffffff')], wob=.3, glow=1.3, sc=1.2, stretch=1.2), sub=6), ball(.6, (3.1, 0, 1.6), ramp_mat([(0, '#ffe0a0'), (1, '#fff8e0')], glow=1.6), sub=5)))
+sky('sky_sirius', 'sirius', lambda: (ball(2.4, (0, 0, 0), ramp_mat([(0, '#a8d0ff'), (.5, '#e0f0ff'), (1, '#ffffff')], wob=.3, glow=.7, sc=1.2, stretch=1.2), sub=6), ball(.6, (3.1, 0, 1.6), ramp_mat([(0, '#ffe0a0'), (1, '#fff8e0')], glow=1.6), sub=5)))
 def galaxy():
     R = random.Random(5); ball(.55, (0, 0, 0), mat('#fff2d0', 'clay', glow=2.4), rz=.35)
-    for i in range(900): t = R.random() ** .7; a = t * 7.5 + (i % 2) * math.pi + R.gauss(0, .24); r = .4 + 3.6 * t; q = R.uniform(.015, .055) * (1.5 - t * .7); ball(q, (r * math.cos(a), r * math.sin(a), R.gauss(0, .06)), mat(R.choice(['#ffd8f0', '#a8c8ff', '#ffffff', '#c89cff', '#7fe0ff']), 'clay', glow=2.2), sub=1)
+    for i in range(1500): t = R.random() ** .7; a = t * 7.5 + (i % 2) * math.pi + R.gauss(0, .24); r = .4 + 3.6 * t; q = R.uniform(.02, .075) * (1.6 - t * .6); ball(q, (r * math.cos(a), r * math.sin(a), R.gauss(0, .06)), mat(R.choice(['#ffd8f0', '#a8c8ff', '#ffffff', '#c89cff', '#7fe0ff']), 'clay', glow=2.2), sub=1)
 sky('sky_galaxy', 'hub', galaxy)
 def hole(): ball(1.5, (0, 0, 0), mat('#05020c', 'clay'), sub=5); [lathe([(a, 0), (b, 0), (b, .05), (a, .05)], m=mat(c, 'clay', glow=g), n=96, rot=(14, 10, 0)) for a, b, c, g in ((1.8, 2.05, '#fff2d0', 3), (2.05, 2.5, '#ffb04a', 2.4), (2.5, 3.0, '#ff5fa8', 1.9), (3.0, 3.6, '#8f4aff', 1.4))]; _torus(1.62, .05, (0, 0, 0), (math.pi / 2 - math.pi / 4 + .0, 0, 0), mat('#ffe2b0', 'clay', glow=3))
 sky('sky_blackhole', 'core', hole)
@@ -113,7 +115,7 @@ def tent(c, c2, torn=False):
             y0 = y - d + k * 2 * d / 6 + d / 6; q = m if k % 2 == 0 else m2
             for sx in (-1, 1): L = math.hypot(w, h); box(L, 2 * d / 6 + .01, .05, (sx * w / 2, y0, h / 2), q, r=.018, rot=(0, sx * math.degrees(math.atan2(h, w)), 0))
         slab([(-w * .93, 0), (w * .93, 0), (0, h * .95)], .05, (0, y - d + .06, 0), C('#5a4a46' if torn else '#4a4256'), r=.01); [slab([(sx * .12, h * .86), (sx * w * .95, 0), (sx * .42, 0)][::-sx], .05, (0, y - d + .0, 0), m, r=.015) for sx in (-1, 1)]; [tube([(0, y + s * d, h - .03), (0, y + s * (d + .05), h + .2)], .03, mat('#8a5a3c', 'wood')) for s in (-1, 1)]; [tube([(sx * w * .8, y - d + .1, .3), (sx * w * 1.18, y - d - .1, 0)], .012, C('#fff2dc')) for sx in (-1, 1)]; cyl(.05, .13, (.0, y - d - .02, .55), mat('#ffe2a0', 'glass', glow=.6, lit=16)); point('light', (0, y - d - .5, 0), r=2, c='lamp')
-        if torn: [box(.3, .3, .02, (x, yy, z), C(cc), r=.01, rot=(0, math.copysign(47, x), 12)) for x, yy, z, cc in ((-.5, y - .4, .86), (.62, y - .1, .74), (-.85, y + .3, .5), (.35, y - .6, 1.0)) for cc in ['#7fa8c8' if x < 0 else '#e2a04e']]
+        if torn: [box(.3, .3, .02, (x, yy, z), C(cc), r=.01, rot=(0, math.copysign(47, x), 12)) for x, yy, z in ((-.5, y - .4, .86), (.62, y - .1, .74), (-.85, y + .3, .5), (.35, y - .6, 1.0)) for cc in ['#7fa8c8' if x < 0 else '#e2a04e']]
     return f
 def mast(): cyl(.2, .08, m=M(DK), r=.02); tube([(0, 0, .05), (0, 0, 1.75)], .035, P(CR)); [tube([(-.2, 0, z), (.2, 0, z)], .018, M(GR)) for z in (.9, 1.2)]; e = empty((0, 0, 1.78)); [(tube([(0, 0, 0), (.24 * math.cos(a), .24 * math.sin(a), 0)], .014, M(GR), parent=e), ball(.065, (.26 * math.cos(a), .26 * math.sin(a), 0), P(OR), parent=e, sub=3)) for a in (0, 2.09, 4.19)]; light(0, 0, 1.92, '#ff6b5a', .045); box(.24, .18, .3, (0, -.04, .3), P(TE), r=.04); slab([(0, 0), (.36, .06), (.36, .16), (0, .22)], .03, (.03, 0, 1.38), C(OR), r=.008); pose = lambda f: setattr(e.rotation_euler, 'z', TAU / 3 * f / 6); pose(0); return pose
 def lpad(): lathe([(1.38, 0), (1.38, .035), (1.3, .06), (0, .06)], m=S('#aab2c2'), n=56); lathe([(1.12, .06), (1.12, .07), (.98, .07), (.98, .06)], m=P(OR), n=56); [box(.3, .1, .012, (.72 * math.cos(a), .72 * math.sin(a), .06), P('#ffffff'), r=.004, rot=(0, 0, math.degrees(a))) for a in [k * TAU / 6 for k in range(6)]]; [light(1.22 * math.cos(a), 1.22 * math.sin(a), .07, YE, .04) for a in [k * TAU / 8 + .39 for k in range(8)]]
@@ -152,7 +154,7 @@ def ohouse(body=SN, roofc=CO, r=1.05, h=.95, rh=1.0, doorx=-.32, twin=None, seed
         y = -.5 * D + .5 + r; m = mat(body, 'plaster'); lathe([(r * .92, 0), (r * 1.0, .12), (r * .98, h * .5), (r * .86, h), (0, h)], (0, y, 0), m, n=56); cap(r * 1.18, rh, h - .06, y, roofc, seed=seed); yf = lambda x: y - math.sqrt(max(.01, r * r - x * x)); odoor(doorx, yf(doorx) + .06, c=dc); eye_window(.44, yf(.44) + .02, .56, .19, 25, iris=iris)
         if twin: x2, r2, h2, rh2, c2 = twin; y2 = y - .25; lathe([(r2 * .95, 0), (r2, .1), (r2 * .86, h2), (0, h2)], (x2, y2, 0), m, n=40); cap(r2 * 1.22, rh2, h2 - .05, y2, c2, seed=seed + 3, x=x2, n=6); eye_window(x2, y2 - r2 + .02, h2 * .6, .12, iris=iris)
         if awn: H.awning(1.25, yf(.45) - .06, .98, awn, SN, .4, .42)
-        if sign_: ball(.26, (doorx, yf(doorx) - .16, 1.05), P('#5a3a7a'), ry=.05, rz=.2); H.emblem(sign_, (doorx, yf(doorx) - .22, 1.05), .13, '#ffe2a0')
+        if sign_: ball(.27, (doorx, yf(doorx) - .62, 1.12), P('#5a3a7a'), ry=.05, rz=.22); H.emblem(sign_, (doorx, yf(doorx) - .68, 1.12), .14, '#ffe2a0')
         [N.leafy((x, yf(x) - .06, .1), .13, mat(c, 'leaf', glow=.06), 26, .12, seed=i, size=.6) for i, (x, c) in enumerate(((-.86, '#4fc0a0'), (.86, '#d868a8')))]; ball(.055, (.3, y, h + rh + .02), Gw(AQ, .8, 6), sub=3); point('light', (0, yf(0) - .5, 0), r=2.1, c='win')
     return f
 def otower(body=SN, roofc=LV, h=2.0, r=.8, seed=0, eye=False, iris=CO, dome_=False):
@@ -167,7 +169,7 @@ def odome(c=PK, c2=MG, r=.86, ribsn=7, iris=AQ):
     return f
 def great_eye():
     y = 1.45; [lathe([(r, z), (r + .02, z + .08), (r - .03, z + .16), (0, z + .16)], (0, y, 0), S('#ffd9c4'), n=64) for r, z in ((1.95, 0), (1.78, .16))]; m = mat(SN, 'plaster'); lathe([(1.45, .3), (1.5, .5), (1.32, 1.5), (0, 1.5)], (0, y, 0), m, n=64)
-    for i in range(9): a = math.pi + math.pi * i / 8; tube([(1.62 * math.cos(a), y + 1.62 * math.sin(a), .3), (1.68 * math.cos(a), y + 1.68 * math.sin(a), .95), (1.45 * math.cos(a), y + 1.45 * math.sin(a), 1.56)], .10, mat(CO, 'clay'), taper=.8)
+    for i in (0, 1, 2, 3, 5, 6, 7, 8): a = math.pi + math.pi * i / 8; tube([(1.62 * math.cos(a), y + 1.62 * math.sin(a), .3), (1.68 * math.cos(a), y + 1.68 * math.sin(a), .95), (1.45 * math.cos(a), y + 1.45 * math.sin(a), 1.56)], .10, mat(CO, 'clay'), taper=.8)
     _torus(1.5, .11, (0, y, 1.56), (0, 0, 0), mat(MG, 'clay')); b = ball(1.36, (0, y, 1.6), mat('#fffdf4', 'clay'), rz=1.25, cut=0); n = Vector((0, -.80, .60)); o = Vector((0, y, 1.6)); q = lambda k: o + Vector((0, n.y * 1.36 * k, n.z * 1.25 * k)); rt_ = (53 - 90 + 90, 0, 0); 
     for r, c, k, g in ((.74, MG, .87, 0), (.62, AQ, .92, .6), (.34, '#2b1a3a', .99, 0)): ball(r, q(k), mat(c, 'glass', glow=g, lit=g * 5), rz=.16, rot=(53, 0, 0))
     ball(.13, q(1.10) + Vector((-.22, 0, .14)), mat('#ffffff', 'clay', glow=1.4), rz=.05, rot=(53, 0, 0)); [tube([(sx * .5, y, 2.72), (sx * .85, y - .05, 3.25), (sx * 1.3, y - .1, 3.45)], .07, mat(SN, 'plaster')) for sx in (-1, 1)]; [ball(.15, (sx * 1.33, y - .1, 3.47), Gw('#ffd34d', 1.2, 8)) for sx in (-1, 1)]; odoor(0, y - 1.52, .72, .98, MG, .3); [box(1.5 - i * .2, .24, .1, (0, y - 2.0 + i * .13, i * .1), S('#ffe4d2'), r=.03) for i in range(3)]; [eye_window(sx * .85, y - 1.2, .95, .17, sx * 34, iris=CO) for sx in (-1, 1)]; point('light', (0, -.6, 0), r=3.4, c='255,190,170')

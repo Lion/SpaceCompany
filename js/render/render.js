@@ -199,6 +199,10 @@
         [[0.62, t * 5, t * 2.2, 0.55], [0.40, -t * 4, t * 3.1, 0.38]].forEach(function (L) { ripple.setTransform(new DOMMatrix([L[0], 0, 0, L[0], L[1], L[2]])); ctx.globalAlpha = L[3]; ctx.fillStyle = ripple; ctx.fillRect(view.camX - 4, view.camY - 4, vw + 8, vh + 8); });
         ctx.globalAlpha = 1;
     }
+    function waterInView(m, x0, y0, x1, y1) {
+        for (var y = Math.max(0, Math.floor(y0 / TILE)); y <= Math.min(m.H - 1, y1 / TILE); y++) for (var x = Math.max(0, Math.floor(x0 / TILE)); x <= Math.min(m.W - 1, x1 / TILE); x++) { var t = m.tiles[y][x]; if (t === 1 || t === 2 || t === 14) return true; }
+        return x1 > m.W * TILE || y1 > m.H * TILE || x0 < 0 || y0 < 0;
+    }
     // Waves breathing in and out along the shore
     function surf(chunks, time) {
         ctx.lineJoin = 'round';
@@ -251,7 +255,7 @@
         ctx.setTransform(k, 0, 0, k, -Math.round(view.camX * k), -Math.round(view.camY * k));
         ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = view.dpr < 1.5 ? 'medium' : 'low'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
         var X0 = view.camX, Y0 = view.camY, X1 = X0 + vw, Y1 = Y0 + vh;
-        if (m.id === 'earth') water(time, vw, vh); else if (look.room) { ctx.fillStyle = look.sky || '#191526'; ctx.fillRect(X0 - 4, Y0 - 4, vw + 8, vh + 8); } else space(m, vw, vh);
+        if (m.id === 'earth') { if (waterInView(m, X0, Y0, X1, Y1)) water(time, vw, vh); } else if (look.room) { ctx.fillStyle = look.sky || '#191526'; ctx.fillRect(X0 - 4, Y0 - 4, vw + 8, vh + 8); } else space(m, vw, vh);
         var chunks = Terrain.draw(ctx, m, { x: X0, y: Y0, w: vw, h: vh, k: k });
         if (m.id === 'earth') surf(chunks, time);
         updateAmbient(dt, m, vw, vh); stepPuffs(dt);
