@@ -12,7 +12,7 @@
         dialogue.queue = lines.slice(); dialogue.who = who; dialogue.onDone = onDone || null;
         dialogue.open = true; rt.action = null; rt.path = null;
         $('dialogue').classList.add('open');
-        drawPortrait(look || 'foreman');
+        dialogue.look = look || 'foreman'; drawPortrait(0);
         nextLine();
     };
     function nextLine() {
@@ -44,15 +44,19 @@
         if (!dialogue.open) return;
         if (dialogue.shown < dialogue.line.length) dialogue.shown = Math.min(dialogue.line.length, dialogue.shown + dt * 60);
         $('dlgText').textContent = dialogue.line.slice(0, Math.floor(dialogue.shown));
+        // The portrait talks while its words appear, and blinks now and then
+        var t = performance.now() / 1000, talking = dialogue.shown < dialogue.line.length;
+        drawPortrait(SC.reducedMotion ? 0 : talking ? (Math.floor(t * 9) % 3 ? 1 : 0) : (t % 3.4 > 3.25 ? 2 : 0));
     };
     $('dialogue').addEventListener('click', SC.advanceDialogue);
 
-    function drawPortrait(look) {
-        var c = $('portrait'), g = c.getContext('2d');
-        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 72, 72); g.imageSmoothingEnabled = false;
-        var face = Art.portrait(look);
-        if (face) g.drawImage(face, 0, 0, face.width, face.height, 0, 0, 72, 72);
-        else g.drawImage(Art.character(look, 'down', 0), 0, 0, 16, 12, 4, 6, 64, 48);
+    // Who you're talking to, painted large. face: 0 at rest, 1 talking, 2 blinking
+    var shownFace = '';
+    function drawPortrait(face) {
+        var look = SC.lookOf(dialogue.look), c = $('portrait'), size = Math.round(116 * Math.min(window.devicePixelRatio || 1, 2)), key = look + face + size;
+        if (key === shownFace) return;
+        shownFace = key; if (c.width !== size) { c.width = c.height = size; }
+        c.getContext('2d').drawImage(Art.portrait(look, size, face), 0, 0);
     }
 
     /*

@@ -5,7 +5,6 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Space Company</title>
 	<link href="SpaceCompanyFavicon.png" rel="shortcut icon" type="image/x-icon">
-	<link href="https://fonts.googleapis.com/css?family=Orbitron:700|Exo+2:400,600,700&display=swap" rel="stylesheet">
 	<link href="css/style.css" rel="stylesheet">
 </head>
 <body>
@@ -20,7 +19,7 @@
 	</button>
 	<div id="buildMenu" class="hud panel" role="menu" aria-label="Buildings"></div>
 	<div id="dialogue" class="hud panel" role="dialog" aria-live="polite">
-		<canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas>
+		<canvas id="portrait" width="116" height="116" aria-hidden="true"></canvas>
 		<div><div class="who" id="dlgWho"></div><div class="text" id="dlgText"></div><div class="more" id="dlgMore"></div></div>
 	</div>
 	<div id="actionPanel" class="hud panel" role="dialog"></div>
@@ -29,9 +28,15 @@
 
 	<!-- Load order matters: see js/core.js -->
 	<script src="js/core.js"></script>
-	<script src="assets/atlas.js"></script>
-	<script src="js/art/sprites.js"></script>
-	<script src="js/art/town.js"></script>
+	<script src="js/art/paint.js"></script>
+	<script src="js/art/art.js"></script>
+	<script src="js/art/ground.js"></script>
+	<script src="js/art/people.js"></script>
+	<script src="js/art/nature.js"></script>
+	<script src="js/art/houses.js"></script>
+	<script src="js/art/props.js"></script>
+	<script src="js/art/machines.js"></script>
+	<script src="js/art/icons.js"></script>
 	<script src="js/data/resources.js"></script>
 	<script src="js/data/nodes.js"></script>
 	<script src="js/data/buildings.js"></script>

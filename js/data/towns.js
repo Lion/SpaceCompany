@@ -3,7 +3,7 @@
  *
  *   ground: what the ground is, one character per tile
  *     ~ water (space, on a planet)   : sand   . grass   , wild grass (tufts and flowers grow here)
- *     c street paving   s square paving (in the town's square colour)   d dirt path   f farmland
+ *     c street paving   s square paving (paler, with a kerb)   d dirt path   f farmland
  *     # a bank (the edge of a terrace: you see its face from the south)   = steps up a bank
  *     w boards (a jetty, a bridge, a boardwalk; over water or space too)
  *     A-Z a building's lot: one rectangle per letter, described in lots
@@ -14,10 +14,9 @@
  *     town's own legend, and 1-9 for the town's people with jobs (civ.givers, in order).
  *     Things wider than a tile are written out across their width: 'bb' is one bench.
  *
- * Buildings and props are pack sprites (see assets/CREDITS.md); a lot names its
- * sprite and can turn its roof another colour (roof: degrees round the colour wheel).
- * A few things the packs don't have are drawn in art/town.js ('tp_<name>').
- * '@name' is a pack sprite in the town's civilisation colours (CIV_ART).
+ * Each lot's building is painted by its letter ('tb_<town>_<letter>' in art/houses.js),
+ * unless it names a prop. Things name their sprite (art/nature.js, props.js, houses.js);
+ * '@name' is that thing in the town's own style ('<town>_<name>').
  * The town's top left sits on map tile `at`.
  */
 (function (SC) {
@@ -61,7 +60,6 @@
         hartley: {
             name: 'Hartley',
             at: { x: 14, y: 0 },
-            square: { a: '#cbbd9e', b: '#c2b393', line: '#9a8a6a', fleck: '#dccfb2' },
             wild: ['tp_deco#3', 'tp_deco#3', 'tp_deco#2', 'tp_deco#0', 'tp_deco#1'],
             legend: {
                 'V': { sprite: 'tb_hartley_bAwning~100', fp: [4, 1], label: 'Browse', lines: ['Tomatoes, cabbages, carrots and something purple that the sign calls "space aubergine". It is an aubergine.'] },
@@ -72,7 +70,7 @@
                 'w': { sprite: 'well', fp: [2, 1], label: 'Look', lines: ['The market well. A bucket, a rope, and at the bottom, a good many wishes in coins.'] },
                 'G': { sprite: 'fountain_hartley', fp: [2, 1], plaza: true },
                 'D': { sprite: 'tp_boat', fp: [3, 1], label: 'Look', lines: ['A little blue fishing boat, pulled up on the sand. Painted on the side: "GUS".', 'Of course he had a boat.'] },
-                'Y': { sprite: 'tp_boat', fp: [3, 1], label: 'Look', lines: ['The Mabel, a fishing boat bobbing at the end of the jetty. Her nets smell of the sea and, faintly, of chips.'] },
+                'Y': { sprite: 'tp_boatMabel', fp: [3, 1], label: 'Look', lines: ['The Mabel, a fishing boat bobbing at the end of the jetty. Her nets smell of the sea and, faintly, of chips.'] },
                 'i': { sprite: 'signpost', label: 'Read', lines: ['"HARTLEY. Please drive carefully." Someone has added: "and launch carefully". An arrow points south: "GUS\'S FARM".'] },
                 'n': { sprite: 'signpost', label: 'Read', lines: ['A notice board. "SPACE CLUB - THURSDAYS". "LOST: ONE CAT, ORANGE, ROUND". "FOR SALE: TELESCOPE, SLIGHTLY POINTED".'] },
                 'I': { sprite: 'signpost', label: 'Read', lines: ['"HARBOUR. Mind the nets." Underneath, in chalk: "AND THE GULLS".'] },
@@ -161,35 +159,35 @@
             // END hartley things
             ],
             lots: {
-                H: { sprite: 'bTemple', id: 'palace' },
-                S: { sprite: 'bHouseRed', roof: 200, sat: 0.7, name: 'Hartley Primary', lines: ['Hartley Primary School. Every window has a painting of a rocket in it.', 'One of them is labelled "MRS. OKAFOR GOING TO MARS". She is smiling in it.'] },
-                O: { sprite: 'bTower', roof: 175, sat: 0.7, name: 'The Space Club', lines: ['A round old house with a satellite dish next to it. A sign: "HARTLEY SPACE CLUB - THURSDAYS - ALL WELCOME".', 'Pinned to the door: a child\'s drawing of you, in a spacesuit, waving.'] },
-                N: { sprite: 'bHouseC', roof: 22, name: 'Old Ned\'s cottage', lines: ['Old Ned\'s cottage. The roses round the door are older than Ned. Nearly.'] },
-                K: { sprite: 'bHouseB', name: 'The keeper\'s cottage', lines: ['The lighthouse keeper\'s cottage. A pair of boots by the door, a kettle on the stove, and nobody home. The keeper is up the lighthouse, as usual.'] },
+                H: { id: 'palace' },
+                S: { name: 'Hartley Primary', lines: ['Hartley Primary School. Every window has a painting of a rocket in it.', 'One of them is labelled "MRS. OKAFOR GOING TO MARS". She is smiling in it.'] },
+                O: { name: 'The Space Club', lines: ['A round old house with a satellite dish next to it. A sign: "HARTLEY SPACE CLUB - THURSDAYS - ALL WELCOME".', 'Pinned to the door: a child\'s drawing of you, in a spacesuit, waving.'] },
+                N: { name: 'Old Ned\'s cottage', lines: ['Old Ned\'s cottage. The roses round the door are older than Ned. Nearly.'] },
+                K: { name: 'The keeper\'s cottage', lines: ['The lighthouse keeper\'s cottage. A pair of boots by the door, a kettle on the stove, and nobody home. The keeper is up the lighthouse, as usual.'] },
                 L: { prop: 'lighthouse', name: 'Hartley Light', lines: ['Hartley Light. It hasn\'t warned a ship in years, but the keeper still lights it every night.', 'Gus used to say it was the only thing in Hartley that looked up.'] },
-                T: { sprite: 'bTeahouse', name: 'The tea room', lines: ['The tea room. A sign says "PIES - TEA - GOSSIP".', 'Somebody is baking. It smells wonderful.'] },
-                B: { sprite: 'bShop', name: 'The bakery', lines: ['Hartley Bakery. "ROCKET ROLLS: NEW! (They are ordinary rolls. Shaped like rockets.)"'] },
-                Q: { sprite: 'bHouseA', roof: 340, sat: 0.8, name: 'The post office', lines: ['Hartley Post Office. A notice: "PARCELS FOR THE MOON: PLEASE ASK".'] },
-                G: { sprite: 'bShop', roof: 200, sat: 0.6, name: 'Mo\'s General Store', lines: ['Mo\'s General Store. Hammers, string, tea, nails, more tea, and a whole shelf of "SPACE SNACKS" that appeared last week.'] },
-                F: { sprite: 'bTower', name: 'Bram\'s forge', lines: ['Bram\'s forge. The heat hits you from the doorway. So does the noise.'] },
-                E: { sprite: 'bHouseRed', name: 'Number 7, High Street', lines: ['A dog barks at you from inside, then wags its tail.'] },
-                M: { sprite: 'bHouseC', roof: 205, sat: 0.55, name: 'Number 9, High Street', lines: ['Through the window: a kitchen table covered in jigsaw pieces. The jigsaw is of a rocket.'] },
-                I: { sprite: 'rSmall', id: 'workshop', name: 'Gus\'s old workshop', lines: ['Gus\'s old workshop, all but swallowed by ivy. Through a gap in the boards: a workbench, a pile of rocket magazines, and a model of the Moon.', 'Painted over the door, faded: "MIND THE GAP BETWEEN HERE AND THE STARS".'] },
-                P: { sprite: 'bTeahouse', roof: 330, sat: 0.7, name: 'The Rocket & Anchor', lines: ['The Rocket & Anchor. It used to be just The Anchor. They repainted the sign the week you moved in.'] },
-                U: { sprite: 'bHutStraw', name: 'The net loft', lines: ['A thatched hut full of nets, floats and a very old, very smelly pair of waders.'] },
-                V: { sprite: 'bHouseWood', roof: 190, sat: 0.6, name: 'The harbourmaster\'s house', lines: ['The harbourmaster\'s house. A tide table is pinned to the door. Somebody has added the launch times underneath.'] },
-                R: { sprite: 'bHouseA', name: 'Rose Cottage', lines: ['A cottage with roses round the door.', 'Through the window: a cat asleep on a pile of knitting.'] },
-                C: { sprite: 'bHouseB', roof: 0, name: 'Sea View', lines: ['Sea View. You can\'t see the sea from here. You can see the pub.'] },
-                W: { sprite: 'bHouseC', roof: 165, sat: 0.6, name: 'Number 4', lines: ['A dog barks at you from inside, then wags its tail.'] },
-                X: { sprite: 'bHouseA', roof: 215, sat: 0.65, name: 'Number 6', lines: ['Wind chimes made of old spoons tinkle by the door.'] },
-                Y: { sprite: 'bHouseRed', roof: 25, name: 'Number 8', lines: ['Somebody is practising the trumpet. Badly. Bravely.'] },
-                D: { sprite: 'bHouseWood', roof: 340, sat: 0.8, name: 'Farmer Tom\'s barn', lines: ['Farmer Tom\'s barn. A cow looks out at you, chewing thoughtfully.'] },
+                T: { name: 'The tea room', lines: ['The tea room. A sign says "PIES - TEA - GOSSIP".', 'Somebody is baking. It smells wonderful.'] },
+                B: { name: 'The bakery', lines: ['Hartley Bakery. "ROCKET ROLLS: NEW! (They are ordinary rolls. Shaped like rockets.)"'] },
+                Q: { name: 'The post office', lines: ['Hartley Post Office. A notice: "PARCELS FOR THE MOON: PLEASE ASK".'] },
+                G: { name: 'Mo\'s General Store', lines: ['Mo\'s General Store. Hammers, string, tea, nails, more tea, and a whole shelf of "SPACE SNACKS" that appeared last week.'] },
+                F: { name: 'Bram\'s forge', lines: ['Bram\'s forge. The heat hits you from the doorway. So does the noise.'] },
+                E: { name: 'Number 7, High Street', lines: ['A dog barks at you from inside, then wags its tail.'] },
+                M: { name: 'Number 9, High Street', lines: ['Through the window: a kitchen table covered in jigsaw pieces. The jigsaw is of a rocket.'] },
+                I: { id: 'workshop', name: 'Gus\'s old workshop', lines: ['Gus\'s old workshop, all but swallowed by ivy. Through a gap in the boards: a workbench, a pile of rocket magazines, and a model of the Moon.', 'Painted over the door, faded: "MIND THE GAP BETWEEN HERE AND THE STARS".'] },
+                P: { name: 'The Rocket & Anchor', lines: ['The Rocket & Anchor. It used to be just The Anchor. They repainted the sign the week you moved in.'] },
+                U: { name: 'The net loft', lines: ['A thatched hut full of nets, floats and a very old, very smelly pair of waders.'] },
+                V: { name: 'The harbourmaster\'s house', lines: ['The harbourmaster\'s house. A tide table is pinned to the door. Somebody has added the launch times underneath.'] },
+                R: { name: 'Rose Cottage', lines: ['A cottage with roses round the door.', 'Through the window: a cat asleep on a pile of knitting.'] },
+                C: { name: 'Sea View', lines: ['Sea View. You can\'t see the sea from here. You can see the pub.'] },
+                W: { name: 'Number 4', lines: ['A dog barks at you from inside, then wags its tail.'] },
+                X: { name: 'Number 6', lines: ['Wind chimes made of old spoons tinkle by the door.'] },
+                Y: { name: 'Number 8', lines: ['Somebody is practising the trumpet. Badly. Bravely.'] },
+                D: { name: 'Farmer Tom\'s barn', lines: ['Farmer Tom\'s barn. A cow looks out at you, chewing thoughtfully.'] },
                 A: { prop: 'arch', name: 'The market arch', lines: ['A stone arch over the lane down to the green. Carved along the top: "HARTLEY MARKET, EST. 1702". Someone has chalked a rocket next to it.'] }
             }
         },
         /*
-         * Ool-Kanar on Proxima b, under a red sun that never sets. The same pack houses in the
-         * Ooli's colours (CIV_ART), round domes, and a chasm across the town.
+         * Ool-Kanar on Proxima b, under a red sun that never sets. Coral-roofed pots with
+         * windows like eyes, and a chasm across the town.
          *   The Rim: the Great Eye on its high terrace, the Archive and the Star Tower, up a grand stair.
          *   The middle level: the spaceport round your lander and Zorl's ship, the First Welcome
          *     plaza to the west, and Kib's market to the east, joined by the avenue.
@@ -199,8 +197,6 @@
         ooli: {
             name: 'Ool-Kanar',
             at: { x: 23, y: 21 },
-            square: { a: '#b48a8a', b: '#aa8080', line: '#7a5056', fleck: '#c8a0a0' },
-            palette: { cliff: ['#2a1a30', '#4a2a48', '#6a3e5e', '#8a5a78'], lip: ['#6a2a5a', '#9a4a8a', '#c87ab8'], boards: ['#2a2040', '#4a3a6a', '#6a5a8a', '#8a7aa8'], soil: ['#4a2a2a', '#7a4a3a'] },
             wild: [],
             legend: {
                 '*': { sprite: 'tp_orb', glow: true },
@@ -320,20 +316,20 @@
             // END ooli things
             ],
             lots: {
-                E: { sprite: 'bTemple', id: 'palace' },
-                A: { sprite: 'bTower', roof: 60, name: 'The Archive', lines: ['The Archive of the Red Sun. Every visitor in four hundred years is written down here. There are eleven entries. You are the twelfth.'] },
-                O: { sprite: 'bTower', roof: 200, name: 'The Star Tower', lines: ['A tall round tower with a telescope on top. It is pointed at Sol. Someone has drawn a little smiley face on the lens cap.'] },
-                T: { sprite: 'bShop', name: 'Teeb\'s moss bakery', lines: ['A bakery that smells of warm moss. That turns out to be a good smell.'] },
-                M: { sprite: 'bTeahouse', name: 'The Glow-Tea House', lines: ['A tea house. The tea glows. So, after a cup, do you.'] },
-                K: { sprite: 'bShop', roof: 180, name: 'Kib\'s Exotic Emporium', lines: ['Kib\'s Exotic Emporium. "BEST PRICES THIS SIDE OF THE RED SUN", in seven languages. Kib is out at the market, shouting the same thing.'] },
-                U: { sprite: 'bHouseWood', roof: 40, name: 'The Red Sun Rest', lines: ['An inn for travellers. The sign on the door says "VACANCIES: ALWAYS". Nobody ever comes. Until now.'] },
-                F: { sprite: 'bHouseB', name: 'The customs house', lines: ['The customs house. The customs officer stamps your hand with a little smiling eye. That is all the customs there are.'] },
-                H: { sprite: 'bHut', name: 'The hangar', lines: ['A hangar for small ships. It is full of spare parts for Zorl\'s ship, which is the only ship.'] },
-                B: { sprite: 'bHouseA', roof: 300 }, C: { sprite: 'bHouseC', roof: 60 }, D: { sprite: 'bHouseRed' }, I: { sprite: 'bHouseA', roof: 90 }, J: { sprite: 'bHouseC' },
-                P: { sprite: 'bTower', roof: 120 }, Q: { sprite: 'bHouseRed', roof: 240 },
-                L: { sprite: 'bTower', roof: 300 }, N: { sprite: 'bIglooSmall' }, R: { sprite: 'bIglooBrick' }, S: { sprite: 'bIglooSmall' }, V: { sprite: 'bTower', roof: 40 },
-                W: { sprite: 'bIgloo' }, X: { sprite: 'bTower', roof: 240 }, Y: { sprite: 'bTower', roof: 100 }, Z: { sprite: 'bIglooSmall' },
-                G: { sprite: 'rWide', id: 'ruins', name: 'The ruins of the old city', lines: ['The old city, from before the Ooli moved down from the Rim. The walls are covered in coral moss and children\'s drawings of rockets.'] },
+                E: { id: 'palace' },
+                A: { name: 'The Archive', lines: ['The Archive of the Red Sun. Every visitor in four hundred years is written down here. There are eleven entries. You are the twelfth.'] },
+                O: { name: 'The Star Tower', lines: ['A tall round tower with a telescope on top. It is pointed at Sol. Someone has drawn a little smiley face on the lens cap.'] },
+                T: { name: 'Teeb\'s moss bakery', lines: ['A bakery that smells of warm moss. That turns out to be a good smell.'] },
+                M: { name: 'The Glow-Tea House', lines: ['A tea house. The tea glows. So, after a cup, do you.'] },
+                K: { name: 'Kib\'s Exotic Emporium', lines: ['Kib\'s Exotic Emporium. "BEST PRICES THIS SIDE OF THE RED SUN", in seven languages. Kib is out at the market, shouting the same thing.'] },
+                U: { name: 'The Red Sun Rest', lines: ['An inn for travellers. The sign on the door says "VACANCIES: ALWAYS". Nobody ever comes. Until now.'] },
+                F: { name: 'The customs house', lines: ['The customs house. The customs officer stamps your hand with a little smiling eye. That is all the customs there are.'] },
+                H: { name: 'The hangar', lines: ['A hangar for small ships. It is full of spare parts for Zorl\'s ship, which is the only ship.'] },
+                B: {}, C: {}, D: {}, I: {}, J: {},
+                P: {}, Q: {},
+                L: {}, N: {}, R: {}, S: {}, V: {},
+                W: {}, X: {}, Y: {}, Z: {},
+                G: { id: 'ruins', name: 'The ruins of the old city', lines: ['The old city, from before the Ooli moved down from the Rim. The walls are covered in coral moss and children\'s drawings of rockets.'] },
             }
         }
 

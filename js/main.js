@@ -41,7 +41,7 @@
     SC.unstick();
     if (SC.applyOfflineProgress()) setTimeout(function () { SC.toast('Your machines kept working while you were away'); }, 400);
 
-    // Start once the sprites (and the CC0 atlas, if present) are ready
+    // Start once the typeface for the painted signs is ready
     Art.ready(function () {
         // A new game: you wake up at your desk
         if (!S.flags.prologueDone && !S.flags.woke) {

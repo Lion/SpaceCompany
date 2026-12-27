@@ -106,13 +106,10 @@
     };
 
     function iconCanvas(type) {
-        var c = document.createElement('canvas'); c.width = 76; c.height = 76;
-        var g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-        var img = SC.buildingIcon(type);
-        // Whole-pixel scaling where it fits; tall sprites (Labs, Wonders) are shrunk to fit instead
-        var big = Math.max(img.width, img.height), k = big <= 60 ? Math.floor(60 / big) : 68 / big;
-        g.imageSmoothingEnabled = k < 1 ? true : false;
-        g.drawImage(img, Math.round((76 - img.width * k) / 2), Math.round((76 - img.height * k) / 2), img.width * k, img.height * k);
+        // Painted at the menu's own size, whatever the size of the building
+        var sp = SC.buildingIcon(type), c = document.createElement('canvas'), px = 112; c.width = px; c.height = px;
+        var g = c.getContext('2d'), k = Math.min((px - 6) / sp.c.width, (px - 6) / sp.c.height, 1.6);
+        g.imageSmoothingQuality = 'high'; g.drawImage(sp.c, (px - sp.c.width * k) / 2, (px - sp.c.height * k) / 2, sp.c.width * k, sp.c.height * k);
         return c;
     }
 
