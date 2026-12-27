@@ -154,7 +154,7 @@ for i in range(3): add(f'lip{i}', 'hartley', lip('#8fc25e', '#78ad4c', i + 1), s
 def steps(cols=('#d9c6a0', '#cdb993', '#e2d1ae'), riser='#8d775b', kind='stone'):
     """One tile of stairs, climbing away from you: light treads, shaded risers. Stacks up and sideways."""
     def f():
-        for k in range(3): y = -.5 * D + (k + .5) * D / 3; box(1.02, D / 3, .04, (0, y, -.05), mat(riser, kind), r=0); box(1.01, D / 3 * .66, .13, (0, y + D / 3 * .15, -.03), mat(cols[k % 3], kind), r=.035)
+        for k in range(3): y = -.5 * D + (k + .5) * D / 3; box(1.02, D / 3 + .01, .03, (0, y, 0), mat(riser, kind), r=0); box(1.02, D / 3 * .70, .12, (0, y + D / 3 * .12, .0), mat(cols[k % 3], kind), r=.035)
     return f
 add('step', 'hartley', steps(), shadow=False, bounds=(-.5, -.5, .5, .5), pad=0)
 def boards_tile(cols=('#c08a54', '#b27c48', '#cd9a63')):

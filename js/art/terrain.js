@@ -86,7 +86,9 @@ var Terrain = (function () {
         var key = name + px, p = patterns[key]; if (p) return p;
         var s = Art.sprite(name); if (!s) return null;
         var n = s.tile || 6, c = document.createElement('canvas'); c.width = c.height = n * px;
-        var cg = c.getContext('2d'), f = s.f[0]; cg.imageSmoothingEnabled = true; cg.imageSmoothingQuality = 'high'; cg.drawImage(Art.image(s, f), f[1], f[2], f[3], f[4], 0, 0, c.width, c.height);
+        var cg = c.getContext('2d'), f = s.f[0]; cg.imageSmoothingEnabled = true; cg.imageSmoothingQuality = 'high'; var im = Art.image(s, f);
+        // Once a little too big, so the rim stays solid, then once exactly
+        cg.drawImage(im, f[1], f[2], f[3], f[4], -3, -3, c.width + 6, c.height + 6); cg.drawImage(im, f[1], f[2], f[3], f[4], 0, 0, c.width, c.height);
         p = g.createPattern(c, 'repeat'); p.setTransform(new DOMMatrix().scale(T / px)); return (patterns[key] = p);
     }
     function fillWith(g, name, px, path, fallback) { g.fillStyle = pattern(g, name, px) || fallback || '#888'; if (path) g.fill(path); }
