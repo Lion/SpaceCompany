@@ -23,6 +23,17 @@
     var R = 3, CX = 0, CY = 0, W = 0, H = 0;   // art scale, camera and canvas size, in device pixels
 
     var sized = null;
+    // On a slow machine, paint fewer pixels rather than drop frames: sharpness steps down
+    // (never below one pixel per CSS pixel) if frames keep coming late
+    var drop = (function () { try { return +sessionStorage.getItem('spaceCompanyRpg.drop') || 0; } catch (e) { return 0; } }()), late = 0, counted = 0, lastFrame = 0;
+    function watchSpeed(now) {
+        var dt = now - lastFrame; lastFrame = now;
+        if (dt > 0.25 || dt <= 0 || document.hidden) return;   // away, or just arrived somewhere
+        counted++; if (dt > 0.026) late++;
+        if (counted < 100) return;
+        if (late > 65 && view.dpr > 1) { drop += 2; try { sessionStorage.setItem('spaceCompanyRpg.drop', drop); } catch (e) { /* ignore */ } resize(); }
+        late = counted = 0;
+    }
     function resize() {
         view.dpr = Math.min(window.devicePixelRatio || 1, 2);
         view.w = window.innerWidth; view.h = window.innerHeight;
@@ -30,6 +41,8 @@
         // Rooms are small: move in until they fill the screen, so you can see what everything is
         if (m && m.look && m.look.room) while (artPx < 4.9 * view.dpr && (artPx + 1) * m.W * 16 < view.w * view.dpr * 0.94 && (artPx + 1) * m.H * 16 < view.h * view.dpr * 0.88) artPx++;
         sized = m && m.id;
+        // The same zoom with fewer pixels, if this machine needs it
+        var zoom = artPx / (2 * view.dpr); artPx = Math.max(Math.min(artPx, Math.ceil(2 * zoom)), artPx - drop); view.dpr = artPx / (2 * zoom);
         view.scale = artPx / (2 * view.dpr);
         R = artPx;
         W = canvas.width = Math.round(view.w * view.dpr); H = canvas.height = Math.round(view.h * view.dpr);
@@ -260,6 +273,7 @@
 
     var lastRender = 0;
     SC.render = function (time) {
+        watchSpeed(time);
         var m = SC.map();
         if (sized !== m.id && ((m.look && m.look.room) || !sized || (SC.MAPS[sized].look || {}).room)) resize();
         var look = m.look || {}, dt = Math.min(0.1, time - (lastRender || time)); lastRender = time;
@@ -334,7 +348,8 @@
             me = Art.character(mine, S.player.dir, 'act', af + 4 * (kind === 'tree' ? 1 : /oil|vent|flare/.test(kind) ? 2 : S.perks && Object.keys(S.perks).length ? 3 : 0));
         } else me = pose(mine, S.player.dir, S.player.moving, 0, time);
         var bed = S.flags.inBed && (m.props || []).filter(function (p) { return p.id === 'bed'; })[0];
-        list.push({ y: bed ? bed.y * 16 + 16 : py, sp: bed ? null : me, x: px, draw: function () {
+        // Swinging a tool, you lean in front of what you're hitting
+        list.push({ y: bed ? bed.y * 16 + 16 : py + (act && S.player.dir !== 'up' ? 4 : 0), sp: bed ? null : me, x: px, draw: function () {
             if (bed) {
                 // Asleep: a head on the pillow, the covers up to the chin
                 var bx = bed.x * 16 + 8, bs = Art.get('sleeper', 0); put(bs, bx, bed.y * 16 + 15, { up: SC.reducedMotion ? 0 : Math.sin(time * 1.6) * 0.35 });
@@ -366,7 +381,7 @@
         relight(m, A, time, look);
         motes.forEach(function (q) { var a = 0.35 + 0.35 * Math.sin(q.t * 1.7); if (m.id === 'earth') a *= 1 - night; if (a < 0.03) return; ctx.globalAlpha = a; ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x * R - CX, q.y * R - CY, q.s * R, 0, 7); ctx.fill(); });
         ctx.globalAlpha = 1;
-        fireflies(m, time); rainfall(m, time); vignette(m);
+        fireflies(m, time); rainfall(m, time); vignette(m, A);
 
         list.over.forEach(function (fn) { fn(); });
         overlays(m, time);
@@ -399,9 +414,10 @@
                 lights.forEach(function (L) { var r = L[2] * 1.25 * k, x = L[0] * k - CX / 8, y = L[1] * k - CY / 8; if (x + r < 0 || y + r < 0 || x - r > lw || y - r > lh) return; lctx.globalAlpha = Math.min(1, L[4] * Math.min(1, night * 1.3)); lctx.drawImage(softGlow(L[3]), x - r, y - r, r * 2, r * 2); });
                 lctx.globalAlpha = 1;
             }
+            if (!look.room) { lctx.globalCompositeOperation = 'source-over'; lctx.drawImage(vignetteOf(m, lw, lh), 0, 0); }
             ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(lightMap, 0, 0, lw * 8, lh * 8);
             // ...and a breath of bloom around each lamp
-            if (night > 0.04) { ctx.globalCompositeOperation = 'lighter'; lights.forEach(function (L) { var r = L[2] * 0.62 * R, x = L[0] * R - CX, y = L[1] * R - CY; if (x + r < 0 || y + r < 0 || x - r > W || y - r > H) return; ctx.globalAlpha = Math.min(1, 0.2 * L[4] * night); ctx.drawImage(softGlow(L[3]), x - r, y - r, r * 2, r * 2); }); }
+            if (night > 0.04) { ctx.globalCompositeOperation = 'lighter'; lights.forEach(function (L) { var r = L[2] * 0.62 * R, x = L[0] * R - CX, y = L[1] * R - CY; if (x + r < 0 || y + r < 0 || x - r > W || y - r > H) return; if (L[4] * night < 0.16) return; ctx.globalAlpha = Math.min(1, 0.2 * L[4] * night); ctx.drawImage(softGlow(L[3]), x - r, y - r, r * 2, r * 2); }); }
             ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
         }
         if (look.shaft) {
@@ -426,11 +442,13 @@
         for (var j = 0; j < n / 3; j++) { var ph = time * 2.2 + U.hash(j, 4, 72) * 10, cy = Math.floor(ph), fr = ph - cy; if (fr > 0.5) continue; ctx.beginPath(); ctx.globalAlpha = 0.6 * rain * (1 - fr * 2); ctx.ellipse(ax + U.hash(j, cy, 73) * aw, ay + U.hash(j, cy, 74) * ah, 0.6 + fr * 5, 0.3 + fr * 2.4, 0, 0, 7); ctx.stroke(); }
         ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
-    function vignette(m) {
-        if (m.look && m.look.room) return; var v = vignettes[m.id];
-        if (!v) { vignettes = {}; v = vignettes[m.id] = P.canvas(W, H); var g = v.getContext('2d'), w = v.width, h = v.height, r = Math.hypot(w, h) / 2, gr = g.createRadialGradient(w / 2, h / 2, r * 0.62, w / 2, h / 2, r * 1.08), c = P.dark(shadowCol, 0.3), a = (m.look && m.look.vignette || 0.3) * 0.62; gr.addColorStop(0, P.alpha(c, 0)); gr.addColorStop(1, P.alpha(c, a)); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
-        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(v, 0, 0);
+    // The corners of the picture fall away a little. Part of the light, when there's a light map to put it in.
+    function vignetteOf(m, w, h) {
+        var key = m.id + w, v = vignettes[key]; if (v) return v;
+        v = vignettes[key] = P.canvas(w, h); var g = v.getContext('2d'), r = Math.hypot(w, h) / 2, gr = g.createRadialGradient(w / 2, h / 2, r * 0.62, w / 2, h / 2, r * 1.08), c = P.dark(shadowCol, 0.3), a = (m.look && m.look.vignette || 0.3) * 0.62;
+        gr.addColorStop(0, P.alpha(c, 0)); gr.addColorStop(1, P.alpha(c, a)); g.fillStyle = gr; g.fillRect(0, 0, w, h); return v;
     }
+    function vignette(m, A) { if ((m.look && m.look.room) || night > 0.04 || A[0] !== '#ffffff') return; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(vignetteOf(m, W, H), 0, 0); }
 
     /* ---------- Labels, and what you're building ---------- */
 
