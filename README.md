@@ -107,7 +107,7 @@ The game comes in three art styles. Switch between them at any time with the but
 
 - **3D** (`blender`): modelled in Python and rendered with Blender, as soft, rounded, toy-like 3D. The scripts are in [`tools/blender`](tools/blender), the packed pictures in `assets/art`.
 - **Painted** (`painted`): every picture is painted in code when it's first needed, like a storybook illustration. The guide is in [`docs/art2d`](docs/art2d/README.md).
-- **Pixel** (`pixel`): 24 pixels to a tile, drawn on a small canvas and scaled up by a whole number. [`tools/pixel/build.py`](tools/pixel/build.py) draws the sprites in `assets/pixel` straight from the models in `tools/blender`, not from their pictures: every pixel is one flat tone of one part, so nothing blurs ([`draw.py`](tools/pixel/draw.py) explains how). The ground, sky, light and weather are drawn for pixels in `js/styles/pixel`. If you change a model, run it again.
+- **Pixel** (`pixel`): 24 pixels to a tile, on a small canvas scaled up by a whole number. Every sprite is drawn directly, pixel by pixel, in code: the palettes and drawing kit are in [`tools/pixel/px.py`](tools/pixel/px.py), the drawings in [`tools/pixel/art`](tools/pixel/art), and [`tools/pixel/build.py`](tools/pixel/build.py) packs them into `assets/pixel`. The ground, sky, light and weather are drawn in `js/styles/pixel`.
 
 Rules, maps, people and saves are the same in every style. To retire one, delete its folder in `js/styles`, its stylesheet and its line in `js/styles.js`. A new sprite name in the maps needs a picture in every style: `node tests/styles.js` draws every place, machine and person in all of them and lists what's missing.
 

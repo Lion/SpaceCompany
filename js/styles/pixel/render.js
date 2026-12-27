@@ -15,7 +15,7 @@
     var FONT = '"Jersey 15", "Trebuchet MS", sans-serif';
     function canvasOf(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; }
 
-    var buf = canvasOf(1, 1), ctx = buf.getContext('2d', { alpha: false }), lm = canvasOf(1, 1), lctx = lm.getContext('2d', { alpha: false });
+    var buf = canvasOf(1, 1), ctx = buf.getContext('2d', { alpha: false }), lm = canvasOf(1, 1), lctx = lm.getContext('2d', { alpha: false }), gm = canvasOf(1, 1), gctx = gm.getContext('2d'), first = null;
     var Z = 2, W = 0, H = 0, CX = 0, CY = 0, sky = null;     // screen pixels per px, size of the view and the camera, in px
     function resize() {
         view.dpr = Math.min(window.devicePixelRatio || 1, 3); view.w = window.innerWidth; view.h = window.innerHeight;
@@ -27,7 +27,7 @@
         view.scale = Z * K / view.dpr;
         canvas.width = Math.round(view.w * view.dpr); canvas.height = Math.round(view.h * view.dpr);
         W = Math.ceil(canvas.width / Z) + 2; H = Math.ceil(canvas.height / Z) + 2;
-        [buf, lm].forEach(function (c) { c.width = W; c.height = H; }); sky = null;
+        [buf, lm, gm].forEach(function (c) { c.width = W; c.height = H; }); sky = null;
         ctx.imageSmoothingEnabled = lctx.imageSmoothingEnabled = false;
     }
 
@@ -73,7 +73,7 @@
     /* ---------- Drawing in px ---------- */
 
     function box(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
-    function put(name, x, y, frame) { return Pixels.draw(ctx, name, Math.round(x) - CX, Math.round(y) - CY, frame); }
+    function put(name, x, y, frame) { first = first || [name, x, y, frame]; return Pixels.draw(ctx, name, Math.round(x) - CX, Math.round(y) - CY, frame); }
     // Leaning by whole pixels: the picture in three bands, the top one furthest over
     function lean(name, x, y, frame, by) {
         var s = Pixels.sprite(name); if (!s) return; by = Math.round(by); if (!by) return put(name, x, y, frame);
@@ -215,13 +215,14 @@
         // One flat shadow each, all on the ground before anything is drawn on top
         list.forEach(function (d) { if (d.n) d.baked || Pixels.shadow(ctx, d.n, Math.round(d.x) - CX, Math.round(d.ay) - CY); else if (d.foot) footShadow(d.foot[0], d.foot[1], d.foot[2]); });
         list.forEach(function (d) {
+            first = null;
             // Step behind something big and it turns see-through
             if (d.tall && d.y > S.player.y * K + 9) {
                 var sp = Pixels.sprite(d.n), hid = false; if (sp) { var f = sp.f[0]; hid = px > d.x + f[5] + 4 && px < d.x + f[5] + f[3] - 4 && py - 10 > d.ay + f[6] + 4; }
                 var key = d.x + ',' + d.ay, v = U.clamp((fades[key] || 0) + (hid ? dt : -dt) * 5, 0, 1); if (v > 0) fades[key] = v; else delete fades[key];
-                if (v > 0) { ctx.globalAlpha = 1 - 0.55 * v; d.draw(); ctx.globalAlpha = 1; return; }
+                if (v > 0) { ctx.globalAlpha = 1 - 0.55 * v; d.draw(); ctx.globalAlpha = 1; d.first = first; d.seen = 1 - 0.55 * v; return; }
             }
-            d.draw();
+            d.draw(); d.first = first;
         });
         drawBits();
         birds.forEach(function (b) { footShadow(b.x + 7, b.y + 50, 3); Pixels.draw(ctx, 'bird', Math.round(b.x) - CX, Math.round(b.y) - CY, Math.floor(b.t * 10), b.vx < 0); });
@@ -239,8 +240,15 @@
         if (look.room) { lctx.globalCompositeOperation = 'source-over'; lctx.fillStyle = 'rgb(' + md.air.map(function (v) { return Math.round(v * 0.9); }) + ')'; var rl = P - CX, rt2 = -CY, rr = (m.W - 1) * P - CX, rb = (m.H - 1) * P - CY; lctx.fillRect(0, 0, W, rt2); lctx.fillRect(0, 0, rl, H); lctx.fillRect(rr, 0, W, H); lctx.fillRect(0, rb, W, H); }
         ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(lm, 0, 0);
         if (lamps > 0.02) {
-            ctx.globalCompositeOperation = 'lighter';
-            list.forEach(function (d) { if (d.n && !d.off) { ctx.globalAlpha = Math.min(1, lamps * (m.id === 'earth' ? 0.6 : 0.4)); Pixels.glow(ctx, d.n, Math.round(d.x) - CX, Math.round(d.ay) - CY); } });
+            // Lit windows go on a layer of their own, so whoever stands in front of one hides it
+            gctx.globalCompositeOperation = 'source-over'; gctx.clearRect(0, 0, W, H);
+            list.forEach(function (d) {
+                var f = d.first, x = Math.round(d.x) - CX, y = Math.round(d.ay) - CY; gctx.globalAlpha = d.seen || 1; gctx.globalCompositeOperation = 'destination-out';
+                if (d.n) Pixels.draw(gctx, d.n, x, y, 0); else if (f) Pixels.draw(gctx, f[0], Math.round(f[1]) - CX, Math.round(f[2]) - CY, f[3]);
+                if (d.n && !d.off) { gctx.globalCompositeOperation = 'source-over'; Pixels.glow(gctx, d.n, x, y); }
+            });
+            gctx.globalAlpha = 1; var shine = Math.min(1, lamps * (m.id === 'earth' ? 0.85 : 0.5));
+            ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = shine; ctx.drawImage(gm, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = shine * 0.2; ctx.drawImage(gm, 0, 0); ctx.globalAlpha = 1;
             list.forEach(function (d) { var sp = d.n && !d.off && Pixels.sprite(d.n); if (sp && sp.pts) sp.pts.forEach(function (p) { if (p[0] === 'beam') beam(d.x + p[1] * P - CX, d.ay + p[2] * P - CY, time, lamps); }); });
             fireflies(m, time, lamps);
         }

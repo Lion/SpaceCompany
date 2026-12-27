@@ -264,7 +264,6 @@ var PixelGround = (function () {
             if (!is(x, y)) continue; var thin = !is(x - 1, y) && !is(x + 1, y);
             if (thin && (is(x, y - 1) || is(x, y + 1))) { var bv = 'bank' + o + ((y * 5 + Math.floor(hash(x, y >> 2, 48) * 4)) % 4); Pixels.shadow(g, bv, (x + 0.5) * P, (y + 0.5) * P); Pixels.draw(g, bv, (x + 0.5) * P, (y + 0.5) * P, 0, hash(x, y, 50) > 0.5); continue; }
             Pixels.draw(g, o ? 'rk_ooli' + Math.floor(hash(x, y, 44) * 3) : 'cliff' + Math.floor(hash(x, y, 44) * 4), (x + 0.5) * P, Math.round((y + 0.92) * P), 0, hash(x, y, 46) > 0.5);
-            if (!thin && !is(x, y + 1)) { g.fillStyle = 'rgba(38,24,74,.3)'; g.fillRect(x * P, y * P + 15, P, 9); }
         }
         for (y = B.y0 - 1; y < B.y1; y++) for (x = B.x0 - 1; x < B.x1; x++) if (is(x, y) && !is(x, y - 1) && (is(x - 1, y) || is(x + 1, y))) { var h = hash(x, y, 43); Pixels.draw(g, 'lip' + o + Math.floor(h * 3), (x + 0.5) * P, y * P, 0, h > 0.5); }
         for (y = B.y0 - 1; y < B.y1; y++) for (x = B.x0 - 1; x < B.x1; x++) if (groundChar(m, x, y) === '=') Pixels.draw(g, 'step' + o, (x + 0.5) * P, (y + 0.5) * P);

@@ -4,7 +4,7 @@ All of the game's art is original, made for Space Company. No image packs, outsi
 
 - **3D**: modelled and rendered with [Blender](https://www.blender.org/) by the scripts in [`tools/blender`](../tools/blender).
 - **Painted**: painted in code (`js/styles/painted`).
-- **Pixel**: drawn from the same models as the 3D style by [`tools/pixel/build.py`](../tools/pixel/build.py); ground, sky and light are drawn in code (`js/styles/pixel`).
+- **Pixel**: original pixel art, drawn directly in code by the scripts in [`tools/pixel`](../tools/pixel); ground, sky and light are drawn in `js/styles/pixel`.
 
 ## Fonts
 
