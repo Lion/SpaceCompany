@@ -11,7 +11,7 @@ var SC = window.SC = window.SC || {};
 (function (SC) {
     'use strict';
 
-    SC.TILE = 32;   // world units per tile (art is 16px per tile, drawn at 2x)
+    SC.TILE = 32;   // world units per tile (art is rendered at 96px per tile)
     SC.reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     SC.data = {};
     SC.$ = function (id) { return document.getElementById(id); };
@@ -46,6 +46,9 @@ var SC = window.SC = window.SC || {};
             h = (h ^ (h >>> 13)) * 1274126177;
             return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
         },
+        // Two more used by hand-made towns, kept exactly so their trees and flowers stay put
+        hash32: function (x, y, s) { var h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; },
+        seedOf: function (str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; },
         noise: function (x, y, s) {
             var hash = SC.util.hash;
             var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
