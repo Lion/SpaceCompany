@@ -7,6 +7,7 @@ from kit import *
 from kit import _finish
 import nature as N, houses as H
 from icons import _torus, fins
+import hartley as HV; H.barrel, H.crate_ = HV.barrel, HV.crate_
 
 CR, OR, TE, DK, GR, YE = '#fbf4e6', '#ff7d4d', '#3fb8b0', '#454b60', '#98a2b6', '#ffc93a'
 P = lambda c: mat(c, 'paint')

@@ -35,7 +35,7 @@ def main():
     elif a: names = a
     else: names = [k for k in A if not os.path.exists(os.path.join(OUT, k + '.json'))]
     names = [n for n in names if n in A or print('no such asset:', n)]
-    names.sort(key=lambda n: -A[n]['opts'].get('cost', A[n]['opts'].get('frames', 1)))
+    names.sort(key=lambda n: (1 if os.environ.get('SC_SMALL') else -1) * A[n]['opts'].get('cost', A[n]['opts'].get('frames', 1)))
     env = dict(os.environ, SC_THREADS='1'); ps = [subprocess.Popen([sys.executable, os.path.abspath(__file__), '--worker'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env, bufsize=1) for _ in range(min(JOBS, len(names)))]
     import threading; todo = list(names); lock = threading.Lock(); bad = []; done = [0]
     def feed(p):

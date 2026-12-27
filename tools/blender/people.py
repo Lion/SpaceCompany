@@ -232,7 +232,7 @@ look('busker', skin='#c98d65', hair=('long', '#3b2a35'), top='#9a4a5e', legs='#3
 
 def make(name): return Doll(**LOOKS[name])
 
-def render_look(name, out, bounds=(-.62, -1.36, .62, .30)):
+def render_look(name, out, bounds=(-.66, -1.55, .66, .32)):
     d = make(name); z = LOOKS[name].get('size', 1); b = [v * max(1, z) for v in bounds]
     return bake(out, 'c_' + name, frames=48, pose=d.frame, shadow=False, glow=False, bounds=LOOKS[name].get('bounds', b))
 

@@ -224,7 +224,7 @@
         var c = sky.c, ox = view.camX * 0.94, oy = view.camY * 0.94, W = c.width / view.scale, H = c.height / view.scale;
         for (var y = Math.floor((view.camY - oy) / H) * H + oy; y < view.camY + vh; y += H) for (var x = Math.floor((view.camX - ox) / W) * W + ox; x < view.camX + vw; x += W) ctx.drawImage(c, x, y, W + 0.5, H + 0.5);
         // The planet, sun or whatever hangs in this sky
-        var look = m.look || {}, b = look.skyBody; if (b) { var s = Art.sprite(b.sprite); if (s) { var bx = view.camX + vw * b.x - (view.camX - m.W * TILE / 2) * 0.10, by = view.camY + vh * b.y - (view.camY - m.H * TILE / 2) * 0.10; ctx.save(); ctx.translate(bx, by); ctx.scale(b.s || 1, b.s || 1); Art.draw(ctx, b.sprite, 0, 0); ctx.restore(); } }
+        var look = m.look || {}, b = look.skyBody; if (b) { var s = Art.sprite(b.sprite); if (s) { var bx = view.camX + vw * b.x - (view.camX - m.W * TILE / 2) * 0.10, by = view.camY + vh * b.y - (view.camY - m.H * TILE / 2) * 0.10; ctx.save(); ctx.translate(bx, by); if (b.glow) { ctx.globalCompositeOperation = 'lighter'; light(ctx, 0, 0, 330 * (b.s || 1), b.glow, 0.75); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } ctx.scale(b.s || 1, b.s || 1); Art.draw(ctx, b.sprite, 0, 0); ctx.restore(); } }
     }
 
     /* ---------- Labels ---------- */

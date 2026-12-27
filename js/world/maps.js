@@ -174,7 +174,7 @@
             if (type === 'palace') {
                 pave();
                 put({ x: b.x + Math.floor(b.w / 2) - 2, y: b.y + b.h - 2, footprint: [4, 3], kind: 'lore', id: 'palace', name: civ.palace.name, lines: civ.palace.lines, sprite: C.civ + '_bTemple' });
-                put({ x: b.x, y: b.y + b.h - 1, kind: 'deco', sprite: 'lampPost' }); put({ x: b.x + b.w - 1, y: b.y + b.h - 1, kind: 'deco', sprite: 'lampPost' });
+                put({ x: b.x, y: b.y + b.h - 1, kind: 'deco', sprite: civ.lamp || 'lampPost' }); put({ x: b.x + b.w - 1, y: b.y + b.h - 1, kind: 'deco', sprite: civ.lamp || 'lampPost' });
                 put({ x: b.x + 1, y: b.y + 1, kind: 'deco', sprite: 'tree_' + C.civ }); put({ x: b.x + b.w - 2, y: b.y + 1, kind: 'deco', sprite: 'tree_' + C.civ });
                 return;
             }
@@ -199,7 +199,7 @@
                     var tx = b.x + Math.floor(r() * b.w), ty = b.y + Math.floor(r() * b.h);
                     var what = r();
                     if (what < 0.4) put({ x: tx, y: ty, kind: 'deco', sprite: 'tree_' + C.civ });
-                    else if (what < 0.7) put({ x: tx, y: ty, kind: 'deco', sprite: 'lampPost' });
+                    else if (what < 0.7) put({ x: tx, y: ty, kind: 'deco', sprite: civ.lamp || 'lampPost' });
                     else if (caches < 4 && what < 0.85) { if (put({ x: tx, y: ty, kind: 'cache', sprite: 'chest', loot: civ.loot })) caches++; }
                     else put({ x: tx, y: ty, kind: 'deco', sprite: C.civ + '_bBarrels', footprint: [3, 1] });
                 }
@@ -210,7 +210,7 @@
                 else put({ x: fx, y: fy, footprint: [2, 1], kind: 'deco', sprite: 'fountain_' + C.civ });
                 put({ x: b.x + 1, y: fy, footprint: [2, 1], kind: 'deco', sprite: 'bench' });
                 put({ x: b.x + b.w - 3, y: fy, footprint: [2, 1], kind: 'deco', sprite: 'bench' });
-                put({ x: b.x, y: b.y, kind: 'deco', sprite: 'lampPost' }); put({ x: b.x + b.w - 1, y: b.y + b.h - 1, kind: 'deco', sprite: 'lampPost' });
+                put({ x: b.x, y: b.y, kind: 'deco', sprite: civ.lamp || 'lampPost' }); put({ x: b.x + b.w - 1, y: b.y + b.h - 1, kind: 'deco', sprite: civ.lamp || 'lampPost' });
             } else if (type === 'market') {
                 pave();
                 [[1, 2], [5, 2], [1, 5], [5, 5]].forEach(function (o) {
@@ -465,6 +465,12 @@
             }
         });
         if (def.lander) map.lander = def.lander;
+        // Carpets and standards for the embassies (just for show: nothing is blocked)
+        if (id === 'hub') map.npcs.forEach(function (n) {
+            if ((SC.data.embassies || []).indexOf(n.id) < 0) return;
+            map.props.push({ x: n.x, y: n.y, footprint: [1, 1], kind: 'rug', pass: true, sprite: 'rug_' + n.id });
+            [-1, 1].forEach(function (d) { map.props.push({ x: n.x + d, y: n.y - 1, footprint: [1, 1], kind: 'deco', pass: true, sprite: 'std_' + n.id }); });
+        });
         return map;
     }
 

@@ -18,9 +18,27 @@ var Terrain = (function () {
      */
     var SETS = {
         earth: { ground: 'g_grass', sand: 'g_sand', dirt: 'g_dirt', pave: 'g_setts', square: 'g_flags', field: 'g_furrow', boards: 'g_boards', rock: 'cliff', rocks: 4, lip: 'lip', step: 'step',
-            edge: '#5d983a', dark: '#5e5146', post: '#7a5236', decals: ['tuft2', 'tuft', 'tuft2', 'flowersA', 'flowersC', 'tuft2', 'flowersB'] }
+            edge: '#5d983a', dark: '#5e5146', post: '#7a5236', decals: ['tuft2', 'tuft', 'tuft2', 'flowersA', 'flowersC', 'tuft2', 'flowersB'] },
+        room: { room: true }
     };
-    function setFor(m) { return SETS[m.id] || SETS[(m.look || {}).room ? 'room' : 'moon'] || SETS.earth; }
+    // Worlds out in space: the pieces are named after the world; [rock at the bottom of the edge, rock at the top], sunny and shady washes, kerb
+    function world(w, bottom, top, sunny, shady, kerb, more) {
+        var o = { ground: 'g_' + w, pave: 'pv_' + w, rock: 'rk_' + w, rocks: 3, crater: 'cr_' + w, decals: ['dc_' + w + '0', 'dc_' + w + '1', 'dc_' + w + '2'], sparse: 0.035, side: [bottom, top], sunny: sunny, shady: shady, kerb: kerb, dark: 'rgb(' + top + ')', post: kerb };
+        for (var k in more || {}) o[k] = more[k]; return o;
+    }
+    SETS.moon = world('moon', [30, 32, 58], [120, 126, 148], [255, 255, 255], [70, 76, 130], '#8f95a8');
+    SETS.venus = world('venus', [60, 26, 20], [150, 92, 44], [255, 236, 150], [150, 60, 30], '#b47a3a');
+    SETS.mars = world('mars', [44, 14, 26], [142, 66, 46], [255, 190, 130], [120, 30, 50], '#a8573a');
+    SETS.belt = world('belt', [18, 14, 26], [92, 82, 76], [255, 230, 190], [40, 30, 70], '#6d6258');
+    SETS.europa = world('europa', [22, 52, 104], [140, 192, 226], [255, 255, 255], [70, 140, 210], '#8fbedb');
+    SETS.titan = world('titan', [40, 16, 18], [122, 72, 36], [255, 200, 110], [96, 36, 30], '#95602f');
+    SETS.sol = world('sol', [24, 12, 16], [120, 88, 70], [255, 220, 170], [90, 30, 20], '#8a6a58', { deck: true, crater: null });
+    SETS.hub = world('hub', [16, 10, 38], [84, 76, 130], [220, 210, 255], [50, 30, 110], '#5f588e', { deck: true, crater: null });
+    SETS.proxima = world('ooli', [40, 10, 44], [150, 74, 112], [255, 214, 170], [130, 40, 110], '#c0687c', { square: 'sq_ooli', field: 'fd_ooli', dirt: 'rgba(255,205,180,.55)', boards: 'bd_ooli', post: '#6a55a8', lip: 'lipO', step: 'stepO', town: true });
+    SETS.barnard = world('barnard', [12, 16, 52], [92, 108, 164], [220, 240, 255], [50, 60, 140], '#5a689e', { town: true });
+    SETS.sirius = world('sirius', [44, 54, 118], [160, 172, 214], [255, 250, 225], [110, 130, 210], '#e0bd72', { town: true });
+    SETS.core = world('core', [12, 4, 30], [92, 62, 150], [255, 190, 255], [50, 14, 100], '#6c4aac');
+    function setFor(m) { return (m.look || {}).room ? SETS.room : SETS[m.id] || SETS.moon; }
 
     /* ---------- Outlines ---------- */
 
@@ -236,8 +254,74 @@ var Terrain = (function () {
     function railH(g, x, y, w, c, n) { g.fillStyle = 'rgba(30,18,28,.35)'; g.fillRect(x, y + 1.5, w + 0.4, 4); g.fillStyle = c; g.fillRect(x, y, w + 0.4, 4); g.fillStyle = 'rgba(255,235,205,.35)'; g.fillRect(x, y, w + 0.4, 1.4); if (n % 2 === 0) post(g, x + 12, y + 2, c); }
     function post(g, x, y, c) { g.fillStyle = 'rgba(30,18,28,.4)'; g.beginPath(); g.ellipse(x + 1.5, y + 1, 4.6, 3.6, 0, 0, 7); g.fill(); g.fillStyle = c; g.fillRect(x - 3.6, y - 7, 7.2, 7); g.beginPath(); g.ellipse(x, y, 3.6, 2.6, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,238,214,.5)'; g.beginPath(); g.ellipse(x, y - 7, 3.6, 2.6, 0, 0, 7); g.fill(); }
 
-    function floating(B) { }
-    function room(B) { }
+
+    // A world floating in space: solid ground with a thick, rocky edge that falls away into the dark
+    function floating(B) {
+        var m = B.m, g = B.g, S = B.S, solid = function (t) { return t !== 11 && t !== 14; }, isSpace = function (x, y) { var r = m.tiles[y]; return !r || r[x] === undefined || r[x] === 11 || r[x] === 14; };
+        B.Y -= 2; B.H += 2;                         // the rock hanging below the edge reaches down into the next tiles
+        var top = path(B, solid, 0.5, S.deck ? 0 : 0.34, 30); if (!top.any) return;
+        // Layers of rock, darkest at the bottom
+        var D = S.deck ? 34 : 58, cols = S.side, n = 14;
+        for (var i = 0; i < n; i++) { var q = i / (n - 1), c = [0, 1, 2].map(function (k) { return Math.round(cols[0][k] + (cols[1][k] - cols[0][k]) * q); }); shift(g, 0, D * (1 - q), function () { g.globalAlpha = i === 0 ? 0.55 : 1; g.fillStyle = 'rgb(' + c + ')'; g.fill(top); g.globalAlpha = 1; }); }
+        // Real rock along every edge that faces you
+        for (var row = 1; row >= 0; row--) for (var y = B.Y - 1; y < B.Y + B.H; y++) for (var x = B.X - 1; x < B.X + B.W + 1; x++) {
+            if (isSpace(x, y) || !isSpace(x, y + 1)) continue;
+            var h = hash(x, y, 43 + row); g.save(); g.translate((x + 0.5) * T, (y + 1.78 + row * 0.62) * T); if (!S.deck) { g.scale(h > 0.5 ? 1 : -1, 1); if (row) g.scale(0.92, 0.9); }
+            if (!row || !S.deck) { if (row && isSpace(x - 1, y) !== isSpace(x + 1, y)) { g.restore(); continue; } Art.draw(g, S.rock + (S.deck ? 0 : Math.floor(hash(x, y, 47 + row) * 3)), 0, 0); }
+            g.restore();
+            if (row) { var dk = g.createLinearGradient(0, (y + 1.5) * T, 0, (y + 2.6) * T); }
+        }
+        // The top: what you walk on
+        g.save(); g.shadowColor = 'rgba(10,6,26,.6)'; g.shadowBlur = 7 * B.px / T; g.shadowOffsetY = 4 * B.px / T; g.fillStyle = 'rgb(' + cols[1] + ')'; g.fill(top); g.restore();
+        fillWith(g, S.ground, B.px, top, '#999');
+        g.save(); g.clip(top); g.lineWidth = 3.2; g.strokeStyle = 'rgba(255,255,255,.34)'; g.stroke(top); g.lineWidth = 9; g.strokeStyle = 'rgba(255,255,255,.12)'; g.stroke(top);
+        if (!S.deck) wash(g, B.X, B.Y, B.W, B.H, 2, function (x, y) { var n = U.noise(x / 6, y / 6, 61) * 0.65 + U.noise(x / 2.4, y / 2.4, 62) * 0.35; return n > 0.52 ? S.sunny.concat((n - 0.52) * 0.7) : S.shady.concat((0.52 - n) * 0.9); });
+        g.restore();
+        // Craters, then streets
+        (m.craters || []).forEach(function (c) { var x = (c.x + 0.5) * T, y = (c.y + 0.5) * T; if (S.crater && c.x + c.r * 1.5 > B.X && c.x - c.r * 1.5 < B.X + B.W && c.y + c.r * 1.5 > B.Y && c.y - c.r * 1.5 < B.Y + B.H) { g.save(); g.clip(top); g.translate(x, y); g.scale(c.r * 0.92, c.r * 0.92); g.globalAlpha = 0.92; Art.draw(g, S.crater, 0, 0); g.restore(); } });
+        var gc = function (ch) { return function (t, x, y) { return groundChar(m, x, y) === ch && t !== 11; }; };
+        if (S.field && m.town) { var fd = path(B, gc('f'), 0.45, 0.3, 34); sunk(B, fd, S.field, '#4ab498', 0.2); var dt = path(B, gc('d'), 0.4, 0.3, 35); if (dt.any) { g.save(); g.clip(dt); g.fillStyle = S.dirt; g.fillRect((B.X - 1) * T, (B.Y - 1) * T, (B.W + 2) * T, (B.H + 2) * T); g.lineWidth = 5; g.strokeStyle = 'rgba(80,20,50,.16)'; g.stroke(dt); g.restore(); } }
+        var street = path(B, function (t) { return t === 12; }, 0.5, S.town ? 0.06 : 0.16, 35);
+        if (street.any) {
+            // Kerbstones round the paving
+            g.save(); g.lineJoin = 'round'; g.shadowColor = 'rgba(20,10,40,.4)'; g.shadowBlur = 5 * B.px / T; g.shadowOffsetY = 2 * B.px / T; g.lineWidth = 6; g.strokeStyle = S.kerb; g.stroke(street); g.restore(); g.save(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.35)'; shift(g, 0, -1.6, function () { g.stroke(street); }); g.restore();
+            fillWith(g, S.pave, B.px, street, S.kerb); g.save(); g.clip(street); g.lineWidth = 5; g.strokeStyle = 'rgba(30,14,46,.16)'; g.stroke(street); g.restore();
+            var sq = S.square && path(B, function (t, x, y) { return t === 12 && groundChar(m, x, y) === 's'; }, 0.5, 0, 36); if (sq && sq.any) { fillWith(g, S.square, B.px, sq, S.kerb); g.save(); g.lineWidth = 4; g.strokeStyle = S.kerb; g.stroke(sq); g.restore(); }
+        }
+        if (!S.deck) details(B, function (t) { return t === 10; });
+        if (S.lip) banks(B); boards(B);
+    }
+
+    // Indoors: a doll's house with the front taken off. A floor, a back wall you look at, thick cut walls round it
+    var ROOMS = {
+        apartment: { floor: 'g_wood', wall: ['#7f9a86', '#6c8a76'], band: '#efe3c8', stripe: 'rgba(255,240,205,.16)', trim: '#8a5a3c', cut: '#d9c7a4' },
+        station: { floor: 'g_platform', wall: ['#f3e6cc', '#e6d5b6'], band: '#3f9a94', tiles: 'rgba(150,120,90,.20)', trim: '#2f7f7a', cut: '#8f8a92' },
+        office: { floor: 'g_carpet', wall: ['#dfe4ee', '#cdd4e2'], band: '#8f9cb4', trim: '#5f6f94', cut: '#aab4c8' }
+    };
+    function room(B) {
+        var m = B.m, g = B.g, R = ROOMS[m.id] || ROOMS.office, W = m.W, H = m.H, x0 = T, x1 = (W - 1) * T, y1 = (H - 1) * T, tr = null, i;
+        for (i = 0; i < H; i++) if (m.tiles[i][Math.floor(W / 2)] === 22) { if (tr === null) tr = i; }
+        // The walls' cut tops
+        g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 26 * B.px / T; g.shadowOffsetY = 12 * B.px / T; g.fillStyle = R.cut; rr(g, T * 0.5, -T * 0.42, W * T - T, H * T + T * 0.04, 12); g.fill(); g.restore(); g.fillStyle = 'rgba(255,255,255,.28)'; rr(g, T * 0.5, -T * 0.42, W * T - T, H * T + T * 0.04, 12); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.35)'; g.stroke();
+        // Floor
+        g.fillStyle = pattern(g, R.floor, B.px) || '#a8784e'; g.fillRect(x0, 2 * T, x1 - x0, y1 - 2 * T);
+        if (tr !== null) {
+            // The platform's edge, and the track beyond it
+            var ty = tr * T; g.fillStyle = '#3a3640'; g.fillRect(0, ty, W * T, 2 * T); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, ty, W * T, 9);
+            for (i = Math.floor(B.x0 * 2); i < (B.x0 + CH) * 2 + 1; i++) { g.fillStyle = '#6a5040'; rr(g, i * T / 2 + 2, ty + 14, 9, 42, 2); g.fill(); g.fillStyle = 'rgba(255,230,200,.2)'; g.fillRect(i * T / 2 + 2, ty + 14, 9, 2); }
+            [20, 46].forEach(function (d) { g.fillStyle = '#c3ccdb'; g.fillRect(0, ty + d, W * T, 4); g.fillStyle = '#5c6378'; g.fillRect(0, ty + d + 4, W * T, 3); });
+            g.fillStyle = '#ffc93a'; g.fillRect(x0, ty - 15, x1 - x0, 6); g.fillStyle = '#efe7da'; g.fillRect(x0, ty - 6, x1 - x0, 6); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x0, ty - 6, x1 - x0, 1.5);
+        }
+        // The back wall
+        var wg = g.createLinearGradient(0, 0, 0, 2 * T); wg.addColorStop(0, R.wall[1]); wg.addColorStop(1, R.wall[0]); g.fillStyle = wg; g.fillRect(x0, 0, x1 - x0, 2 * T);
+        if (R.stripe) { g.fillStyle = R.stripe; for (i = 0; i < W * 2; i++) g.fillRect(x0 + i * T / 2, 0, T / 4, 2 * T); }
+        if (R.tiles) { g.strokeStyle = R.tiles; g.lineWidth = 1; g.beginPath(); for (i = 0; i <= 8; i++) { g.moveTo(x0, i * 8); g.lineTo(x1, i * 8); } for (var j = 0; j < 8; j++) for (i = 0; i < W * 2; i++) { var tx = x0 + i * 16 + (j % 2) * 8; if (tx < x1) { g.moveTo(tx, j * 8); g.lineTo(tx, j * 8 + 8); } } g.stroke(); }
+        g.fillStyle = R.band; g.fillRect(x0, 2 * T - 17, x1 - x0, 17); g.fillStyle = R.trim; g.fillRect(x0, 2 * T - 20, x1 - x0, 3); g.fillRect(x0, 2 * T - 5, x1 - x0, 5); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x0, 2 * T - 5, x1 - x0, 1.4); g.fillStyle = R.trim; g.fillRect(x0, 0, x1 - x0, 4);
+        // Soft corners
+        function shade(ax, ay, bx, by, x, y, w, h, a) { var q = g.createLinearGradient(ax, ay, bx, by); q.addColorStop(0, 'rgba(30,16,46,' + a + ')'); q.addColorStop(1, 'rgba(30,16,46,0)'); g.fillStyle = q; g.fillRect(x, y, w, h); }
+        shade(0, 2 * T, 0, 2.9 * T, x0, 2 * T, x1 - x0, T, 0.42); shade(x0, 0, x0 + T, 0, x0, 0, T, y1, 0.34); shade(x1, 0, x1 - T, 0, x1 - T, 0, T, y1, 0.34); if (tr === null) shade(0, y1, 0, y1 - T * 0.7, x0, y1 - T * 0.7, x1 - x0, T * 0.7, 0.26);
+    }
+    function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 
     /* ---------- Chunks on screen ---------- */
 
