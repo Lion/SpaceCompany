@@ -172,6 +172,16 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     for (let i = 0; i < 150 && !(await dialogueOpen()) && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100);
     await closeDialogue();
   };
+  // Tap-to-walk still arrives when the game runs slowly (10 frames a second, the longest step there is)
+  const slowWalk = await ev(() => {
+    const keep = JSON.stringify(SC.S.player), t0 = SC.S.time, m = SC.map(), p = SC.playerTile();
+    const goal = [[8, 0], [-8, 0], [0, 8], [0, -8], [5, 5], [-5, 5], [5, -5], [-5, -5]].map(d => [p.x + d[0], p.y + d[1]]).find(g => !SC.blocked(g[0], g[1]) && SC.findPath(p.x, p.y, (x, y) => x === g[0] && y === g[1]));
+    SC.rt.path = SC.findPath(p.x, p.y, (x, y) => x === goal[0] && y === goal[1]); SC.rt.pathTarget = null;
+    let n = 0; while (SC.rt.path && n < 300) { SC.update(0.1); n++; }
+    const at = SC.playerTile(); SC.rt.path = null; SC.S.player = Object.assign(SC.S.player, JSON.parse(keep));
+    return at.x === goal[0] && at.y === goal[1];
+  });
+  check(slowWalk, 'tap-to-walk arrives even on very slow frames');
   // Biscuit the cat: accept, find him out in the valley, bring him back
   check(await ev(() => SC.sideMarker(SC.map().npcs.find(n => n.id === 'pip'))) === null, 'side quests appear only once you\'re ready (none before talking to Iris)');
 
