@@ -35,7 +35,7 @@ var Art = (function () {
         ART: 16,
         def: function (name, w, h, paint, o) { defs[name] = { w: w, h: h, paint: paint, o: o || {} }; },
         make: function (prefix, fn) { families.push([prefix, fn]); families.sort(function (a, b) { return b[0].length - a[0].length; }); },
-        has: function (name) { return !!find(name); },
+        has: function (name) { return !!defs[name] || (name.indexOf('@') < 0 && !!find(name)); },
         frames: function (name) { var d = find(name); return d ? d.o.frames || 1 : 0; },
         names: function () { return Object.keys(defs); },
         get: function (name, frame, seed) {

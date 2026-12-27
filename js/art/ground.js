@@ -413,9 +413,9 @@ var Ground = (function () {
         k.clip(D.pave, function () {
             PAVE[kind](k, cols, line);
             if (S && S.square && D.square) k.clip(D.square, function () { this.g.fillStyle = S.sqLine || line; this.g.fillRect(k.x0, k.y0, PIECE, PIECE); PAVE[S.sqKind || kind](k, S.square, S.sqLine || line); });
-            k.fill(D.lit, '#fff3cf', 0.13); k.fill(D.dim, '#4a3a78', 0.1);
+            k.fill(D.lit, '#fff3cf', 0.1); k.fill(D.dim, '#8a5a78', 0.05);
         });
-        if (S && S.square && D.square) k.stroke(D.square, S.sqLine || line, 1.1, 0.5);
+        if (S && S.square && D.square) { k.stroke(D.square, S.sqLine || line, 3.6, 1); k.stroke(D.square, P.lite(S.square[0], 0.4), 2, 1); }
     }
     var STREETS = {
         hartley: { kind: 'cobble', cols: ['#e9cf9f', '#e2c492', '#eed8ae', '#dbbd90', '#e6c8a4'], line: '#b8946c', square: ['#f1dcc0', '#ecd2b4', '#f4e4cc', '#e8cbb4', '#efd3bf'], sqLine: '#c39c84' },

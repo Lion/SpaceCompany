@@ -16,7 +16,7 @@ const jobs = process.argv[2] === '--list' ? JSON.parse(fs.readFileSync(process.a
     job.slice(4).forEach(s => { const i = String(s).indexOf('='); o[s.slice(0, i)] = s.slice(i + 1); });
     const ctx = await browser.newContext({ viewport: { width: +o.w, height: +o.h }, deviceScaleFactor: +o.dpr });
     const page = await ctx.newPage();
-    page.on('pageerror', e => console.log('PAGE ERROR', e.message));
+    page.on('pageerror', e => console.log('PAGE ERROR', e.stack.split('\n').slice(0, 4).join(' | ')));
     page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) console.log(m.type(), m.text().slice(0, 200)); });
     await page.route(/fonts\.g/, r => r.abort());
     await page.goto('file://' + path.resolve(o.root || path.join(__dirname, '..'), 'index.html') + '?' + o.q);

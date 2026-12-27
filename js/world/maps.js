@@ -8,6 +8,10 @@
 
     var U = SC.util;
 
+    // Fixed chance by position and by name: changing these moves flowers and trees about
+    function hash(x, y, s) { var h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+    function strSeed(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
     /*
      * Points of interest (landmarks and supply caches) from def.pois, placed on
      * open ground well away from the landing site. Placed before harvestable
@@ -294,7 +298,7 @@
             tiles[Y][X] = /[A-Z]/.test(ch) ? GT['.'] : GT[ch] !== undefined ? GT[ch] : 12;
         }
         // Buildings: one per lettered lot, drawn centred on the lot and standing on its bottom row
-        var lots = {}, bases = (typeof Art !== 'undefined' && Art.cityBases) || [];
+        var lots = {};
         for (var ly2 = 0; ly2 < TH; ly2++) for (var lx2 = 0; lx2 < TW; lx2++) {
             var L = gch(lx2, ly2);
             if (!/[A-Z]/.test(L)) continue;
@@ -307,10 +311,9 @@
                 var c0 = gch(xx, yy);
                 if (c0 === '^') { holes.push((x0 + xx) + ',' + (y0 + yy)); tiles[y0 + yy][x0 + xx] = 12; }
             }
-            // Pack buildings take the civilisation's colours (CIV_ART), then the lot's own roof colour
-            var base = spec.sprite || 'bHouseA', src = bases.indexOf(base) >= 0 ? C.civ + '_' + base : base;
-            var sprite = spec.prop ? 'tp_' + spec.prop : 'tb_' + src + '~' + (spec.roof || 0) + (spec.sat ? '~' + spec.sat : '');
-            var p = { x: x0 + lot.x0, y: y0 + lot.y1, footprint: [w, h], kind: 'flavour', sprite: sprite, label: 'Look', name: spec.name, lines: spec.lines || [civ.houseLines[Town.strSeed(C.civ + L) % civ.houseLines.length]], tall: true, glow: spec.glow !== false };
+            // Every lot has its own painting, by letter (see art/houses.js)
+            var sprite = spec.prop ? 'tp_' + spec.prop : 'tb_' + C.civ + '_' + L;
+            var p = { x: x0 + lot.x0, y: y0 + lot.y1, footprint: [w, h], kind: 'flavour', sprite: sprite, label: 'Look', name: spec.name, lines: spec.lines || [civ.houseLines[strSeed(C.civ + L) % civ.houseLines.length]], tall: true, glow: spec.glow !== false };
             if (holes.length) p.holes = holes;
             if (spec.id) {
                 var lore = civ[spec.id] || {};
@@ -336,7 +339,7 @@
             if (onFixed && !d.rug) continue;
             for (var oy = 0; oy < fp[1]; oy++) for (var ox = 0; ox < fp[0]; ox++) seen[(lx3 + ox) + ',' + (ly3 + oy)] = true;
             // Several looks for the same thing (trees, flowers): picked by position
-            var spr = d.variants ? d.variants[Math.floor(Town.hash(X3, Y3, 5) * d.variants.length)] : d.sprite;
+            var spr = d.variants ? d.variants[Math.floor(hash(X3, Y3, 5) * d.variants.length)] : d.sprite;
             if (spr.charAt(0) === '@') spr = C.civ + '_' + spr.slice(1);   // '@bAwning': in the civilisation's colours
             var q = { x: X3, y: Y3 + fp[1] - 1, footprint: fp, kind: d.kind || (d.rug ? 'rug' : d.lines ? 'flavour' : 'deco'), sprite: spr };
             ['label', 'lines', 'name', 'id', 'loot', 'reward', 'glow'].forEach(function (k) { if (d[k] !== undefined) q[k] = d[k]; });
@@ -349,7 +352,7 @@
         var wild = T.wild || [];
         if (wild.length) for (var ly4 = 0; ly4 < TH; ly4++) for (var lx4 = 0; lx4 < TW; lx4++) {
             if (gch(lx4, ly4) !== ',' || tch(lx4, ly4) !== '.') continue;
-            var X4 = x0 + lx4, Y4 = y0 + ly4, hv = Town.hash(X4, Y4, 77);
+            var X4 = x0 + lx4, Y4 = y0 + ly4, hv = hash(X4, Y4, 77);
             if (isFixed(X4, Y4) || hv > 0.45) continue;
             map.props.push({ x: X4, y: Y4, footprint: [1, 1], kind: 'deco', pass: true, sprite: wild[Math.floor(hv / 0.45 * wild.length)] });
         }
