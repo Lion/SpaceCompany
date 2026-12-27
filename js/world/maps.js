@@ -137,7 +137,7 @@
         x1 = x0 + Math.floor((x1 - x0 + 1 - C.street) / px) * px + C.street - 1;
         y1 = y0 + Math.floor((y1 - y0 + 1 - C.street) / py) * py + C.street - 1;
         map.reserved.push([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
-        map.paving = civ.paving;
+        map.paving = civ.paving; map.def_civ = C.civ;
         for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
             var street = (x - x0) % px < C.street || (y - y0) % py < C.street;
             tiles[y][x] = street ? 12 : G;
