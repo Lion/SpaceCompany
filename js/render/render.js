@@ -22,10 +22,14 @@
     var FONT = '"Grandstander", "Nunito", system-ui, sans-serif';
     var R = 3, CX = 0, CY = 0, W = 0, H = 0;   // art scale, camera and canvas size, in device pixels
 
+    var sized = null;
     function resize() {
         view.dpr = Math.min(window.devicePixelRatio || 1, 2);
         view.w = window.innerWidth; view.h = window.innerHeight;
-        var artPx = Math.max(2, Math.round(view.dpr * (view.w < 640 ? 2.5 : 3)));
+        var artPx = Math.max(2, Math.round(view.dpr * (view.w < 640 ? 2.5 : 3))), m = SC.map && SC.map();
+        // Rooms are small: move in until they fill the screen, so you can see what everything is
+        if (m && m.look && m.look.room) while (artPx < 4.9 * view.dpr && (artPx + 1) * m.W * 16 < view.w * view.dpr * 0.94 && (artPx + 1) * m.H * 16 < view.h * view.dpr * 0.88) artPx++;
+        sized = m && m.id;
         view.scale = artPx / (2 * view.dpr);
         R = artPx;
         W = canvas.width = Math.round(view.w * view.dpr); H = canvas.height = Math.round(view.h * view.dpr);
@@ -60,6 +64,10 @@
         var look = m.look || {};
         if (look.room) { ctx.fillStyle = '#1b1430'; ctx.fillRect(0, 0, W, H); return; }
         if (!look.ground) { ctx.fillStyle = Ground.EARTH.sea[0]; ctx.fillRect(0, 0, W, H); return; }
+        // Only if you can see any: most of the time the ground fills the screen
+        var X0 = Math.floor(CX / R / 16), X1 = Math.floor((CX + W) / R / 16), Y0 = Math.floor(CY / R / 16) - 2, Y1 = Math.floor((CY + H) / R / 16), seen = false;
+        for (var ty = Y0; ty <= Y1 && !seen; ty++) for (var tx = X0 - 1; tx <= X1 + 1; tx++) { var row = m.tiles[ty], tt = row ? row[tx] : undefined; if (tt === undefined ? (tx >= X0 && tx <= X1 && ty >= Y0 + 2) : tt === 11 || tt === 14) { seen = true; break; } }
+        if (!seen) return;
         var sky = skies[m.id] || (skies[m.id] = Ground.sky(m, W * 0.6, H * 0.6));
         // Far away things barely move as you walk
         var fx = Math.max(0, Math.min(1, CX / Math.max(1, m.W * 16 * R - W))), fy = Math.max(0, Math.min(1, CY / Math.max(1, m.H * 16 * R - H)));
@@ -77,7 +85,7 @@
         rings.forEach(function (loops, i) {
             var k = (t - i * 0.23) % 1; if (k < 0) k += 1; var a = Math.sin(Math.PI * k) * (0.75 - i * 0.15); if (a < 0.03) return;
             var p = null; loops.forEach(function (L) { if (L.x1 < ax0 || L.x0 > ax1 || L.y1 < ay0 || L.y0 > ay1) return; (p = p || new Path2D()).addPath(L.p); }); if (!p) return;
-            ctx.strokeStyle = '#f3fff2'; ctx.globalAlpha = a * 0.3; ctx.lineWidth = 2.6; ctx.stroke(p); ctx.globalAlpha = a; ctx.lineWidth = i ? 0.7 : 1.1; ctx.setLineDash(i ? [9 + i * 3, 5, 4, 7] : [26, 3]); ctx.stroke(p);
+            ctx.strokeStyle = '#f3fff2'; if (!i) { ctx.setLineDash([]); ctx.globalAlpha = a * 0.3; ctx.lineWidth = 2.6; ctx.stroke(p); } ctx.globalAlpha = a; ctx.lineWidth = i ? 0.7 : 1.1; ctx.setLineDash(i ? [9 + i * 3, 5, 4, 7] : [26, 3]); ctx.stroke(p);
         });
         ctx.setLineDash([]);
         // Glints and wavelets that come and go
@@ -105,7 +113,7 @@
     // Draw a sprite standing at (x, y) art units. o: alpha, lean (shear), sx, sy (squash), up (lifted)
     function put(sp, x, y, o) {
         if (!sp) return;
-        var X = Math.round(x * R - CX), Y = Math.round((y - (o && o.up || 0)) * R - CY), lit = night > 0.05 && sp.lit ? Art.litOf(sp) : null;
+        var X = Math.round(x * R - CX), Y = Math.round((y - (o && o.up || 0)) * R - CY), lit = night > 0.05 && sp.lit && !(o && o.unlit) ? Art.litOf(sp) : null;
         if (o && o.alpha !== undefined) ctx.globalAlpha = o.alpha;
         if (o && (o.lean || o.sx || o.sy)) ctx.setTransform(o.sx || 1, 0, -(o.lean || 0), o.sy || 1, X, Y); else ctx.setTransform(1, 0, 0, 1, X, Y);
         ctx.drawImage(sp.c, -Math.round(sp.x * R), -Math.round(sp.y * R));
@@ -118,6 +126,8 @@
         if (!sp || !sp.sh) return; var s = sp.sh, w = s[2] * 2 * R, h = s[3] * 2 * R;
         ctx.globalAlpha = a; ctx.drawImage(softBlob.get(shadowCol), (x + s[0]) * R - CX - w / 2, (y + s[1]) * R - CY - h / 2, w, h); ctx.globalAlpha = 1;
     }
+    var cloud = null;
+    function cloudBlob() { if (cloud) return cloud; cloud = P.canvas(120, 46); var g = cloud.getContext('2d'); [[60, 22, 78, 40], [28, 26, 52, 32], [92, 25, 54, 34]].forEach(function (q) { g.drawImage(softBlob.get('#24406e'), q[0] - q[2] / 2, q[1] - q[3] / 2, q[2], q[3]); }); return cloud; }
     var shadowCol = '#1f4a62';
 
     var lights = [], night = 0;
@@ -157,7 +167,7 @@
     // The colour of the air on each world, and how dark it is (0-1): lamps show up against it
     var AIR = {
         moon: ['#dfe2ff', 0.35], venus: ['#ffeccb', 0.15], mars: ['#ffe4d2', 0.25], belt: ['#c9c2e6', 0.5], europa: ['#e6f0ff', 0.25], titan: ['#f2c49a', 0.45], sol: ['#ffd9b0', 0.3],
-        proxima: ['#ffd0cc', 0.4], barnard: ['#98a6e4', 0.85], sirius: ['#fffdf2', 0.1], hub: ['#c2b8f2', 0.6], core: ['#c4aef0', 0.7], apartment: ['#8f8cb8', 0.8], station: ['#cdc8e4', 0.5], office: ['#a9abd2', 0.7]
+        proxima: ['#ffd0cc', 0.4], barnard: ['#aab6ee', 0.8], sirius: ['#ffffff', 0.1], hub: ['#d2c8f8', 0.5], core: ['#c4aef0', 0.7], apartment: ['#8f8cb8', 0.8], station: ['#cdc8e4', 0.5], office: ['#a9abd2', 0.7]
     };
     function air(m) {
         if (m.id !== 'earth') { var A = AIR[m.id] || ['#ffffff', 0]; return A; }
@@ -201,6 +211,8 @@
     }
     // What you wear depends on where you are
     SC.playerLook = function () { var m = SC.map(); return m.look && m.look.room ? 'playerOffice' : m.id === 'earth' || !m.look.ground ? 'player' : 'playerSpace'; };
+    // ...and Iris only wears the hard hat once she's quit the office
+    SC.lookOf = function (look) { return look === 'player' ? SC.playerLook() : look === 'foreman' && SC.map().look && SC.map().look.room ? 'irisOffice' : look; };
     function pose(look, dir, moving, seed, time) {
         if (moving && !SC.reducedMotion) return Art.character(look, dir, 'walk', Math.floor(time * 11 + seed) % 8);
         var blink = !SC.reducedMotion && (time * 0.31 + seed * 0.37) % 1 > 0.955;
@@ -221,7 +233,7 @@
     function drawBuilding(b, time, alpha) {
         var sp = Art.get(SC.tier(b).sprite, buildingFrame(b, time)), f = buildingFoot(b.type, b.x, b.y), st = alpha === undefined && rt.status.get(b), going = !st || st === 'ok';
         if (!sp) return;
-        put(sp, f.x, f.y, alpha !== undefined ? { alpha: alpha } : null);
+        put(sp, f.x, f.y, alpha !== undefined ? { alpha: alpha } : { unlit: !going && st !== 'idle', alpha: fadeFor(b, sp, f.x, f.y) });
         if (alpha === undefined) {
             if (b.type === 'starforge') { var parts = Object.keys(S.forge || {}).length; if (parts) put(Art.get('starship' + parts, SC.reducedMotion ? 0 : time * 4), f.x, f.y - (sp.deck || 12)); }
             if (b.type === 'pad' && S.rocket) put(Art.get('rocket', 0), f.x, f.y - (sp.deck || 14));
@@ -248,7 +260,9 @@
 
     var lastRender = 0;
     SC.render = function (time) {
-        var m = SC.map(), look = m.look || {}, dt = Math.min(0.1, time - (lastRender || time)); lastRender = time;
+        var m = SC.map();
+        if (sized !== m.id && ((m.look && m.look.room) || !sized || (SC.MAPS[sized].look || {}).room)) resize();
+        var look = m.look || {}, dt = Math.min(0.1, time - (lastRender || time)); lastRender = time;
         var s = view.scale, vw = view.w / s, vh = view.h / s, mw = m.W * TILE, mh = m.H * TILE;
         // Rooms sit in the middle of the screen; everywhere else the camera follows you to the edges
         view.camX = mw < vw ? (mw - vw) / 2 : U.clamp(S.player.x - vw / 2, 0, mw - vw);
@@ -300,7 +314,7 @@
             // Wanderers walk where they're heading; everyone else faces you once you've met
             var facing = npc.wander ? (npc.moving ? npc.dir : (Math.hypot(S.player.x - (npc.x + 0.5) * TILE, S.player.y - (npc.y + 0.5) * TILE) < 2 * TILE ? faceTowardPlayer(npc) : npc.dir || 'down'))
                 : (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id]) ? faceTowardPlayer(npc) : 'down';
-            var seed = npc.x * 7 + npc.y * 3, sp = pose(npc.look || 'foreman', facing || 'down', npc.moving, seed, time), x = nfx * 16 + 8, y = nfy * 16 + 14;
+            var seed = npc.x * 7 + npc.y * 3, sp = pose(SC.lookOf(npc.look || 'foreman'), facing || 'down', npc.moving, seed, time), x = nfx * 16 + 8, y = nfy * 16 + 14;
             list.push({ y: y, sp: sp, x: x, draw: function () {
                 put(sp, x, y, breath(npc.moving, seed, time));
                 if (npc.look === 'overlord') light(x, y - 24, 46, '#ff8ad0', 0.7); else if (/^(sirius|ember)/.test(npc.look)) light(x, y - 16, 20, '#ffc070', 0.45); else if (/^(barnard|watcher)/.test(npc.look)) light(x, y - 14, 22, '#a8d0ff', 0.5);
@@ -340,9 +354,9 @@
         /* The air: clouds' shadows, birds, whatever drifts */
         updateAir(dt, m); ctx.setTransform(1, 0, 0, 1, 0, 0);
         if (m.id === 'earth' && !SC.reducedMotion && night < 0.6) for (var ci = 0; ci < 5; ci++) {
-            var span = m.W * 16 + 500, cx = ((time * 6 + ci * 331) % span) - 250, cy = (ci * 487) % (m.H * 16), cr = 90 + (ci * 53) % 60;
-            ctx.globalAlpha = 0.085 * (1 - night / 0.6);
-            [[0, 0, 1.5], [-0.9, 0.2, 1], [0.9, 0.12, 1.1]].forEach(function (o) { var w = cr * o[2] * 2 * R; ctx.drawImage(softBlob.get('#24406e'), (cx + o[0] * cr) * R - CX - w / 2, (cy + o[1] * cr) * R - CY - w * 0.28, w, w * 0.56); });
+            var span = m.W * 16 + 500, cx = ((time * 6 + ci * 331) % span) - 250, cy = (ci * 487) % (m.H * 16), cr = 90 + (ci * 53) % 60, cwide = cr * 5 * R, chigh = cr * 1.9 * R, cX = cx * R - CX - cwide / 2, cY = cy * R - CY - chigh / 2;
+            if (cX > W || cY > H || cX + cwide < 0 || cY + chigh < 0) continue;
+            ctx.globalAlpha = 0.1 * (1 - night / 0.6); ctx.drawImage(cloudBlob(), cX, cY, cwide, chigh);
         }
         ctx.globalAlpha = 1;
         birds.forEach(function (b) {
@@ -414,8 +428,8 @@
     }
     function vignette(m) {
         if (m.look && m.look.room) return; var v = vignettes[m.id];
-        if (!v) { v = vignettes[m.id] = P.canvas(Math.ceil(W / 10), Math.ceil(H / 10)); var g = v.getContext('2d'), w = v.width, h = v.height, r = Math.hypot(w, h) / 2, gr = g.createRadialGradient(w / 2, h / 2, r * 0.62, w / 2, h / 2, r * 1.08), c = P.dark(shadowCol, 0.3), a = (m.look && m.look.vignette || 0.3) * 0.62; gr.addColorStop(0, P.alpha(c, 0)); gr.addColorStop(1, P.alpha(c, a)); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
-        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(v, 0, 0, W, H);
+        if (!v) { vignettes = {}; v = vignettes[m.id] = P.canvas(W, H); var g = v.getContext('2d'), w = v.width, h = v.height, r = Math.hypot(w, h) / 2, gr = g.createRadialGradient(w / 2, h / 2, r * 0.62, w / 2, h / 2, r * 1.08), c = P.dark(shadowCol, 0.3), a = (m.look && m.look.vignette || 0.3) * 0.62; gr.addColorStop(0, P.alpha(c, 0)); gr.addColorStop(1, P.alpha(c, a)); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(v, 0, 0);
     }
 
     /* ---------- Labels, and what you're building ---------- */

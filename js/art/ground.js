@@ -57,6 +57,20 @@ var Ground = (function () {
         });
         return loops;
     }
+    // Outlines cut into short open lengths, so only the ones on screen need drawing each frame
+    function lengths(loops) {
+        var out = [];
+        loops.forEach(function (L) {
+            var N = L.pts.length;
+            for (var i = 0; i < N; i += 14) {
+                var q = L.pts[i], S = { p: new Path2D(), x0: q[0], x1: q[0], y0: q[1], y1: q[1] }, b;
+                b = L.pts[(i + 1) % N]; S.p.moveTo((q[0] + b[0]) / 2, (q[1] + b[1]) / 2);
+                for (var j = i + 1; j <= Math.min(i + 14, N); j++) { q = L.pts[j % N]; b = L.pts[(j + 1) % N]; S.p.quadraticCurveTo(q[0], q[1], (q[0] + b[0]) / 2, (q[1] + b[1]) / 2); S.x0 = Math.min(S.x0, q[0], b[0]); S.x1 = Math.max(S.x1, q[0], b[0]); S.y0 = Math.min(S.y0, q[1], b[1]); S.y1 = Math.max(S.y1, q[1], b[1]); }
+                out.push(S);
+            }
+        });
+        return out;
+    }
     var PAD = 2;
     // A mask of tiles, softened: blur is how round corners get, rough how ragged the edge is
     function fieldOf(map, has, blur, rough, seed) {
@@ -144,7 +158,7 @@ var Ground = (function () {
 
     /*
      * Paving, one pattern per people:
-     *   cobble (Hartley), petal (Ool-Kanar), slab (the Silent City), sun (Brightspire), mat (camps)
+     *   cobble (Hartley), petal (Ool-Kanar), slab (the Silent City), sun (Brightspire), flag (camps)
      */
     var PAVE = {
         cobble: function (k, cols, line) {
@@ -173,13 +187,13 @@ var Ground = (function () {
         },
         // Overlapping round scales, like a fish or a flower: Ool-Kanar
         petal: function (k, cols, line) {
-            var b = k.b, S = 13, H = 7;
-            for (var j = Math.floor(k.y0 / H) - 2; j * H < k.y1 + 8; j++) for (var i = Math.floor(k.x0 / S) - 1; i * S < k.x1 + S; i++) {
-                b.r = P.rng(i * 7919 + j * 104729 + 57); var x = (i + (j & 1) * 0.5) * S, y = j * H, c = b.pick(cols), g = k.g;
-                g.fillStyle = line; g.beginPath(); g.ellipse(x + S / 2, y, S * 0.56, H * 1.42, 0, 0, Math.PI); g.fill();
-                g.fillStyle = c; g.beginPath(); g.ellipse(x + S / 2 + b.j(0.2), y - 0.2, S * 0.5, H * 1.24 + b.j(0.2), 0, 0, Math.PI); g.fill();
-                b.line([[x + 1.6, y + 4.4], [x + S * 0.3, y + 6.6], [x + S * 0.52, y + 7.4]], P.lite(c, 0.6), 0.8, { a: 0.6 });
-                if (b.r() < 0.35) b.dot(x + S / 2, y + 3.6, 1.2, P.lite(c, 0.45), 0.7);
+            var b = k.b, S = 13, H = 7.4, g = k.g;
+            for (var j = Math.ceil(k.y1 / H) + 2; j * H > k.y0 - 16; j--) for (var i = Math.floor(k.x0 / S) - 1; i * S < k.x1 + S; i++) {
+                b.r = P.rng(i * 7919 + j * 104729 + 57); var x = (i + (j & 1) * 0.5) * S + S / 2, y = j * H, c = b.pick(cols);
+                g.fillStyle = P.mix(line, c, 0.35); g.beginPath(); g.ellipse(x, y + 0.7, S * 0.53, H * 1.3, 0, 0, 7); g.fill();
+                g.fillStyle = c; g.beginPath(); g.ellipse(x + b.j(0.15), y, S * 0.5, H * 1.22 + b.j(0.2), 0, 0, 7); g.fill();
+                b.line([[x - S * 0.38, y + H * 0.62], [x - S * 0.14, y + H * 1.02], [x + S * 0.12, y + H * 1.08]], P.lite(c, 0.6), 0.8, { a: 0.55 });
+                if (b.r() < 0.16) b.dot(x, y + H * 0.62, 1.2, P.lite(c, 0.5), 0.7);
             }
         },
         // Big worn slabs with frost in the joints
@@ -192,25 +206,27 @@ var Ground = (function () {
                 if (b.r() < 0.22) for (var s = 0; s < 6; s++) { var a = s * 1.047; b.line([[x + 12, y + 8], [x + 12 + Math.cos(a) * 4.6, y + 8 + Math.sin(a) * 3.8]], '#dff2ff', 0.55, { a: 0.45 }); }
             }
         },
-        // Pale fans, every one a little sunrise: Brightspire
+        // Pale overlapping fans, and here and there one that's a little sunrise: Brightspire
         sun: function (k, cols, line) {
-            var b = k.b, S = 32, H = 16;
-            for (var j = Math.floor(k.y0 / H) - 1; j * H < k.y1 + H * 2; j++) for (var i = Math.floor(k.x0 / S) - 1; i * S < k.x1 + S; i++) {
-                b.r = P.rng(i * 7919 + j * 104729 + 19); var x = (i + (j & 1) * 0.5) * S + S / 2, y = j * H, g = k.g;
-                [[1, cols[1]], [0.76, cols[0]], [0.5, cols[2]], [0.25, cols[3]]].forEach(function (q, n) {
-                    g.fillStyle = q[1]; g.beginPath(); g.ellipse(x, y, S / 2 * q[0], H * q[0], 0, Math.PI, 0); g.fill();
-                    g.strokeStyle = line; g.globalAlpha = 0.5; g.lineWidth = 0.6; g.beginPath(); g.ellipse(x, y, S / 2 * q[0], H * q[0], 0, Math.PI, 0); g.stroke(); g.globalAlpha = 1;
+            var b = k.b, S = 32, H = 9, g = k.g;
+            for (var j = Math.floor(k.y0 / H) - 1; j * H < k.y1 + 20; j++) for (var i = Math.floor(k.x0 / S) - 1; i * S < k.x1 + S; i++) {
+                b.r = P.rng(i * 7919 + j * 104729 + 19); var x = (i + (j & 1) * 0.5) * S + S / 2, y = j * H, sun = b.r() < 0.09;
+                [[1, 0], [0.74, 1], [0.48, 2], [0.22, 3]].forEach(function (q) {
+                    g.fillStyle = sun ? [cols[0], '#f8d48e', '#f3b968', '#8fd0cb'][q[1]] : [cols[0], cols[1], cols[0], cols[2]][q[1]]; g.beginPath(); g.ellipse(x, y, S / 2 * q[0], 16 * q[0], 0, Math.PI, 0); g.fill();
+                    g.strokeStyle = line; g.globalAlpha = sun ? 0.5 : 0.34; g.lineWidth = 0.7; g.beginPath(); g.ellipse(x, y, S / 2 * q[0], 16 * q[0], 0, Math.PI, 0); g.stroke(); g.globalAlpha = 1;
                 });
-                for (var s = 1; s < 8; s++) { var a = Math.PI + s * Math.PI / 8; b.line([[x + Math.cos(a) * 5, y + Math.sin(a) * 5], [x + Math.cos(a) * 15.4, y + Math.sin(a) * 15.4]], line, 0.6, { a: 0.45 }); }
             }
         },
-        // Woven landing mats: the camps
-        mat: function (k, cols, line) {
-            var b = k.b, H = 16, W = 32;
-            for (var j = Math.floor(k.y0 / H) - 1; j * H < k.y1; j++) for (var i = Math.floor(k.x0 / W) - 1; i * W < k.x1 + W; i++) {
-                b.r = P.rng(i * 7919 + j * 104729 + 3); var x = i * W + (j & 1) * 16, y = j * H, c = b.pick(cols);
-                b.form(b.rect(x + 0.7, y + 0.7, W - 1.4, H - 1.4, 2.4, 0.3), c, { d: 1.1, tex: 0.4, ang: 0, edge: 0, li: 0.35, sh: 0.3 });
-                for (var s = 0; s < 5; s++) b.line([[x + 5 + s * 5.4, y + 4], [x + 3.4 + s * 5.4, y + 12]], P.dark(c, 0.3), 0.9, { a: 0.4, even: true });
+        // Flat stones laid loosely on the ground, with the ground showing between: the camps
+        flag: function (k, cols, line) {
+            var b = k.b, H = 11.2;
+            for (var j = Math.floor(k.y0 / H) - 1; j * H < k.y1 + 4; j++) for (var run = Math.floor(k.x0 / 96) - 1; run * 96 < k.x1 + 16; run++) {
+                b.r = P.rng(run * 7919 + j * 104729 + 13); var x = run * 96 + (j & 1) * 6, end = x + 96;
+                while (x < end - 2) {
+                    var w = 11 + b.r() * 9; if (end - x - w < 9) w = end - x; var c = b.pick(cols), y = j * H + b.j(0.6), h = H - 1.4;
+                    if (x + w > k.x0 - 2 && x < k.x1 + 2) b.form(b.blob([[x + 1.6, y + h * 0.24], [x + w * 0.3, y + 0.5], [x + w * 0.76, y + 0.7], [x + w - 1.4, y + h * 0.3], [x + w - 1.2, y + h * 0.76], [x + w * 0.7, y + h - 0.2], [x + w * 0.26, y + h], [x + 1.2, y + h * 0.74]], 0.5), c, { d: 1.5, sh: 0.26, li: 0.45, tex: 0.5, edge: 0.25 }); else b.r();
+                    x += w;
+                }
             }
         }
     };
@@ -298,8 +314,8 @@ var Ground = (function () {
                 craters(k, W);
             } },
         // A station deck: enamel plates with brass inlay. The Sol Center is sun-warm; the Hub is night-blue.
-        station: { deck: true, base: '#8f7a78', lit: '#b39a88', dark: '#5f4e5e', rock: '#8f7a78', cliff: ['#6a4a48', '#3f2c3c', '#241a2c'], shadow: '#2e1a30', brass: '#f0b45a' },
-        hub: { deck: true, base: '#4a4a86', lit: '#6463a4', dark: '#32316a', rock: '#5a5a90', cliff: ['#34326c', '#211f4e', '#12102e'], shadow: '#121038', brass: '#e8c37a' }
+        station: { deck: true, base: '#a5806e', lit: '#cba27c', dark: '#6e4c5a', rock: '#8f7a78', cliff: ['#6a4a48', '#3f2c3c', '#241a2c'], shadow: '#2e1a30', brass: '#f0b45a' },
+        hub: { deck: true, base: '#5a5aa0', lit: '#7d7ac4', dark: '#3a3878', rock: '#5a5a90', cliff: ['#34326c', '#211f4e', '#12102e'], shadow: '#121038', brass: '#e8c37a' }
     };
     function worldOf(map) { return WORLDS[map.id === 'hub' ? 'hub' : (map.look || {}).ground] || null; }
 
@@ -317,7 +333,18 @@ var Ground = (function () {
         [1, 0.93, 0.5].forEach(function (q) { g.beginPath(); g.arc(0, 0, R0 * q, 0, 7); g.stroke(); });
         for (var s = 0; s < 24; s++) { var a = s * Math.PI / 12, r1 = s % 2 ? R0 * 0.8 : R0 * 0.9; g.beginPath(); g.moveTo(Math.cos(a - 0.05) * R0 * 0.53, Math.sin(a - 0.05) * R0 * 0.53); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.lineTo(Math.cos(a + 0.05) * R0 * 0.53, Math.sin(a + 0.05) * R0 * 0.53); g.closePath(); g.fillStyle = W.brass; g.globalAlpha = s % 2 ? 0.35 : 0.6; g.fill(); }
         g.restore(); g.globalAlpha = 1;
+        // An embassy's floor for each faction: a medallion in their colours, under their envoy
+        (map.npcs || []).forEach(function (n) {
+            var E = EMBASSY[n.id]; if (!E) return; var x = n.x * T + 8, y = n.y * T + 13, r = 50; if (x + r < k.x0 || x - r > k.x1 || y + r < k.y0 || y - r > k.y1) return;
+            b.r = P.rng(P.seedOf(n.id)); g.save(); g.translate(x, y); g.scale(1, 0.72); [[r, W.brass], [r * 0.95, E[0]], [r * 0.74, W.brass], [r * 0.71, E[1]], [r * 0.4, E[2]]].forEach(function (q) { g.fillStyle = q[1]; g.beginPath(); g.arc(0, 0, q[0], 0, 7); g.fill(); });
+            var N = E[3], q; for (var i = 0; i < N; i++) { q = i / N * 6.283; g.fillStyle = E[2]; g.save(); g.rotate(q); g.beginPath(); if (E[4] === 'spike') { g.moveTo(r * 0.42, -4.6); g.lineTo(r * 0.68, 0); g.lineTo(r * 0.42, 4.6); } else if (E[4] === 'dot') g.arc(r * 0.56, 0, 3.8, 0, 7); else if (E[4] === 'wave') g.ellipse(r * 0.56, 0, 7, 3, 0.7, 0, 7); else if (E[4] === 'bar') g.rect(r * 0.44, -2.4, r * 0.24, 4.8); else { g.moveTo(r * 0.44, 0); g.lineTo(r * 0.56, -4); g.lineTo(r * 0.68, 0); g.lineTo(r * 0.56, 4); } g.closePath(); g.fill(); g.fillStyle = W.brass; g.beginPath(); g.arc(r * 0.845, 0, 1.6, 0, 7); g.fill(); g.restore(); }
+            g.restore(); for (i = 0; i < 40; i++) { q = b.r() * 6.283; var d = b.r() * r * 0.9; b.line([[x + Math.cos(q) * d - 5, y + Math.sin(q) * d * 0.72], [x + Math.cos(q) * d + 5, y + Math.sin(q) * d * 0.72 - 1]], b.r() < 0.5 ? '#fff0dc' : '#2a1c50', 0.9, { a: 0.12 }); }
+        });
     }
+    var EMBASSY = {
+        carnelian: ['#8c2f3a', '#c9503c', '#f0a45a', 9, 'spike'], prasnian: ['#1f5a54', '#3f8f6c', '#f0cc6a', 8, 'bar'], hyacinite: ['#4f3a94', '#8468cc', '#dccaff', 10, 'gem'],
+        kitrinos: ['#a8702c', '#e8b444', '#fff0b4', 12, 'dot'], moviton: ['#28507c', '#4a8fb4', '#aee8ec', 9, 'wave'], nyx: ['#2c2468', '#4a3f94', '#e8e0ff', 7, 'gem']
+    };
 
     /* ---------- What each map needs, worked out once ---------- */
 
@@ -325,16 +352,16 @@ var Ground = (function () {
     function has(l) { return function (t) { return l.indexOf(t) >= 0; }; }
     function prepare(map) {
         if (map._ground) return map._ground;
-        var D = map._ground = {}, town = map.town;
+        var D = map._ground = {}, town = map.town, sd = P.seedOf(map.id) % 5000;
         function tch(x, y) { if (!town) return ' '; var r = town.rows[y - town.y0]; return (r && r[x - town.x0]) || ' '; }
         D.tch = tch;
         if (map.look && map.look.ground) {
             var W = worldOf(map);
             D.land = outline(fieldOf(map, function (t) { return t !== 11 && t !== 14; }, W.deck ? 1 : 3, W.deck ? 0 : 0.5, 9), 0.5);
-            if (!W.deck) { D.lit = drifts(map, 80, 0.6, 21, 1.7); D.dim = drifts(map, 95, 0.62, 47, 1.7); D.glow = drifts(map, 46, 0.72, 33, 1.8); }
+            if (!W.deck) { D.lit = drifts(map, 80, 0.6, sd + 21, 1.7); D.dim = drifts(map, 95, 0.62, sd + 47, 1.7); D.glow = drifts(map, 46, 0.72, sd + 33, 1.8); }
         } else {
             var sea = fieldOf(map, has(LAND.filter(function (t) { return t !== 14; })), 3, 0.35, 9), far = fieldOf(map, has(LAND), 8, 0.25, 11);
-            D.land = outline(sea, 0.5); D.wet = outline(sea, 0.36); D.rings = [0.4, 0.3, 0.21, 0.13].map(function (l) { return outline(sea, l); });
+            D.land = outline(sea, 0.5); D.wet = outline(sea, 0.36); D.rings = [0.4, 0.3, 0.21, 0.13].map(function (l) { return lengths(outline(sea, l)); });
             D.shoal = outline(far, 0.3); D.mid = outline(far, 0.14); D.deep = outline(far, 0.03);
             D.grass = outline(fieldOf(map, has(GRASS), 3, 0.5, 19), 0.5);
             D.dirt = outline(fieldOf(map, function (t, x, y) { return t === 3 && tch(x, y) !== 'f'; }, 2, 0.5, 29), 0.42);
@@ -406,10 +433,10 @@ var Ground = (function () {
     }
 
     function paved(k, D, sq) {
-        var pv = k.map.paving || {}, S = STREETS[(k.map.town && k.map.town.civ) || (k.map.def_civ)] || null;
-        var kind = S ? S.kind : 'mat', base = pv.a || '#c8b088';
-        var cols = S ? S.cols : [base, pv.b || base, P.lite(base, 0.15), P.dark(base, 0.08)], line = S ? S.line : pv.line || P.dark(base, 0.4);
-        k.fill(D.pave, line, 0.9, 0, -0.9); k.fill(D.pave, line);
+        var S = STREETS[(k.map.town && k.map.town.civ) || (k.map.def_civ)] || null;
+        var W0 = worldOf(k.map), kind = S ? S.kind : 'flag', base = W0 ? P.mix(W0.lit, '#fff4e4', 0.34) : '#e8d8b8';
+        var cols = S ? S.cols : [base, P.mix(base, W0 ? W0.lit : base, 0.5), P.lite(base, 0.3)], line = S ? S.line : W0 ? W0.dark : '#8a7454';
+        if (S) { k.fill(D.pave, line, 0.9, 0, -0.9); k.fill(D.pave, line); } else k.fill(D.pave, line, 0.55);
         k.clip(D.pave, function () {
             PAVE[kind](k, cols, line);
             if (S && S.square && D.square) k.clip(D.square, function () { this.g.fillStyle = S.sqLine || line; this.g.fillRect(k.x0, k.y0, PIECE, PIECE); PAVE[S.sqKind || kind](k, S.square, S.sqLine || line); });
@@ -421,7 +448,7 @@ var Ground = (function () {
         hartley: { kind: 'cobble', cols: ['#e9cf9f', '#e2c492', '#eed8ae', '#dbbd90', '#e6c8a4'], line: '#b8946c', square: ['#f1dcc0', '#ecd2b4', '#f4e4cc', '#e8cbb4', '#efd3bf'], sqLine: '#c39c84' },
         ooli: { kind: 'petal', cols: ['#d8848a', '#cf7884', '#e0948e', '#c96f82'], line: '#8a3f66', square: ['#f0b09a', '#eaa294', '#f4bea4', '#e6988f'], sqLine: '#b05c74' },
         barnard: { kind: 'slab', cols: ['#7286b4', '#697dac', '#7c92bf', '#6276a4'], line: '#3a4a80' },
-        sirius: { kind: 'sun', cols: ['#fbf0d6', '#f3dfb4', '#f6d79a', '#8fd0cb'], line: '#d2b070' }
+        sirius: { kind: 'sun', cols: ['#faf1dc', '#f4e6c8', '#f2dcb0'], line: '#cdb184' }
     };
 
     /* Town features: banks between terraces, steps, boards and tilled earth */
@@ -450,7 +477,7 @@ var Ground = (function () {
                     for (i = 0; i < 7; i++) { var lx = X + i * 2.5 + b.j(0.8), ll = 3.4 + b.r() * 3; b.dab(lx, Y + ll / 2 + 0.4, ll + 2, 1.6, 1.57 + b.j(0.2), i % 3 ? lip[1] : lip[0]); }
                     b.line([[X - 2, Y + 0.6], [X + 8, Y + b.j(0.7)], [X + 18, Y + 0.6]], lip[2], 2.2);
                 }
-                if (D.tch(tx, ty + 1) !== '#') { var gs = g.createLinearGradient(0, Y + 7, 0, Y + 20); gs.addColorStop(0, 'rgba(48,30,80,0)'); gs.addColorStop(0.62, 'rgba(48,30,80,.42)'); gs.addColorStop(1, 'rgba(48,30,80,0)'); g.fillStyle = gs; g.fillRect(X, Y + 7, 16.05, 13); if (b.r() < 0.4) { var px = X + b.r() * 14; if (b.r() < 0.5) stone(b, px, Y + 16, 6 + b.r() * 3, 4 + b.r() * 2, b.pick(rock)); else tuft(b, px, Y + 18, 5, alien ? ['#3fb3a2', '#6fd0b0'] : ['#5a934f', '#7fb258', '#9cc65c']); } }
+                if (D.tch(tx, ty + 1) !== '#') { softShade(g, X + 8, Y + 16, 15, 5.4, '#301e50', 0.4); if (b.r() < 0.4) { var px = X + b.r() * 14; if (b.r() < 0.5) stone(b, px, Y + 16, 6 + b.r() * 3, 4 + b.r() * 2, b.pick(rock)); else tuft(b, px, Y + 18, 5, alien ? ['#3fb3a2', '#6fd0b0'] : ['#5a934f', '#7fb258', '#9cc65c']); } }
             } else if (ch === '=') {
                 var first = D.tch(tx, ty - 1) !== '=', L = D.tch(tx - 1, ty) !== '=', Rr = D.tch(tx + 1, ty) !== '=', st = alien ? ['#c98a9a', '#7a4470', '#eab0a8'] : ['#e2c294', '#a67c62', '#f4dcb2'];
                 for (i = 0; i < 3; i++) { var sy = Y + i * 5.333; g.fillStyle = st[1]; g.fillRect(X, sy, 16.05, 5.4); g.fillStyle = st[0]; g.fillRect(X, sy, 16.05, 3.6); b.line([[X - 1, sy + 0.5], [X + 8, sy + 0.4 + b.j(0.2)], [X + 17, sy + 0.5]], st[2], 1, { a: 0.9 }); if (b.r() < 0.5) b.line([[X + b.r() * 8, sy + 2.2], [X + 8 + b.r() * 7, sy + 2.4]], st[1], 0.6, { a: 0.4 }); }
@@ -497,11 +524,10 @@ var Ground = (function () {
         // The cut tops of the walls
         var tr = map._track; g.fillStyle = TOP; g.fillRect(8, -2, W - 16, 9); g.fillRect(8, 0, 8, tr ? tr[0] : H - 8); g.fillRect(W - 16, 0, 8, tr ? tr[0] : H - 8); if (!tr) g.fillRect(8, H - 16, W - 16, 9);
         g.fillStyle = P.lite(TOP, 0.18); g.fillRect(9.5, -1, W - 19, 2); g.fillStyle = P.dark(TOP, 0.5); g.fillRect(15, 6, W - 30, 1.2);
-        g.save(); g.globalCompositeOperation = 'destination-out'; g.fillRect(-20, -20, 28, H + 60); g.fillRect(W - 8, -20, 40, H + 60); g.fillRect(-20, -20, W + 60, 18); if (!tr) g.fillRect(-20, H - 7, W + 60, 60); g.restore();
     }
     function tracks(k, map) {
         var t = map._track; if (!t) return; var g = k.g, b = k.b, W = map.W * T, y0 = t[0];
-        g.clearRect(-20, y0, W + 60, 80); g.fillStyle = '#4a4356'; g.fillRect(0, y0, W, 40);
+        g.fillStyle = '#4a4356'; g.fillRect(0, y0, W, 40);
         for (var x = 0; x < W; x += 9) { b.r = P.rng(x + 9); for (var q = 0; q < 7; q++) stone(b, x + b.r() * 9, y0 + 5 + b.r() * 32, 2.6, 2, b.pick(['#6a6172', '#5c5468', '#7c7284'])); b.form(b.rect(x + 1, y0 + 9, 5, 26, 0.6), '#7a5548', {}); }
         [13, 29].forEach(function (yy) { g.fillStyle = '#33304a'; g.fillRect(0, y0 + yy + 1, W, 2.4); g.fillStyle = '#c9c6d4'; g.fillRect(0, y0 + yy - 0.6, W, 1.8); });
         g.fillStyle = '#8c8798'; g.fillRect(8, y0 - 1, W - 16, 5); g.fillStyle = '#f0c04a'; g.fillRect(8, y0 - 5, W - 16, 3); for (x = 10; x < W - 12; x += 6) b.dot(x, y0 - 3.6, 0.8, '#fbe09a');
@@ -511,7 +537,9 @@ var Ground = (function () {
         var k = new Piece(map, cx * PIECE, cy * PIECE), look = map.look || {};
         if (look.room) {
             var y = map.tiles.findIndex(function (r) { return r[0] === 22; }); if (y >= 0) map._track = [y * T];
-            (ROOMS[map.id] || ROOMS.office)(k, map);
+            // Nothing is painted outside the walls (the tracks run on through them)
+            k.g.save(); k.g.beginPath(); k.g.rect(8, -2, map.W * T - 16, (y >= 0 ? y * T : map.H * T - 7) + 2); if (y >= 0) k.g.rect(0, y * T, map.W * T, 40); k.g.clip();
+            (ROOMS[map.id] || ROOMS.office)(k, map); k.g.restore();
         } else {
             var D = prepare(map);
             if (look.ground) space(k, D); else earth(k, D);
@@ -557,8 +585,8 @@ var Ground = (function () {
         var s = b.ell(x, y, r, r, r * 0.006); halo(b, x, y, r * 1.5, P.lite(col, 0.4), 0.35); b.flat(s, col);
         b.within(s, function () {
             if (detail) detail(); else for (var i = 0; i < 9; i++) b.oval(x + b.j(r * 0.8), y + b.j(r * 0.8), r * 0.16, r * 0.13, P.dark(col, 0.25), 0.7);
-            var g = b.g, q = new Path2D(); q.rect(x - r * 2, y - r * 2, r * 4, r * 4); q.arc(x - r * 0.42, y - r * 0.36, r * 1.12, 0, 7); g.globalAlpha = 0.55; g.fillStyle = '#1c1548'; g.fill(q, 'evenodd');
-            q = new Path2D(); q.rect(x - r * 2, y - r * 2, r * 4, r * 4); q.arc(x - r * 0.22, y - r * 0.18, r * 1.06, 0, 7); g.globalAlpha = 0.4; g.fill(q, 'evenodd'); g.globalAlpha = 1;
+            var g = b.g, q = new Path2D(); q.rect(x - r * 2, y - r * 2, r * 4, r * 4); q.arc(x - r * 0.42, y - r * 0.36, r * 1.12, 0, 7); g.globalAlpha = 0.62; g.fillStyle = P.mix('#1c1548', P.dark(col, 0.8), 0.35); g.fill(q, 'evenodd');
+            q = new Path2D(); q.rect(x - r * 2, y - r * 2, r * 4, r * 4); q.arc(x - r * 0.22, y - r * 0.18, r * 1.06, 0, 7); g.globalAlpha = 0.62; g.fill(q, 'evenodd'); g.globalAlpha = 1;
         });
     }
     // w, h in pixels. The body sits up in the light's corner.

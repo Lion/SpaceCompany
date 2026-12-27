@@ -27,6 +27,7 @@ var People = (function () {
         playerSpace: { skin: '#f0bd94', hair: ['mop', '#7d402f'], top: ['space', '#f3ecdc', '#ee7440'], legs: '#e6dcc8', shoes: '#c4623c', hat: ['bubble', '#bfeaf2'], face: { mouth: 'smile', brow: 0.1 }, bg: ['#4a5a94', '#2c3568'] },
         // Iris: red curls that won't stay under the hard hat, mustard dungarees, sleeves rolled up
         foreman: { skin: '#f2c3a0', hair: ['curlsShort', '#c4492f'], hat: ['hard', '#f6bd3e'], top: ['overalls', '#3f7f8c', '#f5e4c4'], legs: '#3f7f8c', shoes: '#7a4a3c', face: { mouth: 'grin', brow: 0.2, freckles: true }, bg: ['#8fc4b4', '#5a9a98'] },
+        irisOffice: { skin: '#f2c3a0', hair: ['curls', '#c4492f'], top: ['jacket', '#5a7f8c', '#f8ead0'], legs: '#4c5470', shoes: '#5a3a44', face: { mouth: 'smile', brow: 0.05, freckles: true }, bg: ['#a4b8c4', '#7690a4'] },
         busker: { skin: '#c98b62', hair: ['curls', '#d9622f'], top: ['jacket', '#6a5a94', '#f0c86a'], legs: '#4a4668', shoes: '#33304a', face: { mouth: 'smile', brow: 0.15, beard: '#c8572c' }, prop: 'guitar', bg: ['#e3a76a', '#a8648c'] },
         // Hartley
         villager1: { skin: '#eeb48c', hair: ['short', '#c98a44'], hat: ['straw', '#eccb74', '#d8543f'], top: ['overalls', '#5c7fae', '#e9705a'], legs: '#5c7fae', shoes: '#6e4a3a', w: 1.14, face: { mouth: 'smile', brow: 0, beard: '#c98a44', stubble: true }, bg: ['#bcd37c', '#7da75a'] },
@@ -132,7 +133,7 @@ var People = (function () {
         else if (k === 'miner') { p.form(p.blob([[x - 7.4, y - 3], [x - 7, y - 7.4], [x, y - 9.6], [x + 7, y - 7.4], [x + 7.4, y - 3], [x, y - 3.8]]), c, o); p.line([[x - 8, y - 3], [x, y - 4], [x + 8, y - 3]], P.dark(c, 0.3), 1.6, { even: true }); if (v !== 2) { var lx = x + (v ? 6 : 0); p.form(p.ell(lx, y - 6.6, 2.5, 2.4, 0), '#d8dce0', o); p.dot(lx, y - 6.6, 1.6, '#fff0b0'); } }
         else if (k === 'bubble' || k === 'diver') {
             var brass = k === 'diver', rim = brass ? c : '#f3ecdc';
-            g.save(); var s = p.ell(x, y - 0.8, 9.4, 9.2, 0); g.globalAlpha = brass ? 0.24 : 0.2; g.fillStyle = brass ? '#8fd8dc' : c; g.fill(s.p); g.globalAlpha = 1;
+            g.save(); var s = p.ell(x, y - 0.8, 9.4, 9.2, 0); g.globalAlpha = brass ? 0.16 : 0.1; g.fillStyle = brass ? '#8fd8dc' : c; g.fill(s.p); g.globalAlpha = 1;
             g.strokeStyle = brass ? P.dark(c, 0.1) : P.mix(c, '#ffffff', 0.4); g.lineWidth = brass ? 1.7 : 0.9; g.stroke(s.p); if (brass) { g.strokeStyle = P.lite(c, 0.6); g.lineWidth = 0.6; g.beginPath(); g.ellipse(x, y - 0.8, 9.6, 9.4, 0, 3.6, 4.9); g.stroke(); }
             p.line([[x - 6.8, y - 2.6], [x - 5.6, y - 6], [x - 2.8, y - 8]], '#ffffff', 1.3, { a: 0.9 }); p.dot(x - 6.7, y - 0.2, 0.7, '#fff', 0.9); p.line([[x + 4, y + 5.6], [x + 6.6, y + 3], [x + 7.6, y - 0.4]], '#ffffff', 0.8, { a: 0.45 }); g.restore();
             p.form(p.blob([[x - 6, y + 6.8], [x, y + 5.8], [x + 6, y + 6.8], [x + 6.2, y + 8.6], [x, y + 9.4], [x - 6.2, y + 8.6]]), rim, o); if (brass) [-4, 0, 4].forEach(function (q) { p.dot(x + q, y + 7.8, 0.6, P.dark(c, 0.4)); });
@@ -147,7 +148,7 @@ var People = (function () {
         if (hair && L.hair) hair(p, L, hx, hy, v, true);
         // Legs
         [-1, 1].forEach(function (s) {
-            part(p, 1 + s); var k = sw * s, lift = walk ? Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * 1.7 : 0, x0 = v === 1 ? 0 : s * 2.3 * w, x1 = v === 1 ? k * 3.4 + (act >= 0 ? s * 1.8 : s * 0.9) : s * 2.4 * w, y1 = -1.5 - lift + (v === 1 ? 0 : k * 0.5);
+            part(p, 1 + s); var k = sw * s, lift = walk ? Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * 1.7 : 0, x0 = v === 1 ? 0 : s * 2.3 * w, x1 = v === 1 ? (walk ? k * 3.9 : act >= 0 ? s * 2 : s * 1) : s * 2.4 * w, y1 = -1.5 - lift + (v === 1 ? 0 : k * 0.5);
             if (!big) { p.form(p.limb(x0, -5.4 + by, x1, y1 - 0.4, 1.75 * w, 1.6), v === 1 && s < 0 ? P.dark(L.legs, 0.25) : L.legs, o); p.form(p.ell(x1 + (v === 1 ? 0.8 : s * 0.2), y1 + 0.5, v === 1 ? 2.5 : 2.05, 1.35, 0.1), v === 1 && s < 0 ? P.dark(L.shoes, 0.25) : L.shoes, opt({ d: 0.8 })); }
         });
         // Where the hands are
@@ -345,8 +346,8 @@ var People = (function () {
         looks: LOOKS, figure: figure, portrait: portrait,
         sprite: function (look, dir, pose, f) {
             var L = LOOKS[look] || {}, big = L.alien === 'overlord';
-            var act = pose === 'act', w = big ? 40 : act ? 46 : 26, h = big ? 50 : act ? 40 : 36;
-            var sp = P.sprite(w, h, function (p) { p.g.translate(w / 2, h - 3); figure(p, look, dir, pose, f); }, { x: w / 2, y: h - 3, tooth: 0.1 });
+            var act = pose === 'act', w = big ? 40 : act ? 46 : 26, h = big ? 50 : act ? 48 : 36, foot = act ? 11 : 3;
+            var sp = P.sprite(w, h, function (p) { p.g.translate(w / 2, h - foot); figure(p, look, dir, pose, f); }, { x: w / 2, y: h - foot, tooth: 0.1 });
             sp.sh = big ? [0, 0, 17, 4.6] : L.alien === 'shade' ? [0, 0, 6.6, 1.9] : [0, 0, 8.2 * (L.s || 1), 2.8];
             return sp;
         }

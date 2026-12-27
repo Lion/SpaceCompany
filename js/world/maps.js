@@ -141,7 +141,7 @@
         x1 = x0 + Math.floor((x1 - x0 + 1 - C.street) / px) * px + C.street - 1;
         y1 = y0 + Math.floor((y1 - y0 + 1 - C.street) / py) * py + C.street - 1;
         map.reserved.push([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
-        map.paving = civ.paving; map.def_civ = C.civ;
+        map.def_civ = C.civ;
         for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
             var street = (x - x0) % px < C.street || (y - y0) % py < C.street;
             tiles[y][x] = street ? 12 : G;
@@ -266,7 +266,7 @@
 
     /*
      * A hand-made town (data/towns.js): the ground layer sets the tiles, each
-     * lettered lot becomes a building (a pack sprite, its roof maybe recoloured),
+     * lettered lot becomes a building (painted by its letter),
      * and the things layer places street furniture, stalls, nature, caches, lore
      * and the people with jobs. Citizens wander the paving.
      */
@@ -283,11 +283,8 @@
         var isFixed = function (x, y) { return fixed.some(function (f) { return f.x === x && f.y === y; }); };
         function gch(lx, ly) { var row = T.ground[ly] || ''; return row[lx] || ' '; }
         function tch(lx, ly) { var row = T.things[ly] || ''; return row[lx] || '.'; }
-        map.town = { x0: x0, y0: y0, W: TW, H: TH, civ: C.civ, palette: T.palette || {}, rows: T.ground };
+        map.town = { x0: x0, y0: y0, W: TW, H: TH, civ: C.civ, rows: T.ground };
         map.ground = map.town;
-        map.paving = T.paving || civ.paving;
-        // Squares ('s') are paved in their own colour
-        if (T.square) map.pavingAt = function (x, y) { return gch(x - x0, y - y0) === 's' ? T.square : null; };
         map.reserved.push([x0 - 1, y0 - 1, x0 + TW, y0 + TH]);
         var occ = {};
         fixed.forEach(function (f) { occ[f.x + ',' + f.y] = true; });
@@ -380,7 +377,6 @@
     // A camp: props placed relative to the landing site, and paths between them
     function buildCamp(map, def, tiles, fixed) {
         var C = def.camp, sx = def.spawn.x, sy = def.spawn.y, occ = {}, minX = sx, minY = sy, maxX = sx, maxY = sy;
-        map.paving = C.paving;
         (C.paths || []).forEach(function (p) {
             for (var y = sy + p[1]; y <= sy + p[3]; y++) for (var x = sx + p[0]; x <= sx + p[2]; x++) {
                 if (tiles[y] && tiles[y][x] === 10) tiles[y][x] = 12;

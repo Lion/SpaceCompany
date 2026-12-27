@@ -6,15 +6,15 @@
  */
 const path = require('path'), { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 1400, height: 1000 } });
+  const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 1400, height: 1100 } });
   page.on('pageerror', e => console.log('PAGE ERROR', e.stack.split('\n').slice(0, 3).join(' | ')));
   await page.route(/fonts\.g/, r => r.abort());
-  await page.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await page.waitForTimeout(300);
+  await page.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await page.waitForTimeout(500);
   if (process.argv[2] === 'sheet') {
     await page.evaluate(([pre, bg, R]) => {
-      SC.render = () => {}; document.body.innerHTML = ''; Art.scale(R);
-      const re = new RegExp('^(' + pre + ')'), names = Art.names().filter(n => re.test(n)), c = Paint.canvas(1400, 1000), g = c.getContext('2d'); document.body.append(c); c.style.width = 'auto'; c.style.height = 'auto';
-      g.fillStyle = bg; g.fillRect(0, 0, 1400, 1000); let x = 6, y = 6, h = 0; g.font = '11px sans-serif'; g.textBaseline = 'alphabetic';
+      SC.render = SC.tickDialogue = SC.say = () => {}; document.body.innerHTML = ''; Art.scale(R);
+      const re = new RegExp('^(' + pre + ')'), names = Art.names().filter(n => re.test(n)), c = Paint.canvas(1400, 1100), g = c.getContext('2d'); document.body.append(c); c.style.width = 'auto'; c.style.height = 'auto';
+      g.fillStyle = bg; g.fillRect(0, 0, 1400, 1100); let x = 6, y = 6, h = 0; g.font = '11px sans-serif'; g.textBaseline = 'alphabetic';
       names.forEach(n => { const d = Art.frames(n); for (const s of (n === 'tree' ? [0, 1, 2, 3, 4] : [0])) { const sp = Art.get(n, Math.min(2, d - 1), s); if (x + sp.c.width > 1394) { x = 6; y += h + 16; h = 0; } g.drawImage(sp.c, x, y); g.fillStyle = '#222'; g.fillText(n.slice(0, 16), x, y + sp.c.height + 10); x += Math.max(sp.c.width, 40) + 6; h = Math.max(h, sp.c.height); } });
     }, [process.argv[4], process.argv[5] || '#a9c878', +(process.argv[6] || 3)]);
     await page.screenshot({ path: process.argv[3] }); await b.close(); return;

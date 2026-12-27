@@ -19,12 +19,12 @@ const jobs = process.argv[2] === '--list' ? JSON.parse(fs.readFileSync(process.a
     page.on('pageerror', e => console.log('PAGE ERROR', e.stack.split('\n').slice(0, 4).join(' | ')));
     page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) console.log(m.type(), m.text().slice(0, 200)); });
     await page.route(/fonts\.g/, r => r.abort());
+    await page.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
     await page.goto('file://' + path.resolve(o.root || path.join(__dirname, '..'), 'index.html') + '?' + o.q);
     await page.waitForFunction(() => window.game && window.SC && SC.S);
-    await page.waitForTimeout(200);
     await page.evaluate(([map, x, y, o]) => {
       const S = SC.S, rooms = ['apartment', 'station', 'office'];
-      if (!rooms.includes(map)) { S.prologue = SC.data.prologue.length; S.flags.prologueDone = S.flags.greeted = S.flags.talked = true; S.quest = Math.max(S.quest, 1); }
+      if (!rooms.includes(map)) { S.prologue = SC.data.prologue.length; S.flags.prologueDone = S.flags.woke = S.flags.greeted = S.flags.talked = true; S.quest = Math.max(S.quest, 1); }
       else { S.flags.woke = true; }
       S.flags.inBed = false; S.map = map;
       const sp = SC.data.maps[map].spawn;

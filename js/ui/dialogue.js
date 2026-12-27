@@ -53,7 +53,7 @@
     // Who you're talking to, painted large. face: 0 at rest, 1 talking, 2 blinking
     var shownFace = '';
     function drawPortrait(face) {
-        var look = dialogue.look === 'player' ? SC.playerLook() : dialogue.look, c = $('portrait'), size = Math.round(116 * Math.min(window.devicePixelRatio || 1, 2)), key = look + face + size;
+        var look = SC.lookOf(dialogue.look), c = $('portrait'), size = Math.round(116 * Math.min(window.devicePixelRatio || 1, 2)), key = look + face + size;
         if (key === shownFace) return;
         shownFace = key; if (c.width !== size) { c.width = c.height = size; }
         c.getContext('2d').drawImage(Art.portrait(look, size, face), 0, 0);

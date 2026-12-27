@@ -64,7 +64,12 @@ var Art = (function () {
         },
         portrait: function (look, size, mouth) { return People.portrait(look, size, mouth); },
         icon: function (resource) { return Icons.url(resource); },
-        ready: function (cb) { cb(); }
+        // The lettering on signs is painted too, so give the typeface a moment to arrive
+        ready: function (cb) {
+            var gone = false, go = function () { if (!gone) { gone = true; cb(); } };
+            if (!document.fonts || !document.fonts.load) { go(); return; }
+            Promise.all([document.fonts.load('700 12px Grandstander', 'MO'), document.fonts.load('600 12px Nunito')]).then(go, go); setTimeout(go, 1200);
+        }
     };
     return api;
 }());
