@@ -141,10 +141,13 @@ var Terrain = (function () {
         g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.setTransform(k, 0, 0, k, -x0 * T * k, -y0 * T * k);
         var B = { m: m, g: g, S: S, px: px, x0: x0, y0: y0, X: x0 - 2, Y: y0 - 2, W: CH + 4, H: CH + 4, foam: null };
         if (S.room) room(B); else if (m.id === 'earth') island(B); else floating(B);
+        // Shadows of things that never move or change
+        (m.props || []).forEach(function (p) { if (still(p) && p.x > x0 - 7 && p.x < x0 + CH + 7 && p.y > y0 - 3 && p.y < y0 + CH + 7) Art.shadow(g, p.sprite, (p.x + (p.footprint || [1, 1])[0] / 2) * T, (p.y + 0.5) * T); });
         var clip = new Path2D(); clip.rect(x0 * T, y0 * T, CH * T, CH * T);
         if (B.foam) for (var y = y0; y < y0 + CH; y++) for (var x = x0; x < x0 + CH; x++) if (m.tiles[y] && m.tiles[y][x] === 14) clip.rect(x * T, y * T, T, T);
         return { c: c, foam: B.foam, clip: clip };
     }
+    function still(p) { return !p.hideFlag && !p.doneFlag && p.kind !== 'cache' && p.sprite !== 'boatMabel'; }
     function path(B, inside, level, wander, seed) { return outline(B.m, B.X, B.Y, B.W, B.H, inside, level, wander, seed); }
 
     // Turf (or any raised layer): a soft shadow, a dark side, the top, and a lit rim
@@ -335,8 +338,9 @@ var Terrain = (function () {
         var px = Math.round(view.k * T); if (lastMap !== m.id + px) { chunks.clear(); if (lastMap && lastMap !== m.id + px) patterns = {}; lastMap = m.id + px; }
         var x0 = Math.floor(view.x / (CH * T)), y0 = Math.floor(view.y / (CH * T)), x1 = Math.floor((view.x + view.w) / (CH * T)), y1 = Math.floor((view.y + view.h) / (CH * T)), out = []; stamp++;
         for (var y = Math.max(0, y0); y <= Math.min(Math.ceil(m.H / CH) - 1, y1); y++) for (var x = Math.max(0, x0); x <= Math.min(Math.ceil(m.W / CH) - 1, x1); x++) {
-            var c = get(m, x, y, px); out.push(c); ctx.drawImage(c.c, x * CH * T, y * CH * T, CH * T, CH * T);
+            var c = get(m, x, y, px); out.push(c); ctx.imageSmoothingEnabled = false; ctx.drawImage(c.c, x * CH * T, y * CH * T, CH * T, CH * T);
         }
+        ctx.imageSmoothingEnabled = true;
         // Get the next ones ready before they're needed: one a frame
         if (budget !== 0) for (var r = 0; r < 1; r++) {
             var todo = null;
@@ -348,5 +352,5 @@ var Terrain = (function () {
     }
     function get(m, x, y, px) { var key = x + ',' + y, c = chunks.get(key); if (!c) { c = bake(m, x, y, px); chunks.set(key, c); } c.t = stamp; return c; }
 
-    return { draw: draw, SETS: SETS, clear: function () { chunks.clear(); patterns = {}; }, chunk: CH, outline: outline, raised: raised };
+    return { still: still, draw: draw, SETS: SETS, clear: function () { chunks.clear(); patterns = {}; }, chunk: CH, outline: outline, raised: raised };
 }());
