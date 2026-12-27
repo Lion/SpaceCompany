@@ -103,7 +103,7 @@
                 { x: 16, y: 9, kind: 'deco', sprite: 'nBookshelf' },
                 { x: 8, y: 12, footprint: [2, 1], kind: 'task', id: 'door', sprite: 'door', label: 'Leave' }
             ],
-            npc: { x: 14, y: 7, id: 'adaOffice', name: 'Iris', look: 'foreman' }
+            npc: { x: 14, y: 7, id: 'adaOffice', name: 'Iris', look: 'irisOffice' }
         },
         earth: {
             name: 'The Valley', generator: 'island', W: 48, H: 36, seed: 1337,

@@ -10,7 +10,7 @@ def tool(name, kind, page):
     def r(out): reset('day', 24); return P.render_tool(name, kind, out)
     add(f'c_{name}_{kind}', page, None, render=r, cost=24)
 
-person('player', 'common'); person('foreman', 'common'); person('playerCasual', 'rooms', 'room'); person('busker', 'rooms', 'room')
+person('player', 'common'); person('foreman', 'common'); person('playerCasual', 'rooms', 'room'); person('busker', 'rooms', 'room'); person('irisOffice', 'rooms', 'room')
 tool('player', 'pick', 'common'); tool('player', 'axe', 'common')
 for n in ('villager1', 'villager2', 'villager3', 'villager4', 'villager5', 'villager6', 'elder', 'child'): person(n, 'hartley')
 import aliens

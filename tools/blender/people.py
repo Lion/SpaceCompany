@@ -220,6 +220,7 @@ def look(name, **k): LOOKS[name] = k
 look('player', skin='#f3c09a', hair=('under', '#6b4028'), top='#f7f4ee', legs='#f1ede4', shoes='#ff7d4d', gloves='#3fb8b0', topkind='paint', extras=[space_helmet(), ring_collar('#3fb8b0'), chest(), pack('#e9e4d8')])
 look('playerCasual', skin='#f3c09a', hair=('messy', '#6b4028'), top='#e9f0f7', legs='#4b5468', shoes='#3a3440', extras=[tie('#d2504a')])
 look('foreman', skin='#b97a55', hair=('pony', '#33241f'), tie='#ff7d4d', top='#ff9b3d', legs='#39506e', shoes='#6a4634', gloves='#f3d15c', extras=[hardhat('#ffc93a'), buttons('#fff2c4'), scarf('#3fb8b0')])
+look('irisOffice', skin='#b97a55', hair=('pony', '#33241f'), tie='#ff7d4d', top='#f6d27a', legs='#39506e', shoes='#6a4634', extras=[scarf('#3fb8b0')])
 look('villager1', skin='#f0b48c', hair=('short', '#a5673c'), top='#c8553d', legs='#4b6aa0', shoes='#5a4030', wide=1.15, extras=[brim('#e6c069', '#a5433a'), beard('#a5673c', .6)])
 look('villager2', skin='#8d5a3f', hair=('bald', '#2c2226'), top='#6d6a78', legs='#45404f', shoes='#3a3036', gloves='#5a4030', wide=1.2, extras=[apron('#7a4d33', '#5f3a26'), beard('#2c2226', 1.1)])
 look('villager3', skin='#d9a074', hair=('curly', '#4a2f27'), top='#54a36c', legs='#6a4c3c', shoes='#4a3428', extras=[apron('#fff2dc', '#f0c86a'), flatcap('#8a5a3c')])

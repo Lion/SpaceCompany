@@ -50,6 +50,7 @@
     function drawPortrait(look) {
         var c = $('portrait'), g = c.getContext('2d');
         if (look === 'player' && SC.inPrologue()) look = 'playerCasual';
+        if (look === 'foreman' && SC.inPrologue()) look = 'irisOffice';
         g.clearRect(0, 0, c.width, c.height);
         Art.fit(g, 'p_' + look, c.width, c.height);
     }
