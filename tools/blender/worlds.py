@@ -57,6 +57,8 @@ patch('sq_ooli', 'ooli', flags(['#ffd9c4', '#f8cbb8', '#ffe4d2', '#f0bfb0'], cel
 patch('bd_ooli', 'ooli', planks(['#8f7ad0', '#806bc2', '#9f8adc', '#735fb4'], 4, .03, .03, .08, 'paint', 6), rig='red', base='#3a2a5a')
 patch('fd_ooli', 'ooli', lambda put: [put.one(_disc(.06, .05), mat(c, 'leaf', glow=.1), x, y, .02, (0, 0, 0), put.R.uniform(.8, 1.8)) for c in ('#5fc8a8', '#4ab498', '#7fdcb8') for x, y in put.spots(420)], rig='red', base='#3f9a88')
 for i in range(3): add(f'lipO{i}', 'ooli', lip('#d868a8', '#b04a90', i + 1), rig='red', shadow=False)
+from ground import bank_piece
+for i in range(4): add(f'bankO{i}', 'ooli', bank_piece(['#a85a80', '#bd6c90', '#93496f', '#54264c'], '#d868a8', '#4fc0a0', i), rig='red')
 add('stepO', 'ooli', steps(('#ffd9c4', '#f8cbb8', '#ffe4d2'), '#a8586a'), rig='red', shadow=False, bounds=(-.5, -.5, .5, .5), pad=0)
 
 def ramp_mat(stops, wob=.12, glow=0, sc=1.6, stretch=5):

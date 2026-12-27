@@ -174,8 +174,12 @@ def arch():
         for j in range(8): o = .5 * (j % 2); [box(.35, .68, .195, (x + sx * 0 + (k - .5) * .36, y, .02 + j * .215), st, r=.035, rot=(0, 0, R.uniform(-1.5, 1.5))) for k in (0, 1)] if j % 2 else box(.76, .68, .195, (x, y, .02 + j * .215), st, r=.035)
         lathe([(.12, 0), (.1, .05), (.16, .16), (.13, .27), (0, .33)], (x, y, 1.96), st); box(.86, .78, .1, (x, y, 1.74), st, r=.03); box(.6, .6, .12, (x, y, 1.84), st, r=.03)
         ball(.07, (sx * 1.52, y - .36, 1.3), mat('#ffe2a0', 'glass', glow=.5, lit=18), rz=.09, sub=3); cyl(.07, .04, (sx * 1.52, y - .36, 1.38), mat('#3d3a45', 'metal'), r2=.02, r=.005); tube([(sx * 1.66, y - .3, 1.5), (sx * 1.52, y - .36, 1.52), (sx * 1.52, y - .36, 1.42)], .015, mat('#3d3a45', 'metal')); point('light', (sx * 1.52, y - .4, 0), r=1.7, c='lamp')
-    n = 15
-    for i in range(n): a = math.pi * (i + .5) / n; box(.40, .60, .36, (1.72 * math.cos(a), y, 1.42 + .62 * math.sin(a) - .0), st, r=.04, rot=(0, -math.degrees(math.atan2(.62 * math.sin(a), 1.72 * math.cos(a))) + 90, 0))
+    # The curve itself: two smooth rings of stone, with a keystone
+    def ring(ro, ri, ho, hi, t, m_, yy=0): k = [math.pi * q / 40 for q in range(41)]; slab([(ro * math.cos(a), 1.46 + ho * math.sin(a)) for a in k] + [(ri * math.cos(a), 1.46 + hi * math.sin(a)) for a in k[::-1]], t, (0, yy, 0), m_, r=.035)
+    ring(2.02, 1.62, .98, .56, .56, st); ring(2.10, 1.98, 1.08, .94, .66, mat('#ddd2be', 'stone'))
+    for q in range(1, 14):                     # fine joints, all pointing to the middle
+        a = math.pi * q / 14; tube([(1.66 * math.cos(a), y - .285, 1.46 + .60 * math.sin(a)), (1.97 * math.cos(a), y - .285, 1.46 + .93 * math.sin(a))], .010, mat('#8d8170', 'stone'))
+    slab([(-.17, 1.98), (.17, 1.98), (.25, 2.68), (-.25, 2.68)], .74, (0, 0, 0), mat('#ddd2be', 'stone'), r=.04)
     box(1.9, .1, .42, (0, y - .36, 1.62), mat('#3f6fa5', 'paint'), r=.06); box(1.98, .06, .5, (0, y - .33, 1.58), mat('#ffc93a', 'gold'), r=.07); text('MARKET', .32, (0, y - .43, 1.83), mat('#fffaf0', 'paint')); rose_top()
 def rose_top(): ivy([(-2.3, -.32, .1), (-2.25, -.32, 1.2), (-1.9, -.35, 1.85)], fl='#ffffff', seed=31, spread=.1); ivy([(2.3, -.32, .3), (2.2, -.32, 1.5)], fl='#ff8fb0', seed=33, spread=.1)
 
@@ -260,8 +264,10 @@ def fence(v=False):
         for z in (.2, .42): box(1.04, .05, .085, (0, .0, z), w, r=.018)
         for x in (-.375, -.125, .125, .375): slab([(-.055, 0), (.055, 0), (.055, .55), (0, .64), (-.055, .55)], .05, (x, -.045, 0), w, r=.016)
     else:
-        for z in (.16, .38): box(.07, 1.04 * D, .085, (0, 0, z), w, r=.018)
-        for y in (-.25, .25): box(.12, .12, .56, (0, y * D, 0), w, r=.025); box(.17, .17, .05, (0, y * D, .55), w, r=.02)
+        # Seen end on, a picket fence is only posts: a solid lower board and close pickets make it read as one line.
+        # It runs on up to the fence along the next row, so corners meet
+        a, b = -.5 * D, .98 * D; box(.05, b - a, .36, (0, (a + b) / 2, .06), w, r=.015); box(.11, b - a, .07, (0, (a + b) / 2, .40), w, r=.02)
+        for k in range(7): box(.13, .10, .52 + .08 * (k % 3 == 0), (0, a + .1 + k * (b - a - .2) / 6, 0), w, r=.03)
 def hedge(): 
     m = mat('#4f9a45', 'leaf', sss=.08); box(1.0, .55, .5, (0, 0, 0), m, r=.12); me = _leaf(.075, .11, .02); R = random.Random(2)
     for i in range(190):

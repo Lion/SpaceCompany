@@ -17,7 +17,7 @@ var Terrain = (function () {
      *   decals: small things lying about   side: the colours of the rock under a floating world, top to bottom
      */
     var SETS = {
-        earth: { ground: 'g_grass', sand: 'g_sand', dirt: 'g_dirt', pave: 'g_setts', square: 'g_flags', field: 'g_furrow', boards: 'g_boards', rock: 'cliff', rocks: 4, lip: 'lip', step: 'step',
+        earth: { ground: 'g_grass', sand: 'g_sand', dirt: 'g_dirt', pave: 'g_setts', square: 'g_flags', field: 'g_furrow', boards: 'g_boards', rock: 'cliff', rocks: 4, lip: 'lip', bank: 'bank', step: 'step',
             edge: '#5d983a', dark: '#5e5146', post: '#7a5236', decals: ['tuft2', 'tuft', 'tuft2', 'flowersA', 'flowersC', 'tuft2', 'flowersB'] },
         room: { room: true }
     };
@@ -34,7 +34,7 @@ var Terrain = (function () {
     SETS.titan = world('titan', [40, 16, 18], [122, 72, 36], [255, 200, 110], [96, 36, 30], '#95602f');
     SETS.sol = world('sol', [24, 12, 16], [120, 88, 70], [255, 220, 170], [90, 30, 20], '#8a6a58', { deck: true, crater: null });
     SETS.hub = world('hub', [16, 10, 38], [84, 76, 130], [220, 210, 255], [50, 30, 110], '#5f588e', { deck: true, crater: null });
-    SETS.proxima = world('ooli', [40, 10, 44], [150, 74, 112], [255, 214, 170], [130, 40, 110], '#c0687c', { square: 'sq_ooli', field: 'fd_ooli', dirt: 'rgba(255,205,180,.55)', boards: 'bd_ooli', post: '#6a55a8', lip: 'lipO', step: 'stepO', town: true });
+    SETS.proxima = world('ooli', [40, 10, 44], [150, 74, 112], [255, 214, 170], [130, 40, 110], '#c0687c', { square: 'sq_ooli', field: 'fd_ooli', dirt: 'rgba(255,205,180,.55)', boards: 'bd_ooli', post: '#6a55a8', lip: 'lipO', bank: 'bankO', step: 'stepO', town: true });
     SETS.barnard = world('barnard', [12, 16, 52], [92, 108, 164], [220, 240, 255], [50, 60, 140], '#5a689e', { town: true });
     SETS.sirius = world('sirius', [44, 54, 118], [160, 172, 214], [255, 250, 225], [110, 130, 210], '#e0bd72', { town: true });
     SETS.core = world('core', [12, 4, 30], [92, 62, 150], [255, 190, 255], [50, 14, 100], '#6c4aac');
@@ -214,15 +214,20 @@ var Terrain = (function () {
         if (!body.any) return;
         // The bank's shadow on the ground at its foot
         g.save(); g.shadowColor = 'rgba(30,20,50,.55)'; g.shadowBlur = 12 * B.px / T; g.shadowOffsetY = 7 * B.px / T; g.shadowOffsetX = 4 * B.px / T; g.fillStyle = S.dark; g.fill(body); g.restore();
+        if (S.bank) { var side = path(B, function (t, x, y) { return t === 13 && !is(x - 1, y) && !is(x + 1, y) && (is(x, y - 1) || is(x, y + 1)); }, 0.42, 0.12, 41); if (side.any) fillWith(g, S.ground, B.px, side, S.dark); }
         for (var y = B.Y - 1; y < B.Y + B.H + 1; y++) for (var x = B.X - 1; x < B.X + B.W + 1; x++) {
             if (!is(x, y)) continue;
             var thin = !is(x - 1, y) && !is(x + 1, y);
+            if (thin && (is(x, y - 1) || is(x, y + 1))) {
+                // A bank running away from you: tumbled rocks and plants, never the same twice running
+                var bv = S.bank + ((y * 5 + Math.floor(hash(x, y >> 2, 48) * 4)) % 4); g.save(); g.translate((x + 0.5 + (hash(x, y, 49) - 0.5) * 0.14) * T, (y + 0.5) * T); g.scale(hash(x, y, 50) > 0.5 ? 1.12 : -1.12, 1.12); Art.shadow(g, bv, 0, 0); Art.draw(g, bv, 0, 0); g.restore(); continue;
+            }
             var v = Math.floor(hash(x, y, 44) * S.rocks); g.save(); g.translate((x + 0.5) * T, (y + 0.92) * T); if (hash(x, y, 46) > 0.5) g.scale(-1, 1); if (thin) g.scale(0.92, 0.92); Art.draw(g, S.rock + v, 0, 0); g.restore();
             // Darker towards the foot, lighter at the top
             if (!thin) { var foot = !is(x, y + 1); if (foot) { var gr = g.createLinearGradient(0, y * T, 0, (y + 1) * T); gr.addColorStop(0, 'rgba(40,24,50,0)'); gr.addColorStop(1, 'rgba(40,24,50,.34)'); g.fillStyle = gr; g.fillRect(x * T, y * T, T + 0.5, T); } }
         }
         // Turf hanging over the top
-        for (y = B.Y - 1; y < B.Y + B.H + 1; y++) for (x = B.X - 1; x < B.X + B.W + 1; x++) if (is(x, y) && !is(x, y - 1)) { var h2 = hash(x, y, 43); g.save(); g.translate((x + 0.5) * T, (y + 0.02) * T); g.scale(h2 > 0.5 ? 1 : -1, 1); Art.draw(g, S.lip + Math.floor(h2 * 3), 0, 0); g.restore(); }
+        for (y = B.Y - 1; y < B.Y + B.H + 1; y++) for (x = B.X - 1; x < B.X + B.W + 1; x++) if (is(x, y) && !is(x, y - 1) && (is(x - 1, y) || is(x + 1, y))) { var h2 = hash(x, y, 43); g.save(); g.translate((x + 0.5) * T, (y + 0.02) * T); g.scale(h2 > 0.5 ? 1 : -1, 1); Art.draw(g, S.lip + Math.floor(h2 * 3), 0, 0); g.restore(); }
         // Steps up them
         for (var y2 = B.Y - 1; y2 < B.Y + B.H + 1; y2++) for (var x2 = B.X - 1; x2 < B.X + B.W + 1; x2++) if (groundChar(m, x2, y2) === '=') {
             Art.draw(g, S.step, (x2 + 0.5) * T, (y2 + 0.5) * T);

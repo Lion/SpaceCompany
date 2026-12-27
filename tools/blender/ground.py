@@ -143,6 +143,14 @@ def _block(w, d, h, seed):
     me = bpy.data.meshes.new('blk'); bm.to_mesh(me); bm.free(); smooth(me); return me
 HC = ['#c4ad8d', '#b79f80', '#cfba9b', '#7d6854']
 for i in range(4): add(f'cliff{i}', 'hartley', cliff_piece(HC, i + 1, 2 + i % 2), shadow=False)
+def bank_piece(cols, leaf, leaf2, seed):
+    """One tile of a bank seen from the side: rocks of all sizes tumbled together, with plants growing between."""
+    def f():
+        R = random.Random(seed * 13); spots = [[(-.16, .30, .34), (.24, -.05, .28), (-.26, -.42, .24), (.12, -.60, .18)], [(.12, .22, .38), (-.28, -.12, .24), (.22, -.46, .27), (-.12, -.62, .16)], [(-.05, .40, .26), (-.20, -.10, .37), (.28, .08, .20), (.20, -.50, .25)], [(.24, .40, .24), (-.22, .20, .28), (.10, -.24, .36), (-.30, -.55, .18)]][seed % 4]
+        for i, (x, y, r) in enumerate(spots): N.boulder(r, (x, y, r * .55), mat(cols[(i + seed) % (len(cols) - 1)], 'stone'), seed * 9 + i, r * .8)
+        for x, y, r in ((R.uniform(-.4, -.1), R.uniform(-.1, .5), .15), (R.uniform(.1, .42), R.uniform(-.5, .3), .17), (R.uniform(-.4, .4), -.5, .12)): N.leafy((x, y, r * .8), r, mat(R.choice((leaf, leaf2)), 'leaf', sss=.1), 42, r * .8, seed=seed + int(x * 9), size=.65)
+    return f
+for i in range(4): add(f'bank{i}', 'hartley', bank_piece(HC, '#8fc25e', '#78ad4c', i))
 def lip(c, c2, seed):
     """The turf that hangs over the edge of a bank."""
     def f():
