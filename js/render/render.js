@@ -16,8 +16,17 @@
     var DAY_LENGTH = 240;      // seconds for a full day on Earth
     var FONT = '"Nunito", system-ui, sans-serif';
 
+    // On a screen this device can't keep up with, draw fewer pixels: checked over a couple of
+    // seconds of play, one step at a time, never below one per CSS pixel (?quality=full to turn it off)
+    var quality = 1, slow = { n: 0, t: 0 }, FIXED = /[?&]quality=full/.test(location.search);
+    function keepUp(dt) {
+        if (FIXED || view.dpr <= 1 || document.hidden || dt <= 0 || dt >= 0.1) return;
+        slow.n++; slow.t += dt; if (slow.n < 100) return;
+        if (slow.t / slow.n > 0.024) { quality *= 0.78; resize(); }
+        slow.n = slow.t = 0;
+    }
     function resize() {
-        view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        view.dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2) * quality);
         view.w = window.innerWidth; view.h = window.innerHeight;
         // Tile size on screen: a whole number of device pixels, so chunks of ground meet exactly
         var css = Math.min(view.w, view.h) < 560 ? 44 : view.w > 2000 ? 72 : 56, m = SC.map && SC.map();
@@ -250,7 +259,7 @@
 
     var lm = canvasOf(8, 8), lctx = lm.getContext('2d'), lastRender = 0, fades = {}, loading = null;
     SC.render = function (time) {
-        var m = SC.map(), look = m.look || {}, dt = Math.min(0.1, time - (lastRender || time)); lastRender = time;
+        var m = SC.map(), look = m.look || {}, dt = Math.min(0.1, time - (lastRender || time)); lastRender = time; keepUp(dt);
         var s = view.scale, vw = view.w / s, vh = view.h / s, mw = m.W * TILE, mh = m.H * TILE, k = view.dpr * s, i;
         if ((look.room ? m.id : null) !== view.room) { resize(); return SC.render(time); }
         if (!Art.loaded(m.id)) { if (loading !== m.id) { loading = m.id; Art.enter(m.id); } ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1a1430'; ctx.fillRect(0, 0, canvas.width, canvas.height); return; }

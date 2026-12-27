@@ -53,7 +53,7 @@ if (require.main === module) (async () => {
     const s = SHOTS[n]; if (!s) { console.error('no shot', n); return; }
     const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: dpr });
     page.on('pageerror', e => console.log(n, 'ERR', e.message)); page.on('console', m => m.type() === 'error' && !/fonts/.test(m.text()) && !/ERR_/.test(m.text()) && console.log(n, m.text()));
-    await page.goto(URL + '?weather=' + (s.weather || 'clear'), { waitUntil: 'load' }); await page.waitForTimeout(900);
+    await page.goto(URL + '?quality=full&weather=' + (s.weather || 'clear'), { waitUntil: 'load' }); await page.waitForTimeout(900);
     await setup(page, s);
     if (!process.env.HUD) await page.addStyleTag({ content: '.hud{display:none!important}' });
     await page.waitForTimeout(+(process.env.WAIT || 1500));

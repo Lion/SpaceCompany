@@ -7,7 +7,7 @@ const { SHOTS, URL, setup } = require('./shots.js');
   const b = await chromium.launch(process.env.GPU ? { headless: false } : {});
   for (const n of names.length ? names : ['market', 'night', 'farm', 'ooliMarket']) {
     const p = await b.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: +(process.env.DPR || 1) });
-    await p.goto(URL + '?weather=clear'); await p.waitForTimeout(700); await setup(p, SHOTS[n]); await p.waitForTimeout(1500);
+    await p.goto(URL + '?weather=clear'); await p.waitForTimeout(700); await setup(p, SHOTS[n]); await p.waitForTimeout(+(process.env.WARM || 1500));
     const r = await p.evaluate(() => new Promise(done => {
       const js = [], gaps = []; let last = 0, t0 = performance.now(); const real = SC.render;
       SC.render = t => { const a = performance.now(); real(t); js.push(performance.now() - a); };
