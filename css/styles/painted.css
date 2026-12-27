@@ -1,0 +1,199 @@
+/* Space Company RPG: HUD and overlay styles */
+@font-face { font-family: "Grandstander"; src: url("../../assets/fonts/grandstander.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("../../assets/fonts/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
+/* Paper and ink, to sit with the paintings: cream panels, plum ink, coral and teal paint */
+:root {
+	--ink: #46304c;
+	--ink-2: #6b5468;
+	--ink-3: #7d6878;
+	--panel: #fff7e8;
+	--panel-2: #f6e7cd;
+	--line: #e6d0ae;
+	--accent: #2f7f88;
+	--accent-ink: #fffaf0;
+	--reward: #b9480f;
+	--reward-fill: #ee8a3c;
+	--reward-ink: #fffaf0;
+	--gain: #2f7a45;
+	--ok: #2f7a45;
+	--loss: #b9343c;
+	--radius: 16px;
+	--shadow: 0 3px 0 rgba(70,48,76,.16), 0 10px 24px -8px rgba(46,26,66,.5);
+	--display: "Grandstander", "Nunito", system-ui, sans-serif;
+	--body: "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1430; color: var(--ink);
+	font-family: var(--body); -webkit-font-smoothing: antialiased; }
+#world { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+button { font: inherit; }
+::selection { background: #f3c78a; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.hud { position: fixed; pointer-events: none; z-index: 5; }
+.hud > * { pointer-events: auto; }
+.panel, #resources { background: var(--panel); border: 0; border-radius: 17px 15px 18px 14px; box-shadow: var(--shadow); }
+.panel { outline: 1.5px solid var(--line); outline-offset: -6px; }
+
+/* Resources: only what you have discovered, in fixed columns so nothing moves */
+#resources { top: 12px; left: 12px; padding: 10px 12px; }
+.res-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0 4px 6px; line-height: 1; background: none; border: 0; color: var(--reward);
+	font: 700 15px/1 var(--display); cursor: pointer; }
+.res-head span { margin-left: auto; color: var(--ink-3); letter-spacing: 0; }
+#resources.collapsed { padding: 8px 10px; }
+#resources.collapsed .res-head { padding: 0 2px; }
+#resources.collapsed .res-grid { display: none; }
+.res-grid { display: grid; grid-template-columns: 232px; gap: 2px 14px; }
+#resources.two-col .res-grid { grid-template-columns: 232px 232px; }
+.res { display: grid; grid-template-columns: 22px minmax(0, 1fr) 5ch 7ch; grid-template-rows: auto 4px; column-gap: 6px; row-gap: 2px; align-items: center;
+	padding: 2px 4px; border-radius: 8px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.res i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; justify-self: center; }
+.res-icon { width: 22px; height: 22px; grid-row: 1 / 3; }
+.res-name { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res-val { text-align: right; font-weight: 800; color: var(--ink); }
+.res-trend { font-size: 12px; text-align: right; color: var(--ink-3); white-space: nowrap; }
+.res-trend[data-dir="up"] { color: var(--ok, #7dff8a); }
+.res-trend[data-dir="down"] { color: var(--loss); }
+.res-bar { grid-column: 2 / 5; height: 4px; border-radius: 3px; background: #ecdcc0; overflow: hidden; }
+.res-bar span { display: block; height: 100%; width: 0; border-radius: 3px; box-shadow: inset 0 -1px 0 rgba(70,48,76,.28); transition: width .3s linear; }
+.res.full .res-val { color: var(--reward); }
+.res.full .res-bar span { background: var(--reward-fill) !important; }
+.res.pop { animation: pop .6s ease-out; }
+@keyframes pop { 0% { background: #fbdca4; } 100% { background: transparent; } }
+
+/* Quest tracker */
+#quest { top: 12px; right: 12px; width: min(310px, 44vw); padding: 15px 18px; }
+#quest h2 { margin: 0 0 3px; font: 700 13px/1.2 var(--display); color: var(--reward); }
+#quest .title { font: 700 18px/1.2 var(--display); }
+#quest .obj { color: var(--ink-2); font-size: 14px; font-weight: 600; margin-top: 4px; line-height: 1.45; }
+#quest .bar { height: 8px; background: #ecdcc0; border-radius: 5px; margin-top: 8px; overflow: hidden; }
+#quest .bar span { display: block; height: 100%; border-radius: 5px; background: var(--reward-fill); box-shadow: inset 0 -2px 0 rgba(70,48,76,.18); transition: width .3s; }
+
+/* Player level */
+#level { left: 12px; bottom: 12px; padding: 13px 17px; min-width: 196px; }
+#level .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+#level b { font: 700 16px/1.2 var(--display); }
+#level small { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+#level .bar { height: 8px; background: #ecdcc0; border-radius: 5px; margin-top: 6px; overflow: hidden; }
+#level .bar span { display: block; height: 100%; border-radius: 5px; background: #4fa0a4; box-shadow: inset 0 -2px 0 rgba(70,48,76,.18); transition: width .3s; }
+
+/* Build button + menu */
+#buildBtn { right: 12px; bottom: 12px; display: none; align-items: center; gap: 8px; padding: 12px 18px; cursor: pointer; font: 700 17px/1 var(--display);
+	color: #fffaf0; background: #c4501c; border: none; border-radius: 18px 16px 19px 15px; box-shadow: 0 4px 0 #87330f, 0 12px 22px -8px rgba(46,26,66,.55); transition: transform .12s ease-out, box-shadow .12s ease-out; }
+#buildBtn:hover { transform: translateY(-1px); }
+#buildBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #87330f, 0 4px 10px -4px rgba(46,26,66,.55); }
+#buildBtn kbd { font: inherit; font-size: 12px; padding: 3px 6px; border-radius: 6px; background: rgba(70,20,10,.28); }
+/* The build menu spreads into extra columns when items don't fit vertically, and scrolls as a last resort */
+#buildMenu { right: 12px; bottom: 72px; width: min(336px, calc(100vw - 24px)); padding: 12px; display: none;
+	grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 2px 6px; align-content: start;
+	max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain; }
+#buildMenu.open { display: grid; }
+#buildMenu .bm-empty { grid-column: 1 / -1; }
+.bm-item { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; width: 100%; text-align: left;
+	padding: 6px 8px 6px 6px; border: 0; border-radius: 13px; background: transparent; color: var(--ink); cursor: pointer; }
+.bm-item:hover:not(:disabled), .bm-item:focus-visible { background: var(--panel-2); }
+.bm-item:disabled { cursor: not-allowed; }
+.bm-item:disabled canvas { opacity: .5; }
+.bm-item:disabled .bm-name { color: var(--ink-3); }
+.bm-item canvas { width: 56px; height: 56px; border-radius: 13px 11px 14px 12px; background: #b9d58c; }
+.bm-name { font: 700 16px/1.25 var(--display); }
+.bm-desc { font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+.bm-cost { font-size: 13px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bm-cost .short { color: var(--loss); }
+.bm-new { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--reward); color: var(--reward-ink); font: 700 12px/1.6 var(--display); }
+
+/* Dialogue */
+#dialogue { left: 50%; bottom: 16px; transform: translateX(-50%); width: min(700px, calc(100vw - 24px)); display: none;
+	grid-template-columns: 116px 1fr; gap: 18px; padding: 16px 20px 16px 16px; cursor: pointer; }
+#dialogue.open { display: grid; }
+#dialogue canvas { width: 116px; height: 116px; border-radius: 15px 13px 16px 12px; background: var(--panel-2); }
+#dialogue .who { font: 700 18px/1.25 var(--display); color: var(--reward); }
+#dialogue .text { margin-top: 3px; font-size: 17px; font-weight: 600; line-height: 1.45; min-height: 50px; text-wrap: pretty; }
+#dialogue .more { margin-top: 6px; font-size: 12px; color: var(--ink-3); }
+
+/* Context panels (research, rocket) */
+#actionPanel { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100vw - 24px)); padding: 22px 24px; display: none; }
+#actionPanel.open { display: block; }
+#actionPanel h3 { margin: 0 0 6px; font: 700 23px/1.2 var(--display); text-wrap: balance; }
+#actionPanel p { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 12px 11px 13px 10px; cursor: pointer; font: 700 15px/1.2 var(--display); border: 0; background: var(--panel-2); color: var(--ink); box-shadow: 0 2px 0 var(--line); }
+.btn:hover:not(:disabled) { filter: brightness(1.04); }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 0 #1d565e; }
+.btn:disabled { color: var(--ink-3); background: var(--panel-2); box-shadow: none; opacity: .75; cursor: not-allowed; }
+.row-btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* Toasts */
+#toasts { left: 50%; top: 14px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+/* Toasts are information only: clicks pass through to the world underneath */
+#toasts > .toast { pointer-events: none; }
+.toast { padding: 10px 20px; font: 700 17px/1.2 var(--display); text-align: center; color: #fffaf0; background: #c4501c; border-radius: 17px 15px 18px 14px;
+	box-shadow: var(--shadow); animation: toast 3.2s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes toast { 0% { opacity: 0; transform: translateY(-8px); } 10% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
+
+#level .restart { margin-top: 6px; padding: 0; border: none; background: none; color: var(--ink-3); font-size: 13px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+#level .restart:hover { color: var(--ink); }
+
+/* Fade for travel */
+#fade { position: fixed; inset: 0; background: #1b1430; opacity: 0; pointer-events: none; transition: opacity .9s ease; z-index: 20; }
+#fade.on { opacity: 1; }
+
+@media (max-width: 640px) {
+	#quest { width: calc(100vw - 24px); top: auto; bottom: 96px; right: 12px; }
+	#resources .res-grid, #resources.two-col .res-grid { grid-template-columns: 1fr; max-height: 60vh; overflow-y: auto; }
+	#resources:not(.collapsed) { width: calc(100vw - 24px); }
+	#toasts { top: 58px; width: calc(100vw - 32px); }
+	#level { min-width: 0; }
+	/* Someone's talking: put the rest away */
+	body:has(#dialogue.open) #quest, body:has(#dialogue.open) #level, body:has(#dialogue.open) #buildBtn { visibility: hidden; }
+	#dialogue { grid-template-columns: 76px 1fr; gap: 12px; padding: 13px 15px 13px 13px; }
+	#dialogue canvas { width: 76px; height: 76px; }
+	#dialogue .text { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Earth chapter: storage limits, rates and building panels */
+.res.full { border-color: var(--reward); }
+.res.full span[id^="resv_"] { color: var(--reward); }
+.res small.neg { color: var(--loss); }
+
+#actionPanel { width: min(460px, calc(100vw - 24px)); max-height: min(78vh, 720px); overflow: auto; }
+#actionPanel .panel-body p { margin: 0 0 10px; }
+#actionPanel .stats { color: var(--ink-2); font-size: 13px; }
+#actionPanel .status { font-weight: 600; font-size: 13px; }
+#actionPanel .ok { color: var(--gain); }
+#actionPanel .bad { color: var(--loss); }
+#actionPanel .warn { color: var(--reward); }
+#actionPanel .muted { color: var(--ink-3); }
+#actionPanel .small { font-size: 12px; }
+#actionPanel .note { margin-top: 4px; font-size: 12px; color: var(--reward); }
+#actionPanel .short { color: var(--loss); }
+.pheading { margin: 16px 0 4px; font: 700 15px/1.3 var(--display); color: var(--reward); }
+.prow { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+.prow:first-of-type { border-top: none; }
+.prow-text { min-width: 0; }
+.prow-text b { display: block; font: 700 16px/1.3 var(--display); }
+.prow-detail { font-size: 14px; color: var(--ink-2); line-height: 1.45; margin-top: 2px; }
+.prow .btn { flex: none; }
+.btn.accent { background: #cfe6df; color: #1f5a62; box-shadow: 0 2px 0 #9cc6bf; }
+.btn.danger { color: var(--loss); background: #fbe0d6; box-shadow: 0 2px 0 #eebfb0; }
+#actionPanel .row-btns { margin-top: 14px; }
+.bm-note { font-size: 11px; color: var(--reward); margin-top: 2px; }
+.bm-empty { margin: 6px 8px; font-size: 13px; color: var(--ink-3); }
+
+/* The galaxy: faction reputation and Dark Matter */
+.rep-bar { position: relative; height: 6px; margin: 4px 0 8px; border-radius: 3px; background: #ecdcc0; }
+.rep-bar span { display: block; height: 100%; border-radius: 3px; transition: width .3s; }
+.rep-bar i { position: absolute; top: -2px; width: 2px; height: 10px; background: var(--ink-3); }
+.dm { color: #7a3fa8; }
+.dm-row { margin-top: 4px; font-size: 12px; color: var(--ink-2); }
+.strong { font-weight: 700; }
+.level-links { justify-content: space-between; }
+#quest .skip-intro { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+#quest .skip-intro:hover { color: var(--ink); }
+#quest .side-h { margin-top: 10px; color: var(--ink-3); }
+#quest .side-q { font-size: 13px; line-height: 1.4; color: var(--ink-2); margin-top: 3px; }
+#quest .side-q b { color: var(--ink); font-weight: 600; }
+#quest .side-q.ready b { color: var(--gain); }

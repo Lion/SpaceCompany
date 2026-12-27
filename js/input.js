@@ -13,6 +13,7 @@
         if (e.code === 'Escape') { rt.buildMode = null; SC.toggleBuildMenu(false); SC.closePanel(); return; }
         if (rt.panelOpen) return;
         if (e.code === 'KeyB' && $('buildBtn').style.display !== 'none') { SC.toggleBuildMenu(); return; }
+        if (e.code === 'KeyV' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { SC.nextStyle(); return; }
         if ((e.code === 'KeyE' || e.code === 'Space') && !rt.buildMode) { e.preventDefault(); SC.interact(SC.nearbyTarget()); }
         if (/^Arrow/.test(e.code)) e.preventDefault();
     });

@@ -46,9 +46,9 @@
             root.classList.toggle('collapsed', collapsed);
             root.innerHTML = '<button type="button" class="res-head" aria-expanded="' + !collapsed + '">Resources <span aria-hidden="true">' + (collapsed ? '▸' : '▾') + '</span></button>' +
                 '<div class="res-grid">' + shown.map(function (r) {
-                    var ico = Art.icon(r);
+                    var ico = SC.resourceIcon(r);
                     return '<div class="res" id="res_' + r + '">' +
-                        (ico ? '<img class="res-icon" src="' + ico + '" alt="">' : '<i style="background:' + RES[r].color + '"></i>') +
+                        (ico ? ico : '<i style="background:' + RES[r].color + '"></i>') +
                         '<span class="res-name">' + (RES[r].short || RES[r].name) + '</span>' +
                         '<span class="res-val" id="resv_' + r + '"></span><span class="res-trend" id="resr_' + r + '"></span>' +
                         '<span class="res-bar"><span id="resb_' + r + '" style="background:' + RES[r].color + '"></span></span></div>';
@@ -105,17 +105,6 @@
             '<a class="restart" href="classic/" title="The original Space Company">Classic game</a></div>';
     };
 
-    function iconCanvas(type) {
-        var c = document.createElement('canvas'); c.width = 76; c.height = 76;
-        var g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-        var img = SC.buildingIcon(type);
-        // Whole-pixel scaling where it fits; tall sprites (Labs, Wonders) are shrunk to fit instead
-        var big = Math.max(img.width, img.height), k = big <= 60 ? Math.floor(60 / big) : 68 / big;
-        g.imageSmoothingEnabled = k < 1 ? true : false;
-        g.drawImage(img, Math.round((76 - img.width * k) / 2), Math.round((76 - img.height * k) / 2), img.width * k, img.height * k);
-        return c;
-    }
-
     SC.renderBuild = function () {
         var btn = $('buildBtn');
         btn.style.display = S.unlocked.length || SC.buildingCount('miner') ? 'inline-flex' : 'none';
@@ -139,7 +128,7 @@
                 return '<span class="' + (!SC.enough(r, need) ? 'short' : '') + '">' + need + ' ' + SC.data.resources[r].name + '</span>';
             }).join(', ');
             var isNew = S.unseenUnlocks.indexOf(type) !== -1;
-            b.appendChild(iconCanvas(type));
+            b.appendChild(SC.buildingIcon(type));
             var info = document.createElement('div');
             info.innerHTML = '<div class="bm-name">' + def.name + (isNew ? '<span class="bm-new">New</span>' : '') + '</div>' +
                 '<div class="bm-desc">' + def.desc + '</div><div class="bm-cost">' + costHtml + '</div>' +

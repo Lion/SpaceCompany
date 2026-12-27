@@ -4,7 +4,7 @@
  *   gives:  resource gained per swing
  *   hp:     swings before it is used up
  *   regrow: seconds until it comes back
- *   sprite / spriteDone: sprite names (Art.get)
+ *   sprite / spriteDone: sprite names (each art style has its own picture for them)
  *   requires: research needed before it can be harvested; until then the
  *             player can only inspect it (lockedLabel / locked dialogue)
  */

@@ -158,7 +158,7 @@
         rows.push({ html: '<p>' + F.desc + '</p>' });
         rows.push({ live: function () {
             var r = SC.rep(id), st = SC.standing(id);
-            return '<p class="stats">Reputation ' + r + ' / ' + SC.data.ALLIED + ' · <span class="strong" style="color:' + F.color + '">' + SC.standingName(id) + '</span></p>' +
+            return '<p class="stats">Reputation ' + r + ' / ' + SC.data.ALLIED + ' · <span class="strong" style="color:' + SC.ink(F.color) + '">' + SC.standingName(id) + '</span></p>' +
                 '<div class="rep-bar"><span style="width:' + Math.round(r / SC.data.ALLIED * 100) + '%;background:' + F.color + '"></span>' +
                 '<i style="left:' + Math.round(SC.data.FRIENDLY / SC.data.ALLIED * 100) + '%"></i></div>' +
                 '<p class="small">' + (st >= 1 ? '✓' : '•') + ' Friendly (' + SC.data.FRIENDLY + '): ' + F.friendly.text + '<br>' +

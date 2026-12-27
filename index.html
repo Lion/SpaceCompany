@@ -5,7 +5,6 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Space Company</title>
 	<link href="SpaceCompanyFavicon.png" rel="shortcut icon" type="image/x-icon">
-	<link href="https://fonts.googleapis.com/css?family=Orbitron:700|Exo+2:400,600,700&display=swap" rel="stylesheet">
 	<link href="css/style.css" rel="stylesheet">
 </head>
 <body>
@@ -24,14 +23,12 @@
 		<div><div class="who" id="dlgWho"></div><div class="text" id="dlgText"></div><div class="more" id="dlgMore"></div></div>
 	</div>
 	<div id="actionPanel" class="hud panel" role="dialog"></div>
+	<div id="styles" class="hud" role="group" aria-label="Art style" title="Art style (V)"></div>
 	<div id="toasts" class="hud"></div>
 	<div id="fade"></div>
 
 	<!-- Load order matters: see js/core.js -->
 	<script src="js/core.js"></script>
-	<script src="assets/atlas.js"></script>
-	<script src="js/art/sprites.js"></script>
-	<script src="js/art/town.js"></script>
 	<script src="js/data/resources.js"></script>
 	<script src="js/data/nodes.js"></script>
 	<script src="js/data/buildings.js"></script>
@@ -51,7 +48,7 @@
 	<script src="js/actions.js"></script>
 	<script src="js/sidequests.js"></script>
 	<script src="js/sim.js"></script>
-	<script src="js/render/render.js"></script>
+	<script src="js/styles.js"></script>
 	<script src="js/ui/hud.js"></script>
 	<script src="js/ui/dialogue.js"></script>
 	<script src="js/input.js"></script>
