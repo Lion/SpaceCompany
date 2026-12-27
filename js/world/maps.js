@@ -334,6 +334,7 @@
             for (var oy = 0; oy < fp[1]; oy++) for (var ox = 0; ox < fp[0]; ox++) seen[(lx3 + ox) + ',' + (ly3 + oy)] = true;
             // Several looks for the same thing (trees, flowers): picked by position
             var spr = d.variants ? d.variants[Math.floor(U.hash32(X3, Y3, 5) * d.variants.length)] : d.sprite;
+            if (spr === 'fenceV' && (tch(lx3 - 1, ly3) === 'f' || tch(lx3 + 1, ly3) === 'f')) spr = 'fenceVs';   // turning off a row of fence
             var q = { x: X3, y: Y3 + fp[1] - 1, footprint: fp, kind: d.kind || (d.rug ? 'rug' : d.lines ? 'flavour' : 'deco'), sprite: spr };
             ['label', 'lines', 'name', 'id', 'loot', 'reward', 'glow'].forEach(function (k) { if (d[k] !== undefined) q[k] = d[k]; });
             if (d.pass) q.pass = true;

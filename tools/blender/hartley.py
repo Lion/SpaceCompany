@@ -258,7 +258,7 @@ def boat(hull='#3f86c4', trim='#fdf6ea', cabin='#fff3da'):
     tube([(-.5, 0, .3), (-.5, 0, 1.4)], .03, mat('#8a5a3c', 'wood')); slab([(0, 0), (.42, .1), (0, .26)][::1], .02, (-.48, 0, 1.12), mat('#ffd34d', 'cloth'), r=.004); ring_buoy(.72, -.40, .42, .09); barrel(-.95, .02, .26, .12, z=.3)
 def shack():
     y0 = -.35; w = mat('#c09468', 'wood'); [box(.19, .8, .95, (-.78 + i * .195, .05, 0), w, r=.015, rot=(0, (i % 3 - 1) * .8, 0)) for i in range(9)]; roof(1.7, .85, .92, .42, mat('#5f8fae', 'tile'), at=(0, .05), over=.12, tw=.2, step=.18, seed=8); door(-.3, y0 - .01, 0, .42, .66, '#7a4a2f', '#8a5a3c', arch=False, lamp=False, step=False, window_=False); window(.42, y0 - .01, .4, .3, .28, frame='#8a5a3c'); cyl(.05, .5, (.95, -.3, 0), mat('#a5673c', 'wood')); [box(.2, .04, .15, (.95 + sx * .0, -.36, .42), mat('#8f97a8', 'metal'), r=.02) for sx in (0,)]
-def fence(v=False):
+def fence(v=False, top=.98):
     w = mat('#fbf3e4', 'paint'); 
     if not v:
         for z in (.2, .42): box(1.04, .05, .085, (0, .0, z), w, r=.018)
@@ -266,8 +266,8 @@ def fence(v=False):
     else:
         # Seen end on, a picket fence is only posts: a solid lower board and close pickets make it read as one line.
         # It runs on up to the fence along the next row, so corners meet
-        a, b = -.5 * D, .98 * D; box(.05, b - a, .36, (0, (a + b) / 2, .06), w, r=.015); box(.11, b - a, .07, (0, (a + b) / 2, .40), w, r=.02)
-        for k in range(7): box(.13, .10, .52 + .08 * (k % 3 == 0), (0, a + .1 + k * (b - a - .2) / 6, 0), w, r=.03)
+        a, b = -.5 * D, top * D; n = 7 if top > .5 else 3; box(.05, b - a, .36, (0, (a + b) / 2, .06), w, r=.015); box(.11, b - a, .07, (0, (a + b) / 2, .40), w, r=.02)
+        for k in range(n): box(.13, .10, .52 + .08 * (k % 3 == 0), (0, a + .1 + k * (b - a - .2) / (n - 1), 0), w, r=.03)
 def hedge(): 
     m = mat('#4f9a45', 'leaf', sss=.08); box(1.0, .55, .5, (0, 0, 0), m, r=.12); me = _leaf(.075, .11, .02); R = random.Random(2)
     for i in range(190):
@@ -318,7 +318,7 @@ def g_chips():
     box(.8, .46, .3, (1.1, -.12, .55), mat('#aab4c6', 'metal'), r=.04); [ball(.12, (.95 + i * .3, -.14, .87), mat('#e2a04e', 'clay'), ry=.08, rz=.05, sub=3) for i in range(2)]; point('smoke', (1.1, -.1, .9), small=1)
 
 for n, f in dict(lampPost=lamp, bench=bench, crate=crate, barrels=barrels, well=well, signpost=signpost, telescope=telescope, scarecrow=scarecrow, chest=chest, chestOpen=lambda: chest(True), nets=nets, moorPost=moor, boatGus=boat, boatMabel=lambda: boat('#d8553f', '#fff6e4', '#e6f0f4'),
-                 shack=shack, fence=fence, fenceV=lambda: fence(True), hedge=hedge, potPlant=potplant, bottle=bottle, logbook=logbook, gmStone=gmstone, dish=lambda: dish_(0, 0),
+                 shack=shack, fence=fence, fenceV=lambda: fence(True), fenceVs=lambda: fence(True, .05), hedge=hedge, potPlant=potplant, bottle=bottle, logbook=logbook, gmStone=gmstone, dish=lambda: dish_(0, 0),
                  stall_veg=lambda: stall('#58ad5a', g_veg), stall_fish=lambda: stall('#4a90cf', g_fish), stall_bread=lambda: stall('#f0953a', g_bread), stall_flowers=lambda: stall('#e8709c', g_flowers), stall_chips=lambda: stall('#e8c23a', g_chips)).items():
     add(n, 'common' if n in ('lampPost', 'bench', 'crate', 'barrels', 'signpost', 'chest', 'chestOpen', 'dish') else 'hartley', f)
 add('fountain_hartley', 'hartley', fountain, frames=6)
