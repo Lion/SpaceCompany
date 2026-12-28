@@ -179,6 +179,8 @@ def oildone(c):
     c.el(0, 1, 10, 5.4, SAND[1]); c.el(1, 2, 7, 3, SAND[0]); c.r(0, 2, 4, 1, IRON[1]); [c.ball(round(10 * math.cos(a)), round(2 + 5 * math.sin(a)), 3, 2.8, SAND, False) for a in (.2, .8, 1.5, 2.3, 2.9)]
 @art('bird', 'hartley', frames=6, shadow=None)
 def bird(c, f):
-    u = [-6, -4, 0, 4, 2, -3][f]
-    for s in (-1, 1): c.poly([(s * 1, -5), (s * 1, -1), (s * 9, -3 + u), (s * 10, -4 + u)], WHITE[4 if s < 0 else 3]); c.line(s * 8, -4 + u, s * 10, -4 + u, SLATE[1], 2); c.line(0, -5, s * 7, -4 + u, WHITE[5])
-    c.r(-1, -7, 3, 8, WHITE[5]); c.r(1, -6, 1, 7, WHITE[3]); c.r(0, -9, 2, 2, WHITE[5]); c.r(0, -10, 1, 1, GOLD[3]); c.p(0, -8, INK)
+    """A gull from the side, flying right. The game turns it round to fly left."""
+    tip, mid = [(-11, -6), (-8, -5), (-1, -2), (7, 3), (4, 2), (-4, -2)][f]; y = [0, 0, -1, -1, 0, 0][f]
+    c.poly([(1, y - 1), (4, y - 1), (1, y + mid - 1), (-3, y + tip), (-1, y + mid)], WHITE[2])                          # the far wing
+    c.m(-9, y - 3, ['            aaa ', '           aaeab', 'dd  aaaaaaaaaab ', ' cdaaaaaaaaaac  ', '   cccaaaaacc   ', '      cccc      '], {'a': WHITE[5], 'b': GOLD[3], 'c': WHITE[3], 'd': WHITE[3], 'e': INK})
+    c.poly([(-3, y), (3, y), (0, y + mid), (-7, y + tip), (-6, y + mid)], WHITE[4]); c.line(3, y - (mid < 0), 0, y + mid, WHITE[5]); c.line(0, y + mid, -6, y + tip, WHITE[5]); c.line(-5, y + tip, -8, y + tip + (1 if tip < 0 else -1), SLATE[1], 2)

@@ -12,7 +12,7 @@
     var S = SC.S, rt = SC.rt, TILE = SC.TILE, U = SC.util, hash = U.hash, P = 24, K = P / TILE, SHADE = '#221230';
     var canvas = SC.canvas, screen = canvas.getContext('2d', { alpha: false });
     var view = { w: 0, h: 0, dpr: 1, scale: 1, camX: 0, camY: 0 };
-    var FONT = '"Jersey 15", "Trebuchet MS", sans-serif';
+    var FONT = '"Valley", "Trebuchet MS", sans-serif';
     function canvasOf(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; }
 
     var buf = canvasOf(1, 1), ctx = buf.getContext('2d', { alpha: false }), lm = canvasOf(1, 1), lctx = lm.getContext('2d', { alpha: false }), gm = canvasOf(1, 1), gctx = gm.getContext('2d'), first = null;
@@ -29,6 +29,7 @@
         W = Math.ceil(canvas.width / Z) + 2; H = Math.ceil(canvas.height / Z) + 2;
         [buf, lm, gm].forEach(function (c) { c.width = W; c.height = H; }); sky = null;
         ctx.imageSmoothingEnabled = lctx.imageSmoothingEnabled = false;
+        var real = window.devicePixelRatio || 1; document.documentElement.style.setProperty('--px', Math.max(1, Math.round(real * 2)) / real + 'px');   // the panels' lettering: see pixel.css
     }
 
     /* ---------- The light in each place ---------- */
@@ -117,7 +118,8 @@
         if (SC.reducedMotion) { birds = []; motes = []; return; }
         if (m.id === 'earth' && SC.darkness() < 0.2 && !SC.raining() && (nextBird -= dt) <= 0) {
             nextBird = 18 + Math.random() * 22; var y = CY + 20 + Math.random() * Math.max(20, H - 60), dir = Math.random() < 0.5 ? 1 : -1;
-            for (var i = 0; i < 3; i++) birds.push({ x: dir > 0 ? CX - 20 - i * 18 : CX + W + 20 + i * 18, y: y + (i % 2) * 11 - i * 4, vx: dir * (52 + Math.random() * 7), t: Math.random() });
+            var speed = dir * (52 + Math.random() * 7);
+            for (var i = 0; i < 3; i++) birds.push({ x: dir > 0 ? CX - 20 - i * 25 : CX + W + 20 + i * 25, y: y + (i % 2) * 15 - i * 4, vx: speed, t: Math.random() });
         }
         birds = birds.filter(function (b) { b.x += b.vx * dt; b.t += dt; return b.x > CX - 200 && b.x < CX + W + 200; });
         while (motes.length < 18) motes.push({ x: CX + Math.random() * W, y: CY + Math.random() * H, t: Math.random() * 10 });
@@ -225,7 +227,7 @@
             d.draw(); d.first = first;
         });
         drawBits();
-        birds.forEach(function (b) { footShadow(b.x + 7, b.y + 50, 3); Pixels.draw(ctx, 'bird', Math.round(b.x) - CX, Math.round(b.y) - CY, Math.floor(b.t * 10), b.vx < 0); });
+        birds.forEach(function (b) { footShadow(b.x, b.y + 50, 3); Pixels.draw(ctx, 'bird', Math.round(b.x) - CX, Math.round(b.y) - CY, Math.floor(b.t * 8), b.vx < 0); });
 
         /* Light: the whole picture is multiplied by a picture of the light, then what shines is added */
         var md = mood(m), lamps = md.lamps, outer = m.id !== 'earth' && !look.room;   // out there, daylight is always on: lamps only tint it
@@ -323,13 +325,13 @@
         rt.floaters.forEach(function (f) { texts.push({ t: f.text, x: f.x * K, y: (f.y - f.t * 24) * K, a: Math.min(1, (1 - f.t / 1.4) * 1.6), ink: f.color }); });
     }
     function letters(sx, sy) {
-        var g = screen, D = view.dpr; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'miter';
+        var g = screen, D = view.dpr; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
         texts.forEach(function (t) {
-            var x = Math.round(t.x * Z - sx), y = Math.round(t.y * Z - sy), fs = t.tag ? Math.max(20 * D, 10 * Z) : Math.max(20 * D, (t.s || 11) * Z); g.font = Math.round(fs) + 'px ' + FONT; g.globalAlpha = t.a === undefined ? 1 : Math.max(0, t.a);
-            if (t.tag) { var u = Math.max(1, Math.round(Z)), w = Math.ceil((g.measureText(t.t).width / 2 + 5 * u) / u) * u, h = Math.ceil(fs * 0.58 / u) * u; g.fillStyle = SHADE; g.fillRect(x - w, y - h + u, w * 2, h * 2 - u * 2); g.fillRect(x - w + u, y - h, w * 2 - u * 2, h * 2); if (t.tail) { g.fillRect(x - 3 * u, y + h, 6 * u, u); g.fillRect(x - 2 * u, y + h + u, 4 * u, u); } g.fillStyle = t.tag; g.fillRect(x - w + u, y - h + u, w * 2 - u * 2, h * 2 - u * 2); if (t.tail) g.fillRect(x - 2 * u, y + h - u, 4 * u, 2 * u); g.fillStyle = 'rgba(58,35,72,.18)'; g.fillRect(x - w + u, y + h - u * 2, w * 2 - u * 2, u); g.fillStyle = t.ink; g.fillText(t.t, x, y + Math.round(fs * 0.04)); }
-            else { g.lineWidth = Math.max(3, fs * 0.2); g.strokeStyle = SHADE; g.strokeText(t.t, x, y); g.fillStyle = t.ink || '#fff'; g.fillText(t.t, x, y); }
+            var x = Math.round(t.x * Z - sx), y = Math.round(t.y * Z - sy), n = Math.max(1, Math.round(t.s && t.s < 9 ? D * 1.5 : D * 2), Math.round(Z * 0.6)), fs = 8 * n; g.font = fs + 'px ' + FONT; var wide = g.measureText(t.t).width - n; g.globalAlpha = t.a === undefined ? 1 : Math.max(0, t.a);
+            if (t.tag) { var u = Math.max(1, Math.round(Z)), w = Math.ceil((wide / 2 + 4 * u) / u) * u, h = Math.ceil(fs * 0.72 / u) * u; g.fillStyle = SHADE; g.fillRect(x - w, y - h + u, w * 2, h * 2 - u * 2); g.fillRect(x - w + u, y - h, w * 2 - u * 2, h * 2); if (t.tail) { g.fillRect(x - 3 * u, y + h, 6 * u, u); g.fillRect(x - 2 * u, y + h + u, 4 * u, u); } g.fillStyle = t.tag; g.fillRect(x - w + u, y - h + u, w * 2 - u * 2, h * 2 - u * 2); if (t.tail) g.fillRect(x - 2 * u, y + h - u, 4 * u, 2 * u); g.fillStyle = 'rgba(58,35,72,.18)'; g.fillRect(x - w + u, y + h - u * 2, w * 2 - u * 2, u); g.fillStyle = t.ink; g.fillText(t.t, x - Math.floor(wide / 2), y + 4 * n - (n >> 1)); }
+            else { if (g.globalAlpha < 0.3) return; g.globalAlpha = 1; x -= Math.floor(wide / 2); y += 3 * n; g.fillStyle = SHADE; for (var k = 0; k < 9; k++) if (k !== 4) g.fillText(t.t, x + (k % 3 - 1) * n, y + (Math.floor(k / 3) - 1) * n); g.fillStyle = t.ink || '#fff'; g.fillText(t.t, x, y); }
         });
-        g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+        g.globalAlpha = 1;
     }
 
     /* ---------- What the game asks a style for (see js/styles.js) ---------- */

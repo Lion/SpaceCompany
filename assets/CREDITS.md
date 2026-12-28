@@ -13,6 +13,7 @@ All are under the SIL Open Font License 1.1; the licences are next to the files 
 - **Baloo 2** (3D, headings). https://github.com/EkType/Baloo2
 - **Nunito** (3D and Painted, text). https://github.com/googlefonts/nunito
 - **Grandstander** (Painted, headings and signs). https://github.com/Etcetera-Type-Co/Grandstander
-- **Jersey 15** (Pixel). https://github.com/scfried/soft-type-jersey
 
 The classic game in `classic/` keeps its own art.
+
+The Pixel style's lettering is our own, drawn in [`tools/pixel/font.py`](../tools/pixel/font.py).
