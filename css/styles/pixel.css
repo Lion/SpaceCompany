@@ -229,3 +229,5 @@ canvas, .res-icon > span { image-rendering: pixelated; image-rendering: crisp-ed
 	#dialogue canvas { width: 56px; height: 56px; }
 	#dialogue .text { font-size: var(--text); }
 }
+/* On a phone the open list of resources needs the quest's room */
+@media (max-width: 640px) { body:has(#resources:not(.collapsed)) #quest { visibility: hidden; } }
