@@ -38,15 +38,15 @@
     var ROOFS = ['#d4553f', '#4f8fc4', '#8a63b8', '#e8943c', '#5a6a90', '#3f9a8c'];
     function colours() {
         var w = PixelGround.ground(S.map), css = function (c) { return c ? 'rgb(' + c.map(Math.round).join(',') + ')' : '#888'; }, e = PixelGround.ground('earth'), g = w.ground || e.ground, pave = w.pave || e.pave;
-        return { 0: css(g[1]), 1: css(e.water[1]), 2: css(e.sand[1]), 3: css(e.dirt[1]), 10: css(g[1]), 11: null, 12: css(pave[1]), 13: '#9a7a5c', 14: css(e.boards[2]), 22: css(e.dirt[0]) };
+        return { 0: css(g[1]), 1: css((w.water || e.water)[1]), 2: css((w.sand || e.sand)[1]), 3: css((w.dirt || e.dirt)[1]), 10: css(g[1]), 11: null, 12: css(pave[1]), 13: '#9a7a5c', 14: css((w.boards || e.boards)[2]), 22: css(e.dirt[0]) };
     }
     var base = null, baseId = null, fogged = null, foggedAt = -1;
     function land() {
         if (baseId === S.map && base) return base;
-        var m = SC.map(), C = colours(), c = base = document.createElement('canvas'), g; baseId = S.map; foggedAt = -1; c.width = m.W * PX; c.height = m.H * PX; g = c.getContext('2d');
+        var m = SC.map(), C = colours(), gr = m.kinds && PixelGround.ground(S.map).green, green = gr && 'rgb(' + gr[1].map(Math.round).join(',') + ')', c = base = document.createElement('canvas'), g; baseId = S.map; foggedAt = -1; c.width = m.W * PX; c.height = m.H * PX; g = c.getContext('2d');
         g.fillStyle = '#33295c'; g.fillRect(0, 0, c.width, c.height);
-        for (var y = 0; y < m.H; y++) for (var x = 0; x < m.W; x++) { var q = C[m.tiles[y][x]]; if (q) { g.fillStyle = q; g.fillRect(x * PX, y * PX, PX, PX); } }
-        Object.keys(m.ore || {}).forEach(function (k) { var c = k.split(','); g.fillStyle = 'rgb(' + PixelGround.lode(m.ore[k].kind).map(Math.round).join(',') + ')'; g.fillRect(c[0] * PX, c[1] * PX, PX, PX); });
+        for (var y = 0; y < m.H; y++) for (var x = 0; x < m.W; x++) { var q = C[m.tiles[y][x]]; if (q) { g.fillStyle = q; g.fillRect(x * PX, y * PX, PX, PX); } if (green && m.town.rows[y][x] === 'g') { g.fillStyle = green; g.fillRect(x * PX, y * PX, PX, PX); } }
+        Object.keys(m.ore || {}).forEach(function (k) { var c = k.split(','); g.fillStyle = 'rgb(' + PixelGround.lode(m.ore[k].kind, m.id).map(Math.round).join(',') + ')'; g.fillRect(c[0] * PX, c[1] * PX, PX, PX); });
         m.nodes.forEach(function (n) { if (n.type !== 'oil') return; g.fillStyle = '#2b1f33'; g.fillRect(n.x * PX, n.y * PX, 3, 2); });
         // Water's edge
         g.fillStyle = 'rgba(255,255,255,.55)';

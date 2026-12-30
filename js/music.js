@@ -117,6 +117,7 @@
         if (SC.onTitle) return 'title';
         var m = SC.map(), h = SC.hour();
         if (m.id === 'pub') return 'pub'; if (/apartment|station|office/.test(m.id)) return 'indoors';
+        var W = SC.data.worlds[m.id]; if (W && W.music) return typeof W.music === 'function' ? W.music(h) : W.music;       // (one of the moods below)
         if (m.id === 'earth') return h >= 5 && h < 10 ? 'morning' : h >= 10 && h < 17.5 ? 'day' : h >= 17.5 && h < 21.5 ? 'evening' : 'night';
         return SC.data.towns && SC.data.towns[m.id] || /proxima|barnard|sirius|hub/.test(m.id) ? 'city' : 'space';
     };

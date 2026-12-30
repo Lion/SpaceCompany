@@ -1,5 +1,5 @@
 /*
- * Builds playable maps from the recipes in data/maps.js.
+ * Builds playable maps from the recipes in data/maps.js. (Worlds drawn by hand: see world/valley.js.)
  * Tile kinds: 0 grass, 1 water, 2 sand, 3 dirt, 10 ground (planets and moons), 11 space, 12 paving (camps and cities),
  * 20 floor, 21 wall and 22 railway track (indoors)
  */
@@ -502,7 +502,7 @@
         return map;
     }
 
-    var GENERATORS = { valley: SC.makeValley, planet: planet, room: room };
+    var GENERATORS = { drawn: SC.drawWorld, planet: planet, room: room };
 
     SC.MAPS = {};
     Object.keys(SC.data.maps).forEach(function (id) {
