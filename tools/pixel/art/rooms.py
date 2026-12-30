@@ -345,6 +345,9 @@ art('moodTired', 'common', shadow=None)(bubble(PALE, ['bbb  ', ' b   ', 'bbbbb',
 # What you can do with the thing in reach: a speech bubble with a picture in it. The tail's point is at (0, 0)
 ACT = {'k': INK, 'w': WHITE[5], 's': STONE[4], 'd': STONE[2], 'o': WOOD[4], 'n': WOOD[2], 'r': RED[3], 'g': GOLD[4], 'y': GOLD[5], 'b': ramp('3f7fd0')[0], 'c': ramp('9fd4ff')[0], 't': ramp('2f9d8a')[0], 'v': ramp('7a4fc0')[0], 'f': ramp('ffd9b0')[0]}
 ACTS = {
+    'net': ['   kkkkkk   ', '  kwcwcwck  ', ' kcwcwcwcwk ', ' kwcwcwcwck ', ' kcwcwcwcwk ', '  kwcwcwck  ', '   kkkkkk   ', '      kok   ', '       kok  ', '        kok ', '         kk '],
+    'spade': ['   kkkkk    ', '   konok    ', '   kkokk    ', '    kok     ', '    kok     ', '    kok     ', '  kkkokkk   ', '  ksssssk   ', '  ksssssk   ', '   ksssk    ', '    kkk     '],
+    'mend': ['  kk        ', ' kssk   kk  ', ' ksk   kssk ', 'kssk   kssk ', 'ksssk kssk  ', ' ksssssssk  ', '  kksssskk  ', '    kssssk  ', '     ksssk  ', '      kssk  ', '       kk   '],
     'pet': ['   kk  kk   ', '  kvvkkvvk  ', '  kvvkkvvk  ', 'kkkvvkkvvkkk', 'kvvkkkkkkvvk', 'kvvkkvvkkvvk', ' kkkvvvvkkk ', '  kvvvvvvk  ', '  kvvvvvvk  ', '  kvvkkvvk  ', '   kk  kk   '],
     'talk': ['  kkkkkkkk  ', ' kwwwwwwwwk ', 'kwwwwwwwwwwk', 'kwkkwkkwkkwk', 'kwkkwkkwkkwk', 'kwwwwwwwwwwk', ' kwwwwwwwwk ', '  kwwkkkkk  ', '  kwk       ', '  kk        '],
     'look': ['  kkkkk     ', ' kccccck    ', 'kcwwccck    ', 'kcwccccck   ', 'kcccccck    ', 'kcccccck    ', ' kccccck    ', '  kkkkkonk  ', '       konk ', '        konk', '         kk '],
