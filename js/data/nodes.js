@@ -45,7 +45,6 @@
     SC.data.deposits = {
         ore:  { name: 'the ore bank',       keep: 'Miners' },
         gem:  { name: 'the crystal hollow', keep: 'Gem Drills' },
-        wood: { name: 'the wood',           keep: 'Lumber Mills' },
-        oil:  { name: 'the tar pools',      keep: 'Oil Pumps' }
+        wood: { name: 'the wood',           keep: 'Lumber Mills' }
     };
 }(SC));

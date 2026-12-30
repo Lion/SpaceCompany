@@ -47,6 +47,7 @@
         g.fillStyle = '#33295c'; g.fillRect(0, 0, c.width, c.height);
         for (var y = 0; y < m.H; y++) for (var x = 0; x < m.W; x++) { var q = C[m.tiles[y][x]]; if (q) { g.fillStyle = q; g.fillRect(x * PX, y * PX, PX, PX); } }
         Object.keys(m.ore || {}).forEach(function (k) { var c = k.split(','); g.fillStyle = 'rgb(' + PixelGround.lode(m.ore[k].kind).map(Math.round).join(',') + ')'; g.fillRect(c[0] * PX, c[1] * PX, PX, PX); });
+        m.nodes.forEach(function (n) { if (n.type !== 'oil') return; g.fillStyle = '#2b1f33'; g.fillRect(n.x * PX, n.y * PX, 3, 2); });
         // Water's edge
         g.fillStyle = 'rgba(255,255,255,.55)';
         for (y = 1; y < m.H; y++) for (x = 0; x < m.W; x++) if (m.tiles[y][x] === 1 && m.tiles[y - 1][x] !== 1) g.fillRect(x * PX, y * PX, PX, 1);

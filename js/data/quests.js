@@ -100,12 +100,12 @@
         {
             title: 'Black gold',
             list: function () {
-                return [['Research Oil Processing', researched('oil')], ['Build a Small Pump on the tar pools', count('pump') > 0], ['Store 10 Oil', have('oil') >= 10]];
+                return [['Research Oil Processing', researched('oil')], ['Build a Small Pump on an oil seep', count('pump') > 0], ['Store 10 Oil', have('oil') >= 10]];
             },
             obj: function () { return steps(this.list()) + (researched('oil') ? '<br>' + upTo('oil', 10) + '/10 Oil' : ''); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The tar pools are at the south end of the launch site: dark ground, black puddles. Pumps go anywhere on it. Don\'t paddle.',
+            hint: 'The oil seeps are the black puddles at the south end of the launch site. One pump goes on top of each. The big ones gush. Don\'t paddle.',
             complete: function () {
                 SC.say(FOREMAN, ['It IS oil! I owe that puddle an apology.', 'Now we can make proper machines. Research Resource Machines, then open any of your machines and upgrade it.']);
             }

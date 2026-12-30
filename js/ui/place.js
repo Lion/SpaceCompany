@@ -20,10 +20,10 @@
     }
     // The nearest spot to you where it could go, or just in front of you
     function goodSpot() {
-        var p = SC.playerTile(), on = SC.data.buildings[type].on, ore = SC.map().ore;
-        // A digging machine goes to the nearest free bit of its deposit, however far off that is
-        if (on && ore) {
-            var top = null, dist = 1e9; Object.keys(ore).forEach(function (k) { if (ore[k].kind !== on) return; var c = k.split(',').map(Number), d = Math.hypot(c[0] - p.x, c[1] - p.y); if (d >= 1.5 && d < dist && SC.canPlace(type, c[0], c[1])) { dist = d; top = { x: c[0], y: c[1] }; } });
+        var p = SC.playerTile(), places = SC.placesFor(type);
+        // A digging machine goes to the nearest place it can stand, however far off that is
+        if (places) {
+            var top = null, dist = 1e9; places.forEach(function (c) { var d = Math.hypot(c.x - p.x, c.y - p.y); if (d >= 1.5 && d < dist && SC.canPlace(type, c.x, c.y)) { dist = d; top = { x: c.x, y: c.y }; } });
             if (top) return top;
         }
         var far = SC.data.buildings[type].placeNear ? 40 : 14, best = null, near = 1e9;

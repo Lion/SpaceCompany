@@ -104,6 +104,7 @@
             var i = S.buildings[m].indexOf(b);
             if (i !== -1) S.buildings[m].splice(i, 1);
         }
+        SC.clearUnderBuildings();      // (what it stood on is there again)
         for (var r in def.cost) SC.gain(r, Math.floor(def.cost[r] / 2), true);
         if (def.unique && S.unlocked.indexOf(b.type) === -1) S.unlocked.push(b.type);
         SC.ui.dirtyBuild = true;
@@ -130,7 +131,9 @@
 
     // What standing on rich ground is worth to a machine: up to half as much again, if all of it does
     SC.richness = function (b, mapId) {
-        var ore = SC.MAPS[mapId].ore, on = SC.data.buildings[b.type].on; if (!ore || !on) return 1;
+        var ore = SC.MAPS[mapId].ore, on = SC.data.buildings[b.type].on, over = SC.data.buildings[b.type].over;
+        if (over) return SC.MAPS[mapId].nodes.some(function (n) { return n.rich && n.type === over && n.x === b.x && n.y === b.y; }) ? 1 + SC.data.RICH : 1;
+        if (!ore || !on) return 1;
         var ts = SC.footprint(b.type, b.x, b.y), n = ts.filter(function (t) { var o = ore[t.x + ',' + t.y]; return o && o.kind === on && o.rich; }).length;
         return 1 + SC.data.RICH * n / ts.length;
     };

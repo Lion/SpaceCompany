@@ -196,6 +196,16 @@
                 }
                 if (n < count) map.problems.push(kind + ' deposit: room for only ' + n + ' of ' + count);
             },
+            // Places where something wells up on its own, well apart. The first `rich` of them give more
+            seeps: function (what, count, rich, pts) {
+                var q = U.rng(def.seed + pts[0][0]), xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }), x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys), n = 0;
+                for (var tries = 0; n < count && tries < 4000; tries++) {
+                    var x = Math.floor(x0 + q() * (x1 - x0)), y = Math.floor(y0 + q() * (y1 - y0)), ok = inPoly(pts, x + 0.5, y + 0.5);
+                    for (var dy = -2; dy <= 2 && ok; dy++) for (var dx = -2; dx <= 2; dx++) if (occ[(x + dx) + ',' + (y + dy)] || (Math.abs(dx) < 2 && Math.abs(dy) < 2 && at(x + dx, y + dy) !== '.')) { ok = false; break; }
+                    if (!ok) continue; map.nodes.push({ type: what, x: x, y: y, rich: n < rich }); occ[x + ',' + y] = what; n++;
+                }
+                if (n < count) map.problems.push(what + ': room for only ' + n + ' of ' + count);
+            },
             // People out and about: they wander the paving
             citizens: function (count, x0, y0, x1, y1) {
                 var looks = [0, 1, 2, 3, 4, 5].map(function (i) { return 'hartleyCitizen' + i; }).concat(['fisher3', 'fisher1', 'fisher2']);

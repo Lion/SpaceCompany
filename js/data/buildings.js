@@ -4,7 +4,8 @@
  *   footprint: [width, height] in tiles, anchored on the bottom row.
  *              Even widths extend right of the anchor tile, odd widths are centred.
  *   on:        the kind of deposit it has to stand on (data/nodes.js)
- *   placeNear: a node type the building must be placed next to (e.g. pumps by oil)
+ *   over:      a node type it stands right on top of, one to each (e.g. pumps on oil seeps)
+ *   placeNear: a node type the building must be placed next to (e.g. methane pumps by vents)
  *   maps:      where it can be built (map ids); leave out for Earth only, 'any' for everywhere
  *   use:       what happens when the player opens it (see actions.js); every
  *              building can be inspected, upgraded and demolished
@@ -75,7 +76,7 @@
             ]
         },
         pump: {
-            desc: 'Pumps Oil. Goes on the tar pools.', cost: { metal: 20, gem: 10 }, footprint: [1, 1], on: 'oil',
+            desc: 'Pumps Oil. One goes on top of each oil seep.', cost: { metal: 20, gem: 10 }, footprint: [1, 1], over: 'oil',
             glow: WARM, glowRadius: 40,
             tiers: [
                 { name: 'Small Pump', sprite: 'pump', animSpeed: 4, produce: { oil: 0.4 } },

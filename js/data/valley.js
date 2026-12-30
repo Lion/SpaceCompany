@@ -258,7 +258,7 @@
             for (var y = B[1]; y <= B[3]; y++) { if (y < gate[0] || y > gate[1]) if (pen.free(B[0] - 1, y, 1, 1, '.:')) put('siteFenceV', B[0] - 1, y); if (pen.free(B[2] + 1, y, 1, 1, '.:')) put('siteFenceV', B[2] + 1, y); }
             put('siteSign', 144, 89, { fp: [3, 1], label: 'Read', lines: ['"SPACE COMPANY LAUNCH SITE. Formerly Gus\'s farm. HARD HATS. LOUD NOISES. NO REFUNDS."', 'Below, stamped by the council: "ALL MACHINES TO STAY INSIDE THE FENCE. YES, ALL OF THEM. REGARDS, R. PEMBERTON (PLANNING)".'] });
             put('lampPost', 143, 90); put('lampPost', 146, 97); put('busStop', 144, 96, { kind: 'bus', id: 'site', label: 'Bus stop' });
-            sign(143, 86, ['"HARTLEY and THE HARBOUR: back up the road, over the bridge." "ORE BANK: past the workshop. CRYSTAL HOLLOW: straight on, up the far end. TAR POOLS: follow your nose."']);
+            sign(143, 86, ['"HARTLEY and THE HARBOUR: back up the road, over the bridge." "ORE BANK: past the workshop. CRYSTAL HOLLOW: straight on, up the far end. OIL SEEPS: follow your nose."']);
             put('h_workshop', 155, 89, { fp: [3, 2], tall: true, kind: 'lore', id: 'workshop', name: 'Gus\'s old workshop', lines: ['Gus\'s old workshop, all but swallowed by ivy. Through a gap in the boards: a workbench, a pile of rocket magazines, and a model of the Moon.', 'Painted over the door, faded: "MIND THE GAP BETWEEN HERE AND THE STARS".'] });
             each([[163, 92], [182, 92], [163, 104], [182, 104]], 'lampPost'); put('crate', 159, 90); put('barrels', 160, 90, { fp: [3, 1] });
 
@@ -267,7 +267,7 @@
             pen.deposit('ore', 'rock', 7, [[163, 81], [175, 81], [176, 87], [174, 91], [163, 91], [161, 87]], { rich: 0.14 });           // the ore bank, beside the yard
             pen.deposit('ore', 'rock', 7, [[188, 101], [203, 101], [204, 109], [197, 112], [187, 109]], { rich: 0.34 });              // the red seam: further off, and richer
             pen.deposit('gem', 'crystal', 9, [[187, 80], [203, 80], [205, 88], [201, 94], [189, 94], [185, 88]], { rich: 0.18 });       // the crystal hollow
-            pen.deposit('oil', 'oil', 9, [[166, 115], [180, 114], [190, 116], [195, 120], [187, 124], [172, 124], [164, 120]], { rich: 0.18, spread: true });     // the tar pools
+            pen.seeps('oil', 16, 4, [[165, 114], [188, 113], [201, 116], [199, 124], [172, 125], [163, 121]]);                          // oil seeps, a few of them gushers
             pen.deposit('wood', 'tree', 34, [[148, 99], [160, 100], [162, 108], [160, 119], [150, 124], [148, 112]], { rich: 0.16, gap: 1, spread: true });      // Gus's wood
             pen.deposit('wood', 'tree', 11, [[148, 79], [160, 79], [160, 85], [153, 87], [148, 88]], { rich: 0.12, gap: 1, spread: true });
             // Out in the valley, for whoever's passing with a pick
@@ -275,7 +275,7 @@
             pen.deposit('gem', 'crystal', 6, [[200, 50], [212, 52], [211, 62], [202, 63]], {});
             sign(162, 94, ['"ORE BANK. MINERS ONLY." Under it, in biro: "And drills. We\'re not snobs."']);
             sign(187, 95, ['"CRYSTAL HOLLOW: up. RED SEAM: down." An arrow points at you. It says "HARD HAT?"']);
-            sign(163, 112, ['"TAR POOLS. NO SWIMMING, PADDLING OR SPLASHING." Beside it stands one abandoned welly.']);
+            sign(163, 112, ['"OIL SEEPS. NO SWIMMING, PADDLING OR SPLASHING." Beside it stands one abandoned welly.']);
             sign(163, 101, ['"GUS\'S WOOD." And, carved much deeper: "PLEASE KNOCK. OWLS."']);
             // Woods: thick ones along the north and east, looser ones elsewhere
             var woods = [[70, [[128, 4], [216, 4], [216, 26], [176, 28], [150, 34], [134, 24]]], [60, [[146, 44], [178, 46], [206, 50], [214, 76], [150, 76], [142, 64]]], [26, [[101, 36], [113, 46], [115, 80], [110, 100], [98, 88], [100, 74]]], [14, [[122, 84], [138, 88], [146, 120], [126, 110]]], [10, [[208, 80], [216, 80], [216, 120], [208, 120]]], [16, [[66, 2], [84, 2], [82, 14], [66, 13]]], [10, [[18, 18], [32, 16], [34, 30], [22, 40]]], [7, [[88, 58], [98, 60], [98, 78], [92, 74]]]];

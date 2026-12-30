@@ -117,10 +117,10 @@ var PixelGround = (function () {
     // Deposits: grass worn through to what's underneath, in ragged patches that thin out towards the edge.
     // show: how readily it shows through   bit, rich: the flecks in it, and where it's rich
     var LODE = {
-        ore:  { show: 0.02,  ground: pal(['#8d7058', '#9f8064', '#b0916f', '#cbae8a']), bit: pal(['#7a4a38', '#c4703f', '#eda262']), rich: pal(['#85471f', '#eda23c', '#ffe08a']) },
-        gem:  { show: 0.00,  ground: pal(['#7c8a86', '#8f9d96', '#a3b0a6', '#c4cebf']), bit: pal(['#5f7c92', '#79bfe0', '#d3f4ff']), rich: pal(['#4f6a9c', '#8fdcff', '#ffffff']) },
+        ore:  { show: -0.05, lumps: ['#4a2a2c', '#8a4632', '#c46d42', '#f0a566', '#ffd9a0'], best: ['#5a3018', '#b5681f', '#f0a02e', '#ffd45e', '#fff3b8'], ground: pal(['#8d7058', '#9f8064', '#b0916f', '#cbae8a']), bit: pal(['#7a4a38', '#c4703f', '#eda262']), rich: pal(['#85471f', '#eda23c', '#ffe08a']) },
+        gem:  { show: -0.05, lumps: ['#2f3a72', '#3f6fb8', '#63b0e6', '#a5e2fb', '#f0fdff'], best: ['#3a2f80', '#5f7be0', '#8fd6ff', '#d6f7ff', '#ffffff'], shards: true, ground: pal(['#7c8a86', '#8f9d96', '#a3b0a6', '#c4cebf']), bit: pal(['#5f7c92', '#79bfe0', '#d3f4ff']), rich: pal(['#4f6a9c', '#8fdcff', '#ffffff']) },
         wood: { show: -0.13, ground: pal(['#6b7a44', '#7a8650', '#8a925b', '#a5a86e']), bit: pal(['#5f6338', '#a87a42', '#cf9f58']), rich: pal(['#6b4a2c', '#d08a3f', '#f4bd62']), litter: true },
-        oil:  { show: -0.02, ground: pal(['#5c5a4a', '#6c6852', '#7b765c', '#94906f']), bit: pal(['#3c3a36', '#4a463e', '#8a866c']), rich: pal(['#2a2530', '#3a3440', '#8fa0c0']), pools: true }
+oil:  { show: 0, ground: pal(['#5c5a4a', '#6c6852', '#7b765c', '#94906f']), bit: pal(['#3c3a36', '#4a463e', '#8a866c']), rich: pal(['#2a2530', '#3a3440', '#8fa0c0']), pools: true }
     };
     // How far through the turf it shows at a pixel: above 0 it's bare. deep: tiles in from the edge
     function worn(x, y, D, deep) { return noise(x / 44, y / 30, 141) * 0.6 + noise(x / 15, y / 11, 142) * 0.28 + noise(x / 5, y / 4, 143) * 0.12 + Math.min(deep, 3) * 0.075 - 0.665 + D.show; }
@@ -129,6 +129,7 @@ var PixelGround = (function () {
             if (dx < 0 || dy < 0) return 0; var w = h > 0.5 ? 4 : 3;
             return dy === 0 && dx > 0 && dx < w - 1 ? 3 : dy === 1 && dx < w ? (dx === 0 ? 3 : 2) : dy === 2 && dx < w ? 1 : 0;
         }) || 0;
+        if (D.lumps) f = 0;      // (they're lying about in the open: see lumps)
         if (f && (bare > 0 || D.litter || (rich && bare > -0.12))) return C[f - 1];
         if (bare <= 0) return bare > -0.022 ? G[0] : null;
         if (D.pools && bare > 0.10) { var p = bare + (rich ? 0.03 : 0); return p < 0.115 ? S[0] : noise(x / 10, y / 3, 128) > 0.70 ? pal(['#6d6aa0'])[0] : [34, 27, 44]; }
@@ -178,6 +179,12 @@ var PixelGround = (function () {
         var ore = m.ore, near = {};
         if (ore) for (var oy = -1; oy < th; oy++) for (var ox = -1; ox < tw; ox++) { var od = ore[(tx0 + ox) + ',' + (ty0 + oy)]; if (od) near[(tx0 + ox) + ',' + (ty0 + oy)] = od; }
         var someOre = Object.keys(near).length > 0;
+        // Oil seeps stain the ground round them, gushers further
+        var seeps = earth ? m.nodes.filter(function (n) { return n.type === 'oil' && n.x > tx0 - 3 && n.x < tx0 + tw + 3 && n.y > ty0 - 3 && n.y < ty0 + th + 3; }) : [];
+        function stained(x, y) {
+            var most = -9, rich = false; seeps.forEach(function (n) { var d = (n.rich ? 1.55 : 0.95) - Math.hypot(x - (n.x + 0.5) * P, (y - (n.y + 0.62) * P) * 1.35) / P; if (d > most) { most = d; rich = n.rich; } });
+            return most > -1 && { D: LODE.oil, rich: rich, bare: (most + (noise(x / 11, y / 8, 145) - 0.5) * 1.1 + (noise(x / 4, y / 3, 146) - 0.5) * 0.3) * 0.105 };
+        }
         function bared(x, y) {
             var u = (x + 0.5) / P - 0.5, v = (y + 0.5) / P - 0.5, a = Math.floor(u), b = Math.floor(v), fu = u - a, fv = v - b, deep = 0, rich = 0, kind = null, most = 0;
             for (var q = 0; q < 4; q++) { var o = near[(a + (q & 1)) + ',' + (b + (q >> 1))], w = (q & 1 ? fu : 1 - fu) * (q >> 1 ? fv : 1 - fv); if (!o) { deep -= w * 3; continue; } deep += w * o.deep; if (o.rich) rich += w; if (w > most) { most = w; kind = o.kind; } }
@@ -221,7 +228,7 @@ var PixelGround = (function () {
             else if (q === BANK) c = shaded(W.ground[0], 0.45);
             else {
                 c = earth ? grass(x, y, W.ground) : W.kind === 'deck' ? deck(x, y, W) : dust(x, y, W);
-                var seam = someOre && bared(x, y); if (seam) c = lode(x, y, seam.D, seam.rich, seam.bare, W.ground) || c;
+                var seam = (someOre && bared(x, y)) || (seeps.length && stained(x, y)); if (seam) c = lode(x, y, seam.D, seam.rich, seam.bare, W.ground) || c;
                 for (var n = 0; n < craters.length; n++) c = crater(craters[n], x, y, c, W);
                 if (earth) { if (dn !== TOP && dn !== BANK) c = W.drop[0]; else if (up !== TOP && up !== BANK) c = W.rim; else if (lf !== TOP || rt !== TOP) c = lf !== BANK && rt !== BANK ? W.ground[0] : c; }
                 else if (dn === VOID) c = W.ground[3]; else if (up === VOID || lf === VOID || rt === VOID) c = W.ground[3]; else if (up === PAVE || lf === PAVE || rt === PAVE) c = W.ground[0];
@@ -295,12 +302,29 @@ var PixelGround = (function () {
     }
     function still(p) { return !p.hideFlag && !p.doneFlag && p.kind !== 'cache' && !/^(boatMabel|sailboat|fall)$/.test(p.sprite); }
 
+    // What a deposit is made of, lying on the ground: thick in the middle and where it's rich, a few strays at the edge
+    var LUMPS = [[' 11 ', '1432', '1321', ' 11 '], [' 111 ', '14431', '13321', '12211', ' 000 '], ['  111 ', ' 14431', '143321', '133211', '122110', ' 0000 '], [' 1111  ', '1444311', '1433321', '1333211', '1221110', ' 00000 ']];
+    var SHARDS = [[' 4 ', '131', '121', ' 1 '], ['  4 ', ' 131', '1321', '1321', ' 11 '], ['  41  ', ' 1431 ', ' 14321', '143321', '133211', ' 0110 '], ['   41  ', '  1431 ', ' 14321 ', ' 143211', '1433211', '1332110', ' 01100 ']];
+    function lumps(g, m, x, y) {
+        var o = m.ore[x + ',' + y], D = LODE[o.kind], N = 3, S = P / N; if (!D.lumps) return;
+        var C = o.rich ? D.best : D.lumps, art = D.shards ? SHARDS : LUMPS;
+        for (var b = 0; b < N; b++) for (var a = 0; a < N; a++) {
+            var u = x * N + a, v = y * N + b, h = hash(u, v, 161), thick = 0.16 + Math.min(o.deep, 4) * 0.15 + (o.rich ? 0.22 : 0) + (noise(u / 5, v / 5, 162) - 0.5) * 0.7;
+            if (h > thick) continue;
+            var big = Math.max(0, Math.min(3, Math.floor(hash(u, v, 163) * 2 + Math.min(o.deep, 3) * 0.45 + (o.rich ? 0.8 : 0)))), A = art[big];
+            var X = x * P + Math.round(a * S + hash(u, v, 164) * 5 - 1), Y = y * P + Math.round(b * S + hash(u, v, 165) * 5 - 1), flip = hash(u, v, 166) > 0.5;
+            g.fillStyle = 'rgba(30,24,40,.34)'; g.fillRect(X + 1, Y + A.length - 1, A[0].length, 2);
+            for (var j = 0; j < A.length; j++) for (var i = 0; i < A[j].length; i++) { var c = A[j][flip ? A[j].length - 1 - i : i]; if (c !== ' ') { g.fillStyle = C[+c]; g.fillRect(X + i, Y + j, 1, 1); } }
+        }
+    }
+
     // Flowers in the meadows; stones and bits on the other worlds
     var PETALS = [['#fff6e6', '#ffcf4a'], ['#ff9fb4', '#fff1c4'], ['#ffd75e', '#e8863a'], ['#b9a2f5', '#fff1c4'], ['#ff7f6b', '#ffe08a']];
     function scatter(B) {
         var m = B.m, g = B.g;
         for (var y = B.y0; y < B.y1; y++) for (var x = B.x0; x < B.x1; x++) {
-            if (B.tile(x, y) !== (B.earth ? 0 : 10) || (m.look || {}).room || (m.ore && m.ore[x + ',' + y])) continue;
+            if (B.tile(x, y) !== (B.earth ? 0 : 10) || (m.look || {}).room) continue;
+            if (m.ore && m.ore[x + ',' + y]) { lumps(g, m, x, y); continue; }
             if (!B.earth) { if (!B.W.deck && hash(x, y, 72) < 0.04) { var n = Math.floor(hash(x, y, 95) * 3); Pixels.draw(g, 'dc_' + (m.id === 'proxima' ? 'ooli' : m.id) + n, Math.floor((x + 0.5) * P), Math.floor((y + 0.6) * P)); } continue; }
             var patch2 = noise(x / 4.5, y / 4.5, 71); if (hash(x, y, 72) > 0.05 + patch2 * 0.32) continue;
             var X = x * P + 3 + Math.floor(hash(x, y, 80) * 14), Y = y * P + 4 + Math.floor(hash(x, y, 90) * 14), col = PETALS[Math.floor(noise(x / 7, y / 7, 77) * 4.99)];
@@ -385,5 +409,5 @@ var PixelGround = (function () {
         if (!fresh && !(m.look || {}).room) for (y = Math.max(0, y0 - 1); y <= Math.min(my, y1 + 1); y++) for (x = Math.max(0, x0 - 1); x <= Math.min(mx, x1 + 1); x++) if (!pieces.has(x + ',' + y)) { get(m, x, y); return; }
     }
 
-    return { lode: function (k) { return mix(LODE[k].ground[1], LODE[k].pools ? [40, 32, 50] : EARTH.ground[1], 0.4); }, P: P, draw: draw, still: still, clear: function () { pieces.clear(); lastMap = null; }, ground: function (id) { return world(id); }, noise: noise };
+    return { lode: function (k) { return mix(LODE[k].ground[1], EARTH.ground[1], 0.4); }, P: P, draw: draw, still: still, clear: function () { pieces.clear(); lastMap = null; }, ground: function (id) { return world(id); }, noise: noise };
 }());

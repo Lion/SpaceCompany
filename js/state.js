@@ -298,7 +298,6 @@
     SC.clearUnderBuildings = function () {
         Object.keys(SC.MAPS).forEach(function (id) {
             var bs = SC.S.buildings[id] || [], ns = SC.S.nodes[id] || [];
-            if (!bs.length) return;
             SC.MAPS[id].nodes.forEach(function (n, i) {
                 if (!ns[i]) return;
                 ns[i].gone = bs.some(function (b) {

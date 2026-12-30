@@ -328,18 +328,17 @@
             box(nx - 12, ny, 24, 6, SHADE); box(nx - 11, ny - 1, 22, 8, SHADE); box(nx - 11, ny + 1, 22, 4, '#5b4a72'); box(nx - 11, ny + 1, Math.round(22 * q), 4, '#ffb52e'); box(nx - 11, ny + 1, Math.round(22 * q), 1, '#ffe08a');
         }
         var mouse = SC.mouse;
-        // Where a digging machine can go: its deposit lights up, and rich ground in gold
-        var on = rt.buildMode && m.ore && SC.data.buildings[rt.buildMode].on;
-        if (on) for (var oy = Math.max(0, Math.floor(CY / P)); oy <= (CY + H) / P; oy++) for (var ox = Math.max(0, Math.floor(CX / P)); ox <= (CX + W) / P; ox++) {
-            var lode = m.ore[ox + ',' + oy]; if (!lode || lode.kind !== on || SC.blocked(ox, oy)) continue;
-            ctx.globalAlpha = (lode.rich ? 0.42 : 0.2) + (SC.reducedMotion ? 0 : Math.sin(time * 3) * 0.06); box(ox * P - CX + 1, oy * P - CY + 1, P - 2, P - 2, lode.rich ? '#ffd24a' : '#c9ffd9'); ctx.globalAlpha = 1;
-        }
+        // Where a digging machine can go lights up, and rich ground in gold
+        (rt.buildMode && SC.placesFor(rt.buildMode) || []).forEach(function (t) {
+            var x = t.x * P - CX, y = t.y * P - CY; if (x < -P || y < -P || x > W || y > H) return;
+            ctx.globalAlpha = (t.rich ? 0.42 : 0.2) + (SC.reducedMotion ? 0 : Math.sin(time * 3) * 0.06); box(x + 1, y + 1, P - 2, P - 2, t.rich ? '#ffd24a' : '#c9ffd9'); ctx.globalAlpha = 1;
+        });
         if (rt.buildMode && mouse.tx >= 0) {
             var ok = SC.canPlace(rt.buildMode, mouse.tx, mouse.ty), col = ok ? '#7dffb0' : '#ff6b7a';
             SC.footprint(rt.buildMode, mouse.tx, mouse.ty).forEach(function (t) { var x = t.x * P - CX, y = t.y * P - CY; ctx.globalAlpha = 0.35; box(x + 1, y + 1, P - 2, P - 2, col); ctx.globalAlpha = 1; [[1, 1, 5, 1], [1, 1, 1, 5], [P - 6, 1, 5, 1], [P - 2, 1, 1, 5], [1, P - 2, 5, 1], [1, P - 6, 1, 5], [P - 6, P - 2, 5, 1], [P - 2, P - 6, 1, 5]].forEach(function (r) { box(x + r[0], y + r[1], r[2], r[3], col); }); });
             ctx.globalAlpha = 0.75; building({ type: rt.buildMode, x: mouse.tx, y: mouse.ty }, time, true); ctx.globalAlpha = 1;
             var more = ok ? Math.round((SC.richness({ type: rt.buildMode, x: mouse.tx, y: mouse.ty }, S.map) - 1) * 100) : 0;
-            if (more) texts.push({ t: 'Rich ground: +' + more + '%', x: (mouse.tx + 0.5) * P, y: (mouse.ty + 1) * P + 10, tag: '#2f7f5c', ink: '#fff' });
+            if (more) texts.push({ t: (SC.data.buildings[rt.buildMode].over ? 'Gusher: +' : 'Rich ground: +') + more + '%', x: (mouse.tx + 0.5) * P, y: (mouse.ty + 1) * P + 10, tag: '#2f7f5c', ink: '#fff' });
             if (!ok) texts.push({ t: SC.placeProblem(rt.buildMode, mouse.tx, mouse.ty), x: (mouse.tx + 0.5) * P, y: (mouse.ty + 1) * P + 10, tag: '#c23b52', ink: '#fff' });
         }
         var tgt = !SC.dialogue.open && !rt.panelOpen && !rt.buildMode && !rt.action ? SC.nearbyTarget() : null;

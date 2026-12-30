@@ -586,13 +586,25 @@
 
     // Why a building can't go here, or null if it can
     SC.OFF_SITE = 'Machines have to stay inside the launch site';
+    // The seep (or vent) at a tile, if nothing's been built on it yet
+    SC.wellAt = function (what, x, y) {
+        return SC.map().nodes.filter(function (n, i) { return n.type === what && n.x === x && n.y === y && !(S.nodes[S.map][i] || {}).gone; })[0] || null;
+    };
+    // Where a fussy machine can go: the free tiles of its deposit, or the free seeps. null if it isn't fussy
+    SC.placesFor = function (type) {
+        var def = SC.data.buildings[type], m = SC.map();
+        if (def.over) return m.nodes.filter(function (n) { return n.type === def.over && SC.wellAt(def.over, n.x, n.y); });
+        if (!def.on || !m.ore) return null;
+        return Object.keys(m.ore).filter(function (k) { return m.ore[k].kind === def.on; }).map(function (k) { var c = k.split(','); return { x: +c[0], y: +c[1], rich: m.ore[k].rich }; }).filter(function (t) { return !SC.blocked(t.x, t.y); });
+    };
     SC.placeProblem = function (type, x, y) {
         var p = SC.playerTile(), def = SC.data.buildings[type], tiles = SC.footprint(type, x, y);
         if (!SC.data.buildableOn(type, S.map)) return 'Can\'t be built here';
         // On Earth, machines stay inside the launch site's fence
         var site = SC.map().site;
         if (site && !tiles.every(function (t) { return t.x >= site[0] && t.x <= site[2] && t.y >= site[1] && t.y <= site[3]; })) return SC.OFF_SITE;
-        var clear = tiles.every(function (t) { return !SC.blocked(t.x, t.y) && SC.tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y); });
+        if (def.over && !SC.wellAt(def.over, x, y)) return 'Goes on ' + ({ oil: 'an oil seep' }[def.over] || 'a ' + def.over);
+        var clear = tiles.every(function (t) { return (def.over || !SC.blocked(t.x, t.y)) && SC.tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y); });
         if (!clear) return 'Needs open ground';
         // Deposits: machines that dig stand on their own kind, and everything else keeps off
         var ore = SC.map().ore, D = SC.data.deposits;
@@ -615,11 +627,12 @@
     SC.placeBuilding = function (type, x, y) {
         var def = SC.data.buildings[type];
         var problem = SC.placeProblem(type, x, y);
-        if (problem) { if (def.placeNear || def.on || problem === SC.OFF_SITE) SC.toast(problem); return false; }
+        if (problem) { if (def.placeNear || def.on || def.over || problem === SC.OFF_SITE) SC.toast(problem); return false; }
         var mult = SC.buildCostMult(type);
         if (!SC.canAfford(def.cost, mult)) return false;
         SC.spend(def.cost, mult);
         S.buildings[S.map].push({ type: type, x: x, y: y, acc: 0, tier: 0 });
+        if (def.over) SC.clearUnderBuildings();
         SC.addXp(5);
         rt.floaters.push({ x: (x + 0.5) * TILE, y: y * TILE, text: def.name + ' built', t: 0, color: '#ffd27a' });
         if (def.unique) S.unlocked.splice(S.unlocked.indexOf(type), 1);

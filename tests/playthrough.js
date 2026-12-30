@@ -321,13 +321,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await fill({ science: 40 }); await open(lab); await clickRow('Oil Processing', 'Research'); await closePanel();
   check(await ev(([x, y]) => SC.promptFor(SC.entityAt(x, y)), [seep.x, seep.y]) === 'Collect oil', 'oil can be collected after Oil Processing');
   const pumpCheck = await ev(([x, y]) => {
-    let near = SC.placeProblem('pump', x + 1, y) === null ? { x: x + 1, y } : null, far = null;
+    let near = SC.placeProblem('pump', x, y) === null ? { x, y } : null, far = null;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (SC.placeProblem('pump', x + dx, y + dy) === null) near = near || { x: x + dx, y: y + dy };
     const s = game.state(), p = { x: Math.floor(s.player.x / 32), y: Math.floor(s.player.y / 32) };
-    for (let r = 2; r < 6 && !far; r++) for (let dx = -r; dx <= r && !far; dx++) { const pr = SC.placeProblem('pump', p.x + dx, p.y - r); if (pr && pr.indexOf('tar pools') !== -1) far = pr; }
+    for (let r = 2; r < 6 && !far; r++) for (let dx = -r; dx <= r && !far; dx++) { const pr = SC.placeProblem('pump', p.x + dx, p.y - r); if (pr && pr.indexOf('oil seep') !== -1) far = pr; }
     return { near, far };
   }, [seep.x, seep.y]);
-  check(!!pumpCheck.near && !!pumpCheck.far, 'pumps can only be placed on the tar pools');
+  check(!!pumpCheck.near && !!pumpCheck.far, 'pumps can only be placed on top of an oil seep');
   await fill({ metal: 100, gem: 50 });
   await ev(([x, y]) => { game.placeBuilding('pump', x, y); }, [pumpCheck.near.x, pumpCheck.near.y]);
   await fill({ oil: 10 }); await ev(() => game.checkQuest()); await settle();

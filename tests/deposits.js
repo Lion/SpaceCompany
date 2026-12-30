@@ -11,7 +11,7 @@ const PICS = process.argv[2];
   const page = await (await browser.newContext({ viewport: { width: 1200, height: 900 } })).newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('file://' + path.join(__dirname, '..', 'index.html')); await page.waitForTimeout(700);
   await page.evaluate(() => { SC.dialogue.queue = []; SC.dialogue.onDone = null; while (SC.dialogue.open) SC.advanceDialogue(); const S = SC.S; S.flags.inBed = false; S.flags.talked = true; S.map = 'earth'; S.quest = 3; S.time = 60; S.player.x = 172.5 * 32; S.player.y = 98.5 * 32; Object.keys(SC.data.resources).forEach(r => S.caps[r] = 1e12); });
-  const EARTH = { miner: 'ore', lumber: 'wood', gemdrill: 'gem', pump: 'oil' };
+  const EARTH = { miner: 'ore', lumber: 'wood', gemdrill: 'gem' };
 
   const r = await page.evaluate((EARTH) => {
     const S = SC.S, m = SC.map(), out = { problems: m.problems, room: {}, wrong: [], reach: [] }, keys = Object.keys(m.ore).map(k => k.split(',').map(Number)), st = m.site;
@@ -31,7 +31,7 @@ const PICS = process.argv[2];
     // Every outcrop can be walked up to
     const seen = {}, q = [[172, 98]]; seen['172,98'] = 1; while (q.length) { const [x, y] = q.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => { const a = x + d[0], b = y + d[1], k = a + ',' + b; if (!seen[k] && !SC.blocked(a, b)) { seen[k] = 1; q.push([a, b]); } }); }
     m.nodes.forEach(n => { if (n.big && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => seen[(n.x + d[0]) + ',' + (n.y + d[1])])) out.reach.push([n.type, n.x, n.y]); });
-    out.loose = m.nodes.filter(n => n.type !== 'tree' && !m.ore[n.x + ',' + n.y]).length; out.big = m.nodes.filter(n => n.big).length;
+    out.loose = m.nodes.filter(n => n.type !== 'tree' && n.type !== 'oil' && !m.ore[n.x + ',' + n.y]).length; out.big = m.nodes.filter(n => n.big).length;
     // Metal per second from one Miner, on plain ground and on the best there is
     const rate = (x, y) => { S.buildings.earth = [{ type: 'miner', x, y, acc: 0, tier: 0 }]; S.res.metal = 0; for (let i = 0; i < 100; i++) SC.produce(0.1, true); S.buildings.earth = []; return S.res.metal / 10; };
     const spots = keys.filter(k => SC.canPlace('miner', k[0], k[1])).map(k => [SC.richness({ type: 'miner', x: k[0], y: k[1] }, 'earth'), k]).sort((a, b) => a[0] - b[0]);
@@ -47,6 +47,16 @@ const PICS = process.argv[2];
   check(!r.reach.length && !r.loose && r.big > 60, 'all ' + r.big + ' outcrops can be reached, and there are no loose chunks lying about ' + JSON.stringify(r.reach));
   check(Math.abs(r.plain - 0.5) < 0.01 && Math.abs(r.rich - 0.75) < 0.01 && Math.abs(r.off - 0.5) < 0.01, 'a Miner on rich ground digs half as fast again (' + [r.plain, r.rich] + '), and one off a deposit still works (' + r.off + ')');
   check(Object.values(r.allies).every(Boolean), 'friends are worth three times as much, and allies ten; no faction supplies ' + r.nobody.join(', '));
+
+  // Oil: one pump on top of each seep, gushers give more, and the seep comes back if the pump goes
+  const o = await page.evaluate(() => {
+    const S = SC.S, m = SC.map(), oil = m.nodes.filter(n => n.type === 'oil'), out = { n: oil.length, rich: oil.filter(n => n.rich).length }, a = oil.find(n => !n.rich), b = oil.find(n => n.rich); S.buildings.earth = []; S.research.push('oil'); Object.keys(SC.data.resources).forEach(r => S.res[r] = 1e6);
+    let wrong = 0; for (let y = m.site[1]; y <= m.site[3]; y++) for (let x = m.site[0]; x <= m.site[2]; x++) if (SC.canPlace('pump', x, y) !== oil.some(n => n.x === x && n.y === y)) wrong++; out.wrong = wrong;
+    out.beside = SC.placeProblem('pump', a.x + 1, a.y); out.built = SC.placeBuilding('pump', a.x, a.y) && !SC.canPlace('pump', a.x, a.y) && SC.entityAt(a.x, a.y).kind === 'building';
+    const rate = () => { S.res.oil = 0; for (let i = 0; i < 100; i++) SC.produce(0.1, true); return S.res.oil / 10; }; out.plain = rate(); SC.demolish(S.buildings.earth[0]); out.back = SC.canPlace('pump', a.x, a.y) && SC.entityAt(a.x, a.y).kind === 'node';
+    SC.placeBuilding('pump', b.x, b.y); out.gush = rate(); SC.demolish(S.buildings.earth[0]); S.res.metal = 0; return out;
+  });
+  check(o.n >= 14 && o.rich >= 3 && !o.wrong && o.built && o.back && /oil seep/.test(o.beside) && Math.abs(o.gush / o.plain - 1.5) < 0.01, 'one pump goes on top of each of ' + o.n + ' oil seeps, and the ' + o.rich + ' gushers give half as much again ' + JSON.stringify(o));
 
   // Placing by mouse: the deposit lights up, and rich ground says so
   const pic = async (n) => { if (PICS) { require('fs').mkdirSync(PICS, { recursive: true }); await page.screenshot({ path: path.join(PICS, n + '.png') }); } };
