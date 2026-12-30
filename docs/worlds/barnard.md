@@ -1,0 +1,75 @@
+# The Silent City: a plan of Barnard's World
+
+The plan on paper, for `js/data/worlds/barnard.js` and `tools/pixel/art/barnard*.py`. The feel is in `docs/VOICE.md`: vast time, tiny embarrassments.
+
+## What happened here
+
+A round city with a warm spring in the middle of it, on a cold world. The spring filled a fountain, the fountain filled a ring of canal, and the canal ran east to the sea, where the ships came in. At **five to four** one afternoon the spring froze, halfway through a splash, and so did everything else.
+
+Everybody stayed, because they were in the middle of something. They still are. Nobody thinks they're a ghost: they think it's nearly four. That's the whole joke, and underneath it, the kindness: the clockmaker mended the clock eight hundred years ago, and hasn't told anyone, in case they go home.
+
+## The map: 212 by 150, an island of ice
+
+    x 0         45                 104                 160           212
+    y 0   +------------------------------------------------------------+
+          |      THE ORGAN        weather hill        the orrery       |
+      22  |                    __ North Gate __                        |
+          |  the          _.-'  Lamp Row, school '-._      THE SEA     |
+          |  glass      .'    .-- RING CANAL --.     '.  ship   whale  |
+      64  |  wood    West    /   EMPTY SQUARE   \   East == jetty ===  |
+          |  End     Gate    \  opera, dance,   /   Water Gate         |
+          |  House      '.    '-- market ----'     .'    boats, buoys  |
+     106  |  the door     '-._ yard, tram, inn _.-'                    |
+          |  ___________     '-- South Gate --'                        |
+          | | LANDING  |======= the causeway    wedding    the light-  |
+          | | SITE     |    snowmen  Long Rest  meadow       house     |
+     150  +------------------------------------------------------------+
+
+Everything in the city goes round. Hartley climbs a hill and faces the sea; this faces its own middle.
+
+- **The Empty Square** (104, 64): the fountain, the Founder, the Hall of Echoes to the north, the Town Hall and the Clock Tower either side, the Assembly Rooms and the Opera House across from each other. This is where people are.
+- **The Ring**: a frozen canal round the square, four tiles wide. You can walk on it, and people do; it's the quickest way about. Four bridges, one to a compass point. The Patience, a barge, is moored at the south-east.
+- **The south bank**, busy: the market, the bakery, the Five To Four (tea room), the studio, the Counting House, and the number 9 tram, which is about to leave.
+- **Lamp Row and the north bank**, quiet: the schoolhouse and playground, Mother's house, Aldous's, the broom cupboard, homes with railings and frost flowers.
+- **The west side**, working: the Mason's Yard, the gate to the Glass Wood.
+- **The wall**: more gaps than wall. Gates north, south and west, and a water gate where the canal goes out to the harbour.
+
+Outside:
+
+- **The landing site** is in the far south-west, about sixty tiles from the South Gate. The Watcher's Seat is at its entrance, so the Watcher is the first thing you meet. The causeway runs from there to the city, with signs and lamps all the way. Machines go here and nowhere else. The exotic ground is in the site's west and south; the ice bank is along its north.
+- **The snowmen**, by the causeway: one a year, a thousand of them (forty or so still standing). The child's snow house is by the school, in plain sight, with a flag on it.
+- **The Long Rest**: a graveyard that's now a hotel, just outside the South Gate.
+- **The wedding meadow**, south-east: the top table, the cake, the arch, the goat, and Honeymoon Cottage, never lived in.
+- **The frozen sea**, east: the Persevere, twenty minutes away; the whale, a long way down; a hole somebody was fishing through; the groom, walking back with a bucket. The lighthouse is on the point.
+- **The Glass Wood**, west: ice trees, thick, with clearings: the End House, a door with a cat, and the lost music box.
+- **The north**: the Weather House on its hill, the orrery, and the Organ, a waterfall that stopped. The wind plays it.
+- **The secret**: the bucket in the old well, in the wood, goes down a long way. At the bottom it's warm: the spring never stopped, it just stopped coming up. One flower grows there. The steps back come out beside the well.
+
+## Things to find
+
+Kept: the wreck, the fountain (`plaza`), the Hall of Echoes (`palace`), three caches or more. New, one each: the snowmen, the whale, the Persevere, the Organ, the orrery, the top table, the warm spring, the last snowman (it has your helmet).
+
+## People
+
+Twenty-seven, all in `js/data/worlds/barnard.js`: the nineteen who were here, and eight more, because their absence was being talked about (the groom, Mother) or the city couldn't run without them (the conductor, the ferryman, the clockmaker, the sweeper, the schoolmistress, the photographer). The Watcher, the dancer and the mason stay near one spot.
+
+Threads that go between people, each with their own half of it:
+
+- The **bride** says her husband popped out for ice. The **groom** is on the sea with a bucket. The **best man** is on page four.
+- The **child** has the best hiding place in the city. The **schoolmistress** has known where it is since the first afternoon. **Mother** counts them as in.
+- The **baker** owes the **tax inspector** four coins, and both find it awkward.
+- The **clockmaker** could make it four o'clock. The **nightwatchman** has it at eleven.
+- The **singer** needs somebody to clap. The **critic** liked something once, and would rather it didn't get about.
+- The **ferryman** raced the **conductor**. Neither has moved.
+
+They don't sleep: they go home and *settle*. In the evening there's the dance at the Assembly Rooms, which does here what the pub does in Hartley.
+
+## Pictures
+
+- People: `barnard_people.py`, `b_<name>`; the cat is `b_cat`.
+- Buildings: `barnard_town.py`, `bn_<name>`, one each. The old `barnard_r...` houses fill in as empty ones. Footprints in tiles: 5x3 townhall, assembly, opera, row; 4x3 school, guest; 4x2 hotel, barge; 4x1 tram; 3x3 counting, mother, end; 3x2 bakery, tea, studio, honey, mason, weather, ruin; 2x3 light; 2x2 clock, critic, aldous, watch, lookout, broom; 1x1 door.
+- Small things: `barnard_props.py`, `bp_<name>`: railings `bp_rail0` to `15` join up like Hartley's hedges, stepping stones are `bp_slabA/B/H`, and frost flowers `bp_flower_rose/blue/lilac`.
+
+## Sound
+
+Ice underfoot in the wild and on the canals, stone in the streets. A creak of ice now and then by the sea, the Organ's low chord to the north, a held note outside the Opera House, and a waltz with a beat missing outside the Assembly Rooms.
