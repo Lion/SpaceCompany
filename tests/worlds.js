@@ -63,7 +63,7 @@ let failures = 0;
             const e = SC.entityAt(n.x, n.y); if (!SC.walkableTile(m.tiles[n.y][n.x])) bad[n.name + ' on tile ' + m.tiles[n.y][n.x]] = 1; if (e && e.kind !== 'npc') bad[n.name + ' inside ' + (e.prop ? e.prop.sprite : e.kind) + ' at ' + here] = 1; const o = moved[n.id] = moved[n.id] || { at: '', t: 0 }; if (L.there || L.chat || here !== o.at) { o.at = here; o.t = 0; } else if (++o.t > 120) bad[n.name + ' stuck at ' + here + ' ' + L.what] = 1; });
         }
         // Somebody with a quest on stays by their spot
-        const busy = SC.folk().filter(n => SC.sideBusy(n)); let far = 0; for (let k = 0; k < 600; k++) { S.time += dt; SC.tickLives(dt); if (k > 400) busy.forEach(n => { if (n.x < 0 || Math.hypot(n.x - n.life.post.x, n.y - n.life.post.y) > 8) far = n.name; }); }
+        const busy = SC.folk().filter(n => SC.sideBusy(n) || (n.intro && !S.flags['met_' + n.id])); let far = 0; for (let k = 0; k < 600; k++) { S.time += dt; SC.tickLives(dt); if (k > 400) busy.forEach(n => { if (n.x < 0 || Math.hypot(n.x - n.life.post.x, n.y - n.life.post.y) > 8) far = n.name; }); }
         return { bad: Object.keys(bad), ms: (performance.now() - t0) / N, bonds: Object.keys(S.bonds).length - bonds, hours, sleepless: SC.folk().filter(n => !homed[n.id]).map(n => n.name), far };
       }, id);
       [2, 6, 10, 13, 17, 21].forEach(h => out.push('  ' + id + ' ' + String(h).padStart(2) + ':00  ' + Object.entries(r.hours[h] || {}).sort((a, b) => b[1] - a[1]).map(e => e.join(' ')).join(', ')));
