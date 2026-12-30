@@ -1,6 +1,6 @@
 /*
- * Sound: the sea, the harbour, the village, the weather and your own feet. Nothing is recorded:
- * every sound is made here from noise and a few tones, the way the art is made from code.
+ * Sound: the sea, the harbour, the village, the weather and your own feet. Every sound is made here from noise
+ * and a few tones, the way the art is made from code. Where js/recorded.js has a real one, that plays instead.
  *
  *   kit(ctx, out)   the instruments: beds (that go on and on), calls (that happen now and then) and step
  *   SC.soundMix()   what can be heard from where you're standing: how loud, how often, from which side
@@ -124,8 +124,9 @@
             Object.keys(make.calls || {}).forEach(function (n) { CALLS[n] = function (t, v, o, who) { make.calls[n](TOOLS, t, v, o, who); }; });
             Object.keys(make.steps || {}).forEach(function (n) { STEPS[n] = function (t, k, o) { make.steps[n](TOOLS, t, k, o); }; });
         });
-        function step(on, v, t) { foot = 1 - foot; (STEPS[on] || STEPS.dirt)(t === undefined ? ctx.currentTime + 0.005 : t, (foot ? 1.06 : 0.95) * rnd(0.95, 1.05), side(foot ? 0.07 : -0.07, gain(v * (EVEN[on] || 1) * rnd(0.8, 1), out))); }
-        return { bed: bed, beds: beds, call: call, step: step, surfaces: Object.keys(STEPS), calls: Object.keys(CALLS), bedNames: Object.keys(BEDS) };
+        function step(on, v, t, pan) { foot = 1 - foot; (STEPS[on] || STEPS.dirt)(t === undefined ? ctx.currentTime + 0.005 : t, (foot ? 1.06 : 0.95) * rnd(0.95, 1.05), side(pan === undefined ? (foot ? 0.07 : -0.07) : pan, gain(v * (EVEN[on] || 1) * rnd(0.8, 1), out))); }
+        function splash(v) { var t = ctx.currentTime + 0.005, o = side(foot ? 0.07 : -0.07, out); puff('white', 'bandpass', rnd(1500, 2600), 0.9, t, 0.008, 0.09, v * 0.16, o); if (Math.random() < 0.5) ping('sine', rnd(700, 1100), rnd(1300, 1900), t + 0.04, 0.004, 0.05, v * 0.05, o); }
+        return { bed: bed, beds: beds, call: call, step: step, splash: splash, surfaces: Object.keys(STEPS), calls: Object.keys(CALLS), bedNames: Object.keys(BEDS) };
     }
 
     /* ---------- What's underfoot ---------- */
@@ -162,7 +163,8 @@
     function near(v) { return U.clamp(v, 0, 1); }
     // { beds: { name: [how loud, which side] }, calls: { name: [how many a minute, how loud, which side, how far to either side] }, talkers: [...] }
     SC.soundMix = function () {
-        var m = SC.map(), look = m.look || {}, h = SC.hour(), px = S.player.x / T, py = S.player.y / T, beds = {}, calls = {}, talkers = [], day = h >= 6 && h < 20.5, night = h >= 21.5 || h < 4.5;
+        if (SC.onTitle) return { beds: { sea: [0.4, 0], water: [0.3, 0.2] }, calls: { gull: [5, 0.35, 0, 0.8] }, talkers: [], trees: 0 };
+        var m = SC.map(), look = m.look || {}, h = SC.hour(), px = S.player.x / T, py = S.player.y / T, beds = {}, calls = {}, talkers = [], trees = 0, day = h >= 6 && h < 20.5, night = h >= 21.5 || h < 4.5;
         (m.npcs || []).forEach(function (n) {
             if (n.cat || n.x < 0) return; var x = (n.fx === undefined ? n.x : n.fx) + 0.5 - px, y = (n.fy === undefined ? n.y : n.fy) + 0.5 - py, d = Math.hypot(x, y); if (d > 11 || (n.life && (n.life.show < 1 || !n.life.chat) && !look.room)) return;
             if (m.id === 'earth' && !n.life) return; talkers.push({ v: Math.pow(1 - d / 12, 1.5), pan: U.clamp(x / 9, -0.8, 0.8), who: U.hash(n.name.length, n.name.charCodeAt(0), 7) });
@@ -172,7 +174,7 @@
         else if (m.id === 'station') { beds.room = [0.6, 0]; beds.vents = [0.4, 0]; calls.car = [4, 1, 0, 0.7]; calls.blip = [3, 0.8, 0.3, 0]; }
         else if (m.id === 'office') { beds.vents = [0.8, 0]; calls.keys = [16, 0.8, 0, 0.8]; calls.blip = [2, 0.6, 0.4, 0.3]; }
         else if (m.id === 'earth') {
-            var W = waters(m), best = [null, [99], [99], [99], [99]], tx = Math.floor(px), ty = Math.floor(py), R = 20, trees = 0;
+            var W = waters(m), best = [null, [99], [99], [99], [99]], tx = Math.floor(px), ty = Math.floor(py), R = 20;
             for (var y = Math.max(0, ty - R); y <= Math.min(m.H - 1, ty + R); y++) for (var x = Math.max(0, tx - R); x <= Math.min(m.W - 1, tx + R); x++) { var k = W[y * m.W + x]; if (k) { var d = Math.hypot(x + 0.5 - px, y + 0.5 - py); if (d < best[k][0]) best[k] = [d, U.clamp((x + 0.5 - px) / 14, -0.7, 0.7)]; } }
             m.nodes.forEach(function (n) { if (n.type === 'tree' && Math.abs(n.x - px) < 10 && Math.abs(n.y - py) < 8) trees++; });
             var sea = Math.pow(near(1.05 - best[1][0] / 17), 2.3), hb = Math.pow(near(1.05 - best[2][0] / 13), 1.9), lake = Math.pow(near(1.05 - best[3][0] / 9), 1.5), run = Math.pow(near(1.1 - best[4][0] / 9), 1.7), V = m.village, town = V && px >= V[0] && px <= V[2] && py >= V[1] && py <= V[3], wet = SC.raining();
@@ -211,12 +213,12 @@
         // Your own machines, wherever they are
         var hum = 0, hx = 0; (S.buildings[S.map] || []).forEach(function (b) { var st = rt.status && rt.status.get(b), dx = b.x + 0.5 - px, d = Math.hypot(dx, b.y - py); if (d < 14 && st === 'ok') { var w = Math.pow(1 - d / 14, 2); hum += w; hx += dx * w; } });
         if (hum > 0.01) { var hp = U.clamp(hx / hum / 10, -0.7, 0.7); beds.machines = [near(hum * 0.5) * 0.7, hp]; calls.clunk = [Math.min(50, 14 + hum * 12), near(hum * 0.5 + 0.1), hp, 0.4]; }
-        return { beds: beds, calls: calls, talkers: talkers };
+        return { beds: beds, calls: calls, talkers: talkers, trees: trees };
     };
 
     /* ---------- Playing it ---------- */
 
-    var ctx = null, desk = null, K = null, master = null, mix = null, wait = 0, walked = 0, lastX = 0, lastY = 0, lastMap = null, struck = -1, on = true;
+    var ctx = null, desk = null, K = null, tape = null, had = {}, master = null, mix = null, wait = 0, walked = 0, lastX = 0, lastY = 0, lastMap = null, struck = -1, on = true;
     try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* private browsing */ }
     var LOUD = 0.9;
     function wake() {
@@ -227,7 +229,7 @@
             try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* not there yet */ }
             try { ctx = new A(); } catch (e) { return; }
             var squash = ctx.createDynamicsCompressor(); squash.threshold.value = -14; squash.ratio.value = 5; squash.connect(ctx.destination); desk = squash;
-            master = ctx.createGain(); master.gain.value = 0; master.connect(squash); K = kit(ctx, master); master.gain.setTargetAtTime(on ? LOUD : 0, ctx.currentTime, 0.8);
+            master = ctx.createGain(); master.gain.value = 0; master.connect(squash); K = kit(ctx, master); tape = SC.recorder(ctx, master, function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }); }); master.gain.setTargetAtTime(on ? LOUD : 0, ctx.currentTime, 0.8);
         }
         if (ctx.state !== 'running') { var p = ctx.resume(); if (p && p.catch) p.catch(function () { /* the next touch will do it */ }); }
     }
@@ -248,24 +250,43 @@
         // Not everybody at once
         mx.talkers.forEach(function (w) { if (Math.random() < dt * 0.55 / Math.max(1, mx.talkers.length / 4)) k.call(((SC.worldOf(S.map) || {}).sound || {}).voice || (SC.data.towns && /proxima|barnard|sirius|hub/.test(S.map) ? 'alien' : 'talk'), w.v, w.pan, now + rnd(0.02, dt), w.who); });
     }
+    var wet = 0, under = null, paces = {};
+    // Other people's feet, when they're near
+    function others(dt, x, y) {
+        if (S.map !== 'earth') return; SC.map().npcs.forEach(function (n) {
+            if (!n.moving || n.cat || n.fx === undefined) return; var dx = n.fx + 0.5 - x / T, d = Math.hypot(dx, n.fy + 0.5 - y / T); if (d > 6) return;
+            paces[n.id] = (paces[n.id] || Math.random() * 0.4) + dt; if (paces[n.id] > 0.42) { paces[n.id] = 0; K.step(SC.surfaceAt(Math.floor(n.fx + 0.5), Math.floor(n.fy + 0.5)), 0.2 * Math.pow(1 - d / 6.5, 1.5), undefined, U.clamp(dx / 6, -0.8, 0.8)); }
+        });
+    }
+    // Something that happens once, like a cat being stroked, if there's a recording of it
+    SC.soundShot = function (n, v, side, clear) { return !!(ctx && on && ctx.state === 'running' && tape.shot(n, v, side || 0, clear === undefined ? 1 : clear)); };
     SC.tickSound = function (dt) {
+        SC.tickCalm(dt);
         var x = S.player.x, y = S.player.y, went = Math.hypot(x - lastX, y - lastY), same = lastMap === S.map; lastX = x; lastY = y; lastMap = S.map;
         if (!ctx || !on || ctx.state !== 'running') return;
         // A footstep every so often, as long as you got there by walking
-        if (!S.player.moving) walked = 34; else if (same && went < 40) { walked += went; if (walked > 50) { walked = 0; K.step(SC.surfaceAt(Math.floor(x / T), Math.floor((y + 6) / T)), 0.55); } }
+        if (!S.player.moving) walked = 34; else if (same && went < 40) { walked += went; if (walked > 50) { walked = 0; under = SC.surfaceAt(Math.floor(x / T), Math.floor((y + 6) / T)); K.step(under, 0.55); if (S.map === 'earth' && wet > 0 && under !== 'wood') K.splash(0.3 * Math.min(1, wet / 25)); } }
+        // It stays wet underfoot for a while after rain
+        wet = SC.raining() > 0.2 ? 40 : Math.max(0, wet - dt); others(dt, x, y);
         // The town hall clock, at breakfast, noon and six
         var h = Math.floor(SC.hour()); if (h !== struck) { if (struck >= 0 && mix && mix.calls.bell && (h === 8 || h === 12 || h === 18)) for (var i = 0; i < 3; i++) K.call('bell', mix.calls.bell[1], mix.calls.bell[2], ctx.currentTime + 0.1 + i * 1.6); struck = h; }
-        wait -= dt; if (wait > 0 && same) return; wait = 0.25; mix = SC.soundMix(); play(K, mix, 0.25, ctx.currentTime, 0.5);
+        wait -= dt; if (wait > 0 && same) return; wait = 0.25; mix = SC.soundMix(); had = tape.play(SC.scene(mix), 0.25, ctx.currentTime, same ? 0.7 : 0.25); play(K, SC.without(mix, had), 0.25, ctx.currentTime, 0.5);
+        master.gain.setTargetAtTime(LOUD * (SC.dialogue.open ? 0.6 : 1), ctx.currentTime, 0.4);      // (so you can hear yourself read)
     };
     // For the tests: a few seconds of where you're standing, or of one sound, as samples
     SC.soundSample = function (what, seconds) {
         var A = window.OfflineAudioContext || window.webkitOfflineAudioContext, off = new A(2, 44100 * seconds, 44100), g = off.createGain(), i; g.gain.value = LOUD; g.connect(off.destination); var k = kit(off, g);
         if (!what) { var mx = SC.soundMix(); for (i = 0; i < seconds; i += 0.25) play(k, mx, 0.25, i, 0.01); }
+        else if (what.scene) {
+            // The recordings as well: fetch what's wanted first, then play it through
+            var sc = SC.scene(SC.soundMix()), r = SC.recorder(off, g, function (u) { return fetch(u).then(function (q) { return q.arrayBuffer(); }); }); r.play(sc, 0, 0, 0.01);
+            return new Promise(function (ok) { (function again() { var f = r.files; if (Object.keys(f).some(function (n) { return !f[n].buf && !f[n].no; })) return setTimeout(again, 60); var had; for (i = 0; i < seconds; i += 0.25) had = r.play(sc, 0.25, i, 0.01); var left = SC.without(SC.soundMix(), had); for (i = 0; i < seconds; i += 0.25) play(k, left, 0.25, i, 0.01); ok(off.startRendering()); }()); });
+        }
         else if (what.step) for (i = 0.05; i < seconds - 0.4; i += 0.38) k.step(what.step, 0.55, i);
         else if (what.bed) k.bed(what.bed).gain.setValueAtTime(1, 0);
         else k.call(what.call, 1, 0, 0.05);
         return off.startRendering();
     };
     SC.soundKit = function () { return kit(new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100), { connect: function () { } }); };
-    SC.soundState = function () { return ctx ? { state: ctx.state, beds: Object.keys(K.beds) } : null; };
+    SC.soundState = function () { return ctx ? { state: ctx.state, beds: Object.keys(K.beds), tapes: Object.keys(had) } : null; };
 }(SC));

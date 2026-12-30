@@ -8,7 +8,7 @@ const path = require('path'), { chromium } = require('playwright');
 (async () => {
   const [out, id = 'earth', ...box] = process.argv.slice(2), b = await chromium.launch(), p = await b.newPage();
   p.on('pageerror', e => console.log('ERR', e.message));
-  await p.goto('file://' + path.resolve(__dirname, '../index.html')); await p.waitForFunction(() => window.SC && SC.MAPS);
+  await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?play'); await p.waitForFunction(() => window.SC && SC.MAPS);
   const r = await p.evaluate(([id, box]) => {
     const m = SC.MAPS[id], [x0, y0, x1, y1] = box.length ? box.map(Number) : [0, 0, m.W - 1, m.H - 1], k = Math.max(5, Math.min(18, Math.floor(1500 / (x1 - x0 + 1)))), c = document.createElement('canvas'), g = c.getContext('2d');
     c.width = (x1 - x0 + 1) * k; c.height = (y1 - y0 + 1) * k;

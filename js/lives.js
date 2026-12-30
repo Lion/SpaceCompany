@@ -65,14 +65,17 @@
     function inPub(n) { return !!N.pub && isIn(n, N.pub.house); }
     // Somebody with something to tell you, or something to give you, waits up until they've seen you
     // People with a quest stay put, day and night, so you know where to find them: from when they've one to offer until you've finished it. Shopkeepers do the same in opening hours
-    function waiting(n) { var w = n.life.P.work; return SC.sideBusy(n) || !!(n.trades && w && within(hourAt(), w[0], w[1])); }
+    // So does anybody you've not been introduced to, if they've plans to hand over
+    function waiting(n) { var w = n.life.P.work; return SC.sideBusy(n) || !!(n.intro && !S.flags['met_' + n.id]) || !!(n.trades && w && within(hourAt(), w[0], w[1])); }
     function pitch(n) { var p = n.life.post, r = Math.random; return r() < 0.6 ? p : { x: p.x + Math.round(r() * 4 - 2), y: p.y + Math.round(r() * 2 - 1), pitch: true }; }
 
     /* ---------- Making up their minds ---------- */
 
     function choose(n, now, h) {
         var L = n.life, P = L.P, night = within(h, (P.to + 23) % 24, P.up), wet = S.map === N.id && SC.raining() > 0.4 ? 1 : 0, best = null, r = Math.random;
-        function pull(what, goal, much, hours) { if (!goal) return; much += r() * 0.14 - (what === 'sleep' ? 0 : Math.hypot(goal.x - L.goal.x, goal.y - L.goal.y) / (what === 'work' ? 300 : 130)); if (!best || much > best.much) best = { what: what, goal: goal, much: much, hours: hours }; }
+        // Some people keep to their own part of the world until a side quest is done (stays: { until: its id, area: [left, top, right, bottom] })
+        var Y = P.stays && S.side[P.stays.until] !== 'done' && P.stays.area;
+        function pull(what, goal, much, hours) { if (!goal || (Y && (goal.x < Y[0] || goal.y < Y[1] || goal.x > Y[2] || goal.y > Y[3]))) return; much += r() * 0.14 - (what === 'sleep' ? 0 : Math.hypot(goal.x - L.goal.x, goal.y - L.goal.y) / (what === 'work' ? 300 : 130)); if (!best || much > best.much) best = { what: what, goal: goal, much: much, hours: hours }; }
         function away2(f) { var p = place(f.at); return Math.hypot(p.x - L.goal.x, p.y - L.goal.y); }
         if (waiting(n)) { set(n, { what: 'work', goal: pitch(n), hours: 0.5 }, now); return; }
         pull('home', place(P.home), 0.22 + wet * 0.25 + (night ? 0.3 : 0), 0.8);

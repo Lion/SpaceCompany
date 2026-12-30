@@ -8,7 +8,7 @@
 const path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
-const URL = 'file://' + (process.env.GAME || ROOT + '/index.html') + '?weather=';
+const URL = 'file://' + (process.env.GAME || ROOT + '/index.html') + '?play&weather=';
 const SHOTS = {
   apartment: { map: 'apartment', x: 6, y: 5 }, station: { map: 'station', x: 11, y: 7 }, office: { map: 'office', x: 8, y: 7 },
   market: { map: 'earth', x: 59, y: 50 }, night: { map: 'earth', x: 59, y: 50, t: 0.5 }, dusk: { map: 'earth', x: 59, y: 50, t: 0.33 },

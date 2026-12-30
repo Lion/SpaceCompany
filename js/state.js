@@ -34,6 +34,7 @@
             forge: {},            // starship parts forged at the Star Forge
             factions: {},         // reputation with each galactic faction
             found: {},            // landmarks inspected and caches opened, per map
+            laid: {},             // which worlds are already as they're drawn now (see layOut)
             seenMap: {},          // how much of each map has been seen (see ui/map.js)
             side: {}, sideData: {}, perks: {}, bonds: {},   // side quests (see sidequests.js)
             // Kept across rebirths: Dark Matter, Overlord upgrades and how many lives so far
@@ -42,6 +43,7 @@
             savedAt: Date.now()
         };
         Object.keys(SC.MAPS).forEach(function (id) { s.buildings[id] = []; s.nodes[id] = freshNodes(id); });
+        Object.keys(SC.data.worlds).forEach(function (id) { if (SC.data.worlds[id].moved) s.laid[id] = true; });
         return s;
     }
 
@@ -187,25 +189,8 @@
         // Version 16 (the other worlds): every world with a plan of its own (js/data/worlds) was laid out afresh.
         // Machines go with the landing site, `moved` tiles from where it was, and off anything that's in the way.
         // Landmarks that are still there (by id, or by `renamed`) stay found; the rest, and the fog, start afresh
-        15: function (s) {
-            Object.keys(SC.data.worlds).forEach(function (id) {
-                var W = SC.data.worlds[id], m = SC.MAPS[id], mv = W.moved, bs = s.buildings && s.buildings[id], was = SC.data.landmarksWere[id] || [], found = s.found && s.found[id], kept = {};
-                if (!mv) return;       // (Earth, or a world that hasn't changed)
-                if (bs) { bs.forEach(function (b) { b.x += mv.x; b.y += mv.y; }); moveOutOfTown(m, bs); }
-                if (s.map === id && s.player) { s.player.x = (m.spawn.x + 0.5) * SC.TILE; s.player.y = (m.spawn.y + 0.5) * SC.TILE; s.player.dir = 'down'; }
-                if (found) {
-                    Object.keys(found).forEach(function (i) { var name = was[i]; name = (W.renamed || {})[name] || name; m.props.forEach(function (p, j) { if (name && p.id === name && p.kind === 'lore') kept[j] = true; }); });
-                    s.found[id] = kept;
-                }
-                if (s.nodes) delete s.nodes[id];
-                if (s.seenMap) delete s.seenMap[id];
-                // What people were halfway through saying, and lost things that haven't been picked up yet
-                Object.keys(s.flags || {}).forEach(function (k) { if (k.indexOf('chat_' + id + '_') === 0) delete s.flags[k]; });
-                Object.keys(s.sideData || {}).forEach(function (k) { var q = SC.data.sideQuests[k]; if (q && q.item && q.item.map === id && !s.sideData[k].got) delete s.sideData[k].item; });
-            });
-            s.v = 16;
-            return s;
-        }
+        // (layOut, below, does the moving, one world at a time)
+        15: function (s) { s.laid = {}; s.v = 16; return s; }
     };
     // Where the landmarks were on each world before version 16: S.found remembers them by their place in the list
     SC.data.landmarksWere = {
@@ -284,6 +269,28 @@
         return s;
     }
 
+    // Worlds are laid out afresh one at a time, as each is drawn by hand: s.laid says which of them this save has moved into
+    function layOut(s) {
+        s.laid = s.laid || {};      // (worlds still to be drawn aren't in it, so they're moved when they are)
+        Object.keys(SC.data.worlds).forEach(function (id) {
+            var W = SC.data.worlds[id], m = SC.MAPS[id], mv = W.moved, bs = s.buildings && s.buildings[id], was = SC.data.landmarksWere[id] || [], found = s.found && s.found[id], kept = {};
+            if (!mv || s.laid[id]) return;       // (Earth, a world that hasn't changed, or one that's been done)
+            s.laid[id] = true;
+            if (bs) { bs.forEach(function (b) { b.x += mv.x; b.y += mv.y; }); moveOutOfTown(m, bs); }
+            if (s.map === id && s.player) { s.player.x = (m.spawn.x + 0.5) * SC.TILE; s.player.y = (m.spawn.y + 0.5) * SC.TILE; s.player.dir = 'down'; }
+            if (found) {
+                Object.keys(found).forEach(function (i) { var name = was[i]; name = (W.renamed || {})[name] || name; m.props.forEach(function (p, j) { if (name && p.id === name && p.kind === 'lore') kept[j] = true; }); });
+                s.found[id] = kept;
+            }
+            if (s.nodes) delete s.nodes[id];
+            if (s.seenMap) delete s.seenMap[id];
+            // What people were halfway through saying, and lost things that haven't been picked up yet
+            Object.keys(s.flags || {}).forEach(function (k) { if (k.indexOf('chat_' + id + '_') === 0) delete s.flags[k]; });
+            Object.keys(s.sideData || {}).forEach(function (k) { var q = SC.data.sideQuests[k]; if (q && q.item && q.item.map === id && !s.sideData[k].got) delete s.sideData[k].item; });
+        });
+        return s;
+    }
+
     function readSlot(key) {
         try {
             var raw = localStorage.getItem(key);
@@ -301,12 +308,16 @@
             if (!MIGRATIONS[s.v]) return null;
             s = MIGRATIONS[s.v](s);
         }
-        return normalise(s);
+        return normalise(layOut(s));
     }
 
-    SC.S = load() || freshState();
+    var loaded = load();
+    SC.hasSave = !!loaded;      // (for the title screen)
+    SC.S = loaded || freshState();
 
     SC.save = function () {
+        if (SC.moving) return; // (js/moving.js)
+        if (SC.onTitle) return;     // not playing yet: nothing has changed, and time here is time away
         SC.S.savedAt = Date.now();
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(SC.S)); } catch (e) { /* private mode: play without saving */ }
     };

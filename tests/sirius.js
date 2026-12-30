@@ -10,7 +10,7 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
 (async () => {
   const browser = await chromium.launch(), errors = [];
   const open = async (o) => {
-    const page = await (await browser.newContext(o)).newPage(); page.on('pageerror', e => errors.push(e.message)); await page.goto('file://' + path.join(__dirname, '..', 'index.html') + '?weather=clear'); await page.waitForTimeout(1200);
+    const page = await (await browser.newContext(o)).newPage(); page.on('pageerror', e => errors.push(e.message)); await page.goto('file://' + path.join(__dirname, '..', 'index.html') + '?play&weather=clear'); await page.waitForTimeout(1200);
     await page.evaluate(() => { SC.dialogue.queue = []; SC.dialogue.onDone = null; while (SC.dialogue.open) SC.advanceDialogue(); const S = SC.S, m = SC.MAPS.sirius; Object.assign(S.flags, { prologueDone: true, inBed: false, talked: true, woke: true, greeted: true, visited_sirius: true, met_ember: true }); S.prologue = SC.data.prologue.length; S.quest = 40; S.map = 'sirius'; S.player.x = (m.spawn.x + 0.5) * 32; S.player.y = (m.spawn.y + 0.5) * 32;
       window.talkOut = () => { for (let i = 0; SC.dialogue.open && i < 200; i++) { if (SC.dialogue.asking) SC.choose(0); else SC.advanceDialogue(); } }; window.stand = (x, y) => { const s = SC.safeSpot(x, y); S.player.x = (s.x + 0.5) * 32; S.player.y = (s.y + 0.5) * 32; SC.rt.path = null; }; });
     await page.waitForTimeout(900); return page;

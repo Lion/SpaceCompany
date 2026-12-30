@@ -1,7 +1,7 @@
 /*
  * The tunes, all our own. js/music.js plays them.
  *
- *   when:    where it belongs: 'morning' 'day' 'evening' 'night' (in the valley), 'pub', 'indoors' (flat, station and office), 'space', 'city'
+ *   when:    where it belongs: 'title' (the title screen), 'morning' 'day' 'evening' 'night' (in the valley), 'pub', 'indoors' (flat, station and office), 'space', 'city'
  *   beats:   eighth notes in a bar. bpm counts quarter notes (dotted ones when there are 6 to a bar in a 'jig' or 'cradle')
  *   swing:   how late the off-beats are (0 = straight)
  *   feel:    how the ukulele, bass and shaker go along: island, waltz, stroll, cradle, jig, lounge, drift, tick
@@ -13,6 +13,12 @@
 (function (SC) {
     'use strict';
     SC.data.tunes = [
+        { id: 'someday', name: 'Any Day Now', when: 'title', beats: 6, bpm: 84, swing: 0, feel: 'waltz', lead: ['box', 'whistle'], order: 'iABA', parts: {
+            i: ['Fmaj7 | Bbmaj7 | Fmaj7 | C7', ''],
+            A: ['Fmaj7 | Am7 | Bbmaj7 | C7 | Dm7 | Bbmaj7 | Gm7/C7 | F',
+                'c5 - - a4 c5 - | e5 - - c5 - - | d5 - - bb4 d5 - | c5 - - - . g4 | a4 - c5 f5 - - | d5 - - f5 - d5 | bb4 - d5 e5 - c5 | f5 - - - - .'],
+            B: ['Dm7 | Am7 | Bbmaj7 | F | Gm7 | Am7 | Bbmaj7 | C7',
+                'a5 - - f5 a5 - | g5 - - e5 - c5 | f5 - - d5 f5 - | c5 - - - - . | d5 - - bb4 d5 - | e5 - - c5 e5 - | f5 - g5 a5 - f5 | g5 - - - e5 -'] } },
         { id: 'lowtide', name: 'Low Tide', when: 'day', beats: 8, bpm: 92, swing: 0.16, feel: 'island', lead: ['marimba', 'whistle'], order: 'iAABA', parts: {
             i: ['C | Am7 | Dm7 | G7', ''],
             A: ['C | Am7 | Dm7 | G7 | C | Am7 | F/G7 | C',
