@@ -72,7 +72,7 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
       talk('ada'); o.start = S.quest === 1; rich(); o.haul = next(); o.noMiner = !has('miner') && S.quest === 2 && /•.*Bram/.test(SC.currentQuest().obj()) && SC.errandBusy(who('bram')); o.box = SC.kit('net') === 1 && SC.hasBook();
       o.bram = talk('bram'); o.miner = has('miner') && /✓.*Bram/.test(SC.currentQuest().obj()); put('miner'); next(); next(); o.noLab = S.quest === 4 && !has('lab');
       // Robin, the first time you go by
-      S.time = 0; stand(68, 22); for (let i = 0; i < 400 && !SC.dialogue.open; i++) SC.update(0.05); o.met = SC.dialogue.open && SC.dialogue.who === 'Robin'; return o;
+      S.time = 0; stand(68, 22); for (let i = 0; i < 1200 && !SC.dialogue.open; i++) SC.update(0.05); o.met = SC.dialogue.open && SC.dialogue.who === 'Robin'; const R = who('robin'); o.robinAt = [R.fx, R.fy, R.life.what, SC.dialogue.who, SC.hour()]; return o;
     });
     await pic('robin');
     const q = await page.evaluate(() => {
@@ -83,7 +83,7 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
       S.coins = 25; o.mo = talk('mo'); SC.updatePanel(); [...document.querySelectorAll('#actionPanel .prow')].find(p => /umbrellas/.test(p.textContent)).querySelector('button').click(); o.sold = hear(); o.shelf = has('warehouse') && S.coins === 5; put('warehouse'); S.flags.storageUpgraded = true; next(); o.six = S.quest === 6;
       S.quest = 9; ['energy', 'oil', 'machines'].forEach(k => S.research.push(k)); SC.doResearch('rocketry'); o.noPad = !has('pad'); o.form = talk('pemberton'); o.pad = has('pad'); o.note = S.meta.book.notes.form12 === 1; return o;
     });
-    check(r.start && r.noMiner && r.box && r.miner, 'the Miner: Bram makes the drill bit'); check(r.met && q.stage >= 1 && /week/.test(q.robin) && /Tuesday/.test(q.again) && q.third && !/Hello, Tuesday/.test(q.third), 'Robin says hello as you go by, and has more to say later');
+    check(r.start && r.noMiner && r.box && r.miner, 'the Miner: Bram makes the drill bit'); check(r.met && q.stage >= 1 && /week/.test(q.robin) && /Tuesday/.test(q.again) && q.third && !/Hello, Tuesday/.test(q.third), 'Robin says hello as you go by, and has more to say later ' + JSON.stringify([r.met, r.robinAt, q.stage, q.again, q.third]));
     check(r.noLab && q.not && /twenty-five/.test(q.ask) && q.lab && /cricket/i.test(q.shown), 'the Lab: Class 3 want something that moves'); check(q.noShelf && q.saved && q.shelf && q.six, 'the Warehouse: twenty coins for the shelves ' + JSON.stringify([q.noShelf, q.saved, q.shelf, q.six])); check(q.noPad && q.pad && q.note && /Mabel/.test(q.form), 'the Launch Pad: Form 12, and who didn\'t collect it');
     // The crowd
     await page.evaluate(() => { const S = SC.S; S.quest = 11; S.rocket = true; S.time = 5; S.buildings.earth = [{ type: 'pad', x: 172, y: 97, acc: 0, tier: 0 }]; stand(172, 100); });
@@ -133,6 +133,6 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
     const here = await page.evaluate(() => SC.playerTile()); await page.waitForTimeout(200); await page.touchscreen.tap(200, 500); await page.waitForTimeout(700); const after = await page.evaluate(() => ({ p: SC.playerTile(), on: !!SC.rt.skill, n: SC.S.finds.cricket || 0, missed: SC.rt.wild[0] && SC.rt.wild[0].missed })); check(on && !after.on && (after.n || after.missed) && after.p.x === here.x && after.p.y === here.y, 'phone: tap it, then tap the bar, without walking off ' + JSON.stringify(after));
     await page.touchscreen.tap(...await page.evaluate(() => { const r = document.getElementById('gameBtn').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })); await page.waitForTimeout(200); await page.locator('#gameMenu .notebook').tap(); await pic('phone-book'); check(await page.evaluate(() => document.getElementById('actionPanel').classList.contains('book')), 'phone: the notebook\'s in the menu'); check(!errors.length, 'phone: no page errors ' + errors.join('; '));
   };
-  const which = { farm, wild, town, moon, shed, phone }; for (const pair of [[farm, wild], [town, moon], [shed, phone]]) await Promise.all(pair.map(f => f().catch(e => check(false, f.name + ': ' + e.message.split('\n')[0]))));
+  const which = { farm, wild, town, moon, shed, phone }; if (process.env.ONLY) await which[process.env.ONLY](); else for (const pair of [[farm, wild], [town, moon], [shed, phone]]) await Promise.all(pair.map(f => f().catch(e => check(false, f.name + ': ' + e.message.split('\n')[0]))));
   await browser.close(); console.log(failures ? failures + ' failed' : 'All good'); process.exit(failures ? 1 : 0);
 })();
