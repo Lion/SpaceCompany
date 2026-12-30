@@ -13,7 +13,7 @@
         spawn: [26, 60], lander: [26, 58], keep: [[11, 8, 37, 30], [77, 48, 95, 64]], keepText: 'Not here. People live here, on purpose',
         names: [{ x: 26, y: 58, name: 'The Hob' }, { x: 42, y: 59, name: 'The Kettles' }, { x: 25, y: 18, name: 'Simmer' }, { x: 56, y: 40, name: 'The Custard' }, { x: 80, y: 13, name: 'The Crown' }, { x: 86, y: 55, name: 'The Glass Garden' }],
         look: { craters: 0 },
-        art: { ground: ['#b06a42', '#c27c4a', '#d08f56', '#f0be78'], dirt: ['#54404f', '#634c5a', '#715866', '#8f7080'], pave: ['#4a3448', '#8a6a5c', '#96755f', '#7c5e56', '#b8906c'], rock: ['#96543c', '#743c3a', '#532c38', '#34202e'],
+        art: { kind: 'duckboards', squareKind: 'sinter', square: ['#3f2d3f', '#74555a', '#7d5d60', '#664a52', '#a07c74'], ground: ['#b06a42', '#c27c4a', '#d08f56', '#f0be78'], dirt: ['#54404f', '#634c5a', '#715866', '#8f7080'], pave: ['#4a3448', '#8a6a5c', '#96755f', '#7c5e56', '#b8906c'], rock: ['#96543c', '#743c3a', '#532c38', '#34202e'],
             water: ['#9c2c30', '#c8401f', '#ee7428', '#ffb340', '#fff0a0'] },
         nodes: { vent: { stain: { ground: ['#b88a3c', '#cfa244', '#e0b850', '#f6dc7c'], bit: ['#a8783a', '#ffe27a', '#fff6c0'], rich: ['#a8783a', '#ffe27a', '#fff6c0'] } } },
 
@@ -30,11 +30,11 @@
             pen.area('r', [[70, 9], [77, 7], [82, 10], [80, 15], [73, 16]], 1); pen.line('r', [[76, 14], [74, 20], [74, 26], [74, 31], [69, 34], [63, 36]], 3);
             pen.area('r', [[49, 33], [60, 31], [67, 37], [65, 46], [54, 49], [45, 44], [45, 37]], 1.6); pen.line('r', [[56, 46], [55, 54], [58, 62], [56, 76]], 3, '.dr');
             pen.area('d', [[53, 28], [58, 28], [59, 39], [55, 41], [53, 37]], 0.6, 'r');                          // a spit, out into the middle
-            pen.rect('c', 51, 57, 61, 58, 'rd'); pen.rect('c', 71, 28, 77, 29);                            // the causeways
+            pen.rect('s', 51, 57, 61, 58, 'rd'); pen.rect('s', 71, 28, 77, 29);                            // the causeways
             // Steps and paths
             pen.rect('=', 26, 32, 27, 35, '#'); pen.rect('c', 45, 21, 47, 22, '#'); pen.rect('=', 85, 24, 86, 28, '#'); pen.rect('=', 88, 42, 89, 46, '#'); pen.rect('c', 72, 62, 75, 63, '#');
             pen.line('c', [[27, 59], [26, 50], [28, 42], [27, 36]], 2, '.d'); pen.line('c', [[27, 60], [36, 60], [44, 59], [51, 58]], 2, '.d'); pen.line('c', [[61, 58], [67, 61], [74, 63], [80, 61]], 2, '.d');
-            pen.line('c', [[27, 31], [26, 26], [26, 21]], 2, '.d'); pen.area('c', [[20, 15.5], [30, 15.5], [33, 19], [30, 24], [21, 24], [18, 21]], 0.5, '.');
+            pen.rect('s', 20, 16, 30, 23, '.'); pen.rect('s', 21, 15, 28, 15, '.'); pen.rect('s', 19, 18, 31, 22, '.'); pen.line('c', [[27, 31], [26, 26], [26, 21]], 2, '.d');
             pen.line('d', [[32, 21], [40, 21], [50, 22], [58, 26], [66, 29]], 2, '.'); pen.line('d', [[76, 29], [83, 31], [88, 40], [88, 48], [85, 56]], 2, '.'); pen.line('d', [[84, 31], [85, 24], [84, 18]], 2, '.');
             // Out of sight behind the Crown: the cold spot
             pen.bank([[88, 3], [87, 10], [89, 17], [101, 18]], '.d');
@@ -128,7 +128,7 @@
                 reminder: 'A stripy one, over the causeway, south-east of the Kettles. Pick it up by the toe. It\'ll be frightened.',
                 thanks: ['That\'s it. That\'s the one. Hold it up. ...They match.', 'I\'m going to iron them. I\'m going to iron them TOGETHER.', 'Take this. It\'s from the boiler. It\'s all I\'ve got that\'s still in one piece.'], reward: { methane: 40, lunarite: 20 }, xp: 15 }
         },
-        sound: { beds: { gale: 0.45, deep: 0.3 }, water: { beds: { hearth: 0.55 }, calls: { venusGlop: [26, 0.8] } }, steps: { '.': 'gravel', d: 'stone', c: 'stone', '=': 'stone' }, near: [
+        sound: { beds: { gale: 0.45, deep: 0.3 }, water: { beds: { hearth: 0.55 }, calls: { venusGlop: [26, 0.8] } }, steps: { '.': 'gravel', d: 'stone', c: 'wood', s: 'stone', '=': 'stone' }, near: [
             { at: [85, 56], far: 12, calls: { venusGlass: [16, 0.8] } }, { at: [73, 24], far: 13, beds: { hearth: 0.8 }, calls: { venusGlop: [30, 0.9] } }, { at: [31, 16], far: 8, calls: { creak: [9, 0.7] } }, { at: [18, 19], far: 7, beds: { room: 0.4 }, calls: { venusGlop: [12, 0.4] } }, { at: [26, 19], far: 7, beds: { hearth: 0.4 }, calls: { crackle: [30, 0.6] } }],
             make: { calls: {
                 // A slow, thick bubble; and glass, cooling

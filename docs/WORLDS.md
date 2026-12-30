@@ -66,7 +66,7 @@ Then: `put(sprite, x, y, {...})`, `house`, `home` (a house with a garden, and a 
 
 ## Colours
 
-`art` changes how the ground is drawn (the list is at the top of `js/art/ground.js`: `ground`, `pave`, `square`, `green`, `sand`, `dirt`, `field`, `water`, `boards`, `rock`, `bank`, `decor`). `air` is the mood: `{ air: [r, g, b], lamps: 0-1, sky: [four], night: [r, g, b] }`, as in `js/art/render.js`. Without sprites of its own, a cliff is cut out of the world's `rock`. `sheets` lists the sprite pages it needs, if you add one: `['camps', 'moon', 'lunar']`. Put new sprites on a page of their own.
+`art` changes how the ground is drawn (the list is at the top of `js/art/ground.js`: `ground`, `pave`, `square`, `green`, `sand`, `dirt`, `field`, `water`, `boards`, `rock`, `bank`, `decor`). `kind` is how the paving (`c`) is laid and `squareKind` how a square (`s`) is: `flags`, `setts`, `cobbles`, `plates` (bolted deck), `duckboards` or `sinter` (ground melted flat); give them footsteps to match in `sound.steps`. `air` is the mood: `{ air: [r, g, b], lamps: 0-1, sky: [four], night: [r, g, b] }`, as in `js/art/render.js`. Without sprites of its own, a cliff is cut out of the world's `rock`. `sheets` lists the sprite pages it needs, if you add one: `['camps', 'moon', 'lunar']`. Put new sprites on a page of their own.
 
 ## People
 

@@ -11,7 +11,7 @@
         W: 96, H: 72, seed: 4242, civ: null, sheets: ['camps', 'moon'],
         spawn: [48, 56], lander: [48, 54], keep: [[15, 9, 37, 29]], keepText: 'Not on Little Rille. They only just got it tidy',
         names: [{ x: 48, y: 54, name: 'Landing Site' }, { x: 26, y: 52, name: 'The Survey Post' }, { x: 28, y: 20, name: 'Little Rille' }, { x: 72, y: 18, name: 'The Big Quiet' }],
-        look: { craters: 0 }, art: { dirt: ['#7f86ac', '#8b92b6', '#959cbf', '#a9b0cd'] },
+        look: { craters: 0 }, art: { kind: 'plates', dirt: ['#7f86ac', '#8b92b6', '#959cbf', '#a9b0cd'] },
         deposits: { lunarite: { name: 'the blue drift', keep: 'Excavators', look: {
             ground: ['#8089b8', '#9099c6', '#a2abd4', '#c3cbea'], bit: ['#5f6ab0', '#9cb0ec', '#e6eeff'], rich: ['#4a4fa8', '#8fa4ff', '#ffffff'],
             lumps: ['#33307a', '#5a68c0', '#8496e2', '#b6c6fa', '#ffffff'], best: ['#2c2a80', '#5570ee', '#7fb4ff', '#c6ecff', '#ffffff'], shards: true } } },
@@ -30,9 +30,9 @@
             // The ledge nobody knows about, over the edge in the south-east
             pen.bank([[80, 69], [79, 62], [83, 57], [94, 55]], '.');
             // Feet have worn these in eleven years, and wheels in forty-one
-            pen.line('c', [[28, 23], [33, 28], [39, 35]], 2, '.'); pen.line('c', [[39, 38], [40, 46], [47, 57]], 2, '.');
-            pen.line('c', [[24, 57], [34, 58], [48, 58]], 2, '.'); pen.area('c', [[21, 17], [31, 17], [33, 20], [31, 24], [26, 25], [19, 24], [19, 20]], 0.5, '.');
-            pen.line('d', [[33, 20], [46, 20], [57, 17]], 2, '.'); pen.line('d', [[52, 57], [64, 54], [74, 48], [77, 38], [76, 30]], 2, '.');
+            pen.line('c', [[30, 22], [33, 28], [39, 35]], 2, '.'); pen.line('c', [[39, 38], [40, 46], [47, 57]], 2, '.');
+            pen.line('c', [[24, 57], [34, 58], [48, 58]], 2, '.'); pen.rect('c', 20, 17, 30, 22, '.');
+            pen.line('d', [[31, 20], [46, 20], [57, 17]], 2, '.'); pen.line('d', [[52, 57], [64, 54], [74, 48], [77, 38], [76, 30]], 2, '.');
             [[14, 47, 3], [55, 63, 2.6], [88, 48, 2.2], [50, 11, 3.4], [12, 26, 2.2], [66, 45, 1.8], [36, 63, 2], [46, 29, 2.2], [89, 25, 1.6], [9, 56, 1.7]].forEach(function (c) { pen.crater(c[0], c[1], c[2]); });
         },
         things: function (pen) {
@@ -45,13 +45,13 @@
 
             /* ===== Little Rille ===== */
             pen.house('m_listen', 21, 16, { fp: [3, 2], name: 'The listening hut', lines: ['A round-roofed hut with an ear at each end. A card in the window: "OPEN. PLEASE COME IN QUIETLY. OR DON\'T COME IN, QUIETLY."'] });
-            pen.house('m_studio', 27, 16, { fp: [3, 2], name: 'The studio', lines: ['Winnie\'s studio. A print of the Earth hangs by the door. Somebody has ringed one small house in Peru, and written "SORRY".'] });
-            pen.house('m_van', 19, 22, { fp: [3, 2], name: 'The ice cream van', lines: ['"TAIT\'S ICES. MIND THAT CHILD." Under it, on a card: "ANY CHILD. PLEASE."'] });
-            pen.house('m_cupboard', 32, 20, { fp: [1, 1], name: 'The broom cupboard', lines: ['A very small, very clean shed. The doormat has its own doormat.'] });
-            look('m_teatable', 25, 21, [2, 1], ['A tea table, with four chairs, all on the same side. They face the Earth. The cups are tied down.']);
-            look('m_camera', 30, 18, [1, 1], ['A camera on a tripod, pointing at the Earth. A note on the shutter: "WAITING FOR PERU".']);
-            each([[24, 24], [19, 19], [33, 23], [35, 32]], 'm_lamp'); each([[25, 16], [25, 15], [18, 22], [33, 20]], 'crate'); each([[27, 13], [28, 13], [29, 13]], 'solar'); put('barrels', 21, 13, { fp: [3, 1] }); put('dish', 30, 15); put('mast', 20, 15);
-            put('m_prints', 28, 24, { fp: [3, 1], lines: ['Winnie\'s photographs, pegged out to dry. In every one of them, somewhere, somebody is blinking. She\'s drawn a small arrow.'] }); look('bench', 21, 25, [2, 1], ['A bench, facing nothing in particular. It\'s Beryl\'s. She says that\'s the best direction for listening.']);
+            pen.house('m_studio', 26, 16, { fp: [3, 2], name: 'The studio', lines: ['Winnie\'s studio. A print of the Earth hangs by the door. Somebody has ringed one small house in Peru, and written "SORRY".'] });
+            pen.house('m_van', 20, 21, { fp: [3, 2], name: 'The ice cream van', lines: ['"TAIT\'S ICES. MIND THAT CHILD." Under it, on a card: "ANY CHILD. PLEASE."'] });
+            pen.house('m_cupboard', 30, 19, { fp: [1, 1], name: 'The broom cupboard', lines: ['A very small, very clean shed. The doormat has its own doormat.'] });
+            look('m_teatable', 25, 20, [2, 1], ['A tea table, with four chairs, all on the same side. They face the Earth. The cups are tied down.']);
+            look('m_camera', 29, 17, [1, 1], ['A camera on a tripod, pointing at the Earth. A note on the shutter: "WAITING FOR PERU".']);
+            each([[24, 23], [19, 19], [32, 22], [35, 32]], 'm_lamp'); each([[24, 16], [24, 15], [19, 21], [31, 19]], 'crate'); each([[26, 13], [27, 13], [28, 13]], 'solar'); put('barrels', 21, 13, { fp: [3, 1] }); put('dish', 29, 15); put('mast', 20, 15);
+            put('m_prints', 26, 23, { fp: [3, 1], lines: ['Winnie\'s photographs, pegged out to dry. In every one of them, somewhere, somebody is blinking. She\'s drawn a small arrow.'] }); look('bench', 21, 23, [2, 1], ['A bench, facing nothing in particular. It\'s Beryl\'s. She says that\'s the best direction for listening.']);
             sign(41, 33, ['"LITTLE RILLE. Population 4." Somebody very neat has added: "and 9 billion, 2 hundred million grains".', 'The other side says "NOTHING THAT WAY". It points straight at L-7\'s front door.']);
 
             /* ===== L-7's side ===== */
@@ -84,7 +84,7 @@
         },
 
         day: { length: 240, starts: 12, dark: 0 },
-        places: { drift: [55, 57], cabinets: [29, 56], bigDish: [70, 19], teaTable: [26, 23], rilleEdge: [33, 32], camera: [30, 20], vanHatch: [20, 24], bridge: [38, 43] },
+        places: { drift: [55, 57], cabinets: [29, 56], bigDish: [70, 19], teaTable: [25, 21], rilleEdge: [33, 32], camera: [29, 19], vanHatch: [21, 22], bridge: [38, 43] },
         food: [{ at: 'teaTable', from: 7, to: 10 }, { at: 'vanHatch', from: 11, to: 20 }], words: { eat: 'after an ice cream' },
         snores: ['You knock. Sound doesn\'t carry here. You wave at the door instead.', 'A small sign has been turned round. "ASLEEP. LOW GRAVITY. PLEASE DON\'T SLAM ANYTHING."'],
         people: {
@@ -96,17 +96,17 @@
                     'He did! He said, "And for a listener a long way off: Thursday, fair." I had to turn him down for a minute.', 'Thursday was fair. We don\'t have weather, but I put my good hat on for it.', 'Hush a moment. ...No, nothing. That\'s what I like about it.'],
                 quests: ['neighbours'], home: 'The listening hut', up: 6, to: 22, work: [9, 17], job: 'listening', at: ['post', 'bigDish'], likes: ['teaTable', 'rilleEdge'], shy: 0.4, 'with': ['winnie'],
                     night: 'I leave the set on low when I turn in. It\'s only hiss. But it\'s hiss from home.' },
-            winnie: { post: [29, 19], name: 'Winnie Oduya', look: 'w_winnie', wants: 'One photograph of everybody on Earth, with nobody blinking.', voice: 'A school photographer: chins up, budge in, lovely.',
+            winnie: { post: [28, 19], name: 'Winnie Oduya', look: 'w_winnie', wants: 'One photograph of everybody on Earth, with nobody blinking.', voice: 'A school photographer: chins up, budge in, lovely.',
                 says: ['I\'m taking a photograph of everybody. All of them, at once. You\'d think it would be easy. They\'re all in the one place.', 'Eight billion people, and there\'s always one who blinks.', 'I asked them all to hold still at noon. Then a very nice lady in Peru explained that it isn\'t noon everywhere. I\'ve had to sit down.',
                     'I\'ve stopped asking them to smile. I wait until the clouds move, and there they all are, getting on with it. It\'s the best one I\'ve ever taken.', 'That\'s the trouble with holding the camera. I\'m not in any of them.', 'Beryl took one of me, with the Earth behind. It\'s mostly Beryl\'s thumb. I\'ve never looked so happy. It\'s over my bed.'],
                 home: 'The studio', up: 7, to: 23, work: [10, 18], job: 'waiting for Peru', at: ['camera', 'The studio'], likes: ['teaTable', 'rilleEdge', 'bigDish'], 'with': ['beryl', 'fergus'],
                     night: 'The dark half\'s the best half. You can see who\'s left the landing light on.' },
-            fergus: { post: [21, 23], name: 'Fergus Tait', look: 'w_fergus', wants: 'A queue. A proper one, with somebody at the front who can\'t decide.', voice: 'Gentle, white-coated, wistful about wafers.',
+            fergus: { post: [23, 22], name: 'Fergus Tait', look: 'w_fergus', wants: 'A queue. A proper one, with somebody at the front who can\'t decide.', voice: 'Gentle, white-coated, wistful about wafers.',
                 says: ['There\'s no air up here, so nobody can hear the chimes. I go round to each door and hum it.', 'I\'ve got vanilla, and I\'ve got what used to be strawberry. It\'s the cold. It all ends up as vanilla with a past.', 'What I miss is a queue. With a wee lad at the front, breathing on the glass, who hasn\'t made up his mind.',
                     'On Sunday Beryl stood at the hatch for ten whole minutes, choosing. She has vanilla. She\'s always had vanilla. She was doing it for me.', 'Then Winnie came and stood behind Beryl, and Dot stood behind Winnie. That\'s THREE. I kept them waiting on purpose. Nobody minded.', 'Dot doesn\'t eat ice cream. Dot only joined on to tidy up the end.', 'Take your time. There\'s nobody behind you. But stand as if there is.'],
                 home: 'The ice cream van', up: 8, to: 22, work: [10, 18], job: 'on his pitch', at: ['vanHatch'], likes: ['teaTable', 'rilleEdge', 'camera'], 'with': ['winnie'],
                     night: 'I park facing the Earth, last thing. It\'s always summer on half of them.' },
-            dot: { post: [31, 21], name: 'Dot', look: 'w_dot', wants: 'To get the Moon clean. Was only sent to do one window.', voice: 'Third person, clipped, disapproving of dust. Tuts in full stops.',
+            dot: { post: [30, 20], name: 'Dot', look: 'w_dot', wants: 'To get the Moon clean. Was only sent to do one window.', voice: 'Third person, clipped, disapproving of dust. Tuts in full stops.',
                 says: ['Dot. Cleaning. Wipe your feet. Not ON it. BEFORE it.', 'Dot was sent to clean one window. Window done. Then Dot looked through the window. There was a whole Moon out there. In THAT state.', 'Dot swept from there to there. Then a rocket landed on it. Dot isn\'t naming names. It was orange.',
                     'L-7 counts the dust. Dot sweeps up the dust. L-7 says that was four million and twelve, and could Dot please put it back.', 'We\'ve come to an arrangement. L-7 counts it INTO the dustpan. It takes all day. It\'s the nicest day Dot\'s ever had.', 'Dot hasn\'t told the others about L-7. Nobody asked. Dot was cleaning.', 'Dot found a footprint with a sign next to it. Dot has left the footprint. Dot has polished the sign.', 'Mind the wet floor. It isn\'t wet. Dot can dream.'],
                 home: 'The broom cupboard', up: 4, to: 23, work: [5, 21], job: 'sweeping the Moon', at: ['teaTable', 'rilleEdge', 'vanHatch', 'bridge', 'bigDish'], likes: ['drift'], shy: 0.5, 'with': ['l7'],
@@ -121,7 +121,7 @@
                     { ask: [['They\'ve asked you to tea.', ['I do not drink tea. I should like to be asked again, please, more slowly.']], ['They\'ve been waving back.', ['I have that in the log. "Rock six, waving. Cause unknown." I will amend the cause.']]] }, 'Please tell them yes. Please tell them I will bring a chair. I have one that has never been used.'],
                 thanks: ['It said yes?', 'I\'ve put my hat on. Is that too much? It\'s a robot. It\'s a robot who waved. I\'ll keep the hat.', 'Here, have some Lunarite. We\'ve been using it as a doorstop.'], reward: { lunarite: 40 }, xp: 15 }
         },
-        sound: { beds: { deep: 0.45 }, steps: { '.': 'dust', d: 'dust', c: 'stone', w: 'wood' }, near: [
+        sound: { beds: { deep: 0.45 }, steps: { '.': 'dust', d: 'dust', c: 'metal', w: 'wood' }, near: [
             { at: [24, 54], far: 9, calls: { blip: [7, 0.7] } }, { at: [70, 17], far: 13, beds: { room: 0.3 }, calls: { moonHiss: [14, 0.8] } }, { at: [22, 15], far: 8, calls: { moonHiss: [9, 0.6] } }, { at: [20, 22], far: 9, hours: [10, 18], calls: { moonChime: [3, 0.7] } }],
             make: { calls: {
                 // The radio, between stations; and the ice cream van, being hummed
