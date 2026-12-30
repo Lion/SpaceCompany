@@ -1,6 +1,6 @@
-# Space Company
+# SpaceDude
 
-A top-down 2D RPG take on Space Company, the science-fiction incremental game. You walk a big valley as an engineer, harvest by hand, take quests from Foreman Iris and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
+A top-down 2D RPG take on [Space Company](classic/), the science-fiction incremental game. You walk a big valley as an engineer, harvest by hand, take quests from Foreman Iris and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
 
 **The prologue**: an ordinary Monday. Wake up in a dingy city apartment, turn off the alarm, do the chores, and find a letter: Great-Uncle Gus has left you his old farm, "of no commercial value". Catch the 8:15 to work, check your email, make a coffee, fight the printer, file the quarterly report... until 7:42 PM, when you look out of the window, decide to give it all up and start a space company, and talk your coworker Iris into coming with you. (There's a "Skip the intro" link. After ascending you wake up back at your office desk.)
 
@@ -129,6 +129,7 @@ node tests/update.js           # an old copy of the page updates itself
 node tests/touch.js             # the phone controls, with real taps at three screen sizes
 node tests/talk.js              # every conversation, side quest and cat
 node tests/music.js             # every tune: in key, in time, not too loud, and played in the right place
+node tests/recorded.js          # the field recordings: they load, take over, and follow the world
 node tests/sound.js             # every sound, what's underfoot, and what each place sounds like
 node tests/lives.js             # Hartley's people: two days of work, chat, pub and bed; Iris's rounds
 node tests/worlds.js            # worlds drawn by hand: homes, paths, two days of life, room for machines, older saves
@@ -141,3 +142,5 @@ It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx
 ## Debugging
 
 `window.game` exposes `state()`, `nodes()`, `gain(resource, n)`, `travel(map)`, `checkQuest()` and `placeBuilding(type, x, y)`. Everything else is on `window.SC`.
+
+**Where it lives**: https://spacedude.app, from the `spacedude` repository (just the files the browser needs: `index.html`, `version.json`, `js`, `css`, `assets`, `classic` and the licence, plus its own `CNAME`). The old address, https://lion.github.io/SpaceCompany/, is this repository's `gh-pages` branch: `js/moving.js` there packs up a player's game and sends it on. Keep it running, and keep both on the same version.

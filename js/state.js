@@ -307,6 +307,7 @@
     SC.S = load() || freshState();
 
     SC.save = function () {
+        if (SC.moving) return; // (js/moving.js)
         SC.S.savedAt = Date.now();
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(SC.S)); } catch (e) { /* private mode: play without saving */ }
     };
