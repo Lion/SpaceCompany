@@ -41,6 +41,8 @@
         if (q.type === 'fetch') return !!data(id).got;
         if (q.type === 'find') return landmarkFound(q);
         if (q.type === 'talk') return !!data(id).told;
+        if (q.type === 'chain') return (data(id).step || 0) >= q.steps.length;
+        if (q.type === 'cats') return SC.data.cats.every(function (c) { return S.flags['cat_' + c.id]; });
         return false;
     };
     // The quest this person has for you now: one in progress, or the next one available
@@ -51,6 +53,7 @@
         return null;
     }
     SC.sideMarker = function (npc) {
+        if (wantedBy(npc)) return 'ready';
         var id = npc.quests && current(npc);
         if (!id) return null;
         return S.side[id] === 'active' ? (SC.sideReady(id) ? 'ready' : null) : 'new';
@@ -61,7 +64,9 @@
         if (q.type === 'fetch') return data(id).got ? 'Take ' + q.item.name + ' back' : 'Find ' + q.item.name;
         if (q.type === 'find') return landmarkFound(q) ? 'Go back and tell them' : q.reminder;
         if (q.type === 'talk') return data(id).told ? 'Go back and tell them' : q.reminder;
-        return '';
+        if (q.type === 'chain') return SC.sideReady(id) ? 'Go back and tell them' : q.steps[data(id).step || 0].todo;
+        if (q.type === 'cats') return SC.sideReady(id) ? 'Go back and tell them' : SC.data.cats.map(function (c) { return (S.flags['cat_' + c.id] ? '✓ ' : '• ') + c.name; }).join(' ');
+        return q.reminder;
     };
     SC.sideActive = function () { return Object.keys(S.side).filter(function (id) { return S.side[id] === 'active' && Q[id]; }); };
 
@@ -76,19 +81,35 @@
     SC.sideTalk = function (npc) {
         var id = current(npc), q = id && Q[id];
         if (q && S.side[id] === 'active' && SC.sideReady(id)) return handIn(npc, id);
-        if (q && S.side[id] === 'active') return SC.say(npc.name, [q.reminder], null, npc.look);
-        if (q) {
+        if (q && S.side[id] === 'active' && q.type === 'duel') return duel(npc, id);
+        if (q && S.side[id] === 'active' && !npc.trades) return SC.say(npc.name, [q.reminder], null, npc.look);
+        if (q && S.side[id] !== 'active') {
+            SC.rt.declined = false;
             return SC.say(npc.name, q.intro, function () {
+                if (SC.rt.declined) return;      // { run: SC.decline } on a reply: maybe later
                 S.side[id] = 'active';
                 if (q.type === 'fetch') placeItem(id);
                 SC.addXp(2);
                 SC.toast('New side quest: ' + q.title);
                 SC.ui.dirtyQuest = true;
+                if (q.type === 'duel') duel(npc, id);
             }, npc.look);
         }
         if (npc.trades) return openTrades(npc);
-        SC.say(npc.name, [npc.idle], null, npc.look);
+        SC.say(npc.name, [].concat(npc.idle), null, npc.look);
     };
+    SC.decline = function () { SC.rt.declined = true; };
+    // A battle of words: pick the best reply in each round (best). Win enough and it's done
+    function duel(npc, id) {
+        var q = Q[id], score = 0, lines = q.start ? q.start.slice() : [];
+        q.rounds.forEach(function (R) {
+            lines.push(R.line, { ask: R.replies.map(function (o, i) { return [o, R.answers[i], { run: function () { if (i === R.best) score++; } }]; }) });
+        });
+        SC.say(npc.name, lines, function () {
+            if (score >= q.need) return handIn(npc, id);
+            SC.say(npc.name, q.lose, null, npc.look);
+        }, npc.look);
+    }
     function handIn(npc, id) {
         var q = Q[id];
         if (q.type === 'deliver') SC.spend(q.cost);
@@ -100,8 +121,17 @@
         SC.ui.dirtyResources = true; SC.ui.dirtyQuest = true;
         SC.say(npc.name, q.thanks, function () { SC.toast('Side quest complete: ' + q.title + (got.length ? ' (' + got.join(', ') + ')' : '')); }, npc.look);
     }
+    function wantedBy(npc) { return SC.sideActive().filter(function (k) { var s = Q[k].type === 'chain' && Q[k].steps[data(k).step || 0]; return s && s.who === npc.id; })[0]; }
     // Delivering a message: the person it's for has something to say
     SC.sideTalkTarget = function (npc) {
+        if (npc.intro && !S.flags['met_' + npc.id] && npc.id !== 'ada') return false;      // introductions first
+        // An errand that goes from one person to the next
+        var trip = wantedBy(npc);
+        if (trip) {
+            var st = Q[trip].steps[data(trip).step || 0];
+            SC.say(npc.name, st.lines, function () { data(trip).step = (data(trip).step || 0) + 1; SC.ui.dirtyQuest = true; SC.toast(Q[trip].title + ': ' + SC.sideObjective(trip)); }, npc.look);
+            return true;
+        }
         var id = SC.sideActive().filter(function (k) { return Q[k].type === 'talk' && Q[k].target === npc.id && !data(k).told; })[0];
         if (!id) return false;
         data(id).told = true;

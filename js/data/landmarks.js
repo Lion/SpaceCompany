@@ -13,65 +13,65 @@
         // (Earth's are placed by hand: see data/valley.js)
         moon: [
             { kind: 'lore', id: 'flag', sprite: 'flag', name: 'An old flag',
-                lines: ['A flag, bleached white by fifty years of sunlight.', 'Next to it is a single footprint that nobody has disturbed since.'] },
+                lines: ['A flag, bleached white by fifty years of sunlight.', 'Next to it is a single footprint. Next to that is a small sign: "PLEASE KEEP OFF THE FOOTPRINT".'] },
             { kind: 'lore', id: 'moonrover', sprite: 'rover', name: 'An abandoned rover', footprint: [2, 1],
-                lines: ['An abandoned lunar rover. The keys are still in it.', 'It doesn\'t start.'] },
+                lines: ['An abandoned lunar rover. The keys are still in it.', 'It doesn\'t start. There\'s a parking ticket on the windscreen.'] },
             { kind: 'cache', count: 3, sprite: 'chest', loot: { lunarite: 15, metal: 30 } }
         ],
         venus: [
             { kind: 'lore', id: 'probe', sprite: 'probe', name: 'A crushed probe', footprint: [2, 1],
-                lines: ['The wreck of an old probe, crushed nearly flat. Its label says it lasted 127 minutes down here.', 'Brave little machine.'] },
+                lines: ['The wreck of an old probe, crushed nearly flat. Its label says it lasted 127 minutes down here.', 'Its last message was "I think I\'ll have a sit down".'] },
             { kind: 'cache', count: 3, sprite: 'chest', loot: { methane: 20, lunarite: 10 } }
         ],
         mars: [
             { kind: 'lore', id: 'marsrover', sprite: 'rover', name: 'A dusty rover', footprint: [2, 1],
-                lines: ['A little six-wheeled rover, covered in red dust.', 'Scratched on a panel, its last message: "My battery is low and it\'s getting dark."'] },
+                lines: ['A little six-wheeled rover, covered in red dust.', 'Scratched on a panel, its last message: "My battery is low and it\'s getting dark."', 'Someone from the colony has knitted it a blanket.'] },
             { kind: 'lore', id: 'marsflag', sprite: 'flag', name: 'A colony marker',
-                lines: ['A marker planted by Commander Mara\'s first crew: "Mars Colony One. Population: 4."', 'Someone has crossed out the 4 and written 5. Then 6. Then 11.'] },
+                lines: ['A marker planted by Commander Mara\'s first crew: "Mars Colony One. Population: 4."', 'Someone has crossed out the 4 and written 5. Then 6. Then 11. Then "11 and a potato".'] },
             { kind: 'cache', count: 3, sprite: 'chest', loot: { titanium: 15, silicon: 15 } }
         ],
         belt: [
             { kind: 'lore', id: 'shack', sprite: 'shack', name: 'A prospector\'s shack', footprint: [2, 1],
-                lines: ['A prospector\'s shack, bolted straight onto the rock.', 'Sol\'s old place, judging by the tower of empty bean tins.'] },
+                lines: ['A prospector\'s shack, bolted straight onto the rock.', 'Sol\'s old place, judging by the tower of empty bean tins. They\'ve been sorted by vintage.'] },
             { kind: 'cache', count: 3, sprite: 'chest', loot: { gold: 10, silver: 10 } }
         ],
         europa: [
             { kind: 'lore', id: 'icehole', sprite: 'icehole', name: 'A hole in the ice', footprint: [2, 1],
-                lines: ['A hole melted right through the ice.', 'Far below, something glows blue... and slowly swims away.'] },
+                lines: ['A hole melted right through the ice.', 'Far below, something glows blue... hums, a little flat... and slowly swims away.'] },
             { kind: 'cache', count: 3, sprite: 'chest', loot: { ice: 20, hydrogen: 10 } }
         ],
         titan: [
             { kind: 'lore', id: 'monolith', sprite: 'monolith', name: 'A black monolith',
-                lines: ['A perfectly smooth black slab, taller than you. It isn\'t made of anything Professor Hale recognises.', 'When you touch it, your radio plays three notes.'] },
+                lines: ['A perfectly smooth black slab, taller than you. It isn\'t made of anything Professor Hale recognises.', 'When you touch it, your radio plays three notes, then "your call is important to us".'] },
             { kind: 'cache', count: 3, sprite: 'chest', loot: { meteorite: 10, helium: 15 } }
         ],
         sol: [
             { kind: 'lore', id: 'terminal', sprite: 'terminal', name: 'An old terminal',
-                lines: ['A control terminal, still running after all these years.', 'The last log entry: "Evacuation complete. Keeper Helios has refused to leave."'] },
+                lines: ['A control terminal, still running after all these years.', 'The last log entry: "Evacuation complete. Keeper Helios has refused to leave. He says it\'s his turn on the rota."'] },
             { kind: 'cache', count: 2, sprite: 'chest', loot: { plasma: 8, hydrogen: 30 } }
         ],
         proxima: [
             { kind: 'lore', id: 'statue', sprite: 'statue', name: 'An alien statue',
-                lines: ['A statue of a one-eyed figure, arms raised to the red sun.', 'Ooli\'s people carved it a thousand years ago, to welcome the first visitors. That\'s you.'] },
+                lines: ['A statue of a one-eyed figure, arms raised to the red sun.', 'Ooli\'s people carved it a thousand years ago, to welcome the first visitors. That\'s you. There\'s a small dish for tips.'] },
             { kind: 'cache', count: 3, sprite: 'chest', loot: { exotic: 8, titanium: 40 } }
         ],
         barnard: [
             { kind: 'lore', id: 'wreck', sprite: 'wreck', name: 'A frozen wreck', footprint: [2, 1],
-                lines: ['The frozen wreck of a ship. Not one of ours. Not one of anyone\'s you know.', 'The Watcher won\'t say whose it was.'] },
+                lines: ['The frozen wreck of a ship. Not one of ours. Not one of anyone\'s you know.', 'The Watcher says it was like that when it got here.'] },
             { kind: 'cache', count: 3, sprite: 'chest', loot: { exotic: 10, ice: 40 } }
         ],
         sirius: [
             { kind: 'lore', id: 'spire', sprite: 'spire', name: 'A crystal spire',
-                lines: ['A spire of pure crystal, humming in the light of two suns.', 'Ember says it sings at sunrise. Both sunrises.'] },
+                lines: ['A spire of pure crystal, humming in the light of two suns.', 'Ember says it sings at sunrise. Both sunrises. The neighbours have written in.'] },
             { kind: 'cache', count: 3, sprite: 'chest', loot: { exotic: 12, meteorite: 20 } }
         ],
         hub: [
             { kind: 'lore', id: 'starmap', sprite: 'terminal', name: 'A galactic map',
-                lines: ['A map of the galaxy, ten thousand stars marked in light.', 'Yours is a tiny dot near the edge, labelled "Sol (backwater)".'] }
+                lines: ['A map of the galaxy, ten thousand stars marked in light.', 'Yours is a tiny dot near the edge, labelled "Sol (backwater)". Two stars out of five. "Nice biscuits."'] }
         ],
         core: [
             { kind: 'lore', id: 'throne', sprite: 'monolith', name: 'A dark pillar',
-                lines: ['A pillar of something darker than space itself.', 'Names are carved into it. Thousands of them. The newest one, still glowing, is yours.'] },
+                lines: ['A pillar of something darker than space itself.', 'Names are carved into it. Thousands of them. The newest one, still glowing, is yours. They\'ve spelt it wrong.'] },
             { kind: 'cache', count: 2, sprite: 'chest', loot: { exotic: 20, antimatter: 10 } }
         ]
     };

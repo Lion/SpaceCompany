@@ -7,25 +7,61 @@
     var S = SC.S, rt = SC.rt, $ = SC.$;
     var dialogue = SC.dialogue;
 
-    // look: whose face to show (defaults to the Foreman, who also talks over the radio)
+    /*
+     * SC.say(who, lines, onDone, look). look: whose face to show (defaults to the Foreman, who also
+     * talks over the radio). Each line is one of:
+     *   'text'                        they say it
+     *   { me: 'text' }                you say it
+     *   { who, look, say: 'text' }    somebody else does
+     *   { ask: [[reply, answer, more], ...], loop }   your turn: pick a reply. It goes with the line before it.
+     *       answer: a line or a list of lines   more: { end, run }
+     *       loop: ask again afterwards, without the ones you've had, until you pick one with end
+     */
     SC.say = function (who, lines, onDone, look) {
         dialogue.queue = lines.slice(); dialogue.who = who; dialogue.onDone = onDone || null;
         dialogue.open = true; rt.action = null; rt.path = null;
         $('dialogue').classList.add('open');
-        dialogue.look = look || 'foreman'; drawPortrait(0);
+        dialogue.look = look || 'foreman';
         nextLine();
     };
     function nextLine() {
+        dialogue.asking = null; $('dlgAsk').textContent = ''; $('dialogue').classList.remove('asking');
+        while (dialogue.queue.length && dialogue.queue[0].ask) dialogue.queue.shift();      // nothing left to ask
         if (!dialogue.queue.length) {
             dialogue.open = false; $('dialogue').classList.remove('open');
             var cb = dialogue.onDone; dialogue.onDone = null; SC.ui.dirtyQuest = true;
             if (cb) cb();
             return;
         }
-        dialogue.line = dialogue.queue.shift(); dialogue.shown = SC.reducedMotion ? dialogue.line.length : 0;
-        $('dlgWho').textContent = dialogue.who;
-        $('dlgMore').textContent = (dialogue.queue.length ? 'Continue: ' : 'Close: ') + (rt.touchUsed || window.matchMedia('(hover: none)').matches ? 'tap' : 'Space, Enter or tap');
+        var l = dialogue.queue.shift(); if (typeof l === 'string') l = { who: dialogue.who, look: dialogue.look, say: l }; else if (l.me) l = { who: 'You', look: 'player', say: l.me };
+        dialogue.line = l.say; dialogue.face = l.look; dialogue.shown = SC.reducedMotion ? dialogue.line.length : 0;
+        $('dlgWho').textContent = l.who; drawPortrait(0);
+        var ask = dialogue.queue[0] && dialogue.queue[0].ask;
+        $('dlgMore').textContent = ask ? '' : (dialogue.queue.length ? 'Continue: ' : 'Close: ') + (rt.touchUsed || window.matchMedia('(hover: none)').matches ? 'tap' : 'Space, Enter or tap');
     }
+    // Your turn to speak: a button for each reply
+    function showAsk() {
+        var Q = dialogue.queue[0], box = $('dlgAsk'), at = performance.now();
+        dialogue.asking = Q.ask; dialogue.pick = 0; $('dialogue').classList.add('asking');
+        Q.ask.forEach(function (o, i) {
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = o[0];
+            // (not if it's the end of the tap that finished the line)
+            b.addEventListener('click', function (e) { e.stopPropagation(); if (performance.now() - at > 250) SC.choose(i); });
+            b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pickReply(i); });
+            box.appendChild(b);
+        });
+        pickReply(0);
+    }
+    function pickReply(i) { dialogue.pick = i; [].forEach.call($('dlgAsk').children, function (b, k) { b.classList.toggle('on', k === i); }); }
+    SC.moveReply = function (d) { if (dialogue.asking) pickReply((dialogue.pick + d + dialogue.asking.length) % dialogue.asking.length); };
+    SC.choose = function (i) {
+        var opts = dialogue.asking, o = opts && opts[i]; if (!o) return;
+        var Q = dialogue.queue.shift(), more = o[2] || {}, answer = [].concat(o[1] || []), left = opts.filter(function (x) { return x !== o; });
+        if (Q.loop && !more.end && left.length) answer.push({ ask: left, loop: true });
+        dialogue.queue = answer.concat(dialogue.queue);
+        if (more.run) more.run();
+        nextLine();
+    };
     // Several speakers in a row: [[who, line, look], ...]
     SC.conversation = function (lines, onDone) {
         var i = 0;
@@ -36,24 +72,29 @@
         }());
     };
     SC.advanceDialogue = function () {
-        if (dialogue.shown < dialogue.line.length) dialogue.shown = dialogue.line.length;
+        if (dialogue.asking) SC.choose(dialogue.pick);
+        else if (dialogue.shown < dialogue.line.length) dialogue.shown = dialogue.line.length;
+        else if (dialogue.queue[0] && dialogue.queue[0].ask) showAsk();
         else nextLine();
     };
+    // The same for a tap anywhere, which can't choose a reply for you
+    SC.tapDialogue = function () { if (!dialogue.asking) SC.advanceDialogue(); };
     // Called every frame to reveal the current line
     SC.tickDialogue = function (dt) {
         if (!dialogue.open) return;
         if (dialogue.shown < dialogue.line.length) dialogue.shown = Math.min(dialogue.line.length, dialogue.shown + dt * 60);
         $('dlgText').textContent = dialogue.line.slice(0, Math.floor(dialogue.shown));
+        if (dialogue.shown >= dialogue.line.length && !dialogue.asking && dialogue.queue[0] && dialogue.queue[0].ask) showAsk();
         // The portrait talks while its words appear, and blinks now and then
         var t = performance.now() / 1000, talking = dialogue.shown < dialogue.line.length;
         drawPortrait(SC.reducedMotion ? 0 : talking ? (Math.floor(t * 9) % 3 ? 1 : 0) : (t % 3.4 > 3.25 ? 2 : 0));
     };
-    $('dialogue').addEventListener('click', SC.advanceDialogue);
+    $('dialogue').addEventListener('click', SC.tapDialogue);
 
     // Who you're talking to. face: 0 at rest, 1 talking, 2 blinking
     var shownFace = '';
     function drawPortrait(face) {
-        var look = SC.lookOf(dialogue.look), key = [look, face, window.devicePixelRatio].join();
+        var look = SC.lookOf(dialogue.face), key = [look, face, window.devicePixelRatio].join();
         if (key !== shownFace) { shownFace = key; SC.portrait($('portrait'), look, face); }
     }
 
@@ -133,7 +174,7 @@
         if (!skipConfirm && !confirm('Start over? Your progress will be lost.')) return;
         SC.resetState();
         rt.action = null; rt.path = null; rt.buildMode = null; SC.closePanel();
-        dialogue.open = false; $('dialogue').classList.remove('open');
+        dialogue.open = false; dialogue.asking = null; $('dialogue').classList.remove('open');
         SC.ui.dirtyResources = SC.ui.dirtyQuest = SC.ui.dirtyBuild = true;
         $('buildMenu').classList.remove('open');
     };

@@ -84,7 +84,7 @@
     function marks() {
         var out = [];
         (S.buildings[S.map] || []).forEach(function (b) { out.push({ x: b.x, y: b.y, kind: b.type === 'pad' ? 'pad' : 'machine' }); });
-        SC.map().npcs.forEach(function (n) { if (!known(n.x, n.y)) return; var side = n.quests && SC.sideMarker(n); if (side === 'new' || side === 'ready') out.push({ x: n.x, y: n.y, kind: side }); else if (n.id === 'ada') out.push({ x: n.x, y: n.y, kind: 'iris' }); });
+        SC.map().npcs.forEach(function (n) { if (!known(n.x, n.y)) return; var side = SC.sideMarker(n); if (side === 'new' || side === 'ready') out.push({ x: n.x, y: n.y, kind: side }); else if (n.id === 'ada') out.push({ x: n.x, y: n.y, kind: 'iris' }); });
         return out;
     }
     function dot(g, x, y, r, fill) { x = Math.round(x); y = Math.round(y); g.fillStyle = INK; g.fillRect(x - r - 1, y - r - 1, r * 2 + 2, r * 2 + 2); g.fillStyle = fill; g.fillRect(x - r, y - r, r * 2, r * 2); }

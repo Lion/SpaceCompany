@@ -341,6 +341,7 @@ art('markerQuest', 'common', shadow=None)(bubble(GOLD, ['kk', 'kk', 'kk', 'kk', 
 # What you can do with the thing in reach: a speech bubble with a picture in it. The tail's point is at (0, 0)
 ACT = {'k': INK, 'w': WHITE[5], 's': STONE[4], 'd': STONE[2], 'o': WOOD[4], 'n': WOOD[2], 'r': RED[3], 'g': GOLD[4], 'y': GOLD[5], 'b': ramp('3f7fd0')[0], 'c': ramp('9fd4ff')[0], 't': ramp('2f9d8a')[0], 'v': ramp('7a4fc0')[0], 'f': ramp('ffd9b0')[0]}
 ACTS = {
+    'pet': ['   kk  kk   ', '  kvvkkvvk  ', '  kvvkkvvk  ', 'kkkvvkkvvkkk', 'kvvkkkkkkvvk', 'kvvkkvvkkvvk', ' kkkvvvvkkk ', '  kvvvvvvk  ', '  kvvvvvvk  ', '  kvvkkvvk  ', '   kk  kk   '],
     'talk': ['  kkkkkkkk  ', ' kwwwwwwwwk ', 'kwwwwwwwwwwk', 'kwkkwkkwkkwk', 'kwkkwkkwkkwk', 'kwwwwwwwwwwk', ' kwwwwwwwwk ', '  kwwkkkkk  ', '  kwk       ', '  kk        '],
     'look': ['  kkkkk     ', ' kccccck    ', 'kcwwccck    ', 'kcwccccck   ', 'kcccccck    ', 'kcccccck    ', ' kccccck    ', '  kkkkkonk  ', '       konk ', '        konk', '         kk '],
     'read': [' kkkk  kkkk ', 'kwwwwkkwwwwk', 'kwddwwwwddwk', 'kwwwwkkwwwwk', 'kwddwkkwddwk', 'kwwwwkkwwwwk', 'kwddwkkwddwk', 'krwwwkkwwwrk', ' krrrkkrrrk ', '  kkkkkkkk  '],
@@ -367,6 +368,7 @@ def act(mark):
         c.m(-(w // 2), -12 - (h + 1) // 2 + 1, mark, ACT)
     return f
 for n, mark in ACTS.items(): art('act_' + n, 'common', shadow=None)(act(mark))
+art('heart', 'common', shadow=None)(lambda c: c.m(-4, -7, [' kk kk  ', 'kpqkrrk ', 'kqrrrrk ', 'krrrrrk ', ' krrrk  ', '  krk   ', '   k    '], {'k': INK, 'p': WHITE[5], 'q': PINK[4], 'r': RED[3]}))
 @art('pin', 'common', shadow=None)
 def pin(c):
     # Where you're walking to: the point is at (0, 0)

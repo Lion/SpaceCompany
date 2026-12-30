@@ -10,6 +10,12 @@
         if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
         rt.keys[e.code] = true;
         if (SC.dialogue.open && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) { e.preventDefault(); SC.advanceDialogue(); return; }
+        if (SC.dialogue.asking) {
+            if (/^(ArrowUp|KeyW)$/.test(e.code)) { e.preventDefault(); SC.moveReply(-1); }
+            if (/^(ArrowDown|KeyS)$/.test(e.code)) { e.preventDefault(); SC.moveReply(1); }
+            var no = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (no) SC.choose(no[1] - 1);
+            return;
+        }
         if (e.code === 'Escape') { rt.buildMode = null; SC.toggleBuildMenu(false); SC.toggleMenu(false); SC.toggleMap(false); SC.closePanel(); return; }
         if (e.code === 'KeyM') { SC.toggleMap(); return; }
         if (rt.panelOpen) return;
@@ -29,7 +35,7 @@
     });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); rt.buildMode = null; });
     canvas.addEventListener('pointerdown', function (e) {
-        if (SC.dialogue.open) { SC.advanceDialogue(); return; }
+        if (SC.dialogue.open) { SC.tapDialogue(); return; }
         if (rt.panelOpen) return;
         if (rt.byHand) return;       // see ui/place.js
         // With a menu open, tapping the world just puts it away

@@ -1,0 +1,87 @@
+/*
+ * Conversations, side quests and cats: every side quest played from start to finish, replies picked by
+ * tap and by keyboard, every line and reply fits on a phone, and the cats behave like themselves.
+ *   node tests/talk.js [folder for pictures]
+ */
+const { chromium } = require('playwright'), path = require('path'), out = process.argv[2];
+let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAIL ') + text); if (!ok) failures++; };
+(async () => {
+  const browser = await chromium.launch(), url = 'file://' + path.resolve(__dirname, '../index.html');
+  const open = async (viewport, touch) => {
+    const ctx = await browser.newContext({ viewport, hasTouch: !!touch, isMobile: !!touch }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(url); await page.waitForTimeout(1200);
+    await page.evaluate(() => { SC.dialogue.queue = []; SC.dialogue.onDone = null; while (SC.dialogue.open) SC.advanceDialogue(); SC.S.flags.prologueDone = true; SC.S.flags.inBed = false; SC.S.map = 'earth'; SC.S.quest = 40; SC.S.flags.talked = true; SC.rt.action = null; SC.rt.path = null; const m = SC.map(); SC.S.player.x = (m.spawn.x + .5) * 32; SC.S.player.y = (m.spawn.y + .5) * 32; });
+    await page.waitForTimeout(600); return { page, errors, ctx, pic: async n => { if (out) { require('fs').mkdirSync(out, { recursive: true }); await page.screenshot({ path: out + '/' + n + '.png' }); } } };
+  };
+  const quests = async () => {
+    const { page, errors } = await open({ width: 1200, height: 800 });
+    const r = await page.evaluate(() => {
+      const S = SC.S, Q = SC.data.sideQuests, bad = [], who = id => { for (const m of Object.keys(SC.MAPS)) { const n = (SC.MAPS[m].npcs || []).find(n => n.id === id) || (SC.MAPS[m].npc && SC.MAPS[m].npc.id === id && SC.MAPS[m].npc); if (n) return n; } };
+      const finish = pick => { for (let i = 0; SC.dialogue.open && i < 500; i++) { if (SC.dialogue.asking) SC.choose(pick ? pick(SC.dialogue.asking) : 0); else SC.advanceDialogue(); } if (SC.dialogue.open) bad.push('never ends'); };
+      ['moon', 'mars', 'europa', 'proxima', 'barnard', 'sirius'].forEach(m => S.flags['visited_' + m] = true); Object.keys(SC.data.resources).forEach(k => { S.caps[k] = 9999; S.seen[k] = true; });
+      let declined = 0;
+      for (const id of Object.keys(Q)) {
+        const q = Q[id], g = SC.sideGiver(id); if (!g) { bad.push(id + ' has nobody to give it'); continue; }
+        // everything before it, so that it's on offer
+        g.quests.forEach(k => { if (k !== id && S.side[k] !== 'done') S.side[k] = 'done'; }); if (q.after) S.side[q.after] = 'done'; delete S.side[id];
+        if (SC.sideMarker(g) !== 'new') { bad.push(id + ' not on offer'); continue; }
+        // "Not now" leaves it on offer
+        const no = q.intro.filter(l => l.ask && l.ask.some(o => o[2] && o[2].run)); if (no.length) { SC.talkTo(g); finish(opts => { const i = opts.findIndex(o => o[2] && o[2].run); return i < 0 ? 0 : i; }); if (S.side[id]) bad.push(id + ' taken though declined'); else declined++; }
+        if (q.type === 'duel') {
+          SC.talkTo(g); finish(opts => { const R = q.rounds.find(R => R.replies[0] === opts[0][0]); return R ? (R.best + 1) % R.replies.length : 0; }); if (S.side[id] !== 'active') bad.push(id + ' lost badly but is ' + S.side[id]);
+          SC.talkTo(g); finish(opts => { const R = q.rounds.find(R => R.replies[0] === opts[0][0]); return R ? R.best : 0; });
+        } else {
+          SC.talkTo(g); finish(); if (S.side[id] !== 'active') { bad.push(id + ' not started'); continue; }
+          if (!SC.sideObjective(id)) bad.push(id + ' no objective');
+          if (q.type === 'deliver') Object.keys(q.cost).forEach(k => SC.gain(k, q.cost[k] * 3)); if (q.type === 'fetch') S.sideData[id].got = true;
+          if (q.type === 'find') { const i = SC.MAPS[q.map].props.findIndex(p => p.id === q.landmark); S.found[q.map] = Object.assign(S.found[q.map] || {}, { [i]: true }); }
+          if (q.type === 'talk') { const n = who(q.target); S.flags['met_' + n.id] = true; SC.talkTo(n); finish(); }
+          if (q.type === 'chain') for (const s of q.steps) { const n = who(s.who); if (!n) { bad.push(id + ' nobody called ' + s.who); break; } S.flags['met_' + n.id] = true; if (SC.sideMarker(n) !== 'ready') bad.push(id + ' ' + s.who + ' not marked'); SC.talkTo(n); finish(); }
+          if (q.type === 'cats') SC.data.cats.forEach(c => S.flags['cat_' + c.id] = 1);
+          if (!SC.sideReady(id)) { bad.push(id + ' never ready'); continue; }
+          SC.talkTo(g); finish();
+        }
+        if (S.side[id] !== 'done') bad.push(id + ' not finished'); if (SC.rt.panelOpen) SC.closePanels && SC.closePanels();
+      }
+      return { bad, n: Object.keys(Q).length, declined, pace: SC.perkEffect('walkSpeed') };
+    });
+    check(!r.bad.length && r.n > 25 && r.declined >= 5 && r.pace > 1.2, 'all ' + r.n + ' side quests play from start to finish, and ' + r.declined + ' can be put off ' + r.bad.join('; '));
+    check(!errors.length, 'side quests: no page errors ' + errors.join('; '));
+  };
+  const cats = async () => {
+    const { page, errors, pic } = await open({ width: 1200, height: 800 });
+    const list = await page.evaluate(() => { const m = SC.map(); return m.cats.map(c => { const p = SC.findPath(Math.floor(SC.S.player.x / 32), Math.floor(SC.S.player.y / 32), (x, y) => Math.abs(x - c.x) + Math.abs(y - c.y) <= 1); return { id: c.cat, at: [c.x, c.y], way: c.way, reach: !!p }; }); });
+    console.log('     ' + JSON.stringify(list)); check(list.length === 5 && list.every(c => c.reach), 'five cats, and you can walk to every one');
+    const near = (id, dx, dy) => page.evaluate(([id, dx, dy]) => { const c = SC.map().cats.find(c => c.cat === id), sp = SC.safeSpot(c.x + dx, c.y + dy); SC.S.player.x = (sp.x + .5) * 32; SC.S.player.y = (sp.y + .5) * 32; SC.rt.path = null; }, [id, dx, dy]);
+    const dist = id => page.evaluate(id => { const c = SC.map().cats.find(c => c.cat === id); return Math.hypot(SC.S.player.x / 32 - .5 - c.fx, SC.S.player.y / 32 - .5 - c.fy); }, id);
+    await near('otto', 5, 1); await page.waitForTimeout(3500); check(await dist('otto') < 2.3, 'Otto comes over to say hello');
+    const prompt = await page.evaluate(() => { const c = SC.map().cats.find(c => c.cat === 'otto'); return SC.promptFor({ kind: 'npc', npc: c }) + ' ' + SC.iconFor({ kind: 'npc', npc: c }); }); check(prompt === 'Stroke pet', 'the icon over a cat is a paw (' + prompt + ')'); await pic('otto');
+    for (const id of ['otto', 'mario', 'nova', 'molly']) {
+      await near(id, 1, 0); await page.evaluate(id => SC.talkTo(SC.map().cats.find(c => c.cat === id)), id); await page.waitForTimeout(100); await page.evaluate(() => { SC.advanceDialogue(); SC.advanceDialogue(); SC.advanceDialogue(); }); await page.waitForTimeout(500); await pic(id);
+      const met = await page.evaluate(id => { for (let i = 0; SC.dialogue.open && i < 60; i++) SC.advanceDialogue(); return SC.S.flags['cat_' + id] && SC.rt.floaters.some(f => f.heart); }, id); check(met, 'stroking ' + id); if (id === 'otto') { await page.waitForTimeout(250); await pic('hearts'); }
+    }
+    await near('cosmo', 6, 0); const c0 = await dist('cosmo'); let far = 0;
+    await page.evaluate(() => { const c = SC.map().cats.find(c => c.cat === 'cosmo'); SC.walkTo((x, y) => Math.abs(x - c.x) + Math.abs(y - c.y) <= 1); }); for (let i = 0; i < 14; i++) { await page.waitForTimeout(100); far = Math.max(far, await dist('cosmo')); } const ran = await page.evaluate(() => { const c = SC.map().cats.find(c => c.cat === 'cosmo'); return c.x !== c.hx || c.y !== c.hy; });
+    await page.evaluate(() => { SC.rt.path = null; SC.rt.keys = {}; }); await near('cosmo', 3, 0); await page.waitForTimeout(6500); const c1 = await dist('cosmo'); await pic('cosmo');
+    check(ran && c1 < 2.3, 'Cosmo runs off when you walk up, and comes to you when you stand still (' + [c0, far, c1].map(v => v.toFixed(1)) + ')');
+    // Nobody gets stuck on a cat
+    const walk = await page.evaluate(() => { const c = SC.map().cats.find(c => c.cat === 'molly'); return !SC.blocked(c.x, c.y); }); check(walk, 'you can always get past a cat');
+    check(!errors.length, 'cats: no page errors ' + errors.join('; '));
+  };
+  const talk = async (name, viewport, touch) => {
+    const { page, errors, pic } = await open(viewport, touch);
+    // Every line and set of replies there is, in the box
+    const lines = await page.evaluate(() => { const all = [], add = l => { if (typeof l === 'string') return; if (Array.isArray(l)) { let last = null; l.forEach(x => { if (x && x.ask) { all.push([typeof last === 'string' ? last : last.me || last.say, x.ask.map(o => o[0])]); x.ask.forEach(o => add([].concat(o[1]))); } else { const t = typeof x === 'string' ? x : x && (x.me || x.say); if (t) all.push([t, null]); } last = x; }); } };
+      const dig = (o, seen) => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); if (Array.isArray(o)) add(o.filter(x => x)); Object.values(o).forEach(v => dig(v, seen)); }; const seen = new Set(); [SC.data.sideQuests, SC.data.cats, SC.data.civs].forEach(d => dig(d, seen)); Object.values(SC.MAPS).forEach(m => (m.npcs || []).concat(m.npc || []).forEach(n => [n.intro, n.rumours].forEach(a => a && add(a)))); return all; });
+    const over = await page.evaluate(lines => { const bad = [], box = document.getElementById('dialogue'); lines.forEach(([t, r]) => { SC.say('Somebody', r ? [t, { ask: r.map(x => [x, []]) }] : [t]); SC.advanceDialogue(); if (r) SC.advanceDialogue(); const b = box.getBoundingClientRect(); if (box.scrollHeight > box.clientHeight + 2 || b.top < 0 || b.bottom > innerHeight + 1 || b.left < 0 || b.right > innerWidth + 1) bad.push(t.slice(0, 60) + (r ? ' [' + r.length + ']' : '')); SC.dialogue.queue = []; SC.dialogue.asking = null; SC.dialogue.shown = 1e9; for (let i = 0; SC.dialogue.open && i < 9; i++) SC.advanceDialogue(); }); return bad; }, lines);
+    check(lines.length > 200 && !over.length, name + ': all ' + lines.length + ' lines and replies fit ' + over.slice(0, 6).join(' | '));
+    // Picking a reply
+    await page.evaluate(() => { window.picked = null; SC.say('Iris', ['Well?', { ask: [['One', 'You said one.'], ['Two', 'You said two.', { run: () => window.picked = 2 }], ['Three', []]] }, 'Right.'], () => window.ended = true, 'foreman'); SC.advanceDialogue(); }); await page.waitForTimeout(150);
+    const box = page.locator('#dlgAsk button'); check(await box.count() === 3, name + ': replies appear once the line is out'); await pic(name + '-ask'); await page.waitForTimeout(300);
+    if (touch) { await page.touchscreen.tap(viewport.width / 2, 40); await page.waitForTimeout(80); const still = await box.count() === 3, h = await box.first().evaluate(b => b.getBoundingClientRect().height); await box.nth(1).tap(); check(still && h >= 44, name + ': tapping elsewhere picks nothing, and replies are big enough to tap'); }
+    else { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(50); await page.keyboard.press('Enter'); }
+    await page.waitForTimeout(100); const got = await page.evaluate(() => [window.picked, SC.dialogue.line, document.getElementById('dlgAsk').children.length]); check(got[0] === 2 && got[1] === 'You said two.' && got[2] === 0, name + ': the reply gets its answer');
+    await page.evaluate(() => { for (let i = 0; SC.dialogue.open && i < 20; i++) SC.advanceDialogue(); }); check(await page.evaluate(() => window.ended && !SC.dialogue.open), name + ': and then the conversation carries on and ends'); check(!errors.length, name + ': no page errors ' + errors.join('; '));
+  };
+  await Promise.all([quests(), cats(), talk('desktop', { width: 1200, height: 800 }), talk('upright', { width: 390, height: 664 }, true), talk('sideways', { width: 750, height: 342 }, true), talk('small', { width: 320, height: 568 }, true)]);
+  await browser.close(); console.log(failures ? failures + ' failed' : 'All good'); process.exit(failures ? 1 : 0);
+})();

@@ -123,7 +123,7 @@
 
         // Movement: keys take priority over a tap-to-move route
         if (!SC.dialogue.open && !rt.panelOpen && !S.flags.inBed) {
-            var keys = rt.keys, pace = SC.pace() * dt;
+            var keys = rt.keys, pace = SC.pace() * SC.perkEffect('walkSpeed') * dt;
             var vx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
             var vy = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
             if (vx || vy) { rt.path = null; rt.pathTarget = null; }
@@ -159,7 +159,7 @@
         // Citizens and colonists wander their streets and paths, a tile at a time
         var pt = SC.playerTile();
         (m.npcs || []).forEach(function (n) {
-            if (!n.wander) return;
+            if (n.cat || !n.wander) return;
             if (n.fx === undefined) { n.fx = n.x; n.fy = n.y; n.wait = Math.random() * 3; }
             // Glide towards the current tile
             n.fx += Math.max(-dt * 2.5, Math.min(dt * 2.5, n.x - n.fx)); n.fy += Math.max(-dt * 2.5, Math.min(dt * 2.5, n.y - n.fy));
@@ -174,12 +174,13 @@
             else dirs.sort(function () { return Math.random() - 0.5; });
             for (var k = 0; k < 4; k++) {
                 var nx = n.x + dirs[k][0], ny = n.y + dirs[k][1];
-                if (SC.tileAt(nx, ny) !== 12 || SC.blocked(nx, ny) || (nx === pt.x && ny === pt.y)) continue;
+                if (SC.tileAt(nx, ny) !== 12 || SC.blocked(nx, ny) || SC.entityAt(nx, ny) || (nx === pt.x && ny === pt.y)) continue;
                 n.x = nx; n.y = ny; n.dir = dirs[k][2];
                 break;
             }
         });
 
+        SC.tickCats(dt);
         rt.floaters = rt.floaters.filter(function (f) { f.t += dt; return f.t < 1.4; });
     };
 

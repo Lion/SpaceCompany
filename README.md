@@ -126,6 +126,7 @@ node tests/art.js               # draws everything there is, and lists what's mi
 node tools/stamp.js            # before going live: a new version number, so browsers fetch the new files
 node tests/update.js           # an old copy of the page updates itself
 node tests/touch.js             # the phone controls, with real taps at three screen sizes
+node tests/talk.js              # every conversation, side quest and cat
 ```
 
 It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx playwright install chromium`).

@@ -210,10 +210,10 @@
             var fx = npc.fx !== undefined ? npc.fx : npc.x, fy = npc.fy !== undefined ? npc.fy : npc.y; if (fx < cx0 || fx > cx1 || fy < cy0 || fy > cy1) return;
             var x = Math.round((fx + 0.5) * P), y = Math.round((fy + 0.5) * P) + 7, seed = npc.x * 7 + npc.y * 3, near = Math.hypot(S.player.x * K - x, S.player.y * K - y) < 2 * P;
             // Wanderers walk where they're heading; everyone else faces you once you've met
-            var dir = npc.wander ? (npc.moving ? npc.dir : near ? facing(npc) : npc.dir || 'down') : (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id] || !npc.intro) ? facing(npc) : 'down';
+            var dir = npc.cat ? npc.dir || 'down' : npc.wander ? (npc.moving ? npc.dir : near ? facing(npc) : npc.dir || 'down') : (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id] || !npc.intro) ? facing(npc) : 'down';
             list.push({ y: fy * P + 21, foot: [x, y, 7], draw: function () {
                 var name = 'c_' + (npc.look || 'foreman'); put(name, x, y, Pixels.charFrame(dir || 'down', npc.moving && !SC.reducedMotion, anim, seed));
-                var wants = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada') : !!npc.intro && !S.flags['met_' + npc.id], side = npc.quests && SC.sideMarker(npc);
+                var wants = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada') : !!npc.intro && !S.flags['met_' + npc.id], side = SC.sideMarker(npc);
                 if ((wants || side) && !(rt.promptFor === npc)) put(side === 'new' ? 'markerQuest' : side === 'ready' ? 'markerReady' : 'marker', x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 3.4 + seed) * 1.5)), 0);
             } });
         });
@@ -341,13 +341,13 @@
             if (tgt.kind === 'node') { var tn = m.nodes[tgt.i]; x = (tn.x + 0.5) * P; base = (tn.y + 0.5) * P; top = Pixels.height(nodeName(tn, S.nodes[S.map][tgt.i], tgt.i)); }
             else if (tgt.kind === 'building') { var ba = buildingAnchor(tgt.b.type, tgt.b.x, tgt.b.y); x = ba.x; base = ba.y; top = Pixels.height(SC.tier(tgt.b).sprite) + (tgt.b.type === 'pad' && S.rocket ? 30 : 0); }
             else if (tgt.kind === 'prop' && tgt.prop) { var pa = anchor(tgt.prop); x = pa.x; base = pa.y; top = Pixels.height(tgt.prop.sprite); }
-            else if (tgt.kind === 'npc') top = 46;
+            else if (tgt.kind === 'npc') { top = tgt.npc.cat ? 24 : 46; if (tgt.npc.fx !== undefined) { x = (tgt.npc.fx + 0.5) * P; base = (tgt.npc.fy + 0.5) * P; } }
             var py = Math.max(CY + 24, base - Math.min(top, 72) - 1), bob = SC.reducedMotion ? 0 : Math.round(Math.sin(time * 4));
             rt.prompt = { x: x / K, y: (py - 11) / K };
             Pixels.draw(ctx, 'act_' + SC.iconFor(tgt), Math.round(x) - CX, Math.round(py) - CY + bob, 0);
             if (!rt.touchUsed) texts.push({ t: 'E', s: 8, x: x + 15, y: py - 5, tag: '#3a2348', ink: '#fff3d9' });
         }
-        rt.floaters.forEach(function (f) { texts.push({ t: f.text, x: f.x * K, y: (f.y - f.t * 24) * K, a: Math.min(1, (1 - f.t / 1.4) * 1.6), ink: f.color }); });
+        rt.floaters.forEach(function (f) { if (f.heart) { Pixels.draw(ctx, 'heart', Math.round(f.x * K + Math.sin(f.t * 7 + f.heart) * 2) - CX, Math.round((f.y - f.t * 24) * K) - CY, 0); return; } texts.push({ t: f.text, x: f.x * K, y: (f.y - f.t * 24) * K, a: Math.min(1, (1 - f.t / 1.4) * 1.6), ink: f.color }); });
     }
     function letters(sx, sy) {
         var g = screen, D = view.dpr; g.textAlign = 'left'; g.textBaseline = 'alphabetic';

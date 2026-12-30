@@ -45,9 +45,10 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
       // Off screen (the maps are big): step closer first, as a player would
       await ev(([tx, ty]) => { const sp = SC.safeSpot(tx, ty + 2); SC.S.player.x = (sp.x + 0.5) * 32; SC.S.player.y = (sp.y + 0.5) * 32; }, [tx, ty]);
       await page.waitForTimeout(150);
-      return tap(tx, ty, type, true);
+      return tap(tx, ty, type, 1);
     }
-    if (!p) throw new Error('nothing tappable at ' + tx + ',' + ty);
+    if (!p && again < 40) { await page.waitForTimeout(150); return tap(tx, ty, type, again + 1); }     // a message in the way: wait for it to go
+    if (!p) throw new Error('nothing tappable at ' + tx + ',' + ty + ': ' + await ev(([x, y]) => { const v = SC.view, e = document.elementFromPoint(((x + 0.5) * 32 - v.camX) * v.scale, ((y + 0.5) * 32 - v.camY) * v.scale); return e ? e.id + ' ' + e.outerHTML.slice(0, 200) : 'off screen'; }, [tx, ty]));
     await page.mouse.click(p.x, p.y);
   };
   // Open a building by tapping it (the player walks over and the panel opens)

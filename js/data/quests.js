@@ -35,22 +35,20 @@
             obj: function () { return 'Bring in 5 Metal from grey rocks and 5 Wood from trees. ' + upTo('metal', 5) + '/5 Metal, ' + upTo('wood', 5) + '/5 Wood.'; },
             progress: function () { return (Math.min(5, have('metal')) + Math.min(5, have('wood'))) / 10; },
             done: function () { return have('metal') >= 5 && have('wood') >= 5; },
-            hint: 'Grey rocks give Metal, trees give Wood. Walk up to one and press E, or just tap it.',
+            hint: 'Grey rocks give Metal, trees give Wood. Walk up to one and press E, or just tap it. The rocks don\'t fight back. I checked.',
             complete: function () {
                 SC.unlock('miner');
-                SC.say(FOREMAN, ['Nice haul! Swinging a pickaxe all day won\'t get us to space, though.',
-                    'I\'ve drawn up plans for a Miner. Open the Build menu and put one down on open ground. Anywhere inside our fence: the council was very clear about that.']);
+                SC.say(FOREMAN, ['Lovely haul. Only another nine million to go and we\'ll have a rocket.', { ask: [['That\'s the spirit!', ['I was being sarcastic. It\'s how I cope.']], ['My arms hurt.', ['That\'s the rocketry leaving the body.']], ['Is there an easier way?', ['Funny you should say that.']]] }, 'I\'ve drawn up plans for a Miner. It digs, so you can stand next to it with your hands on your hips.', 'Open the Build menu and put one down on open ground. Inside the fence, please. The council was very clear about the fence. There were diagrams.']);
             }
         },
         {
             title: 'Automate it',
             obj: function () { return 'Open the Build menu (B) and place a Miner.'; },
             done: function () { return count('miner') > 0; },
-            hint: 'Press B, pick the Miner, then click a free patch of grass.',
+            hint: 'Open the Build menu, pick the Miner, and put it on a free patch of ground. Any patch. It isn\'t fussy, it\'s a drill.',
             complete: function () {
                 SC.unlock('lumber');
-                SC.say(FOREMAN, ['That\'s the spirit. It\'ll keep digging while you do other things.',
-                    'There are glittering crystals at the far end of the site, out east. Gems. Bring back 10 and I\'ll have more designs for you.']);
+                SC.say(FOREMAN, ['Look at it go! Never complains, never asks for a day off. Reminds me of us, before Monday.', 'Now: there are glittering crystals at the far end of the site, out east. Gems. Bring back 10 and I\'ll have more designs for you.']);
             }
         },
         {
@@ -58,20 +56,19 @@
             obj: function () { return 'Find the crystals at the east end of the launch site and collect 10 Gems. ' + upTo('gem', 10) + '/10.'; },
             progress: function () { return Math.min(10, have('gem')) / 10; },
             done: function () { return have('gem') >= 10; },
-            hint: 'The crystals are out east, past the rocks. Follow the track to the end.',
+            hint: 'The crystals are out east, past the rocks. Follow the track to the end. If your feet get wet, that\'s the sea.',
             complete: function () {
                 SC.unlock('gemdrill'); SC.unlock('lab');
-                SC.say(FOREMAN, ['Gems! With these we can build a Lab.', 'Science is how we get out of this valley. Build one.']);
+                SC.say(FOREMAN, ['Gems! Real ones! I was half expecting fly-tipping.', 'With these we can build a Lab. I\'ve always wanted a lab. There\'s a coat.', { me: 'Do you know any science?' }, 'I know which bits not to lick. That\'s most of it. Build one.']);
             }
         },
         {
             title: 'Think bigger',
             obj: function () { return 'Build a Lab.'; },
             done: function () { return count('lab') > 0; },
-            hint: 'Labs need Metal, Wood and Gems. Your machines will get you there.',
+            hint: 'A Lab needs Metal, Wood and Gems. Your machines will get you there. Meanwhile, try looking busy. I know you can; I sat next to you.',
             complete: function () {
-                SC.say(FOREMAN, ['The Lab is up! It\'ll gather Science on its own.',
-                    'Have you noticed we keep running out of room? Everything stops at 50. Go inside the Lab and research Storage first.']);
+                SC.say(FOREMAN, ['The Lab\'s up! It gathers Science all on its own. I don\'t know where from. I\'ve decided not to ask.', 'Small snag. We can only hold 50 of anything. After that it all just... stops, and looks at us.', 'Go inside the Lab and research Storage first.']);
             }
         },
         {
@@ -82,9 +79,9 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'A storage upgrade costs a full store of that resource. Let it fill up to its limit, then visit the Warehouse.',
+            hint: 'A storage upgrade costs a full store of that resource. Yes, you fill the box to get a bigger box. I don\'t make the rules. Well, I do. I like that one.',
             complete: function () {
-                SC.say(FOREMAN, ['Plenty of room now.', 'Next, power. Research Basic Energy: we can burn Wood into Charcoal, and Charcoal into Energy.']);
+                SC.say(FOREMAN, ['Shelves! Oh, I do love a shelf.', 'Next, power. Research Basic Energy: we burn Wood into Charcoal, then burn the Charcoal into Energy.', { me: 'So we burn it twice?' }, 'It didn\'t look sorry enough the first time.']);
             }
         },
         {
@@ -95,9 +92,9 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'Woodburners need a steady supply of Wood, and Engines need Charcoal. Keep your Lumber Mills busy.',
+            hint: 'Woodburners need a steady supply of Wood, and Engines need Charcoal. Keep your Lumber Mills busy, and the trees in the dark.',
             complete: function () {
-                SC.say(FOREMAN, ['We have power!', 'Remember that black sludge at the south end of the site, by the sea? Research Oil Processing and let\'s see what it\'s good for.']);
+                SC.say(FOREMAN, ['We have power! I plugged the kettle in. That\'s the space programme properly under way, that is.', 'You know that black sludge at the south end, by the sea? I put it down as \'mud, angry\'. It might be oil.', 'Research Oil Processing and we\'ll find out what it\'s good for.']);
             }
         },
         {
@@ -108,9 +105,9 @@
             obj: function () { return steps(this.list()) + (researched('oil') ? '<br>' + upTo('oil', 10) + '/10 Oil' : ''); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The oil seeps are the black puddles at the south end of the launch site. Pumps have to sit right next to one.',
+            hint: 'The oil seeps are the black puddles at the south end of the launch site. Pumps have to sit right next to one. Don\'t paddle.',
             complete: function () {
-                SC.say(FOREMAN, ['Oil! Now we can make real machines.', 'Research Resource Machines, then open any of your machines and upgrade it.']);
+                SC.say(FOREMAN, ['It IS oil! I owe that puddle an apology.', 'Now we can make proper machines. Research Resource Machines, then open any of your machines and upgrade it.']);
             }
         },
         {
@@ -123,9 +120,9 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'Upgraded machines need power. Build more Charcoal Engines, or research Solar Panels, so the grid keeps up.',
+            hint: 'Upgraded machines need power. Build more Charcoal Engines, or research Solar Panels, so the grid keeps up. If the kettle goes slow, that\'s a warning.',
             complete: function () {
-                SC.say(FOREMAN, ['Look at that thing go.', 'I think we\'re ready to think about the sky. Research Rocketry and build a Launch Pad.']);
+                SC.say(FOREMAN, ['Look at that thing. It\'s magnificent. It\'s also about four decibels over what I told the council.', 'I had a letter. Mr. Pemberton, Planning. He\'d like to know if this is \'a farm\'.', { ask: [['Tell him yes.', ['I said we\'re growing holes. He\'s gone away to check.']], ['Tell him we\'re going to space.', ['I did. He sent me Form 12: \'Application to Leave the Parish, Vertically\'.']]] }, 'While he\'s reading, let\'s build something he\'ll really hate. Research Rocketry, then build a Launch Pad.']);
             }
         },
         {
@@ -134,9 +131,9 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'Rocketry is expensive. More Labs, or upgrading them with Better Labs, will speed things up. The pad needs a 3 by 3 space.',
+            hint: 'Rocketry\'s expensive. More Labs, or Better Labs, will speed it up. And the pad needs a 3 by 3 space. Don\'t put it next to the washing.',
             complete: function () {
-                SC.say(FOREMAN, ['A Launch Pad! A rocket won\'t fly on wishes, though.', 'Build a Chemical Plant to turn Oil and Charcoal into Rocket Fuel. We need 20.']);
+                SC.say(FOREMAN, ['A Launch Pad! I stood in the middle and went \'five, four, three\'. Nothing happened, but I felt it.', 'It turns out rockets don\'t run on enthusiasm. I checked the manual. Chapter one. It\'s quite firm about it.', 'Build a Chemical Plant, to turn Oil and Charcoal into Rocket Fuel. We need 20.']);
             }
         },
         {
@@ -145,9 +142,9 @@
             obj: function () { return steps(this.list()) + (count('chemplant') ? '<br>' + upTo('fuel', 20) + '/20 Rocket Fuel' : ''); },
             progress: function () { return stepsDone(this.list()) * 0.5 + Math.min(1, have('fuel') / 20) * 0.5; },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The Chemical Plant needs Oil, Charcoal and power all at once. Open it to see what it\'s short of.',
+            hint: 'The Chemical Plant needs Oil, Charcoal and power, all at once. Open it to see what it\'s sulking about.',
             complete: function () {
-                SC.say(FOREMAN, ['That\'s enough fuel.', 'Last step: assemble the rocket at the pad, then launch. Nobody from round here has ever been up there.']);
+                SC.say(FOREMAN, ['That\'s enough fuel. I\'ve put it well away from the kettle.', 'Last step: assemble the rocket at the pad, then launch.', { me: 'Is it safe?' }, 'I\'ve been round it with a clipboard.', { me: 'And?' }, 'It\'s a very good clipboard.']);
             }
         },
         {
@@ -158,10 +155,9 @@
                     : 'Assemble a rocket at the Launch Pad (' + SC.util.costText(P.cost) + ').';
             },
             done: function () { return !!SC.S.flags.launched; },
-            hint: 'The rocket needs more Metal than we can store right now? Raise the limit at the Warehouse.',
+            hint: 'If the rocket needs more Metal than we can store, raise the limit at the Warehouse. If it needs more courage, there\'s half a packet of digestives in my desk.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['...Hello? Can you hear me? You made it. You\'re standing on the Moon!',
-                    'Look around for Lunarite. This whole place is made of it. Bring back 10.']);
+                SC.say('Radio: ' + FOREMAN, ['...hello? Hello? You have to press the... no, that\'s the kettle.', 'You made it! You\'re on the MOON! I\'m not crying, I\'ve got a rocket in my eye.', { ask: [['One small step...', ['Taken. Think of your own.']], ['It\'s very grey.', ['You worked in that office for six years. You\'ll be fine.']], ['I can see your house from here.', ['Is the back door shut? Can you see if it\'s shut?']]] }, 'Have a look round for Lunarite. The whole place is made of it. Bring back 10.']);
             }
         },
         {
@@ -169,10 +165,9 @@
             obj: function () { return 'Mine 10 Lunarite on the Moon. ' + upTo('lunarite', 10) + '/10.'; },
             progress: function () { return Math.min(10, have('lunarite')) / 10; },
             done: function () { return have('lunarite') >= 10; },
-            hint: 'Lunarite is the pale blue crystal all over the Moon.',
+            hint: 'Lunarite is the pale blue crystal all over the Moon. The grey stuff is just the Moon.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Ten Lunarite. The Space Company isn\'t one field anymore.',
-                    'Our old survey robot should still be up there, near where you landed. Go and say hello.']);
+                SC.say('Radio: ' + FOREMAN, ['Ten Lunarite! I\'ve put one on the mantelpiece. It hums. We\'ve agreed not to mention it.', 'Now, there should be an old survey robot up there, near where you landed. It was sent up 41 years ago. For a fortnight.', { me: 'Did nobody go back for it?' }, 'I think everybody thought somebody else had. Go and say hello. Take a card.']);
             }
         },
         {
@@ -181,12 +176,10 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'L-7 is the robot standing near the lander.',
+            hint: 'L-7 is the robot near the lander. Be nice. It\'s been a long fortnight.',
             complete: function () {
                 SC.S.flags.moonbase = true;
-                SC.say('Radio: ' + FOREMAN, ['A base on the Moon! Machines keep working wherever they are, so it\'ll dig while you\'re away.',
-                    'There\'s a new idea in the Lab: Venus Exploration. It needs Lunarite, so keep that Excavator busy.',
-                    'The rocket\'s waiting at the pad back home, or at the lander. Your choice.']);
+                SC.say('Radio: ' + FOREMAN, ['A base on the Moon! Machines keep working wherever you are, so it\'ll dig while you\'re away. Unlike some people. Dave.', 'There\'s a new idea in the Lab: Venus Exploration. It needs Lunarite, so keep that Excavator busy.', 'The rocket\'s waiting at the pad back home, or at the lander. Mind the step. There isn\'t one.']);
             }
         },
         {
@@ -195,10 +188,9 @@
             obj: function () { return steps(this.list()) + (researched('venus') ? '<br>The flight burns ' + SC.data.maps.venus.travel.fuel + ' Rocket Fuel.' : ''); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'Venus is a longer flight: 40 Rocket Fuel. You can launch from the pad or from the lander on the Moon.',
+            hint: 'Venus is a longer flight: 40 Rocket Fuel. You can launch from the pad, or from the lander on the Moon. Go to the toilet first.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Venus! It\'s hot enough down there to melt lead. Don\'t touch anything.',
-                    'Our scientist, Dr. Vega, set up camp right by the landing site. Find her.']);
+                SC.say('Radio: ' + FOREMAN, ['Venus! It\'s hot enough down there to melt lead, and it rains acid.', { me: 'So why are we here?' }, 'It was that or Slough. Don\'t touch anything.', 'Our scientist, Dr. Vega, has set up camp near the landing site. Go and find her. She\'ll be the one who\'s still alive.']);
             }
         },
         {
@@ -209,20 +201,19 @@
             obj: function () { return steps(this.list()) + (met('vega') ? '<br>' + upTo('methane', 20) + '/20 Methane' : ''); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The yellow vents bubble Methane. You can collect it by hand, and pumps have to go right next to a vent.',
+            hint: 'The yellow vents bubble Methane. You can collect it by hand, and pumps go right next to a vent. That smell is the vent. It is ALWAYS the vent.',
             complete: function () {
                 SC.unlock('methanestation');
-                SC.say('Radio: ' + FOREMAN, ['Methane burns hot. I\'ve worked out a Methane Power Station: six times the Energy of a Charcoal Engine.',
-                    'Build one anywhere you like. Earth\'s grid could use it.']);
+                SC.say('Radio: ' + FOREMAN, ['Methane! It burns beautifully. I\'ve lost an eyebrow finding out how beautifully.', 'I\'ve worked out a Methane Power Station: six times the Energy of a Charcoal Engine, and only twice the smell.', 'Build one anywhere you like. Upwind.']);
             }
         },
         {
             title: 'Full power',
             obj: function () { return 'Build a Methane Power Station (on any world).'; },
             done: function () { return count('methanestation') > 0; },
-            hint: 'Power Stations burn Methane steadily. Make sure your pumps keep up.',
+            hint: 'Power Stations burn Methane steadily, so make sure your pumps keep up.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['That\'s a lot of power.', 'Next stop: Mars. Research Mars Exploration at the Lab. It\'s a 60 Rocket Fuel flight, so raise your fuel storage at the Warehouse.']);
+                SC.say('Radio: ' + FOREMAN, ['That\'s a LOT of power. I can run the kettle, the toaster AND a rocket factory.', 'Next stop: Mars. Research Mars Exploration at the Lab. It\'s a 60 Rocket Fuel flight, so raise your fuel storage at the Warehouse first.']);
             }
         },
         {
@@ -231,9 +222,9 @@
             obj: function () { return steps(this.list()) + (researched('mars') ? '<br>The flight burns ' + SC.data.maps.mars.travel.fuel + ' Rocket Fuel.' : ''); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'Rocket Fuel only stores 50 to start with. Raise the limit at the Warehouse so you can carry 60.',
+            hint: 'Rocket Fuel only stores 50 to start with. Raise the limit at the Warehouse so you can carry 60. I did mention it. I\'ve got it written down that I mentioned it.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Mars! There\'s a colony there already, run by Commander Mara. She\'ll want to meet you.']);
+                SC.say('Radio: ' + FOREMAN, ['Mars! There\'s already a colony there, run by a Commander Mara. She sounds... organised.', { me: 'How organised?' }, 'She sent me an agenda for you saying hello.']);
             }
         },
         {
@@ -245,10 +236,9 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'Titanium is in the purple rocks to the west of Mars, Silicon in the red crystals to the east. Drills and Extractors do it for you.',
+            hint: 'Titanium\'s in the purple rocks to the west of Mars, Silicon\'s in the red crystals to the east. Drills and Extractors will do it for you.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Titanium and Silicon. Now we\'re building real spacecraft.',
-                    'Two new ideas in the Lab: Space Machines, to upgrade everything out there, and Asteroid Mining. The Belt is full of Gold and Silver.']);
+                SC.say('Radio: ' + FOREMAN, ['Titanium AND Silicon! We can stop building spacecraft out of what I would call \'shed\'.', 'Two new ideas in the Lab: Space Machines, to upgrade everything out there, and Asteroid Mining. The Belt is full of Gold and Silver.', 'Mr. Pemberton\'s written again. He asks if Mars is inside the fence. I\'ve said it depends on the fence.']);
             }
         },
         {
@@ -257,9 +247,9 @@
             obj: function () { return steps(this.list()) + (researched('asteroids') ? '<br>The flight burns ' + SC.data.maps.belt.travel.fuel + ' Rocket Fuel.' : ''); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The Belt is a long way out: 80 Rocket Fuel. More Chemical Plants make it faster, if you can keep them fed with Oil and Charcoal.',
+            hint: 'The Belt\'s a long way out: 80 Rocket Fuel. More Chemical Plants would speed it up, if you can keep them fed.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['You\'re in the Belt! There\'s an old prospector out there called Sol. Nobody knows those rocks better.']);
+                SC.say('Radio: ' + FOREMAN, ['You\'re in the Belt! I\'ve been reading out the distance to people in the shop. They\'ve started avoiding me.', 'There\'s an old prospector out there called Sol. Nobody knows those rocks better. Nobody else has met them.']);
             }
         },
         {
@@ -270,11 +260,9 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'Gold and Silver are on the asteroids east of the landing site. Walk across the rocks.',
+            hint: 'Gold and Silver are on the asteroids east of the landing site. Walk across the rocks. Don\'t look down. There isn\'t one, but don\'t.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Gold and Silver! I think we can actually do this.',
-                    'Jupiter, Saturn and beyond are too far for our rocket. We need a real ship: The Wanderer.',
-                    'Build it at the Launch Pad back on Earth. It needs a bit of everything.']);
+                SC.say('Radio: ' + FOREMAN, ['GOLD! Actual gold! I bit it. I now have a dentist\'s appointment.', 'Jupiter, Saturn and beyond are too far for our rocket. It\'s a good rocket, but I did find it whistling.', 'We need a proper ship: The Wanderer. Build it at the Launch Pad back on Earth. It needs a bit of everything.']);
             }
         },
         {
@@ -283,8 +271,7 @@
             done: function () { return !!SC.S.flags.wanderer; },
             hint: 'That\'s more Rocket Fuel than we can store: raise the limit at the Warehouse first.',
             complete: function () {
-                SC.say(FOREMAN, ['Look at her. The Wanderer.', 'From one field to the edge of the inner solar system.',
-                    'Jupiter is next. Research the Jupiter Expedition at the Lab. And Fuel Refining: she drinks Rocket Fuel by the barrel.']);
+                SC.say(FOREMAN, ['Look at her. The Wanderer.', { me: 'She\'s beautiful.' }, 'She\'s got a cup holder. I didn\'t tell you, so that I could watch your face.', 'Jupiter\'s next. Research the Jupiter Expedition at the Lab. And Fuel Refining: she gets through Rocket Fuel like Big Tom through a pasty.']);
             }
         },
 
@@ -297,8 +284,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Europa is 100 Rocket Fuel away. Fuel Refining turns Chemical Plants into Fuel Refineries, which are much faster.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Europa! Look up! That\'s Jupiter. It\'s enormous.',
-                    'There\'s a diver living out there, if you can believe it. Juno. Go and find her.']);
+                SC.say('Radio: ' + FOREMAN, ['Europa! Look up! That\'s Jupiter! It\'s ENORMOUS!', { ask: [['It\'s looking at me.', ['That\'s a storm. It\'s three hundred years old and it\'s bigger than Earth. Don\'t make eye contact.']], ['I\'ve seen bigger.', ['You have NOT seen bigger. There ISN\'T bigger. That\'s the whole point of it.']]] }, 'There\'s a diver living out there, if you can believe it. Juno. Go and find her.']);
             }
         },
         {
@@ -312,8 +298,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Ice is in the pale blue crystals. Hydrogen only comes from Gas Skimmers.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Ice and Hydrogen. We\'ve got the whole solar system working for us now.',
-                    'Here\'s a thought. Research Wonders at the Lab. Something to show for all this. Something huge.']);
+                SC.say('Radio: ' + FOREMAN, ['Ice and Hydrogen. We\'ve got the whole solar system working for us, and I still can\'t get a man to look at the boiler.', 'Here\'s a thought. Research Wonders at the Lab. Something to show for it all. Something huge, shiny and completely unnecessary.']);
             }
         },
         {
@@ -324,8 +309,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Wonders are built back home in the valley, and need a big 4 by 3 space. Gems, Gold and Silver come in faster once it\'s up.',
             complete: function () {
-                SC.say(FOREMAN, ['Now that\'s a monument. People will see it from orbit.',
-                    'Saturn next. Research the Saturn Expedition. The flight burns Hydrogen as well as Rocket Fuel.']);
+                SC.say(FOREMAN, ['Now THAT is a monument. You can see it from orbit. You can see it from Truro. People in Truro have complained.', 'Saturn next. Research the Saturn Expedition. The flight burns Hydrogen as well as Rocket Fuel.']);
             }
         },
         {
@@ -336,8 +320,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Titan needs Hydrogen as well as Rocket Fuel. Keep your Gas Skimmers busy.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Titan. Thick orange air, and rocks falling from the sky. Lovely.',
-                    'Professor Hale has been studying those rocks for years. She\'s by the landing site.']);
+                SC.say('Radio: ' + FOREMAN, ['Titan. Thick orange fog, and rocks falling out of the sky.', { me: 'It\'s horrible.' }, 'The brochure said \'atmospheric\'.', 'Professor Hale has been studying those rocks for years. She\'s by the landing site. She\'ll be the one looking up and stepping left.']);
             }
         },
         {
@@ -349,11 +332,10 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The purple rocks scattered around Titan are Meteorite. The Crusher needs power.',
+            hint: 'The purple rocks scattered around Titan are Meteorite. The Crusher needs power, and a bit of room.',
             complete: function () {
                 SC.unlock('techWonder'); SC.unlock('energyWonder');
-                SC.say('Radio: ' + FOREMAN, ['Meteorite! Hale says there\'s nothing like it anywhere else.',
-                    'With Helium and Meteorite I can draw up two more Wonders: one for Science, one for Energy. Check the build menu back home.']);
+                SC.say('Radio: ' + FOREMAN, ['Meteorite! Hale says there\'s nothing like it anywhere else. She said it for an hour and ten minutes.', 'With Helium and Meteorite I can draw up two more Wonders: one for Science, one for Energy. They\'re in the Build menu back home.', 'I tried the Helium. I had to ring the council in a very silly voice.']);
             }
         },
         {
@@ -364,8 +346,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Each Wonder takes a big 4 by 3 space in the valley. You might need to raise some storage limits first.',
             complete: function () {
-                SC.say(FOREMAN, ['Three Wonders. The valley looks like a capital city now.',
-                    'One place left in our solar system: the Sol Center, an old station right next to the Sun. Research it at the Lab.']);
+                SC.say(FOREMAN, ['Three Wonders! There\'s a coach party. There\'s a man selling tea towels with me on them. I look furious.', 'One place left in our solar system: the Sol Center, an old station right next to the Sun. Research it at the Lab, and pack a hat.']);
             }
         },
         {
@@ -374,10 +355,9 @@
             obj: function () { return steps(this.list()) + (researched('sol') ? '<br>The flight burns ' + SC.util.costText(SC.travelCost('sol')) + '.' : ''); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The Sol Center needs Rocket Fuel, Hydrogen and Helium for the trip.',
+            hint: 'The Sol Center needs Rocket Fuel, Hydrogen and Helium for the trip. And factor fifty thousand.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Your signal is full of static. The Sun is RIGHT THERE.',
-                    'Somebody\'s still on that station. Go and say hello.']);
+                SC.say('Radio: ' + FOREMAN, ['...sssshhk... full of static... the Sun is RIGHT THERE!', { me: 'I had noticed.' }, 'Don\'t look straight at it! ...You\'re looking at it, aren\'t you.', 'Somebody\'s still on that station. Go and say hello.']);
             }
         },
         {
@@ -388,8 +368,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Plasma Heaters need Hydrogen and a lot of power. Methane Power Stations work here too. You can also gather Plasma from the flares on the deck.',
             complete: function () {
-                SC.say('Keeper Helios', ['Plasma. You learn quickly.', 'Now: the Dyson Assembly. Each segment we add wraps a little more of the Sun.',
-                    'Ten segments make a ring. Twenty-five make a sphere. Build the Assembly on the deck.'], null, 'keeper');
+                SC.say('Keeper Helios', ['Plasma. You learn quickly. I burned my hand on it for the first two hundred years.', 'Now: the Dyson Assembly. Each segment we add wraps a little more of the Sun.', { me: 'Won\'t the Sun mind?' }, 'It has never said anything. I have asked.', 'Ten segments make a ring. Twenty-five make a sphere. Build the Assembly on the deck.'], null, 'keeper');
             }
         },
         {
@@ -403,8 +382,7 @@
             done: function () { var b = SC.dyson(); return !!b && (b.segments || 0) >= 10; },
             hint: 'Open the Dyson Assembly to add segments. Each one needs Titanium, Silicon, Gold, Ice and Plasma.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['The Dyson Ring is online. The grid just went off the scale.',
-                    'Helios says a full sphere would light up the whole company. Twenty-five segments.']);
+                SC.say('Radio: ' + FOREMAN, ['The Dyson Ring is online. The needle on the grid\'s gone right round and come back to the start. I\'ve drawn a second circle on it.', 'Helios says a full sphere would light up the whole company. That\'s twenty-five segments. No pressure. Well: quite a lot of pressure. It\'s the Sun.']);
             }
         },
         {
@@ -415,8 +393,7 @@
             hint: 'Upgraded machines (Deep Space Machines at the Lab) will keep up with the segments much better.',
             complete: function () {
                 SC.S.flags.dysonSphere = true;
-                SC.say(FOREMAN, ['A Dyson Sphere. We\'ve wrapped the Sun.', 'There\'s nowhere left to go in this solar system. Next stop: the stars.',
-                    'Rocket Fuel won\'t get us there. Research Antimatter at the Lab.']);
+                SC.say(FOREMAN, ['We\'ve wrapped the Sun.', { me: 'We\'ve wrapped the Sun.' }, 'Mr. Pemberton\'s been on the phone. It\'s gone dark in his conservatory.', 'There\'s nowhere left to go in this solar system. Next stop: the stars. Rocket Fuel won\'t get us there. Research Antimatter at the Lab, and for heaven\'s sake don\'t put it next to the matter.']);
             }
         },
 
@@ -429,7 +406,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Antimatter Drives need Plasma, Ice and a huge amount of power. The Dyson Sphere can cover it.',
             complete: function () {
-                SC.say('Keeper Helios', ['Antimatter. The builders of this station dreamed of it.', 'There is one more set of plans they left behind: the Star Forge. Research it, and we will build a ship for the stars.'], null, 'keeper');
+                SC.say('Keeper Helios', ['Antimatter. The builders of this station dreamed of it. Then one of them sneezed.', 'There is one more set of plans they left behind: the Star Forge. Research it, and we will build a ship for the stars.'], null, 'keeper');
             }
         },
         {
@@ -440,7 +417,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'The Star Forge needs a 4 by 3 space on the deck.',
             complete: function () {
-                SC.say('Keeper Helios', ['The forge is lit. Feel that heat.', 'Open it to build the ship: a Hull, Shields, an Antimatter Engine and Star Charts.'], null, 'keeper');
+                SC.say('Keeper Helios', ['The forge is lit. Feel that heat. No, from over there. FURTHER over there.', 'Open it to build the ship: a Hull, Shields, an Antimatter Engine and Star Charts.'], null, 'keeper');
             }
         },
         {
@@ -451,11 +428,10 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'Each part is forged at the Star Forge. Some of them cost more than you can store, so check the Warehouse.',
+            hint: 'Each part is forged at the Star Forge. Some cost more than you can store, so check the Warehouse.',
             complete: function () {
                 SC.S.flags.starship = true;
-                SC.say(FOREMAN, ['She\'s finished. A starship. Built by a company that started in one field.',
-                    'The nearest star is Alpha Centauri. Research the course at the Lab. The flight burns Antimatter.']);
+                SC.say(FOREMAN, ['She\'s finished. A starship. Built by two people who couldn\'t fix a printer.', { me: 'I fixed the printer.' }, 'You HIT the printer.', 'The nearest star is Alpha Centauri. Research the course at the Lab. The flight burns Antimatter. Two cup holders, this time.']);
             }
         },
         {
@@ -466,8 +442,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Interstellar flights burn Antimatter. Keep the Drives running.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['...ss...hello? The signal takes four years to... never mind, the Keeper rigged something up.',
-                    'Somebody\'s waving at you. Somebody green. Go and say hello. Politely!']);
+                SC.say('Radio: ' + FOREMAN, ['...lo? Hello? The signal should take four years, but the Keeper\'s done something clever with a coat hanger.', 'Somebody\'s waving at you. Somebody GREEN. Go and say hello. Politely! You\'re representing everybody! Stand up straight!']);
             }
         },
         {
@@ -480,7 +455,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'The glowing green stones are Exotic Matter. Extractors need power, even out here.',
             complete: function () {
-                SC.say('Envoy Ooli', ['You learn our ways quickly! Now raise your Beacon, and Alpha Centauri will know your name.'], null, 'envoy');
+                SC.say('Envoy Ooli', ['You learn our ways quickly! You only bowed to the wrong end of me twice!', 'Now raise your Beacon, and Alpha Centauri will know your name. What IS your name? Nobody has said it. It is getting awkward.'], null, 'envoy');
             }
         },
         {
@@ -489,9 +464,7 @@
             done: function () { return count('beaconProxima') > 0; },
             hint: 'Each Beacon boosts production everywhere, like a Wonder.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Our first star system! Titanium and Silicon are pouring in.',
-                    'There are more stars out there. Barnard\'s Star is next. Research it at the Lab.',
-                    'And Antimatter Containment, if you want those Drives to keep up.']);
+                SC.say('Radio: ' + FOREMAN, ['Our first star system! Titanium and Silicon are pouring in. I\'ve had to buy another shelf.', 'Barnard\'s Star is next. Research it at the Lab.', 'And Antimatter Containment, if you want those Drives to keep up. I\'ve been using a biscuit tin. We\'ve been very lucky.']);
             }
         },
         {
@@ -502,10 +475,9 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'Barnard\'s World is cold and quiet. Look for someone near the landing site.',
+            hint: 'Barnard\'s World is cold and quiet. Look for someone near the landing site. They might be a bit see-through.',
             complete: function () {
-                SC.say('Radio: ' + FOREMAN, ['Two stars claimed. Plasma and Antimatter are coming in faster than ever.',
-                    'One more nearby: Sirius, the brightest star in our sky. Research the course.']);
+                SC.say('Radio: ' + FOREMAN, ['Two stars claimed! Plasma and Antimatter are coming in faster than ever.', { me: 'There were ghosts, Iris.' }, 'Were they nice?', { me: '...They were, actually.' }, 'Well then. One more nearby: Sirius, the brightest star in our sky. Research the course.']);
             }
         },
         {
@@ -516,22 +488,20 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'Sirius is the furthest yet: 100 Antimatter.',
+            hint: 'Sirius is the furthest yet: 100 Antimatter. Bring sunglasses. Bring two pairs. There are two suns.',
             complete: function () {
                 SC.unlock('stargate');
-                SC.say('Radio: ' + FOREMAN, ['Three stars. Three!',
-                    'Ember sent us something. Plans for a Stargate: a ring that folds space. Helios says it has to be built at the Sol Center.',
-                    'It needs a mountain of Exotic Matter.']);
+                SC.say('Radio: ' + FOREMAN, ['Three stars. THREE! I\'ve had to get another map. This one\'s got a \'you are here\' and it\'s a DOT.', 'Ember\'s sent us something. Plans for a Stargate: a ring that folds space. Helios says it has to be built at the Sol Center.', 'It needs a mountain of Exotic Matter. I\'ve asked if it could be a hill. It\'s a mountain.']);
             }
         },
         {
             title: 'The Stargate',
             obj: function () { return 'Build the Stargate at the Sol Center (' + SC.util.costText(SC.data.buildings.stargate.cost) + ').'; },
             done: function () { return count('stargate') > 0; },
-            hint: 'That\'s more than we can store of almost everything. Raise the limits at the Warehouse first.',
+            hint: 'That\'s more than we can store of almost everything. Raise the limits at the Warehouse first. I\'ve ordered more shelves.',
             complete: function () {
                 SC.S.flags.stargate = true;
-                SC.say('Keeper Helios', ['It\'s open. I can see... other stars. Thousands of them.', 'The galaxy is waiting, traveller. Fly through from any rocket.'], null, 'keeper');
+                SC.say('Keeper Helios', ['It\'s open. I can see other stars. Thousands of them. And a car park.', 'The galaxy is waiting, traveller. Fly through from any rocket. Keep left.'], null, 'keeper');
             }
         },
 
@@ -542,16 +512,16 @@
             obj: function () { return steps(this.list()) + '<br>The trip burns ' + SC.util.costText(SC.travelCost('hub')) + '.'; },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The Galactic Hub is on every rocket\'s flight list now.'
+            hint: 'The Galactic Hub is on every rocket\'s flight list now. Between "Home" and "Oh no".'
         },
         {
             title: 'Galactic politics',
             obj: function () { return 'Become Friendly with two factions by paying tribute to their envoys at the Hub. ' + Math.min(2, SC.countStanding(1)) + '/2.'; },
             progress: function () { return Math.min(1, SC.countStanding(1) / 2); },
             done: function () { return SC.countStanding(1) >= 2; },
-            hint: 'Each envoy wants different things. Pick the factions whose rewards you like best.',
+            hint: 'Each envoy wants different things. Pick the factions whose rewards you like best, and nod at the rest.',
             complete: function () {
-                SC.say('Gatekeeper Nyx', ['The factions are talking about you.', 'Become an ally of three of them and the Overlord will agree to see you.'], null, 'nyx');
+                SC.say('Gatekeeper Nyx', ['The factions are talking about you. Mostly they are asking who you are, but it is a start.', 'Become an ally of three of them and the Overlord will agree to see you. The Overlord does not do walk-ins.'], null, 'nyx');
             }
         },
         {
@@ -562,7 +532,7 @@
             hint: 'Allied takes plenty of tribute. Their Friendly rewards will help you pay for the rest.',
             complete: function () {
                 SC.S.flags.allied3 = true;
-                SC.say('Gatekeeper Nyx', ['Three alliances. The Overlord has noticed.', 'The way to the Galactic Core is open. Nobody comes back from there unchanged.'], null, 'nyx');
+                SC.say('Gatekeeper Nyx', ['Three alliances. The Overlord has noticed. The Overlord has sat UP.', 'The way to the Galactic Core is open. Nobody comes back from there unchanged. One came back as a lamp.'], null, 'nyx');
             }
         },
         {
@@ -571,10 +541,9 @@
             obj: function () { return steps(this.list()) + (SC.S.flags.allied3 ? '<br>The trip burns ' + SC.util.costText(SC.travelCost('core')) + '.' : ''); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The Galactic Core is the furthest anyone has been.',
+            hint: 'The Galactic Core is the furthest anyone has ever been. Text me when you get there.',
             complete: function () {
-                SC.say(FOREMAN, ['You actually met the Overlord. From one field to the centre of the galaxy.',
-                    'Whatever you decide, it was an honour working for you.'], function () { SC.showEnd(); });
+                SC.say(FOREMAN, ['You actually met the Overlord. From one field to the centre of the galaxy.', { me: 'It was of no commercial value, you know. The field.' }, 'I\'m having that put on a mug.', 'Whatever you decide, it\'s been an honour working with you. Now shut the door, you\'re letting the void in.'], function () { SC.showEnd(); });
             }
         }
     ];

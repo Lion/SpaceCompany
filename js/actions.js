@@ -38,6 +38,7 @@
     // they hand over); after that they pass on what to do next.
     function talkTo(npc) {
         // Delivering a message for a side quest comes first; then people with jobs or wares
+        if (npc.cat) return SC.petCat(npc);
         if (SC.sideTalkTarget(npc)) return;
         if (npc.quests || npc.trades) return SC.sideTalk(npc);
         if (npc.id === 'ada') return talkToForeman();
@@ -45,7 +46,7 @@
         var key = 'met_' + npc.id, q = SC.currentQuest();
         // Someone with a stock of gossip: the next piece each time
         if (npc.rumours) { var heard = S.flags['rumour_' + npc.id] || 0; S.flags['rumour_' + npc.id] = heard + 1; return SC.say(npc.name, [npc.rumours[heard % npc.rumours.length]], null, npc.look); }
-        if (!npc.intro) return SC.say(npc.name, [npc.idle], null, npc.look);
+        if (!npc.intro) return SC.say(npc.name, [].concat(npc.idle), null, npc.look);
         if (!S.flags[key]) {
             S.flags[key] = true;
             (npc.unlocks || []).forEach(SC.unlock);
@@ -99,19 +100,19 @@
     };
     function talkToAdaAtWork() {
         var F = S.flags, step = S.prologue || 0, ADA_STEP = SC.data.prologueStep('ada');
-        if (F.pAda) return SC.say('Iris', ['Go on, I\'m right behind you. I just need to find my hard hat. I\'ve always wanted a hard hat.'], null, 'foreman');
-        if (step < ADA_STEP) return SC.say('Iris', ['You\'re still here too? We need to stop doing this.', 'Go and finish that report. I\'m nearly done with mine.'], null, 'foreman');
+        if (F.pAda) return SC.say('Iris', ['Go on, I\'m right behind you. I\'m just taking the good stapler. And the chairs. And my hard hat. I\'ve never needed it before. I\'ve just always had hopes.'], null, 'foreman');
+        if (step < ADA_STEP) return SC.say('Iris', ['You\'re still here too? We have GOT to get lives.', 'Go and finish that report. I\'m on page sixty of mine. I\'ve just been typing the word "synergy" since page nine. Nobody\'s noticed.'], null, 'foreman');
         SC.conversation([
             [ADA[0], 'You look... weird. Weirder than usual. What happened?', ADA[1]],
             [YOU[0], 'I\'m quitting, Iris. Tonight. I\'m going to start a space company.', YOU[1]],
-            [ADA[0], 'A WHAT? With what money? You can\'t even fix the printer.', ADA[1]],
-            [YOU[0], 'I fixed it tonight, actually. And I got a letter this morning: my great-uncle Gus left me his old farm. Rocks, trees, a well. It\'s a start.', YOU[1]],
-            [ADA[0], 'You\'re serious.', ADA[1]],
-            [YOU[0], 'I\'ve never been more serious. And I need someone who can actually build things. You run this whole floor and nobody even notices.', YOU[1]],
-            [ADA[0], '...', ADA[1]],
-            [ADA[0], 'Fine. Someone has to stop you blowing yourself up. But I want a proper title.', ADA[1]],
+            [ADA[0], 'A space company. You. You got lost on the way back from the TOILET last week.', ADA[1]],
+            [YOU[0], 'They\'d moved the plant. Listen: I got a letter this morning. My great-uncle Gus left me his old farm. Rocks, trees, a well. It\'s a start.', YOU[1]],
+            [ADA[0], 'So your plan to reach the stars is... a field.', ADA[1]],
+            [YOU[0], 'A field, and you. You run this whole floor and nobody even notices. You mended the lift with a biscuit.', YOU[1]],
+            [ADA[0], 'It was a ginger nut. You can\'t do it with a digestive.', ADA[1]],
+            [ADA[0], '...Fine. Somebody has to be there when you explode. But I want a proper title. And a hat.', ADA[1]],
             [YOU[0], 'Deal. Foreman Iris.', YOU[1]],
-            [ADA[0], 'Foreman Iris. I like that. Let\'s get out of here before I change my mind.', ADA[1]]
+            [ADA[0], 'Foreman Iris. Ooh, I like that. Quick, let\'s go, before I remember I\'ve got a mortgage.', ADA[1]]
         ], function () { F.pAda = true; F.met_adaOffice = true; SC.checkQuest(); });
     }
     // Skip straight to the valley
@@ -119,7 +120,7 @@
         ['aAlarm', 'aPlant', 'aDishes', 'aFish', 'aLetter', 'aLeft', 'sTicket', 'sTrain', 'pEmail', 'pCoffee', 'pPrint', 'pFile', 'pWindow', 'pAda', 'pLeft'].forEach(function (k) { S.flags[k] = true; });
         S.prologue = SC.data.prologue.length; S.flags.prologueDone = true; S.flags.inBed = false;
         SC.ui.dirtyQuest = true;
-        SC.travel('earth', function () { SC.say(SC.data.FOREMAN, ['Over here! Come and see me. I\'m just to your left.']); });
+        SC.travel('earth', function () { SC.say(SC.data.FOREMAN, ['Over here! In the hard hat! I\'m just to your left!']); });
     };
 
     /* ---------- Exploring: landmarks and supply caches ---------- */
@@ -291,26 +292,21 @@
         var F = SC.data.FOREMAN;
         if (S.quest === 0 && S.meta && S.meta.rebirths > 0) {
             S.flags.talked = true;
-            SC.say(F, ['There you are! Welcome to the valley.', 'Funny, I feel like we\'ve done this before. You look like you know exactly what to do.',
-                'Grab a pickaxe and bring in 5 Metal and 5 Wood, and let\'s find out.'], SC.checkQuest);
+            SC.say(F, ['There you are! Welcome to the valley.', 'Funny. I feel as if we\'ve done this before. I\'d already packed your sandwiches. I\'d already packed YOUR sandwiches for YOU.', 'You look like you know exactly what to do. Grab a pickaxe and bring in 5 Metal and 5 Wood, and let\'s find out.'], SC.checkQuest);
             return;
         }
         if (S.quest === 0 && S.flags.pAda) {
             S.flags.talked = true;
-            SC.say(F, ['Right then, partner. No more spreadsheets.',
-                'Right now the Space Company is one field, a few trees and some rocks. That\'s it.',
-                'Let\'s change that. Grab a pickaxe and bring in 5 Metal from the grey rocks and 5 Wood from the trees.'], SC.checkQuest);
+            SC.say(F, ['Right then, partner. No more spreadsheets. I made a spreadsheet of everything we own, and that\'s the last one.', { me: 'How long was it?' }, '\'Field.\'', { ask: [['It\'s a lovely field.', ['It\'s a field, some rocks, and a cat who seems to think he works here. His name\'s Otto. He\'s got more experience than you.']], ['What have we done?', ['Something stupid. I haven\'t felt this good in years.']], ['Where\'s the rocket?', ['You\'re the rocket. Metaphorically. I\'m the bit that stops you hitting things.']]] }, 'Now, you have to start somewhere. Grab a pickaxe and bring in 5 Metal from the grey rocks and 5 Wood from the trees.'], SC.checkQuest);
             return;
         }
         if (S.quest === 0) {
             S.flags.talked = true;
-            SC.say(F, ['There you are! Welcome to the valley.',
-                'Right now the Space Company is one field, a few trees and some rocks. That\'s it.',
-                'Let\'s change that. Grab a pickaxe and bring in 5 Metal from the grey rocks and 5 Wood from the trees.'], SC.checkQuest);
+            SC.say(F, ['There you are! Welcome to the valley. Mind the cow. Mind what\'s behind the cow.', { me: 'Is this it?' }, 'One field, a few trees and some rocks. The Space Company. I\'ve ordered a sign.', { ask: [['Let\'s build a rocket!', ['Lovely. We\'re short of a rocket, the fuel, a pad, and any idea how. But I like your hat.']], ['I may have made a mistake.', ['Almost certainly. I brought sandwiches, though, so it\'s a picnic at worst.']]] }, 'Grab a pickaxe and bring in 5 Metal from the grey rocks and 5 Wood from the trees.'], SC.checkQuest);
             return;
         }
         var q = SC.currentQuest();
-        SC.say(F, [(q && q.hint) || 'Keep going. I\'ll hold the fort.']);
+        SC.say(F, [(q && q.hint) || 'Keep going. I\'ll hold the fort. It\'s a shed, but I\'ll hold it.']);
     }
 
     /* ---------- Describing things ---------- */
