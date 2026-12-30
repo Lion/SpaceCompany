@@ -141,7 +141,7 @@
                 { x: 7, y: 7, id: 'pubSal', name: 'Sal', look: 'h_sal' },
                 { x: 11, y: 5, id: 'pubTom', name: 'Big Tom', look: 'h_bigtom', quests: ['lobster'] },
                 { x: 2, y: 9, id: 'pubFlo', name: 'Flo', look: 'h_flo', quests: ['manners'] },
-                { x: 1, y: 7, id: 'pubFiddle', name: 'The fiddler\'s cousin', look: 'h_cousin' },
+                { x: 4, y: 5, id: 'pubFiddle', name: 'The fiddler\'s cousin', look: 'h_cousin' },
                 { x: 14, y: 7, id: 'pubJen', name: 'Jenna', look: 'h_jenna' }
             ]
         },

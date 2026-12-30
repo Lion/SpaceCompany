@@ -49,5 +49,5 @@
     SC.data.maps.pub.world = 'earth';
     SC.data.worlds.earth = Object.assign({ id: 'earth', civ: 'hartley', outside: 'sea', lives: SC.data.lives, places: SC.data.places, food: SC.data.food, day: { length: 240, starts: 12 },
         pub: { house: 'The Rocket & Anchor', open: [11, 1], room: 11 },
-        indoors: [{ house: 'The Rocket & Anchor', map: 'pub', out: [60, 48], door: [9, 9], middle: [8, 5], spots: [[13, 5], [11, 7], [5, 9], [15, 9], [12, 9], [15, 5], [6, 3], [8, 3], [1, 4], [16, 7]] }] }, SC.data.valley);
+        indoors: [{ house: 'The Rocket & Anchor', map: 'pub', out: [60, 48], door: [9, 9], middle: [8, 5], spots: [[13, 5], [11, 7], [5, 9], [15, 9], [12, 9], [15, 5], [6, 3], [8, 3], [16, 8], [16, 6]] }] }, SC.data.valley);
 }(SC));

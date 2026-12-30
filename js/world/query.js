@@ -150,9 +150,8 @@
         var p = SC.playerTile(), best = null, bestScore = 9;
         var face = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[S.player.dir];
         for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
-            if (!dx && !dy) continue;
             var e = SC.entityAt(p.x + dx, p.y + dy);
-            if (!SC.interactable(e)) continue;
+            if (!SC.interactable(e) || (!dx && !dy && !e.npc)) continue;      // (you can be standing where somebody is)
             var score = (dx === face[0] && dy === face[1]) ? 0 : (Math.abs(dx) + Math.abs(dy));
             if (e.npc && e.npc.cat) score += 3;      // a cat at your heels doesn't come between you and anyone else
             if (score < bestScore) { best = e; bestScore = score; }
@@ -166,7 +165,7 @@
     SC.findPath = function (sx, sy, goal) {
         var m = SC.map(), W = m.W, H = m.H, start = sx + sy * W;
         var prev = new Int32Array(W * H).fill(-1), cost = new Int32Array(W * H).fill(1e9), wall = new Int8Array(W * H).fill(-1), lists = [[start]];
-        function open(x, y) { if (x < 0 || y < 0 || x >= W || y >= H) return false; var i = x + y * W; if (wall[i] < 0) wall[i] = SC.blocked(x, y) ? 1 : 0; return !wall[i]; }
+        function open(x, y) { if (x < 0 || y < 0 || x >= W || y >= H) return false; var i = x + y * W; if (wall[i] < 0) wall[i] = SC.blocked(x, y) ? 1 : SC.occupied(x, y) ? 2 : 0; return wall[i] !== 1; }
         cost[start] = 0;
         // lists[c] holds the tiles that can be reached at a cost of c: nearest first
         for (var c = 0; c < lists.length; c++) for (var head = 0, list = lists[c] || []; head < list.length; head++) {
@@ -177,8 +176,9 @@
                 return path;
             }
             for (var k = 0; k < 8; k++) {
-                var s = STEPS[k], nx = x + s[0], ny = y + s[1], id = nx + ny * W, n = c + s[2];
-                if (!open(nx, ny) || cost[id] <= n || (k > 3 && (!open(nx, y) || !open(x, ny)))) continue;
+                var s = STEPS[k], nx = x + s[0], ny = y + s[1], id = nx + ny * W, n;
+                if (!open(nx, ny) || cost[id] <= (n = c + s[2] + (wall[id] === 2 ? 24 : 0)) ||      // round people if there's room, through them if not
+                    (k > 3 && (!open(nx, y) || !open(x, ny)))) continue;
                 cost[id] = n; prev[id] = cur; (lists[n] = lists[n] || []).push(id);
             }
         }
@@ -190,7 +190,7 @@
         var T = SC.TILE, n = Math.ceil(Math.hypot(bx - ax, by - ay) / 4);
         for (var i = 1; i <= n; i++) {
             var x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n;
-            for (var ty = Math.floor((y + 1) / T); ty <= Math.floor((y + 11) / T); ty++) for (var tx = Math.floor((x - 9) / T); tx <= Math.floor((x + 9) / T); tx++) if (SC.blocked(tx, ty)) return false;
+            for (var ty = Math.floor((y + 1) / T); ty <= Math.floor((y + 11) / T); ty++) for (var tx = Math.floor((x - 9) / T); tx <= Math.floor((x + 9) / T); tx++) if (SC.blocked(tx, ty) || SC.occupied(tx, ty)) return false;
         }
         return true;
     }
