@@ -34,7 +34,7 @@
 
     /* ---------- The drawing: ground, trees and roofs, then fog over the rest ---------- */
 
-    var INK = '#2b1836', FOG = [226, 205, 164], FOG2 = [214, 191, 148];
+    var INK = '#2b1836', FOG = [10, 8, 16], FOG2 = [18, 14, 27];
     var ROOFS = ['#d4553f', '#4f8fc4', '#8a63b8', '#e8943c', '#5a6a90', '#3f9a8c'];
     function colours() {
         var w = PixelGround.ground(S.map), css = function (c) { return c ? 'rgb(' + c.map(Math.round).join(',') + ')' : '#888'; }, e = PixelGround.ground('earth'), g = w.ground || e.ground, pave = w.pave || e.pave;
@@ -44,7 +44,7 @@
     function land() {
         if (baseId === S.map && base) return base;
         var m = SC.map(), C = colours(), c = base = document.createElement('canvas'), g; baseId = S.map; foggedAt = -1; c.width = m.W * PX; c.height = m.H * PX; g = c.getContext('2d');
-        g.fillStyle = '#1b1430'; g.fillRect(0, 0, c.width, c.height);
+        g.fillStyle = '#33295c'; g.fillRect(0, 0, c.width, c.height);
         for (var y = 0; y < m.H; y++) for (var x = 0; x < m.W; x++) { var q = C[m.tiles[y][x]]; if (q) { g.fillStyle = q; g.fillRect(x * PX, y * PX, PX, PX); } }
         // Water's edge
         g.fillStyle = 'rgba(255,255,255,.55)';
@@ -69,7 +69,7 @@
             var a = (s(x0, y0) * (1 - fx) + s(x0 + 1, y0) * fx) * (1 - fy) + (s(x0, y0 + 1) * (1 - fx) + s(x0 + 1, y0 + 1) * fx) * fy;
             if (a > 0.98) continue;
             a += (U.noise(x / 7, y / 7, 5) - 0.5) * 0.5; if (a > 0.5) continue;
-            var i = (y * W + x) * 4, q = a > 0.42 ? [150, 118, 92] : U.noise(x / 26, y / 18, 9) > 0.55 ? FOG2 : FOG; d.data[i] = q[0]; d.data[i + 1] = q[1]; d.data[i + 2] = q[2];
+            var i = (y * W + x) * 4, q = a > 0.42 ? [52, 40, 66] : U.noise(x / 26, y / 18, 9) > 0.55 ? FOG2 : FOG; d.data[i] = q[0]; d.data[i + 1] = q[1]; d.data[i + 2] = q[2];
         }
         g.putImageData(d, 0, 0); return fogged;
     }

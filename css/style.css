@@ -265,7 +265,7 @@ html:not(.ready) .hud { display: none !important; }
 }
 
 /* ---------- The map: small in the corner, and the whole of it when opened ---------- */
-#miniMapBtn { left: 12px; bottom: 12px; z-index: 4; margin: var(--u); padding: 0; width: 148px; height: 148px; border: 0; background: #e2cda4; box-shadow: var(--shadow); cursor: pointer; }
+#miniMapBtn { left: 12px; bottom: 12px; z-index: 4; margin: var(--u); padding: 0; width: 148px; height: 148px; border: 0; background: #0a0810; box-shadow: var(--shadow); cursor: pointer; }
 #miniMap { display: block; width: 100%; height: 100%; }
 #miniMapBtn:hover { filter: brightness(1.07); }
 body:has(#mapSheet.open) #miniMapBtn { visibility: hidden; }
