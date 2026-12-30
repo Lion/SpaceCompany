@@ -47,6 +47,10 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
       await page.waitForTimeout(150);
       return tap(tx, ty, type, 1);
     }
+    // Under the open resources list: fold it away for this tap
+    if (!p && again === 1 && await ev(([x, y]) => { const v = SC.view, e = document.elementFromPoint(((x + 0.5) * 32 - v.camX) * v.scale, ((y + 0.5) * 32 - v.camY) * v.scale); return !!e && !!e.closest('#resources'); }, [tx, ty])) {
+      await page.click('.res-head'); await page.waitForTimeout(150); await tap(tx, ty, type, 2); await page.click('.res-head'); return;
+    }
     if (!p && again < 40) { await page.waitForTimeout(150); return tap(tx, ty, type, again + 1); }     // a message in the way: wait for it to go
     if (!p) throw new Error('nothing tappable at ' + tx + ',' + ty + ': ' + await ev(([x, y]) => { const v = SC.view, e = document.elementFromPoint(((x + 0.5) * 32 - v.camX) * v.scale, ((y + 0.5) * 32 - v.camY) * v.scale); return e ? e.id + ' ' + e.outerHTML.slice(0, 200) : 'off screen'; }, [tx, ty]));
     await page.mouse.click(p.x, p.y);
