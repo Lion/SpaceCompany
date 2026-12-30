@@ -386,7 +386,7 @@
                 night: 'I leave a light floating over the shop. It is in case any of them are trying to get home.' },
             hurro: { name: 'Hurro', look: 'ok_hurro', post: [132, 44], home: 'The Bell House', up: 8, to: 23, work: [10, 17], job: 'on holiday', at: ['bell', 'squareWest'], likes: ['bell', 'balcony', 'waterside'], pub: 0.7, with: ['pell'],
                 wants: 'To finish his holiday, which he is taking in the same square he works in.',
-                says: ['I am on holiday. This is where I work. But I am standing here DIFFERENTLY.', 'I sent a postcard to my house. I arrived before it. I pretended to be surprised.', 'It is my last day. I shall miss this place, until tomorrow, when I am here.', 'I am back at work! I am so REFRESHED! Dong! Did you hear that? That was a NEW dong! I brought it back with me!'],
+                says: ['I am on holiday. This is where I work. But I am standing here DIFFERENTLY.', 'I sent a postcard to my house. I arrived before it. I pretended to be surprised.', 'It is my last day. I shall miss this place, until tomorrow, when I am here.', 'I am back at work! I am so REFRESHED! Dong! You have not heard that one before! It is a NEW dong! I brought it back with me!'],
                 night: 'I ring them all to bed at ten. Then I must stay up, to see that it has worked. It is a lonely thing, a dong.' },
             pell: { name: 'Pell', look: 'ok_pell', post: [129, 44], home: 'The Bell House', up: 7, to: 22, work: [8, 18], job: 'going "ding"', at: ['bell', 'square'], likes: ['stairs', 'quay'], pub: 0.45, with: ['hurro'],
                 wants: 'To be promoted from Second Assistant Bell to Bell.',
