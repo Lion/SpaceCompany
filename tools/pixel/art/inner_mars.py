@@ -161,3 +161,15 @@ def archa(c):
 def archb(c): c.tube(-4, -30, 8, 39, WHITE, 0); [c.r(-4, y, 8, 5, RED[3]) or c.r(-4, y, 3, 5, RED[4]) for y in (-22, -6)]; c.r(-7, 7, 14, 3, IRON[2]); c.ball(0, -33, 4, 4, ORANGE); c.glow(oval(0, -33, 3, 3), GLOW['lamp']); c.light(0, -24, 2, 'lamp')
 @art('a_planter', 'mars', depth=3)
 def planter(c): c.box(-10, 0, 20, 8, WHITE, 2); foliage(c, [(-5, -4, 6, 5), (4, -5, 6, 6), (0, -2, 8, 4)], LEAF, 3); [c.m(x, y, [' a ', 'aba', ' a '], dict(a=PINK[4], b=GOLD[4])) for x, y in ((-6, -7), (2, -9), (5, -3))]
+@art('a_tube', 'mars', depth=6)                             # a tunnel from one airlock to the next, for when it's dusty out
+def tube(c):
+    for j in range(17): t = j / 16; c.r(-16, -9 + j, 32, 1, WHITE[4 if t < .12 else 5 if t < .3 else 4 if t < .5 else 3 if t < .78 else 2])
+    [c.r(x, -10, 3, 19, ORANGE[3]) or c.r(x, -10, 1, 19, ORANGE[5]) or c.r(x, 7, 3, 2, ORANGE[1]) for x in (-15, -1, 12)]; [(c.el(x, -2, 3, 3, METAL[2]), c.el(x, -2, 2.2, 2.2, BLUE[3]), c.p(x - 1, -3, BLUE[5]), c.glow(oval(x, -2, 2.2, 2.2))) for x in (-7, 7)]; c.r(-10, 8, 4, 2, IRON[2]); c.r(6, 8, 4, 2, IRON[2])
+@art('a_tank', 'mars', depth=6)
+def tankw(c): c.tube(-9, -20, 18, 27, BLUE, 4); [c.r(-9, y, 18, 2, BLUE[1]) for y in (-12, 1)]; c.r(-3, -9, 6, 7, WHITE[5]); c.r(-1, -8, 2, 5, BLUE[3]); [c.r(x, 7, 3, 3, IRON[2]) for x in (-8, 5)]; c.line(9, 2, 14, 2, METAL[3], 2); c.line(14, 2, 14, 9, METAL[2], 2)
+@art('a_washing', 'mars', depth=3)
+def washing(c):
+    for x in (-21, 19): c.r(x, -22, 2, 31, METAL[3]); c.r(x, -22, 1, 31, METAL[5])
+    c.curve([(-20, -21), (0, -16), (20, -21)], WHITE[5]); [c.r(x, -18, w, h, R[3]) or c.r(x, -18, w, 1, R[5]) or c.r(x + w - 2, -17, 2, h - 1, R[2]) for x, w, h, R in ((-16, 9, 12, ORANGE), (-3, 6, 9, WHITE), (7, 9, 14, RED))]
+@art('a_beds', 'mars', depth=3)                             # a raised bed of potatoes, with name labels
+def beds(c): c.box(-21, 0, 42, 8, WOOD, 6); c.r(-19, -5, 38, 5, DARKWOOD[1]); foliage(c, [(x, -7, 5, 4) for x in (-15, -5, 5, 15)], LEAF, 8); [c.r(x, -5, 4, 3, WHITE[5]) or c.r(x + 1, -2, 1, 3, WOOD[4]) for x in (-11, -1, 9)]

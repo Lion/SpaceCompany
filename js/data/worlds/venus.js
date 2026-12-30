@@ -10,8 +10,8 @@
     'use strict';
     SC.world('venus', {
         W: 104, H: 76, seed: 777, civ: null, sheets: ['camps', 'venus'],
-        spawn: [26, 60], lander: [26, 58], keep: [[9, 6, 42, 31], [77, 48, 95, 64]], keepText: 'Not here. People live here, on purpose',
-        names: [{ x: 26, y: 58, name: 'The Hob' }, { x: 42, y: 59, name: 'The Kettles' }, { x: 26, y: 18, name: 'Simmer' }, { x: 56, y: 40, name: 'The Custard' }, { x: 80, y: 13, name: 'The Crown' }, { x: 86, y: 55, name: 'The Glass Garden' }],
+        spawn: [26, 60], lander: [26, 58], keep: [[11, 8, 37, 30], [77, 48, 95, 64]], keepText: 'Not here. People live here, on purpose',
+        names: [{ x: 26, y: 58, name: 'The Hob' }, { x: 42, y: 59, name: 'The Kettles' }, { x: 25, y: 18, name: 'Simmer' }, { x: 56, y: 40, name: 'The Custard' }, { x: 80, y: 13, name: 'The Crown' }, { x: 86, y: 55, name: 'The Glass Garden' }],
         look: { craters: 0 },
         art: { ground: ['#b06a42', '#c27c4a', '#d08f56', '#f0be78'], dirt: ['#54404f', '#634c5a', '#715866', '#8f7080'], pave: ['#4a3448', '#8a6a5c', '#96755f', '#7c5e56', '#b8906c'], rock: ['#96543c', '#743c3a', '#532c38', '#34202e'],
             water: ['#9c2c30', '#c8401f', '#ee7428', '#ffb340', '#fff0a0'] },
@@ -34,8 +34,8 @@
             // Steps and paths
             pen.rect('=', 26, 32, 27, 35, '#'); pen.rect('c', 45, 21, 47, 22, '#'); pen.rect('=', 85, 24, 86, 28, '#'); pen.rect('=', 88, 42, 89, 46, '#'); pen.rect('c', 72, 62, 75, 63, '#');
             pen.line('c', [[27, 59], [26, 50], [28, 42], [27, 36]], 2, '.d'); pen.line('c', [[27, 60], [36, 60], [44, 59], [51, 58]], 2, '.d'); pen.line('c', [[61, 58], [67, 61], [74, 63], [80, 61]], 2, '.d');
-            pen.line('c', [[27, 31], [26, 25], [27, 21]], 2, '.d'); pen.area('c', [[23, 17], [28, 16], [32, 19], [31, 24], [25, 25], [22, 22]], 0.6, '.'); pen.line('c', [[17, 24], [24, 23]], 2, '.'); pen.line('c', [[22, 16], [28, 16]], 2, '.');
-            pen.line('d', [[33, 21], [40, 21], [50, 22], [58, 26], [66, 29]], 2, '.'); pen.line('d', [[76, 29], [83, 31], [88, 40], [88, 48], [85, 56]], 2, '.'); pen.line('d', [[84, 31], [85, 24], [84, 18]], 2, '.');
+            pen.line('c', [[27, 31], [26, 26], [26, 21]], 2, '.d'); pen.area('c', [[20, 15.5], [30, 15.5], [33, 19], [30, 24], [21, 24], [18, 21]], 0.5, '.');
+            pen.line('d', [[32, 21], [40, 21], [50, 22], [58, 26], [66, 29]], 2, '.'); pen.line('d', [[76, 29], [83, 31], [88, 40], [88, 48], [85, 56]], 2, '.'); pen.line('d', [[84, 31], [85, 24], [84, 18]], 2, '.');
             // Out of sight behind the Crown: the cold spot
             pen.bank([[88, 3], [87, 10], [89, 17], [101, 18]], '.d');
         },
@@ -55,13 +55,13 @@
             sign(30, 55, ['"SIMMER: north, up the steps." "THE KETTLES: east. Mind the smell." "HOSPITAL:" and then an arrow, pointing straight up, at space.']);
 
             /* ===== Simmer ===== */
-            pen.house('tent2', 26, 14, { fp: [3, 2], name: 'Dr. Vega\'s tent', lines: ['Dr. Vega\'s pressure tent. A sign: "DO NOT OPEN THE FLAP. I MEAN IT. ACID."'] });
-            pen.house('v_patch', 20, 14, { fp: [3, 2], name: 'The other tent', lines: ['A tent made of every bit that\'s ever fallen off the tent next door. It looks more like that tent than that tent does.'] });
-            pen.house('v_laundry', 15, 22, { fp: [3, 2], name: 'The laundry', lines: ['"M. RUSK. LAUNDRY. Garments left at owner\'s risk." The word "risk" has been underlined by a second hand, and a third.'] });
-            pen.house('v_balloon', 34, 18, { fp: [3, 2], name: 'The balloon', lines: ['A balloon, a basket and nine ropes. In the basket: a bed, a kettle and a book called "The Ground: An Appreciation".'] });
-            put('v_line0', 13, 26, { fp: [3, 1], lines: ['A washing line. That was a shirt. That was a tablecloth. That was, at one time, very nearly a dress.'] }); put('v_line1', 17, 28, { fp: [3, 1], lines: ['More washing. One sock is pegged up all on its own, with a gap left beside it, just in case.'] });
-            each([[19, 18], [31, 16], [30, 25], [24, 30], [21, 26]], 'v_lamp'); each([[24, 13], [33, 24]], 'crate'); put('barrels', 11, 22, { fp: [3, 1] }); look('campfire', 27, 24, [2, 1], ['A pot of soup over a fire. It would be quicker to put the pot down anywhere else on the planet.']);
-            put('dish', 30, 13); each([[37, 24], [38, 24]], 'solar');
+            pen.house('tent2', 25, 14, { fp: [3, 2], name: 'Dr. Vega\'s tent', lines: ['Dr. Vega\'s pressure tent. A sign: "DO NOT OPEN THE FLAP. I MEAN IT. ACID."'] });
+            pen.house('v_patch', 21, 14, { fp: [3, 2], name: 'The other tent', lines: ['A tent made of every bit that\'s ever fallen off the tent next door. It looks more like that tent than that tent does.'] });
+            pen.house('v_laundry', 17, 19, { fp: [3, 2], name: 'The laundry', lines: ['"M. RUSK. LAUNDRY. Garments left at owner\'s risk." The word "risk" has been underlined by a second hand, and a third.'] });
+            pen.house('v_balloon', 30, 17, { fp: [3, 2], name: 'The balloon', lines: ['A balloon, a basket and nine ropes. In the basket: a bed, a kettle and a book called "The Ground: An Appreciation".'] });
+            put('v_line0', 17, 23, { fp: [3, 1], lines: ['A washing line. That was a shirt. That was a tablecloth. That was, at one time, very nearly a dress.'] }); put('v_line1', 20, 25, { fp: [3, 1], lines: ['More washing. One sock is pegged up all on its own, with a gap left beside it, just in case.'] });
+            each([[24, 15], [31, 22], [24, 30], [16, 21]], 'v_lamp'); each([[24, 13], [24, 14], [28, 14], [15, 19], [29, 13]], 'crate'); put('barrels', 13, 20, { fp: [3, 1] }); put('v_basket', 21, 22); put('v_sewing', 19, 16, { fp: [2, 1], lines: ['Nadia\'s bench. There\'s a pincushion the shape of a small tent. It\'s been mended.'] }); look('campfire', 25, 19, [2, 1], ['A pot of soup over a fire. It would be quicker to put the pot down anywhere else on the planet.']);
+            put('dish', 26, 11); each([[21, 11], [22, 11], [23, 11]], 'solar'); 
             sign(29, 31, ['"SIMMER. Population 4. Elevation 60 metres. Every one of them matters."']);
 
             /* ===== The Custard, and the Crown ===== */
@@ -93,23 +93,23 @@
         },
 
         day: { length: 240, starts: 12, dark: 0 },
-        places: { cactus: [31, 61], stove: [28, 25], soupQueue: [26, 25], stepsTop: [28, 30], lavaView: [41, 26], ropes: [33, 20], lines: [16, 29], kiln: [88, 57], glassGarden: [82, 60], window: [91, 60], columns: [90, 51] },
+        places: { cactus: [31, 61], stove: [27, 21], soupQueue: [25, 21], stepsTop: [28, 30], lavaView: [41, 26], ropes: [32, 19], lines: [18, 24], kiln: [88, 57], glassGarden: [82, 60], window: [91, 60], columns: [90, 51] },
         food: [{ at: 'stove', from: 7, to: 21 }, { at: 'soupQueue', from: 7, to: 21 }, { at: 'kiln', from: 9, to: 23 }, { at: 'window', from: 9, to: 23 }], words: { eat: 'after some soup' },
         snores: ['You go to knock. There\'s nothing to knock on. You say "knock knock", and somebody snores.', 'A note is pinned up. "ASLEEP. IF ON FIRE, KNOCK LOUDER."'],
         people: {
             vega: { post: [30, 60], home: 'Dr. Vega\'s tent', up: 6, to: 23, work: [7, 20], job: 'standing well back', at: ['post'], likes: ['cactus', 'stepsTop'], 'with': ['nadia'],
                 night: 'I read to him at bedtime. Trevor. He likes the ones where somebody comes home in one piece.' },
-            ines: { post: [33, 21], name: 'Ines Calloway', look: 'w_ines', wants: 'To go up in her own balloon. Is terrified of heights.', voice: 'A daring aviator, until the word "up".',
+            ines: { post: [30, 19], name: 'Ines Calloway', look: 'w_ines', wants: 'To go up in her own balloon. Is terrified of heights.', voice: 'A daring aviator, until the word "up".',
                 says: ['I crossed the Andes in this balloon. With my eyes shut. People clapped. I heard them.', 'She\'s held down by nine ropes. You only need three. I\'d rather not go into why it\'s nine.', 'It\'s lovely up there, they say. Cool. A nice breeze. It\'s only thirty miles, straight... I\'ve come over a bit funny just telling you.',
                     'I let out a foot of rope this morning. A whole foot! I could see over Mungo\'s wall! He\'s got a bath back there!', 'Two feet of rope. I opened one eye. Do you know, it\'s all GOLD up there? Nobody told me. They only ever said "high".', 'I\'ve taken a rope off. That leaves eight. Eight\'s a perfectly good number of ropes.', 'One day you\'ll come by, and there\'ll be eight ropes and a note. Not today. It\'s a bit... tall, today.'],
                 home: 'The balloon', up: 8, to: 23, work: [9, 16], job: 'checking the ropes', at: ['ropes', 'post'], likes: ['stepsTop', 'lavaView', 'lines'], 'with': ['mungo'],
                     night: 'I sleep in the basket. She sways. So I sleep on the floor of the basket, and I hold on to the floor.' },
-            mungo: { post: [17, 25], name: 'Mungo Rusk', look: 'w_mungo', wants: 'To give somebody back two socks. The same two.', voice: 'A courteous old-school launderer, resigned to loss. Speaks in tickets.',
+            mungo: { post: [20, 21], name: 'Mungo Rusk', look: 'w_mungo', wants: 'To give somebody back two socks. The same two.', voice: 'A courteous old-school launderer, resigned to loss. Speaks in tickets.',
                 before: ['Shirts are Thursday. What\'s left of them.', 'It\'s acid, the rain. I hung out a three-piece suit on Monday. By teatime it was a bow tie.'],
                 says: ['Socks, two. A pair. I\'ve written it on the ticket, and I\'ve underlined "pair".', 'Dr. Vega came to collect them. She put them on, and she looked at both her feet, and she said, "Mungo, I\'d forgotten they went together."', 'People are very good about it. They say, "Is this mine?" and I say, "It is now."', 'I\'ve had a request for a whole pair of trousers. I don\'t want to get ahead of myself.', 'Now then. What have you got on, and how fond of it are you?'],
                 quests: ['oddSock'], home: 'The laundry', up: 5, to: 21, work: [6, 18], job: 'doing his best with the shirts', at: ['post', 'lines'], likes: ['lavaView', 'stepsTop'], 'with': ['ines'],
                     night: 'I never hang out at night. You can hear it, though. The rain, going through the pegs.' },
-            nadia: { post: [24, 15], name: 'Nadia Peel', look: 'w_nadia', wants: 'To know which of the two tents is the real one. Has mended all of both.', voice: 'Talks round a mouthful of pins. Practical, and wise by accident.',
+            nadia: { post: [23, 16], name: 'Nadia Peel', look: 'w_nadia', wants: 'To know which of the two tents is the real one. Has mended all of both.', voice: 'Talks round a mouthful of pins. Practical, and wise by accident.',
                 says: ['Hold this. No, the corner. That WAS the corner. Hold this.', 'Dr. Vega\'s tent. I\'ve replaced the roof, the walls, the floor and the door. She says it\'s lasted wonderfully.', 'I kept all the old pieces, and I sewed them back together, to see. So now there are two of that tent, and they\'ve both got a good case.',
                     'I live in the old one. It lets the rain in, but it remembers everything.', 'Somebody asked me which is the real one. I said, "Whichever you\'re warm in." They wrote it down. I only meant the stove.', 'Patch number four thousand today. I did it in red. You should mark things.', 'Give us your elbow. There\'s a hole on its way. I can always tell. They go quiet first.'],
                 home: 'The other tent', up: 6, to: 22, work: [8, 18], job: 'on patch 4,001', at: ['Dr. Vega\'s tent', 'post', 'The laundry'], likes: ['lines', 'ropes', 'stepsTop'], shy: 0.3, 'with': ['vega', 'sunniva'],
@@ -129,7 +129,7 @@
                 thanks: ['That\'s it. That\'s the one. Hold it up. ...They match.', 'I\'m going to iron them. I\'m going to iron them TOGETHER.', 'Take this. It\'s from the boiler. It\'s all I\'ve got that\'s still in one piece.'], reward: { methane: 40, lunarite: 20 }, xp: 15 }
         },
         sound: { beds: { gale: 0.45, deep: 0.3 }, water: { beds: { hearth: 0.55 }, calls: { venusGlop: [26, 0.8] } }, steps: { '.': 'gravel', d: 'stone', c: 'stone', '=': 'stone' }, near: [
-            { at: [85, 56], far: 12, calls: { venusGlass: [16, 0.8] } }, { at: [73, 24], far: 13, beds: { hearth: 0.8 }, calls: { venusGlop: [30, 0.9] } }, { at: [36, 18], far: 8, calls: { creak: [9, 0.7] } }, { at: [16, 21], far: 8, beds: { room: 0.4 }, calls: { venusGlop: [12, 0.4] } }, { at: [27, 23], far: 7, beds: { hearth: 0.4 }, calls: { crackle: [30, 0.6] } }],
+            { at: [85, 56], far: 12, calls: { venusGlass: [16, 0.8] } }, { at: [73, 24], far: 13, beds: { hearth: 0.8 }, calls: { venusGlop: [30, 0.9] } }, { at: [31, 16], far: 8, calls: { creak: [9, 0.7] } }, { at: [18, 19], far: 7, beds: { room: 0.4 }, calls: { venusGlop: [12, 0.4] } }, { at: [26, 19], far: 7, beds: { hearth: 0.4 }, calls: { crackle: [30, 0.6] } }],
             make: { calls: {
                 // A slow, thick bubble; and glass, cooling
                 venusGlop: function (k, t, v, o) { var h = k.rnd(70, 130); k.ping('sine', h, h * 1.9, t, 0.02, 0.16, v * 0.2, o); k.puff('pink', 'lowpass', 420, 0.6, t + 0.1, 0.01, 0.12, v * 0.14, o); },

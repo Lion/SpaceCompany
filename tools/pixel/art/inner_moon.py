@@ -101,3 +101,8 @@ import machines, machines_space
 from px import ART
 @art('landingPadUp', 'camps', shadow=None)                  # the landing pad, for the tiles in front of the lander
 def padup(c): t = C(); ART['landingPad']['fn'](t); c.put(t, 0, -24)
+@art('m_prints', 'moon', depth=3)                           # Winnie's photographs, hung up to dry
+def prints(c):
+    for x in (-32, 30): c.r(x, -22, 2, 31, METAL[3]); c.r(x, -22, 1, 31, METAL[5])
+    c.curve([(-31, -21), (0, -15), (31, -21)], WOOD[4])
+    for i, x in enumerate((-26, -11, 4, 18)): c.r(x, -17, 11, 13, WHITE[5]); c.r(x + 9, -17, 2, 13, WHITE[3]); c.r(x + 1, -16, 9, 8, INDIGO[1]); c.el(x + 5.5, -12, 3, 3, BLUE[3]); c.p(x + 4 + i % 2, -13, GREEN[4]); c.p(x + 6, -12, WHITE[5]); c.r(x + 5, -19, 1, 3, RED[3])

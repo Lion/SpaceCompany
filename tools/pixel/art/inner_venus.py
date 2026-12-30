@@ -111,3 +111,7 @@ def pop(R, seed):                                               # a slab of crus
         c.line(-13, 1, -4, 4, LAVA[3]); c.line(-4, 4, 1, 0, LAVA[4]); c.line(1, 0, 11, 0, LAVA[3]); c.glow(rect(-14, -1, 28, 6) & (c.a[..., 0] > 240), GLOW['fire'])
     return f
 art('v_crust0', 'venus', shadow=None)(pop(ASH, 1)); art('v_crust1', 'venus', shadow=None)(pop([PLUM[0], PLUM[1], PLUM[2], PLUM[3], PLUM[4], PLUM[5]], 2))
+@art('v_sewing', 'venus', depth=5)                          # Nadia's bench: a sewing machine and bolts of cloth
+def sewing(c): c.box(-21, -5, 42, 5, WOOD, 4); [c.r(x, 0, 3, 9, WOOD[2]) for x in (-19, 16)]; c.r(-13, -17, 14, 4, IRON[2]); c.r(-13, -17, 14, 1, IRON[4]); c.r(-3, -14, 4, 6, IRON[2]); c.r(-12, -13, 2, 4, METAL[4]); c.r(-15, -9, 18, 2, IRON[3]); c.el(3, -14, 3, 3, GOLD[3]); c.poly([(-15, -8), (-24, 0), (-16, 4), (-9, -6)], PINK[3]); [c.pipe(6, -9 - i * 5, 14, 5, R) or c.el(20, -7 - i * 5, 2, 2.4, R[1]) for i, R in enumerate((TEAL, PURPLE, GOLD))]
+@art('v_basket', 'venus', depth=4)
+def basket(c): c.poly([(-10, -4), (10, -4), (8, 7), (-8, 7)], STRAW[3]); [c.line(x, -4, x * .8, 6, STRAW[1]) for x in range(-8, 10, 4)]; c.r(-11, -5, 22, 2, STRAW[5]); [c.ball(x, -7, 5, 4, R, False) for x, R in ((-5, RED), (5, BLUE), (0, WHITE))]
