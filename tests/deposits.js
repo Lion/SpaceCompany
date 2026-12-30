@@ -73,7 +73,7 @@ const PICS = process.argv[2];
   const p2 = await page.context().newPage(); p2.on('pageerror', e => errors.push(e.message)); await p2.goto(page.url()); await p2.waitForTimeout(800);
   const now = await p2.evaluate(() => ({ v: SC.S.v, b: SC.S.buildings.earth, nodes: SC.S.nodes.earth.length === SC.MAPS.earth.nodes.length, stuck: SC.blocked(SC.playerTile().x, SC.playerTile().y) }));
   const stayed = now.b.filter((b, i) => b.x === old[i].x && b.y === old[i].y).length;
-  check(now.v === 15 && now.b.length === old.length && stayed >= old.length - 4 && now.nodes && !now.stuck, 'an older save keeps all its machines (' + now.b.length + '), ' + stayed + ' exactly where they were');
+  check(now.v === await p2.evaluate(() => SC.SAVE_VERSION) && now.b.length === old.length && stayed >= old.length - 4 && now.nodes && !now.stuck, 'an older save keeps all its machines (' + now.b.length + '), ' + stayed + ' exactly where they were');
   check(!errors.length, 'no page errors ' + errors.join('; '));
   await browser.close(); console.log(failed ? failed + ' failed' : 'All good'); process.exit(failed ? 1 : 0);
 })();
