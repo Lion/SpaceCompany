@@ -28,7 +28,7 @@ It is never dark. That is the joke, and it is also the sadness: everybody here h
 | The Quiet Side | over the bridges: a path by the water with seats facing the light, lawns, homes with gardens, the glass beds | all sorts | south bank |
 | Lamp Walk | from the main bridge down to the South Gate. Forty lamps, numbered (we don't see them all). The Lamp Depot, and **Lamp Forty** at the gate with a bench and a neat pile of boxes | | 110-112 x 70-97 |
 
-- **Surfaces.** The street and the bridges are glass poured in slow sheets; the lanes are two tiles wide and only sand.
+- **Surfaces.** The street and the bridges are glass poured in slow sheets; the lanes are two tiles wide and only sand. No lane is straight: they follow the hill, each building stands a little higher or lower than the one next door, and the climbs between them wander and never line up from one row to the next (`lane` and `climb` in the map file). Only Lamp Walk is straight, because it's for showing off.
 - **Up the slope**: street, then a lane of terraces (five homes to a pour), then a lane of homes with gardens. Buildings only have a front to the south, so each row looks out over the one below. Garden walls are closed all the way round, with a gate on the lane.
 - **Bridges** at x 75, 95, 110 (the main one, in line with the Flame), 126, 141 and 160, so nobody has far to go round.
 - `tests/sirius.js` checks that every way in can be walked up to and isn't hidden, and that no two buildings are the same picture.
