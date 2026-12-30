@@ -48,7 +48,9 @@
     function out(n) { return n.life.there && !n.life.goal.inside; }
     function inPub(n) { return n.life.there && n.life.goal.inside === PUB; }
     // Somebody with something to tell you, or something to give you, waits up until they've seen you
-    function waiting(n) { return !!n.quests && !!SC.sideMarker(n); }
+    // People with a quest stay put, day and night, so you know where to find them: from when they've one to offer until you've finished it
+    function waiting(n) { return SC.sideBusy(n); }
+    function pitch(n) { var p = n.life.post, r = Math.random; return r() < 0.6 ? p : { x: p.x + Math.round(r() * 4 - 2), y: p.y + Math.round(r() * 2 - 1), pitch: true }; }
 
     /* ---------- Making up their minds ---------- */
 
@@ -56,7 +58,7 @@
         var L = n.life, P = L.P, night = within(h, (P.to + 23) % 24, P.up), wet = S.map === 'earth' && SC.raining() > 0.4 ? 1 : 0, best = null, r = Math.random;
         function pull(what, goal, much, hours) { if (!goal) return; much += r() * 0.14 - (what === 'sleep' ? 0 : Math.hypot(goal.x - L.goal.x, goal.y - L.goal.y) / (what === 'work' ? 300 : 130)); if (!best || much > best.much) best = { what: what, goal: goal, much: much, hours: hours }; }
         function away2(f) { var p = place(f.at); return Math.hypot(p.x - L.goal.x, p.y - L.goal.y); }
-        if (waiting(n)) { set(n, { what: 'work', goal: L.post, hours: 0.5 }, now); return; }
+        if (waiting(n)) { set(n, { what: 'work', goal: pitch(n), hours: 0.5 }, now); return; }
         pull('home', place(P.home), 0.22 + wet * 0.25 + (night ? 0.3 : 0), 0.8);
         pull('sleep', place(P.home), L.tired * 1.1 + (night ? 0.75 : -0.55), 1.5);
         if (P.work && within(h, P.work[0], P.work[1])) { var at = P.at[Math.floor(r() * P.at.length)]; pull('work', at === 'post' ? L.post : place(at), 0.72 - L.tired * 0.25, P.at.length > 1 ? 1.4 : 3); }
@@ -88,7 +90,7 @@
             L.lonely = U.clamp(L.lonely + (w === 'pub' ? -k / 5 : w === 'sleep' ? 0 : k * (1 - (P.shy || 0)) / 8), 0, 1);
             if (L.chat) { if (now > L.chat.until) L.chat = null; else return; }
             // Somebody with something to ask you doesn't sit indoors, or wander off home
-            if (waiting(n) && L.goal.inside && !L.leaving) { choose(n, now, h); return; }
+            if (waiting(n) && L.goal !== L.post && !L.goal.pitch && !L.leaving) { choose(n, now, h); return; }
             if (!L.there) { if (away && now >= L.eta) arrive(n, now); return; }
             if (w === 'sleep' && (L.tired > 0.04 || within(h, P.to, P.up)) && !waiting(n)) return;
             // Down tools for lunch: not all at once, or who'd mind the shop?
@@ -222,6 +224,7 @@
             var best = null, most = -1; S.buildings.earth.forEach(function (b) {
                 var st = rt.status.get(b), k = b.x + ',' + b.y, q = Math.min(300, now - (seenAt[k] === undefined ? now - 300 : seenAt[k])) + (st && st !== 'ok' && st !== 'idle' ? 120 : 0) - Math.hypot(b.x - iris.x, b.y - iris.y) * 2 + Math.random() * 40; if (q > most) { most = q; best = b; } });
             var y = YARD[Math.floor(Math.random() * YARD.length)]; if (!best || Math.random() < 0.2) best = null;
+            if (SC.sideBusy(iris)) { best = null; y = YARD[0]; }      // (you've something for her: she's in the yard)
             L.look = best; L.goal = best ? { x: best.x, y: best.y + 1 } : { x: y[0], y: y[1] }; L.there = false; L.asked = false; L.path = null; L.hours = best ? 0.5 : 0.7;
         }
         walk(iris, m, dt);

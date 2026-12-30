@@ -52,6 +52,8 @@
         for (var j = 0; j < ids.length; j++) if (available(ids[j])) return ids[j];
         return null;
     }
+    // Has this person got a quest on the go, or one to offer, or are you on your way to see them about somebody else's?
+    SC.sideBusy = function (npc) { return !!wantedBy(npc) || !!current(npc); };
     SC.sideMarker = function (npc) {
         if (wantedBy(npc)) return 'ready';
         var id = npc.quests && current(npc);

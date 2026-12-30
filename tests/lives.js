@@ -102,9 +102,12 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
       // Asleep indoors, then they've something to ask you
       S.quest = 1; S.flags.talked = true; const ned = SC.folk().find(n => n.id === 'ned'), home = SC.data.lives.ned.home, h = m.props.find(p => p.name === home);
       ned.x = ned.y = ned.fx = ned.fy = -9; Object.assign(ned.life, { what: 'home', there: true, path: null, until: S.time + 200, goal: { x: h.x + (h.footprint[0] >> 1), y: h.y + 1, inside: home }, chat: null }); out.wants = SC.sideMarker(ned);
-      let t = 0; while (ned.x < 0 && t < 200) { S.time += 0.1; SC.tickLives(0.1); t++; } out.out = t; return out;
+      let t = 0; while (ned.x < 0 && t < 200) { S.time += 0.1; SC.tickLives(0.1); t++; } out.out = t;
+      // Take the quest on: there he stays, morning, noon and night
+      S.side.gusStory = 'active'; const post = ned.life.post; let far = 0; for (let i = 0; i < 400; i++) { S.time += 0.1; SC.tickLives(0.1); } for (let i = 0; i < 2600; i++) { S.time += 0.1; SC.tickLives(0.1); far = Math.max(far, Math.hypot(ned.x - post.x, ned.y - post.y)); } out.far = far;
+      S.side.gusStory = 'done'; let went = 0; for (let i = 0; i < 2600; i++) { S.time += 0.1; SC.tickLives(0.1); if (Math.hypot(ned.x - post.x, ned.y - post.y) > 6) went = 1; } out.went = went; return out;
     });
-    check(r.lane && r.past && r.off, 'you can always squeeze past somebody ' + JSON.stringify(r)); check(r.wants === 'new' && r.out < 100, 'somebody with a quest for you comes out to be found');
+    check(r.lane && r.past && r.off, 'you can always squeeze past somebody ' + JSON.stringify(r)); check(r.wants === 'new' && r.out < 100, 'somebody with a quest for you comes out to be found'); check(r.far < 6 && r.went, 'and stays by their spot day and night until it\'s done (never more than ' + r.far.toFixed(1) + ' tiles off), then gets on with life');
   };
   await Promise.all([looks(), days(), pub(), walking(), iris(), manners()]); check(!errors.length, 'no page errors ' + errors.slice(0, 3).join('; '));
   await browser.close(); console.log(failures ? failures + ' failed' : 'All good'); process.exit(failures ? 1 : 0);
