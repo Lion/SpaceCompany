@@ -1,0 +1,90 @@
+/*
+ * Hartley's people: nobody shares a look, everybody has a home, and left to themselves they work, eat, make
+ * friends, go to the pub and go to bed. Lives through two days of it, watching.
+ *   node tests/lives.js [folder for screenshots]
+ */
+const { chromium } = require('playwright'), path = require('path'), PICS = process.argv[2];
+let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) failures++; };
+(async () => {
+  const browser = await chromium.launch(), errors = [];
+  const open = async () => {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 800 } }); page.on('pageerror', e => errors.push(e.message));
+    await page.goto('file://' + path.join(__dirname, '..', 'index.html')); await page.waitForTimeout(500);
+    await page.evaluate(() => SC.skipPrologue()); await page.waitForTimeout(1200);      // (it fades)
+    await page.evaluate(() => { for (let i = 0; SC.dialogue.open && i < 60; i++) SC.advanceDialogue(); SC.S.map = 'earth'; SC.S.flags.talked = true;
+      // Live until a given hour, a tenth of a second at a time
+      window.until = (h, each) => { let n = 0; do { SC.S.time += 0.1; SC.tickLives(0.1); if (each) each(); } while (Math.abs(((SC.hour() - h + 36) % 24) - 12) > 0.02 && ++n < 2600); };
+      window.census = () => { const c = {}; SC.folk().forEach(n => { const k = n.life.there ? n.life.what : 'walk'; c[k] = (c[k] || 0) + 1; }); return c; }; });
+    return page;
+  };
+  const pic = async (page, n) => { if (PICS) { require('fs').mkdirSync(PICS, { recursive: true }); await page.waitForTimeout(500); await page.screenshot({ path: path.join(PICS, n + '.png') }); } };
+
+  const looks = async () => {
+    const page = await open();
+    const r = await page.evaluate(() => {
+      const all = SC.MAPS.earth.npcs.concat(SC.MAPS.pub.npcs).filter(n => !n.cat), by = {}; all.forEach(n => (by[n.look] = by[n.look] || []).push(n.name)); SC.S.player.x = 64.5 * 32; SC.S.player.y = 51.5 * 32; SC.tickLives(0.1);
+      const L = SC.data.lives, houses = SC.MAPS.earth.props.filter(p => p.tall && p.name).map(p => p.name), bad = [];
+      for (const id in L) { const P = L[id]; if (!SC.folk().some(n => n.id === id)) bad.push(id + ' isn\'t in the valley'); if (houses.indexOf(P.home) < 0) bad.push(id + ' has no home'); (P.at || []).concat(P.likes || []).forEach(q => { if (q !== 'post' && !SC.data.places[q] && houses.indexOf(q) < 0) bad.push(id + ': where is ' + q + '?'); }); P.with.forEach(w => { if (!L[w] && w !== 'peg') bad.push(id + ' likes nobody called ' + w); }); if (!P.night || P.night.length > 200) bad.push(id + ' night line'); }
+      return { n: all.length, same: Object.values(by).filter(v => v.length > 1), bad, folk: SC.folk().length };
+    });
+    check(r.n > 40 && !r.same.length, 'all ' + r.n + ' people in Hartley and its pub look different ' + JSON.stringify(r.same)); check(!r.bad.length && r.folk > 35, r.folk + ' of them have a home, somewhere to go and something to say after dark ' + r.bad.join('; '));
+  };
+
+  const days = async () => {
+    const page = await open();
+    const r = await page.evaluate(() => {
+      const S = SC.S, m = SC.map(), out = { hours: {}, bad: {}, most: 0, slow: 0 }, moved = {}; S.player.x = 64.5 * 32; S.player.y = 51.5 * 32; SC.tickLives(0.1); const bonds = Object.keys(S.bonds).length;
+      const watch = () => { let t = performance.now(); SC.folk().forEach(n => { const L = n.life; if (n.x < 0) return; const t = m.tiles[n.y][n.x], e = SC.entityAt(n.x, n.y); if (!SC.walkableTile(t)) out.bad[n.name + ' on tile ' + t] = 1; if (e && e.kind !== 'npc') out.bad[n.name + ' inside ' + (e.prop ? e.prop.sprite : e.kind) + ' at ' + n.x + ',' + n.y] = 1; });
+        SC.folk().forEach(n => { const L = n.life, q = moved[n.id] = moved[n.id] || { at: '', t: 0 }, at = n.x + ',' + n.y; if (L.there || L.chat || at !== q.at) { q.at = at; q.t = 0; } else if (++q.t > 200) out.bad[n.name + ' stuck at ' + at + ' ' + L.what] = 1; }); };
+      const t0 = performance.now(); let k = 0; for (let d = 0; d < 2; d++) for (let h = 0; h < 24; h++) { until((13 + h) % 24, () => { const t = performance.now(); k++; if (k % 3 === 0) watch(); }); out.hours[(13 + h) % 24] = census(); }
+      out.ms = (performance.now() - t0) / k; out.bonds = Object.keys(S.bonds).length - bonds; out.pub = [18, 19, 20, 21, 22, 23].map(h => out.hours[h].pub || 0); return out;
+    });
+    Object.keys(r.hours).forEach(h => console.log('  ' + String(h).padStart(2) + ':00  ' + Object.entries(r.hours[h]).sort((a, b) => b[1] - a[1]).map(e => e[0] + ' ' + e[1]).join(', ')));
+    const H = r.hours; check(!Object.keys(r.bad).length, 'two days of walking about: nobody gets stuck or walks through a wall ' + Object.keys(r.bad).slice(0, 12).join('; '));
+    check(H[3].sleep >= 30, 'at three in the morning nearly everybody\'s asleep (' + H[3].sleep + ')'); check(H[11].work + H[14].work >= 24 && (H[11].sleep || 0) + (H[14].sleep || 0) <= 6, 'in the daytime they\'re at work (' + H[11].work + ' at eleven, ' + H[14].work + ' at two)');
+    check(Math.max(...r.pub) >= 4 && Math.max(...r.pub) <= 24, 'some of them spend the evening in the pub (' + r.pub.join(', ') + ' from six o\'clock)'); check(r.bonds >= 8, r.bonds + ' new friendships'); console.log('  ' + r.ms.toFixed(2) + ' ms a step'); check(r.ms < 4, 'it\'s light work');
+    // The evening, in the street
+    await page.evaluate(() => { until(17.5); SC.S.player.x = 62.5 * 32; SC.S.player.y = 51.5 * 32; }); await pic(page, 'evening');
+  };
+
+  const pub = async () => {
+    const page = await open();
+    const r = await page.evaluate(() => {
+      const S = SC.S, out = {}; S.player.x = 64.5 * 32; S.player.y = 51.5 * 32; SC.tickLives(0.1); const base = SC.MAPS.pub.npcs.length; until(20.5); const went = SC.folk().filter(n => n.life.there && n.life.what === 'pub').length;
+      S.map = 'pub'; S.player.x = 9.5 * 32; S.player.y = 8.5 * 32; SC.tickLives(0.1); const m = SC.map(), at = m.npcs.map(n => n.x + ',' + n.y); out.went = went; out.inside = m.npcs.length - base; out.apart = new Set(at).size === at.length; out.cut = m.npcs.filter(n => !SC.findPath(9, 8, (x, y) => Math.abs(x - n.x) + Math.abs(y - n.y) < 3)).map(n => n.name + ' ' + n.x + ',' + n.y); out.map = []; for (let y = 2; y < 11; y++) { let r = ''; for (let x = 0; x < 18; x++) r += SC.blocked(x, y) ? '#' : '.'; out.map.push(r); } if (!out.cut.length) delete out.map;
+      const c = m.npcs.find(n => n.life); if (c) { SC.talkTo(c); out.said = SC.dialogue.line === c.life.P.night; out.doing = document.querySelector('#dlgWho small').textContent; SC.advanceDialogue(); SC.advanceDialogue(); }
+      return out;
+    });
+    await pic(page, 'pub');
+    const late = await page.evaluate(() => { let most = 0; until(23, () => { most = Math.max(most, SC.map().npcs.length); }); until(3); const left = SC.map().npcs.filter(n => n.life).length; SC.S.map = 'earth'; SC.S.player.y = 51.5 * 32; SC.S.player.x = 60.5 * 32; SC.tickLives(0.1); return { most, left, back: SC.MAPS.earth.npcs.filter(n => n.life && n.id !== 'ada').length === SC.folk().length }; });
+    check(r.went >= 3 && r.inside === r.went && r.apart && !r.cut.length, 'whoever went to the pub is there when you go in, with room to get by ' + JSON.stringify(r)); check(r.said && r.doing === 'having a drink', 'and they\'ve something to say about it'); check(!late.left && late.back, 'they\'ve all gone home by three ' + JSON.stringify(late));
+    // The dead of night
+    const n = await page.evaluate(() => { SC.folk().find(n => n.id === 'mo').quests = null; until(12); until(3); const m = SC.map(), dark = m.props.filter(p => p.tall && p.name && !SC.lightOn(p)).length, home = n => m.props.find(p => p.name === n), mo = SC.folk().find(n => n.id === 'mo'); const asleep = mo.life.what === 'sleep' && mo.x < 0, k = SC.knock(home('Mo\'s General Store')), z = SC.knock(home('Rose Cottage')); return { dark, asleep, opens: k && k.npc === mo, snore: !!(z && z.say) }; });
+    check(n.dark >= 12 && n.asleep && n.opens && n.snore, 'at night the lights are out; a knock gets a snore, or the shopkeeper out of bed ' + JSON.stringify(n)); await pic(page, 'night');
+  };
+
+  const walking = async () => {
+    const page = await open();
+    // Tapping somebody on the move: they stop, and you get to them. And nobody ever pens you in
+    const r = await page.evaluate(() => {
+      const S = SC.S, go = (n, f) => { for (let i = 0; i < n && !f(); i++) SC.update(0.05); }; S.player.x = 64.5 * 32; S.player.y = 51.5 * 32; S.time = 175; SC.tickLives(0.1); let met = 0, tried = 0; const missed = [];
+      for (let i = 0; i < 12; i++) { go(200, () => 0); const n = SC.folk().filter(n => n.x >= 0 && n.life.path && !n.life.leaving && Math.hypot(n.x - S.player.x / 32, n.y - S.player.y / 32) < 30)[0]; if (!n) continue; tried++; const e = SC.entityAt(n.x, n.y); if (!e || e.npc !== n) { tried--; continue; } SC.walkTo((x, y) => Math.abs(x - n.x) <= 1 && Math.abs(y - n.y) <= 1, e); go(500, () => SC.dialogue.open); if (SC.dialogue.open && SC.dialogue.who === n.name) met++; else missed.push([n.name, n.x, n.y, SC.playerTile(), !!SC.rt.path, !!SC.rt.pathTarget, SC.dialogue.open && SC.dialogue.who, SC.rt.panelOpen, n.life.what]); for (let k = 0; SC.dialogue.open && k < 20; k++) SC.advanceDialogue(); }
+      let penned = 0; for (let i = 0; i < 400; i++) { SC.update(0.05); const x = Math.floor(S.player.x / 32), y = Math.floor((S.player.y + 6) / 32); if (SC.folk().some(n => n.x === x && n.y === y)) penned++; }
+      return { met, tried, penned, missed: missed.slice(0, 3) };
+    });
+    check(r.tried >= 5 && r.met === r.tried && !r.penned, 'tap somebody who\'s walking and they wait for you ' + JSON.stringify(r));
+  };
+  // Iris waits by the company sign the first time. After that she goes round looking at what you've built
+  const iris = async () => {
+    const page = await open(); await page.evaluate(() => { SC.S.flags.talked = false; SC.S.quest = 0; }); await pic(page, 'sign');
+    const r = await page.evaluate(() => {
+      const S = SC.S, m = SC.map(), n = m.npcs.find(n => n.id === 'ada'), sign = m.props.find(p => p.sprite === 'siteSign'), p = SC.playerTile(), by = q => Math.hypot(q.x - sign.x - 1, q.y - sign.y) < 5; S.flags.talked = false; S.quest = 0; SC.tickLives(0.1); const out = { sign: by(p) && by(n), stays: false }, x = n.x; for (let i = 0; i < 300; i++) SC.tickLives(0.1); out.stays = n.x === x; S.flags.talked = true;
+      Object.keys(SC.data.resources).forEach(k => S.res[k] = 1e6); S.player.x = 172.5 * 32; S.player.y = 98.5 * 32; const at = []; for (const [x, y] of [[166, 95], [176, 97], [160, 97], [180, 100]]) { S.buildings.earth.push({ type: 'lab', x, y, acc: 0, tier: 0 }); at.push([x, y]); }
+      const seen = {}; let stuck = 0, last = ''; for (let i = 0; i < 2400; i++) { S.time += 0.1; SC.tickLives(0.1); const L = n.life; if (L.there && L.look) { seen[L.look.x + ',' + L.look.y] = SC.doing(n); if (Math.hypot(L.look.x - n.x, L.look.y - n.y) > 4) out.away = [n.x, n.y, L.look]; } const e = SC.entityAt(n.x, n.y); if (e && e.npc !== n) stuck++; }
+      out.seen = Object.keys(seen).length; out.says = Object.values(seen)[0]; out.stuck = stuck; out.gives = SC.placeProblem('lab', n.x, n.y) !== 'Needs open ground' || !!n.life.path; return out;
+    });
+    check(r.sign && r.stays, 'you and Iris start by the company sign'); check(r.seen === 4 && !r.stuck && !r.away && / Lab$/.test(r.says), 'then she inspects everything you build ' + JSON.stringify(r)); await pic(page, 'iris');
+  };
+  await Promise.all([looks(), days(), pub(), walking(), iris()]); check(!errors.length, 'no page errors ' + errors.slice(0, 3).join('; '));
+  await browser.close(); console.log(failures ? failures + ' failed' : 'All good'); process.exit(failures ? 1 : 0);
+})();

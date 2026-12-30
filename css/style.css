@@ -123,6 +123,7 @@ button { font: inherit; }
 	grid-template-columns: 104px 1fr; gap: 18px; padding: 14px 20px 14px 14px; cursor: pointer; }
 #dialogue.open { display: grid; }
 #dialogue canvas { width: 104px; height: 104px; border-radius: 0; background: radial-gradient(circle at 50% 30%, #ffe9b8, #f7bf86); }
+#dialogue .who small { font-size: 0.72em; opacity: 0.75; margin-left: 0.7em; }
 #dialogue .who { font-family: var(--display); font-size: var(--text); color: var(--reward); line-height: 1.2; }
 #dialogue .text { margin-top: 4px; font-size: var(--text); line-height: calc(12 * var(--px)); min-height: 46px; }
 #dialogue .more { margin-top: 6px; font-size: var(--text); color: var(--ink-3); }

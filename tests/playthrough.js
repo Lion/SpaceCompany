@@ -200,7 +200,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   // The town is hand-made: every paved tile, and everyone with a job, can be walked to from the farm
   const townReach = await ev(() => {
     // Citizens out for a stroll may stand in a gap for a moment: they don't count as blocking it
-    const passing = (x, y) => { const e = SC.entityAt(x, y); return !!e && e.kind === 'npc' && !!e.npc.wander; };
+    const passing = (x, y) => { const e = SC.entityAt(x, y); return !!e && e.kind === 'npc' && (!!e.npc.wander || !!e.npc.life); };
     const m = SC.map(), sp = m.spawn, W = m.W, seen = new Uint8Array(W * m.H), q = [sp.x + sp.y * W].concat(m.props.filter(p => p.kind === 'passage').map(p => p.to.x + p.to.y * W)); q.forEach(k => { seen[k] = 1; });
     while (q.length) { const c = q.pop(), x = c % W, y = (c / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = nx + ny * W; if (nx < 0 || ny < 0 || nx >= W || ny >= m.H || seen[k] || (SC.blocked(nx, ny) && !passing(nx, ny))) continue; seen[k] = 1; q.push(k); } }
     let streets = 0, cut = 0; for (let y = 0; y < m.H; y++) for (let x = 0; x < W; x++) if (m.tiles[y][x] === 12 && !SC.entityAt(x, y)) { streets++; if (!seen[x + y * W]) cut++; }

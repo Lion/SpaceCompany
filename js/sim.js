@@ -160,7 +160,7 @@
         // Citizens and colonists wander their streets and paths, a tile at a time
         var pt = SC.playerTile();
         (m.npcs || []).forEach(function (n) {
-            if (n.cat || !n.wander) return;
+            if (n.cat || n.life || !n.wander) return;
             if (n.fx === undefined) { n.fx = n.x; n.fy = n.y; n.wait = Math.random() * 3; }
             // Glide towards the current tile
             n.fx += Math.max(-dt * 2.5, Math.min(dt * 2.5, n.x - n.fx)); n.fy += Math.max(-dt * 2.5, Math.min(dt * 2.5, n.y - n.fy));
@@ -181,6 +181,7 @@
             }
         });
 
+        SC.tickLives(dt);
         SC.tickCats(dt);
         rt.floaters = rt.floaters.filter(function (f) { f.t += dt; return f.t < 1.4; });
     };

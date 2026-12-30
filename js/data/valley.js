@@ -26,6 +26,7 @@
     SC.data.valley = {
         village: [17, 4, 101, 92],
         site: SITE,                        // left, top, right, bottom: machines go inside this
+        start: { you: [146, 91], iris: [144, 91] },      // the first time you see the place: by the company sign
         stops: { village: [87, 23], site: [145, 96] },   // where the bus sets you down
 
         ground: function (pen) {
@@ -145,8 +146,8 @@
             pen.folk('fisher1', 'Captain Tamsin Pell', 60, 51);
             pen.folk('fisher3', 'Merryn', 63, 51);
             pen.folk('fiddler', 'The Strand fiddler', 65, 49);
-            pen.folk('hartleyCitizen4', 'Lowena', 53, 51);
-            pen.folk('hartleyCitizen2', 'Perran', 43, 51);
+            pen.folk('h_lowena', 'Lowena', 53, 51);
+            pen.folk('h_perran', 'Perran', 43, 51);
             // Along the water's edge
             function edge(y, dir) { var x = 60; while ('cs'.indexOf(pen.at(x, y)) < 0) x += dir; return x; }
             [61, 66, 71, 76].forEach(function (y) { put('moorPost', edge(y, -1), y); }); [59, 62, 67, 72].forEach(function (y) { put('moorPost', edge(y, 1), y); });

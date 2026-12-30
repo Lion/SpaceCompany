@@ -20,7 +20,7 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
 
     // Which sheets each place needs, besides 'common'
     var PLACES = {
-        apartment: ['rooms'], station: ['rooms'], office: ['rooms'], earth: ['hartley', 'earth'],
+        apartment: ['rooms'], station: ['rooms'], office: ['rooms'], earth: ['hartley', 'folk', 'earth'], pub: ['rooms', 'hartley', 'folk'],
         moon: ['camps', 'moon'], venus: ['camps', 'venus'], mars: ['camps', 'mars'], belt: ['camps', 'belt'], europa: ['camps', 'europa'], titan: ['camps', 'titan'],
         sol: ['sol'], proxima: ['stars', 'ooli'], barnard: ['stars', 'barnard'], sirius: ['stars', 'sirius'], hub: ['hub'], core: ['stars', 'core']
     };
@@ -63,13 +63,9 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
     var VARIANTS = { tree: ['tree0', 'tree3', 'tree1', 'tree0', 'tree2', 'tree3', 'tree2', 'tree0', 'tree4'], oil: ['oil0', 'oil1', 'oil2'] };
     function pick(name, seed) { var v = VARIANTS[name]; return v ? v[Math.abs(seed || 0) % v.length] : name; }
 
-    // Townsfolk share the looks of a few villagers
-    var ALIAS = {};
-    ['villager5', 'villager6', 'villager1', 'villager3', 'villager4', 'villager2'].forEach(function (v, i) { ALIAS['c_hartleyCitizen' + i] = 'c_' + v; ALIAS['p_hartleyCitizen' + i] = 'p_' + v; });
-
     // The sprite, or null while its sheet is still on its way
     function sprite(name) {
-        var s = DATA.sprites[ALIAS[name] || name]; if (!s) return null;
+        var s = DATA.sprites[name]; if (!s) return null;
         var p = pages[s.p] || loadPage(s.p); if (!p.ready) return null;
         return s;
     }
@@ -79,7 +75,7 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
     }
     // Draw with the sprite's anchor at (x, y). flip: mirrored
     function draw(ctx, name, x, y, frame, flip) {
-        var s = sprite(name); if (!s) { if (!missing[name] && !DATA.sprites[ALIAS[name] || name]) { missing[name] = true; console.warn('No art called ' + name); } return null; }
+        var s = sprite(name); if (!s) { if (!missing[name] && !DATA.sprites[name]) { missing[name] = true; console.warn('No art called ' + name); } return null; }
         if (flip) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); blit(ctx, s, s.f[(frame || 0) % s.f.length], 0, 0); ctx.restore(); }
         else blit(ctx, s, s.f[(frame || 0) % s.f.length], x, y);
         return s;
@@ -105,7 +101,7 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
     function sheetW(p, i) { return (DATA.sheetW && DATA.sheetW[p]) ? DATA.sheetW[p][i] : 1024; }
 
     // How far a sprite reaches above its anchor, in drawing units (for labels and markers)
-    function height(name) { var s = DATA.sprites[ALIAS[name] || name]; if (!s) return T; return -s.f[0][6] * T / s.k; }
+    function height(name) { var s = DATA.sprites[name]; if (!s) return T; return -s.f[0][6] * T / s.k; }
 
     /*
      * Characters. Sheets are 48 frames: for each of down, up, left and right, eight
@@ -122,7 +118,7 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
 
     return {
         enter: enter, loaded: function (map) { return placePages(map).every(function (p) { return pages[p] && pages[p].ready; }); },
-        has: function (name) { return !!DATA.sprites[ALIAS[name] || name]; },
+        has: function (name) { return !!DATA.sprites[name]; },
         sprite: sprite, draw: draw, shadow: shadow, glow: glow, fit: fit, css: css, height: height, pick: pick, charFrame: charFrame, blit: blit,
         page: function (name) { return (DATA.sprites[name] || {}).p; }, image: function (s, f) { return pages[s.p].imgs[f[0]]; }, whenLoaded: whenLoaded, names: function () { return Object.keys(DATA.sprites); }
     };

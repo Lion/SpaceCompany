@@ -39,6 +39,7 @@
     function talkTo(npc) {
         // Delivering a message for a side quest comes first; then people with jobs or wares
         if (npc.cat) return SC.petCat(npc);
+        rt.doing = SC.doing(npc);
         if (SC.sideTalkTarget(npc)) return;
         if (npc.quests || npc.trades) return SC.sideTalk(npc);
         if (npc.id === 'ada') return talkToForeman();
@@ -63,9 +64,10 @@
     }
     // What somebody has to say (data/voices.js): their next line each time, and in the end back and forth between the last two
     SC.chat = function (npc) {
+        var late = SC.nightLine(npc); if (late) return late;
         var V = npc.cast || SC.data.voices[npc.id] || {}, waiting = V.before && (npc.quests || []).some(function (k) { return S.side[k] !== 'done'; });
         var list = waiting ? V.before : V.says; if (!list) return npc.idle || '...';
-        var key = 'chat_' + (npc.cast ? S.map + '_' : '') + npc.id + (waiting ? '_b' : ''), n = S.flags[key] || 0, tail = Math.min(2, list.length);
+        var key = 'chat_' + (npc.cast ? (npc.from || S.map) + '_' : '') + npc.id + (waiting ? '_b' : ''), n = S.flags[key] || 0, tail = Math.min(2, list.length);
         S.flags[key] = n + 1;
         return list[n < list.length ? n : list.length - tail + (n - list.length) % tail];
     };
@@ -196,7 +198,10 @@
     SC.useProp = function (p, i) {
         if (p.kind === 'task') return SC.prologueTask(p);
         if (p.kind === 'questItem') return SC.pickQuestItem(p);
-        if (p.kind === 'flavour') return SC.say('You', p.lines, null, 'player');
+        if (p.kind === 'flavour') {
+            var door = p.tall && SC.knock(p);
+            return SC.say('You', door && door.say ? p.lines.concat(door.say) : p.lines, door && door.npc ? function () { talkTo(door.npc); } : null, 'player');
+        }
         if (p.kind === 'passage') return usePassage(p);
         if (p.kind === 'way') return goThrough(p);
         if (p.kind === 'song') return singAlong();
@@ -306,12 +311,12 @@
         }
         if (S.quest === 0 && S.flags.pAda) {
             S.flags.talked = true;
-            SC.say(F, ['Right then, partner. No more spreadsheets. I made a spreadsheet of everything we own, and that\'s the last one.', { me: 'How long was it?' }, '\'Field.\'', { ask: [['It\'s a lovely field.', ['It\'s a field, some rocks, and a cat who seems to think he works here. His name\'s Otto. He\'s got more experience than you.']], ['What have we done?', ['Something stupid. I haven\'t felt this good in years.']], ['Where\'s the rocket?', ['You\'re the rocket. Metaphorically. I\'m the bit that stops you hitting things.']]] }, 'Now, you have to start somewhere. Grab a pickaxe and bring in 5 Metal from the grey rocks and 5 Wood from the trees.'], SC.checkQuest);
+            SC.say(F, ['Right then, partner. No more spreadsheets. I made a spreadsheet of everything we own, and that\'s the last one.', { me: 'How long was it?' }, '\'Field.\'', { ask: [['It\'s a lovely field.', ['It\'s a field, some rocks, and a cat who seems to think he works here. His name\'s Otto. He\'s got more experience than you.']], ['What have we done?', ['Something stupid. I haven\'t felt this good in years.']], ['Where\'s the rocket?', ['You\'re the rocket. Metaphorically. I\'m the bit that stops you hitting things.']]] }, 'Now, you have to start somewhere. Grab a pickaxe and bring in 5 Metal from the ore bank, up past the workshop, and 5 Wood from the trees.'], SC.checkQuest);
             return;
         }
         if (S.quest === 0) {
             S.flags.talked = true;
-            SC.say(F, ['There you are! Welcome to the valley. Mind the cow. Mind what\'s behind the cow.', { me: 'Is this it?' }, 'One field, a few trees and some rocks. The Space Company. I\'ve ordered a sign.', { ask: [['Let\'s build a rocket!', ['Lovely. We\'re short of a rocket, the fuel, a pad, and any idea how. But I like your hat.']], ['I may have made a mistake.', ['Almost certainly. I brought sandwiches, though, so it\'s a picnic at worst.']]] }, 'Grab a pickaxe and bring in 5 Metal from the grey rocks and 5 Wood from the trees.'], SC.checkQuest);
+            SC.say(F, ['There you are! Welcome to the valley. Mind the cow. Mind what\'s behind the cow.', { me: 'Is this it?' }, 'One field, a few trees and some rocks. The Space Company. We\'ve got a sign. It\'s the biggest thing we own.', { ask: [['Let\'s build a rocket!', ['Lovely. We\'re short of a rocket, the fuel, a pad, and any idea how. But I like your hat.']], ['I may have made a mistake.', ['Almost certainly. I brought sandwiches, though, so it\'s a picnic at worst.']]] }, 'Grab a pickaxe and bring in 5 Metal from the ore bank, up past the workshop, and 5 Wood from the trees.'], SC.checkQuest);
             return;
         }
         var q = SC.currentQuest();
@@ -572,6 +577,8 @@
             // Coming home, land beside the launch pad (just in front of it)
             var pad = (S.buildings[to] || []).filter(function (b) { return b.type === 'pad'; })[0];
             if (pad) sp = { x: pad.x, y: pad.y + 1 };
+            // The first time, you and Iris are by the gate, looking at the sign
+            var first = SC.MAPS[to].start; if (first && S.quest === 0 && !S.flags.talked) sp = { x: first.you[0], y: first.you[1] };
             sp = SC.safeSpot(sp.x, sp.y);
             S.player.x = (sp.x + 0.5) * TILE; S.player.y = (sp.y + 0.5) * TILE; S.player.dir = 'down';
             rt.path = null; rt.action = null; rt.buildMode = null;
@@ -604,7 +611,8 @@
         var site = SC.map().site;
         if (site && !tiles.every(function (t) { return t.x >= site[0] && t.x <= site[2] && t.y >= site[1] && t.y <= site[3]; })) return SC.OFF_SITE;
         if (def.over && !SC.wellAt(def.over, x, y)) return 'Goes on ' + ({ oil: 'an oil seep' }[def.over] || 'a ' + def.over);
-        var clear = tiles.every(function (t) { return (def.over || !SC.blocked(t.x, t.y)) && SC.tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y); });
+        var clear = tiles.every(function (t) { var e = SC.entityAt(t.x, t.y);      // (Iris gets out of the way)
+            return (def.over || !SC.blocked(t.x, t.y) || (e && e.npc && e.npc.life && SC.walkableTile(SC.tileAt(t.x, t.y)))) && SC.tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y); });
         if (!clear) return 'Needs open ground';
         // Deposits: machines that dig stand on their own kind, and everything else keeps off
         var ore = SC.map().ore, D = SC.data.deposits;

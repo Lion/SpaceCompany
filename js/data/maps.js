@@ -134,13 +134,13 @@
                     'Your Great-Uncle Gus sat in that corner every Thursday, looking up. We thought he was a visionary. Turned out there was a damp patch shaped like Wales. But he was that as well.',
                     'If you\'re walking out to the lake, look for the old telescope on the hill. Gus carried it up there himself. Then he remembered the tripod.',
                     'Count the stones on the moor for me. I always get seven. My sister gets six. We haven\'t spoken since 2009.'] },
-                { x: 3, y: 6, id: 'pubPianist', name: 'Loveday', look: 'villager4' },
-                { x: 5, y: 6, id: 'pubBo', name: 'Bosun Hicks', look: 'fisher1' },
-                { x: 8, y: 7, id: 'pubSal', name: 'Sal', look: 'fisher3' },
-                { x: 11, y: 6, id: 'pubTom', name: 'Big Tom', look: 'fisher2', quests: ['lobster'] },
-                { x: 4, y: 9, id: 'pubFlo', name: 'Flo', look: 'hartleyCitizen0', quests: ['manners'] },
-                { x: 3, y: 7, id: 'pubFiddle', name: 'The fiddler\'s cousin', look: 'fiddler' },
-                { x: 15, y: 7, id: 'pubJen', name: 'Jenna', look: 'hartleyCitizen4' }
+                { x: 3, y: 6, id: 'pubPianist', name: 'Loveday', look: 'h_loveday' },
+                { x: 5, y: 6, id: 'pubBo', name: 'Bosun Hicks', look: 'h_hicks' },
+                { x: 8, y: 7, id: 'pubSal', name: 'Sal', look: 'h_sal' },
+                { x: 11, y: 6, id: 'pubTom', name: 'Big Tom', look: 'h_bigtom', quests: ['lobster'] },
+                { x: 4, y: 9, id: 'pubFlo', name: 'Flo', look: 'h_flo', quests: ['manners'] },
+                { x: 3, y: 7, id: 'pubFiddle', name: 'The fiddler\'s cousin', look: 'h_cousin' },
+                { x: 15, y: 7, id: 'pubJen', name: 'Jenna', look: 'h_jenna' }
             ]
         },
         // Drawn by hand: see data/valley.js. origin and shift are what this map used to be, for older saves (see state.js)

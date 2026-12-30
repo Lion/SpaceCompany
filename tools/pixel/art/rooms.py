@@ -338,6 +338,10 @@ def bubble(R, mark, key, tail=True):
 MARK = {'k': INK, 'w': WHITE[5], 'g': GREEN[0]}
 art('marker', 'common', shadow=None)(bubble(CREAM[:2] + ramp('dcc8a8', 'f8ecd0', 'fffaea', 'ffffff'), ['k k k', 'k k k'], MARK))
 art('markerQuest', 'common', shadow=None)(bubble(GOLD, ['kk', 'kk', 'kk', 'kk', '  ', 'kk'], MARK)); art('markerReady', 'common', shadow=None)(bubble(GREEN, ['     w', '    ww', 'w  ww ', 'wwww  ', ' ww   '], MARK)); art('alert', 'common', shadow=None)(bubble(RED, ['ww', 'ww', 'ww', 'ww', '  ', 'ww'], MARK, False))
+# Over people's heads: having a chat, being fond of somebody, ready for bed, playing a tune
+PALE = CREAM[:2] + ramp('cfd2e6', 'eef0fa', 'ffffff', 'ffffff')
+art('moodChat', 'common', shadow=None)(bubble(PALE, ['kkkkk', '     ', 'kkk  '], MARK)); art('moodHeart', 'common', shadow=None)(bubble(PALE, ['rr rr', 'rrrrr', ' rrr ', '  r  '], {'r': RED[3]}))
+art('moodTired', 'common', shadow=None)(bubble(PALE, ['bbb  ', ' b   ', 'bbbbb', '   b ', '  bbb'], {'b': INDIGO[3]})); art('moodTune', 'common', shadow=None)(bubble(PALE, [' kkkk', ' k  k', 'kk kk', 'kk kk'], MARK))
 # What you can do with the thing in reach: a speech bubble with a picture in it. The tail's point is at (0, 0)
 ACT = {'k': INK, 'w': WHITE[5], 's': STONE[4], 'd': STONE[2], 'o': WOOD[4], 'n': WOOD[2], 'r': RED[3], 'g': GOLD[4], 'y': GOLD[5], 'b': ramp('3f7fd0')[0], 'c': ramp('9fd4ff')[0], 't': ramp('2f9d8a')[0], 'v': ramp('7a4fc0')[0], 'f': ramp('ffd9b0')[0]}
 ACTS = {

@@ -208,12 +208,11 @@
             },
             // People out and about: they wander the paving
             citizens: function (count, x0, y0, x1, y1) {
-                var looks = [0, 1, 2, 3, 4, 5].map(function (i) { return 'hartleyCitizen' + i; }).concat(['fisher3', 'fisher1', 'fisher2']);
                 for (var n = people, tries = 0; n < people + count && tries < 6000; tries++) {
                     var x = x0 + Math.floor(r() * (x1 - x0)), y = y0 + Math.floor(r() * (y1 - y0));
                     if ('cs'.indexOf(at(x, y)) < 0 || occ[x + ',' + y]) continue;
                     occ[x + ',' + y] = 'citizen';
-                    map.npcs.push({ x: x, y: y, id: 'citizen' + n, name: SC.data.casts.hartley[n % SC.data.casts.hartley.length].name, cast: SC.data.casts.hartley[n % SC.data.casts.hartley.length], look: looks[n % looks.length], wander: true }); n++;
+                    map.npcs.push({ x: x, y: y, id: 'citizen' + n, name: SC.data.casts.hartley[n % SC.data.casts.hartley.length].name, cast: SC.data.casts.hartley[n % SC.data.casts.hartley.length], look: SC.data.lives['citizen' + n].look, wander: true }); n++;
                 }
                 people = n;
             }
@@ -226,7 +225,7 @@
 
         map.tiles = g.map(function (row) { return row.map(function (c) { return TILE_OF[c]; }); });
         map.town = { x0: 0, y0: 0, W: W, H: H, civ: 'hartley', palette: {}, rows: g.map(function (row) { return row.join(''); }) };
-        map.village = plan.village; map.site = plan.site; map.stops = plan.stops;
+        map.village = plan.village; map.site = plan.site; map.stops = plan.stops; map.start = plan.start;
         map.paving = civ.paving;
         return map;
     };

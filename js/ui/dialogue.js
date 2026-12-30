@@ -18,7 +18,7 @@
      *       loop: ask again afterwards, without the ones you've had, until you pick one with end
      */
     SC.say = function (who, lines, onDone, look) {
-        dialogue.queue = lines.slice(); dialogue.who = who; dialogue.onDone = onDone || null;
+        dialogue.queue = lines.slice(); dialogue.who = who; dialogue.doing = who !== 'You' && rt.doing || ''; rt.doing = ''; dialogue.onDone = onDone || null;
         dialogue.open = true; rt.action = null; rt.path = null;
         $('dialogue').classList.add('open');
         dialogue.look = look || 'foreman';
@@ -35,7 +35,7 @@
         }
         var l = dialogue.queue.shift(); if (typeof l === 'string') l = { who: dialogue.who, look: dialogue.look, say: l }; else if (l.me) l = { who: 'You', look: 'player', say: l.me };
         dialogue.line = l.say; dialogue.face = l.look; dialogue.shown = SC.reducedMotion ? dialogue.line.length : 0;
-        $('dlgWho').textContent = l.who; drawPortrait(0);
+        $('dlgWho').textContent = l.who; if (dialogue.doing && l.who === dialogue.who) { var small = document.createElement('small'); small.textContent = dialogue.doing; $('dlgWho').appendChild(small); } drawPortrait(0);
         var ask = dialogue.queue[0] && dialogue.queue[0].ask;
         $('dlgMore').textContent = ask ? '' : (dialogue.queue.length ? 'Continue: ' : 'Close: ') + (rt.touchUsed || window.matchMedia('(hover: none)').matches ? 'tap' : 'Space, Enter or tap');
     }

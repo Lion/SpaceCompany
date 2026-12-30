@@ -61,7 +61,7 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
     check(b1.n === b0.n + 1 && where[0] === b0.x && where[1] === b0.y && !where[2] && !b1.on && await pos() === start, name + ': Place builds it where it was shown, and the view comes back to you');
     // Signs, doors and people: the top of the picture, the bubble and a near miss all count
     const things = await page.evaluate(() => { const m = SC.map(), out = [], seen = {}; m.props.forEach((p, i) => { const k = p.sprite; if (seen[k] || !SC.interactable({ kind: 'prop', prop: p, index: i }) || p.kind === 'way' || p.kind === 'passage' || p.kind === 'bus' || p.kind === 'cache' || !/fingerpost|siteSign|signpost|milestone|well|h_bakery|h_forge|scarecrow|chalkboard/.test(k)) return; seen[k] = 1; out.push(i); }); return out; });
-    await page.evaluate(() => { const m = SC.map(); m.npcs = m.npcs.filter(n => !n.wander); });      // (nobody strolling in front of them)
+    await page.evaluate(() => { const m = SC.map(); m.npcs = m.npcs.filter(n => !n.wander && !n.life); });      // (nobody strolling in front of them)
     let missed = []; const tapThing = async (i, where) => {
       const at = await page.evaluate(([i, where]) => {
         const S = SC.S, p = SC.map().props[i], e = SC.entityAt(p.x, p.y), tiles = SC.tilesOf(e); let spot = null;

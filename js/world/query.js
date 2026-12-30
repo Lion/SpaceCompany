@@ -68,7 +68,7 @@
         return null;
     };
     SC.blocked = function (x, y) { return !SC.walkableTile(SC.tileAt(x, y)) || taken(x, y); };
-    function taken(x, y) { var e = SC.entityAt(x, y); return !!e && !(e.npc && e.npc.cat); }     // cats get out from under your feet
+    function taken(x, y) { var e = SC.entityAt(x, y); return !!e && !(e.npc && (e.npc.cat || (e.npc.life && e.npc.life.path))); }     // cats get out from under your feet, and people on their way somewhere let you by
     SC.playerTile = function () { return { x: Math.floor(S.player.x / TILE), y: Math.floor(S.player.y / TILE) }; };
 
     SC.interactable = function (e) {

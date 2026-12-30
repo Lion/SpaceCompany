@@ -200,19 +200,21 @@
             if (p.hideFlag && S.flags[p.hideFlag]) return; var fp = p.footprint || [1, 1]; if (p.x + fp[0] < cx0 || p.x > cx1 || p.y < cy0 || p.y > cy1) return;
             var a = anchor(p), name = p.sprite, opened = p.kind === 'cache' && SC.found(S.map, i);
             if (opened && Pixels.has(name + 'Open')) name += 'Open'; if (p.doneFlag && S.flags[p.doneFlag]) name = p.doneSprite; if (p.id === 'bed' && S.flags.inBed) name = 'bedAsleep';
-            list.push({ y: p.kind === 'rug' ? -1 : p.y * P + (p.holes ? 26 : p.pass ? 19 : 20), n: name, x: a.x, ay: a.y, baked: PixelGround.still(p), tall: p.tall && !p.holes, draw: function () {
+            list.push({ y: p.kind === 'rug' ? -1 : p.y * P + (p.holes ? 26 : p.pass ? 19 : 20), n: name, x: a.x, ay: a.y, off: !SC.lightOn(p), baked: PixelGround.still(p), tall: p.tall && !p.holes, draw: function () {
                 var bob = SC.reducedMotion ? 0 : name === 'boatMabel' ? Math.round(Math.sin(time * 1.3)) : p.kind === 'questItem' ? Math.round(Math.sin(time * 3)) - 1 : 0;
                 lean(name, a.x, a.y + bob, Math.floor(anim * 7 + i), SWAY.test(name) ? (p.pass && brush(a.x, a.y)) || wind(a.x, a.y, time) : 0); smokeFrom(Pixels.sprite(name), a.x, a.y, dt);
                 if ((p.kind === 'lore' || p.kind === 'cache' || p.kind === 'questItem') && !opened && !SC.found(S.map, i)) twinkle(a.x, a.y - Math.min(52, Pixels.height(name)) - 3, time * 0.9 + i);
             } });
         });
         m.npcs.forEach(function (npc) {
+            if (npc.life && npc.life.show <= 0) return; var seen = npc.life ? npc.life.show : 1;
             var fx = npc.fx !== undefined ? npc.fx : npc.x, fy = npc.fy !== undefined ? npc.fy : npc.y; if (fx < cx0 || fx > cx1 || fy < cy0 || fy > cy1) return;
             var x = Math.round((fx + 0.5) * P), y = Math.round((fy + 0.5) * P) + 7, seed = npc.x * 7 + npc.y * 3, near = Math.hypot(S.player.x * K - x, S.player.y * K - y) < 2 * P;
             // Wanderers walk where they're heading; everyone else faces you once you've met
-            var dir = npc.cat ? npc.dir || 'down' : npc.wander ? (npc.moving ? npc.dir : near ? facing(npc) : npc.dir || 'down') : (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id] || !npc.intro) ? facing(npc) : 'down';
+            var dir = npc.cat ? npc.dir || 'down' : npc.wander || npc.life ? (npc.moving || (npc.life && npc.life.chat) ? npc.dir : near ? facing(npc) : npc.dir || 'down') : (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id] || !npc.intro) ? facing(npc) : 'down';
             list.push({ y: fy * P + 21, foot: [x, y, 7], draw: function () {
-                var name = 'c_' + (npc.look || 'foreman'); put(name, x, y, Pixels.charFrame(dir || 'down', npc.moving && !SC.reducedMotion, anim, seed));
+                var name = 'c_' + (npc.look || 'foreman'), mood = SC.mood(npc); ctx.globalAlpha = seen; put(name, x, y, Pixels.charFrame(dir || 'down', npc.moving && !SC.reducedMotion, anim, npc.life ? npc.name.length : seed)); ctx.globalAlpha = 1;
+                if (mood && rt.promptFor !== npc) put(mood, x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 2.6 + npc.name.length))), 0);
                 var wants = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada') : !!npc.intro && !S.flags['met_' + npc.id], side = SC.sideMarker(npc);
                 if ((wants || side) && !(rt.promptFor === npc)) put(side === 'new' ? 'markerQuest' : side === 'ready' ? 'markerReady' : 'marker', x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 3.4 + seed) * 1.5)), 0);
             } });
