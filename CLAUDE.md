@@ -12,6 +12,7 @@ A cosy pixel-art RPG: plain JavaScript, no build step. `README.md` explains the 
 - On Earth and indoors you wear your own clothes, not the space suit: `SC.lookOf` in `js/view.js`.
 - You can walk through people and cats (`taken` in `js/world/query.js`); furniture that would shut somebody in gets `pass: true`.
 - After changing js, css, assets or `index.html`: `node tools/stamp.js`.
+- The live site is laid out by `tools/site.py`, each version in a folder of its own: publish `files`, wait until they are served, then `page`.
 - Sprites are drawn in Python in `tools/pixel/art`; rebuild with `python3 tools/pixel/build.py`.
 - The title screen is `js/ui/title.js` (scene: `js/art/title.js`; the name and the words: `js/data/title.js`). It opens first: tests and tools go straight into the game with `index.html?play`.
 - Tests: `node tests/title.js`, `tests/talk.js`, `tests/touch.js`, `tests/art.js`, `tests/update.js`, `tests/moving.js`, `tests/deposits.js`, `tests/lives.js`, `tests/sound.js`, `tests/music.js`, `tests/recorded.js`, `tests/worlds.js [map id]`, `tests/inner.js`, `tests/outer.js`, `tests/barnard.js`, `tests/sirius.js`, `tests/flight.js`, `tests/menu.js` (quick, can run together) and `tests/playthrough.js` (15 minutes or more).

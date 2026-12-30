@@ -14,7 +14,7 @@
 (function (SC) {
     'use strict';
 
-    var S = SC.S, U = SC.util, T = SC.TILE, WHERE = 'assets/sound/', CUT = 1;
+    var S = SC.S, U = SC.util, T = SC.TILE, WHERE = (document.documentElement.getAttribute('data-home') || '') + 'assets/sound/', CUT = 1;
     var SHOTS = { gulls: [[0.02, 4], [4.32, 4], [8.62, 6], [14.92, 4], [19.22, 4], [23.52, 5]], owl: [[0.02, 8], [8.32, 7.5], [16.12, 7.5]], thunder: [[0.02, 14], [14.32, 14], [28.62, 14], [42.92, 14]], hammer: [[0.02, 6], [6.32, 4], [10.62, 6]], purr: [[0.02, 8]] };
     // Which made sounds each recording stands in for
     var INSTEAD = { sea: ['sea', 'wave'], shore: ['wave'], harbour: ['water', 'lap'], rigging: ['rigging'], stream: ['stream', 'gurgle'], lake: ['water', 'lap'], birds: ['bird'], dawn: ['bird'], crickets: ['cricket'], trees: ['wind'], gale: ['gale'], leaves: ['rain'], downpour: ['rain'], fire: ['hearth', 'crackle'], pub: ['talkers'], gulls: ['gull'], owl: ['owl'] };

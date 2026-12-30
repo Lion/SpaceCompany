@@ -34,8 +34,10 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
         files.forEach(function (f, i) {
             var im = new Image(); p.imgs[i] = im;
             im.onload = function () { if (im.decode) im.decode().then(done, done); else done(); };
-            im.onerror = function () { console.warn('Could not load ' + f); p.imgs[i] = EMPTY; done(); };
-            im.src = DIR + f + (SC.VERSION ? '?v=' + SC.VERSION : '');
+            // (a sheet that doesn't come is asked for twice more: a blip shouldn't leave a world without its houses)
+            var tries = 0, src = DIR + f + (SC.VERSION ? '?v=' + SC.VERSION : '');
+            im.onerror = function () { if (++tries < 3) { setTimeout(function () { im.src = src + (SC.VERSION ? '&again=' + tries : ''); }, 600 * tries); return; } console.warn('Could not load ' + f); p.imgs[i] = EMPTY; done(); };
+            im.src = src;
         });
         if (!files.length) p.ready = true;
         return p;

@@ -24,7 +24,7 @@
         var ctx = canvas.getContext('2d'), DATA = window.TITLE_DATA.sprites, sheet = new Image(), ready = false, still = SC.reducedMotion;
         var W = 0, H = 0, Z = 1, L = null, buf = layer(1, 1), g = buf.getContext('2d'), sky, land, near, stars, wins, smokes, lamps, glints, gone = null, me = { box: null, launch: function (t) { gone = t; } };
         sheet.onload = function () { ready = true; if (W) paint(); if (me.onready) me.onready(); };
-        sheet.src = 'assets/pixel/' + window.TITLE_DATA.pages.title[0] + '?v=' + (document.documentElement.getAttribute('data-version') || '');
+        sheet.src = (document.documentElement.getAttribute('data-home') || '') + 'assets/pixel/' + window.TITLE_DATA.pages.title[0] + '?v=' + (document.documentElement.getAttribute('data-version') || '');
 
         function put(c, name, x, y, f) { var q = DATA[name].f[f || 0]; c.drawImage(sheet, q[1], q[2], q[3], q[4], Math.round(x) + q[5], Math.round(y) + q[6], q[3], q[4]); }
         function dot(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); }
