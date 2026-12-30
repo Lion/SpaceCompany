@@ -57,7 +57,7 @@ YY, XX = np.mgrid[0:H, 0:W]; XX, YY = XX - OX, YY - OY
 
 ART = {}
 def art(name, page, frames=1, outline=True, shadow='cast', depth=8, pts=None, **k):
-    """Register a sprite. shadow: 'cast' (from its outline; depth: how far back it goes), None, or ('oval', x, y, rx, ry)."""
+    """Register a sprite. shadow: 'cast' (from its outline; depth: how far back it goes), None, ('oval', x, y, rx, ry), or a function that draws it."""
     def d(fn): ART[name] = dict(fn=fn, page=page, frames=frames, outline=outline, shadow=shadow, depth=depth, pts=pts, **k); return fn
     return d
 
@@ -212,6 +212,7 @@ def edge(c, dark=.36):
 def cast(c, how, depth):
     """The one shadow on the ground, away from the sun."""
     if not how: return None
+    if callable(how): return how(c)      # (its own: coloured glass throws its colour)
     if isinstance(how, tuple): m = oval(*how[1:])
     else:
         ys, xs = np.nonzero(c.a[..., 3]); 

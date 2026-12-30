@@ -31,6 +31,7 @@
             barnard: ['on Barnard\'s World.', 'Nobody has said anything. It was lovely.'],
             ballroom: ['at a very old dance.', 'Mind the gap in the waltz.'],
             sirius: ['on Sirius Prime.', 'Somebody has left all the lights on.'],
+            snuffers: ['in the Snuffer\'s Arms.', 'At least, you think it is.'],
             hub: ['at the Galactic Hub.', 'Your umbrella has been handed in.'],
             core: ['at the Galactic Core.', 'There are biscuits. They\'re being counted.']
         }

@@ -53,8 +53,9 @@ var PixelGround = (function () {
     };
     /*
      * A world drawn by hand can change any of these, and add its own (`art` in js/data/worlds/<id>.js):
-     *   sand, dirt, field, square, boards: as on Earth    water: five tones, deep to foam    green: planted ground, four tones
+     *   sand, dirt, field, square, boards: as on Earth    water: five tones, deep to foam (cold: the same, for the other kind)    green: planted ground, four tones
      *   bank: { v, rock, n, lip, step }: the sprites for a bank. Without them it's drawn from `rock`
+     *   lip: four tones, dark to light: paving meets the water in a smooth rim of glass instead of cut stone
      *   kind: how `pave` is laid: 'flags', 'setts', 'cobbles', 'plates' (bolted deck), 'duckboards' or 'sinter' (ground melted
      *         flat, like a crust); squareKind: the same for `square`. Plates and duckboards keep to the tiles exactly
      *   paving, squares, floor: a pattern of its own for `c`, `s` and `.`, in place of stones: function (x, y, colours, noise) gives back one of the colours
@@ -271,7 +272,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             if (!kind) return kind; var D = lodeOf(kind, m.id); return { D: D, rich: rich > 0.5, bare: worn(x, y, D, deep) };
         }
         // 1 for paving at the water's edge, 2 for water beside paving
-        var cuts = {};
+        var cuts = {}, chill = {};
         function quay(x, y) {
             var k = x + ',' + y; if (cuts[k] !== undefined) return cuts[k];
             var t = tileAt(x, y), r = 0; if (t === 12 || t === 1) for (var b = -1; b < 2 && !r; b++) for (var a = -1; a < 2; a++) if (tileAt(x + a, y + b) === (t === 12 ? 1 : 12)) { r = t === 12 ? 1 : 2; break; }
@@ -368,6 +369,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             if (tileAt(tx, n) === 1 && b - a < 6) { var hw = (b - a + 1) * P / 2 - 5, dx = (x + 0.5 - (a + b + 1) * P / 2) / hw, r = dx * dx + Math.pow((fy - 14) / 11, 2); if (r < 1) return fy > 10 ? shaded((W.water || EARTH.water)[0], 0.55) : [38, 28, 66]; if (r < 1.35 && fy < 13) return paveC[3]; }
             var A = W.water || EARTH.water; if (fy > 12) return shaded(A[1], 0.45);
             if (fy === 12) return shaded(A[0], 0.6);
+            if (W.lip) return W.lip[fy < 1 ? 0 : fy < 4 ? 3 : fy < 6 ? 2 : fy < 10 ? 1 : 0];
             var c = laid(x, y, paveC, 6, 13, 79, false); return shaded(c, fy < 2 ? 0.55 : fy > 9 ? 0.52 : 0.3);
         }
         function sea(x, y, v, W, k) {
@@ -378,9 +380,10 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             var wv = mark(x, y, 23, 11, 61, 0.42, function (dx, dy, h) { var L = 4 + h * 6; return dy === 0 && dx >= 1 && dx < L ? 1 : dy === 1 && (dx === 0 || dx === Math.floor(L)) ? 1 : 0; }) || 0;
             return A[Math.min(4, t + wv)];
         }
-        // Water on another world, in its own colours
+        // Water on another world, in its own colours. Some have two kinds (`q` on the plan: painted with `cold`)
+        function cold(tx, ty) { var k = tx + ',' + ty; if (chill[k] === undefined) { chill[k] = false; for (var b = -1; b < 2; b++) for (var a = -1; a < 2; a++) if (groundChar(m, tx + a, ty + b) === 'q') chill[k] = true; } return chill[k]; }
         function pond(x, y, v, k) {
-            var A = W.water || EARTH.water, n = v + (noise(x / 7, y / 5, 151) - 0.5) * 0.12; if (v > 0.44) return A[4]; if (mat[k - w] !== POOL || mat[k - 2 * w] !== POOL) return shaded(A[1], 0.35);
+            var A = W.cold && cold(Math.floor(x / P), Math.floor(y / P)) ? W.cold : W.water || EARTH.water, n = v + (noise(x / 7, y / 5, 151) - 0.5) * 0.12; if (v > 0.44) return A[4]; if (mat[k - w] !== POOL || mat[k - 2 * w] !== POOL) return shaded(A[1], 0.35);
             var t = n > 0.30 ? 3 : n > 0.10 ? 2 : patch(x, y, 155) > 0.5 ? 1 : 0, wv = mark(x, y, 23, 11, 61, 0.42, function (dx, dy, h) { var L = 4 + h * 6; return dy === 0 && dx >= 1 && dx < L ? 1 : dy === 1 && (dx === 0 || dx === Math.floor(L)) ? 1 : 0; }) || 0;
             return A[Math.min(4, t + wv)];
         }

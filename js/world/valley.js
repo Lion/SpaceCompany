@@ -9,14 +9,14 @@
  *     c paving (streets, quays, piers, stone bridges)                   s paving of a square
  *     # a bank or cliff between terraces    = steps up a bank           w boards (a jetty)
  * and, away from Earth, where . is the plain ground of the place:
- *     g planted ground (moss, lawn, whatever grows there)
+ *     g planted ground (moss, lawn, whatever grows there)     q a second kind of water, where a world has two (`cold` in its art)
  */
 (function (SC) {
     'use strict';
 
     var U = SC.util, TILE_OF = { '~': 1, 'r': 1, ':': 2, '.': 0, 'd': 3, 'f': 3, 'c': 12, 's': 12, '=': 12, '#': 13, 'w': 14 },
         // Away from Earth: 10 is the ground of the place, 11 is space
-        OUT_THERE = { '~': 11, 'r': 1, ':': 2, '.': 10, 'g': 10, 'd': 3, 'f': 3, 'c': 12, 's': 12, '=': 12, '#': 13, 'w': 14 };
+        OUT_THERE = { '~': 11, 'r': 1, 'q': 1, ':': 2, '.': 10, 'g': 10, 'd': 3, 'f': 3, 'c': 12, 's': 12, '=': 12, '#': 13, 'w': 14 };
 
     SC.drawWorld = function (id, def) {
         var W = def.W, H = def.H, g = [], x, y, plan = SC.data.worlds[id], tileOf = plan.outside === 'sea' ? TILE_OF : OUT_THERE;
@@ -103,7 +103,7 @@
                 var fp = o.fp || [1, 1], p = { x: x, y: y, footprint: fp, kind: o.kind || (o.lines ? 'flavour' : 'deco'), sprite: Array.isArray(sprite) ? sprite[Math.floor(U.hash32(x, y, 5) * sprite.length)] : sprite };
                 for (var yy = y - fp[1] + 1; yy <= y; yy++) for (var xx = x; xx < x + fp[0]; xx++) {
                     var t = at(xx, yy), k = xx + ',' + yy;
-                    if ((occ[k] && !(o.kind === 'rug' && occ[k] === 'person')) || (o.floats ? 'r~'.indexOf(t) < 0 : 'r~#'.indexOf(t) >= 0)) { map.problems.push(p.sprite + ' at ' + x + ',' + y + ' (' + (occ[k] || t) + ')'); return null; }
+                    if ((occ[k] && !(o.kind === 'rug' && occ[k] === 'person')) || (o.floats ? 'rq~'.indexOf(t) < 0 : 'rq~#'.indexOf(t) >= 0)) { map.problems.push(p.sprite + ' at ' + x + ',' + y + ' (' + (occ[k] || t) + ')'); return null; }
                 }
                 ['label', 'lines', 'name', 'id', 'loot', 'reward', 'glow', 'pass', 'tall', 'to', 'flag', 'needs'].forEach(function (k) { if (o[k] !== undefined) p[k] = o[k]; });
                 if (o.lines && !o.label && p.kind === 'flavour') p.label = 'Look';
