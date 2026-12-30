@@ -57,6 +57,7 @@ var PixelGround = (function () {
      *   bank: { v, rock, n, lip, step }: the sprites for a bank. Without them it's drawn from `rock`
      *   kind: how `pave` is laid: 'flags', 'setts', 'cobbles', 'plates' (bolted deck), 'duckboards' or 'sinter' (ground melted
      *         flat, like a crust); squareKind: the same for `square`. Plates and duckboards keep to the tiles exactly
+     *   paving, squares, floor: a pattern of its own for `c`, `s` and `.`, in place of stones: function (x, y, colours, noise) gives back one of the colours
      *   decor: what the bits lying about on the ground are called ('dc_' + decor + 0, 1 and 2), or false for none
      */
     // A room on another world brings its own (`art` on the room: the same things as here, as hex)
@@ -285,11 +286,11 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             else if (q === SAND) { c = sand(x, y, W.sand || EARTH.sand); if (earth && shore[k] < 0.60) c = W.wet[shore[k] < 0.55 ? 1 : 0]; }
             else if (q === DIRT) c = dirt(x, y, W.dirt || W.ground);
             else if (q === FIELD) c = furrow(x, y, W.field || EARTH.field);
-            else if (q === PAVE) { c = stoneOf(W.kind, x, y, paveC); if (up !== PAVE && up !== SQUARE && up !== TOP + (earth ? 0 : 9)) c = paveC[0]; else if ((lf !== PAVE && lf !== SQUARE) || (rt !== PAVE && rt !== SQUARE) || (dn !== PAVE && dn !== SQUARE)) c = paveC[0]; }
-            else if (q === SQUARE) { c = MADE[W.squareKind] ? MADE[W.squareKind](x, y, W.square || paveC) : laid(x, y, W.square || paveC, 12, 16, 77, false); if (up !== SQUARE || lf !== SQUARE || rt !== SQUARE || dn !== SQUARE) c = (W.square || paveC)[0]; else if (mat[k - 2 * w] !== SQUARE || mat[k - 2] !== SQUARE || mat[k + 2] !== SQUARE || mat[k + 2 * w] !== SQUARE) c = (W.square || paveC)[4]; }
+            else if (q === PAVE) { c = W.paving ? W.paving(x, y, paveC, noise) : stoneOf(W.kind, x, y, paveC); if (up !== PAVE && up !== SQUARE && up !== TOP + (earth ? 0 : 9)) c = paveC[0]; else if ((lf !== PAVE && lf !== SQUARE) || (rt !== PAVE && rt !== SQUARE) || (dn !== PAVE && dn !== SQUARE)) c = paveC[0]; }
+            else if (q === SQUARE) { c = W.squares ? W.squares(x, y, W.square || paveC, noise) : MADE[W.squareKind] ? MADE[W.squareKind](x, y, W.square || paveC) : laid(x, y, W.square || paveC, 12, 16, 77, false); if (up !== SQUARE || lf !== SQUARE || rt !== SQUARE || dn !== SQUARE) c = (W.square || paveC)[0]; else if (mat[k - 2 * w] !== SQUARE || mat[k - 2] !== SQUARE || mat[k + 2] !== SQUARE || mat[k + 2 * w] !== SQUARE) c = (W.square || paveC)[4]; }
             else if (q === BANK) c = shaded(W.ground[0], 0.45);
             else {
-                c = earth ? grass(x, y, W.ground) : W.kind === 'deck' ? deck(x, y, W) : dust(x, y, W);
+                c = earth ? grass(x, y, W.ground) : W.floor ? W.floor(x, y, W.ground, noise) : W.kind === 'deck' ? deck(x, y, W) : dust(x, y, W);
                 var seam = (someOre && bared(x, y)) || (seeps.length && stained(x, y)); if (seam) c = lode(x, y, seam.D, seam.rich, seam.bare, W.ground) || c;
                 for (var n = 0; n < craters.length; n++) c = crater(craters[n], x, y, c, W);
                 if (earth) { if (dn !== TOP && dn !== BANK) c = W.drop[0]; else if (up !== TOP && up !== BANK) c = W.rim; else if (lf !== TOP || rt !== TOP) c = lf !== BANK && rt !== BANK ? W.ground[0] : c; }

@@ -103,7 +103,7 @@
                 var fp = o.fp || [1, 1], p = { x: x, y: y, footprint: fp, kind: o.kind || (o.lines ? 'flavour' : 'deco'), sprite: Array.isArray(sprite) ? sprite[Math.floor(U.hash32(x, y, 5) * sprite.length)] : sprite };
                 for (var yy = y - fp[1] + 1; yy <= y; yy++) for (var xx = x; xx < x + fp[0]; xx++) {
                     var t = at(xx, yy), k = xx + ',' + yy;
-                    if (occ[k] || (o.floats ? 'r~'.indexOf(t) < 0 : 'r~#'.indexOf(t) >= 0)) { map.problems.push(p.sprite + ' at ' + x + ',' + y + ' (' + (occ[k] || t) + ')'); return null; }
+                    if ((occ[k] && !(o.kind === 'rug' && occ[k] === 'person')) || (o.floats ? 'r~'.indexOf(t) < 0 : 'r~#'.indexOf(t) >= 0)) { map.problems.push(p.sprite + ' at ' + x + ',' + y + ' (' + (occ[k] || t) + ')'); return null; }
                 }
                 ['label', 'lines', 'name', 'id', 'loot', 'reward', 'glow', 'pass', 'tall', 'to', 'flag', 'needs'].forEach(function (k) { if (o[k] !== undefined) p[k] = o[k]; });
                 if (o.lines && !o.label && p.kind === 'flavour') p.label = 'Look';
@@ -112,7 +112,7 @@
             },
             // A building: its left-hand front tile, then how many tiles wide and deep it stands
             house: function (sprite, x, y, o) {
-                o = o || {}; o.fp = o.fp || [3, 3]; o.tall = true; if (!o.lines && civ.houseLines) o.lines = [civ.houseLines[U.seedOf(sprite + x) % civ.houseLines.length]]; if (!o.lines) map.problems.push('nothing to say about ' + sprite);
+                o = o || {}; o.fp = o.fp || [3, 3]; o.tall = true; if (!o.lines && civ.houseLines) o.lines = [civ.houseLines[U.seedOf(sprite + x) % civ.houseLines.length]]; if (!o.lines && o.kind !== 'way') map.problems.push('nothing to say about ' + sprite);
                 return pen.put(sprite, x, y, o);
             },
             /*

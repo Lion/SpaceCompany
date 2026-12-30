@@ -26,7 +26,7 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
 
   // What's underfoot
   const feet = await page.evaluate(() => { const m = SC.MAPS.earth, out = {}; SC.S.map = 'earth'; for (let y = 0; y < m.H; y += 1) for (let x = 0; x < m.W; x += 1) if (SC.walkableTile(m.tiles[y][x])) { const s = SC.surfaceAt(x, y); out[s] = (out[s] || 0) + 1; } const other = {}; for (const id in SC.MAPS) { SC.S.map = id; const p = SC.MAPS[id].spawn; other[id] = SC.surfaceAt(p.x, p.y); } SC.S.map = 'earth'; return { out, other }; });
-  console.log('  ' + JSON.stringify(feet)); check(['grass', 'dirt', 'sand', 'stone', 'wood', 'gravel'].every(s => feet.out[s] > 20) && feet.other.pub === 'wood' && feet.other.office === 'carpet' && feet.other.europa === 'ice' && feet.other.hub === 'metal', 'the ground decides the footstep');
+  console.log('  ' + JSON.stringify(feet)); check(['grass', 'dirt', 'sand', 'stone', 'wood', 'gravel'].every(s => feet.out[s] > 20) && feet.other.pub === 'wood' && feet.other.office === 'carpet' && feet.other.europa === 'ice' && feet.other.hub === 'tile', 'the ground decides the footstep');
 
   // Where you are decides what you hear
   const places = { pier: ['earth', 66, 60, 13], strand: ['earth', 60, 51, 18.5], beach: ['earth', 18, 40, 10], river: ['earth', 118, 60, 10], lake: ['earth', 178, 42, 10], site: ['earth', 172, 93, 12], night: ['earth', 150, 60, 23], pub: ['pub', 9, 8, 20.5], office: ['office', 8, 8], apartment: ['apartment', 6, 6], mars: ['mars', 44, 30], hub: ['hub', 26, 25], proxima: ['proxima', 60, 40] }, mix = {}, loud = {};

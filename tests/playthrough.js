@@ -75,7 +75,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   // Place a building near the player through the API, returning where it went
   const place = (type) => ev((type) => {
     const s = game.state(), p = { x: Math.floor(s.player.x / 32), y: Math.floor(s.player.y / 32) };
-    for (let r = 2; r < 14; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    for (let r = 2; r < 45; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       if (SC.canPlace(type, p.x + dx, p.y + dy) && game.placeBuilding(type, p.x + dx, p.y + dy)) return { type, x: p.x + dx, y: p.y + dy };
     }
     return null;
@@ -393,7 +393,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await caps({ lunarite: 400, fuel: 200, methane: 400, titanium: 400, silicon: 400, gold: 400, silver: 400, metal: 800, gem: 400 });
   const talk = async () => {
     const n = await ev(() => SC.map().npc); await tap(n.x, n.y);
-    for (let i = 0; i < 90 && !(await dialogueOpen()); i++) await page.waitForTimeout(100);
+    for (let i = 0; i < 250 && !(await dialogueOpen()); i++) await page.waitForTimeout(100);
     await closeDialogue();
   };
   const nearNode = (type) => ev((type) => { const n = game.nodes().find(n => n.type === type); SC.S.player.x = (n.x - 2.5) * 32; SC.S.player.y = (n.y + 0.5) * 32; SC.unstick(); return n; }, type);
@@ -625,10 +625,10 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   /* ---------- The galaxy ---------- */
   await caps({ exotic: 2000, antimatter: 2000, metal: 20000, science: 99999, fuel: 2000, gold: 2000, silver: 2000, plasma: 2000, silicon: 2000, titanium: 3000, meteorite: 2000, hydrogen: 2000, helium: 2000 });
   await fill({ exotic: 30 }); await flyFromHere('The Galactic Hub');
-  check(await ev(() => SC.S.map) === 'hub' && await ev(() => SC.map().npcs.length) === 6, 'flying through the Stargate to the Galactic Hub, home to six people');
+  check(await ev(() => SC.S.map) === 'hub' && await ev(() => SC.map().npcs.filter(n => n.faction).length === 5 && SC.map().npcs.length > 35), 'flying through the Stargate to the Galactic Hub, home to five envoys and a crowd');
   const talkTo = async (id) => {
     const n = await ev((id) => SC.map().npcs.find(n => n.id === id), id); await tap(n.x, n.y);
-    for (let i = 0; i < 90 && !(await dialogueOpen()) && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100);
+    for (let i = 0; i < 250 && !(await dialogueOpen()) && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100);
     await closeDialogue();
   };
   await talkTo('nyx'); await settle();

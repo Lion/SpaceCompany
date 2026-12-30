@@ -219,7 +219,7 @@ def cat(c, n):
     [c.line(s * 3, -36, s * 12, -37, S[0]) for s in (-1, 1)]; c.el(0, -21, 6, 3.4, S[4]); c.m(-1, -24, ["ppp", ".p."], dict(p=PINK[4])); c.m(-4, -22, ["....m....", "m..mmm..m", ".mm...mm."], dict(m=S[0]))
     [c.line(s * 11, y, s * 19, y + d, S[5]) for s in (-1, 1) for y, d in ((-24, -1), (-22, 1))]
 def horned(c, n):
-    L = LOOKS[n]; S = L['skin']; Hn = L.get('horn', CREAM); E = L['eye']; red = n == 'carnelian'; bust(c, L); neck(c, L)
+    L = LOOKS[n]; S = L['skin']; Hn = L.get('horn', CREAM); E = L['eye']; red = L.get('rebel', n == 'carnelian'); bust(c, L); neck(c, L)
     for s in (-1, 1):
         o = C(); pts = [(s * 9, -41), (s * 21, -41), (s * 18, -53)] if red else [(s * 9, -41), (s * 23, -44), (s * 14, -54)]
         for i in range(26): t = i / 25; q = 1 - t; x = q * q * pts[0][0] + 2 * q * t * pts[1][0] + t * t * pts[2][0]; y = q * q * pts[0][1] + 2 * q * t * pts[1][1] + t * t * pts[2][1]; o.el(x, y, 3.8 - 2.8 * t, 3.8 - 2.8 * t, Hn[3 if s < 0 else 2]); o.el(x - .8, y - .8, 2.6 - 2.2 * t, 2.6 - 2.2 * t, Hn[4 if s < 0 else 3])
@@ -237,11 +237,11 @@ def gem(c, n):
     for p, k in (([(-14, -40), (-6, -45), (7, -45), (0, -38), (-9, -36)], 4), ([(-17, -30), (-14, -40), (-9, -36), (-14, -26)], 4), ([(7, -45), (15, -39), (10, -36), (0, -38)], 3), ([(15, -39), (17, -29), (12, -20), (14, -30), (10, -36)], 2), ([(12, -20), (5, -16), (-5, -16), (-12, -20), (0, -19)], 2)): c.fill(polygon(p) & m, S[k])
     c.line(-14, -40, -9, -36, S[5]); c.line(-9, -36, 0, -38, S[5]); c.line(0, -38, 7, -45, S[5]); c.r(-9, -42, 5, 1, S[5]); c.glow(m, S[3]); eyes(c, -34, S, BLUE); mouth(c, -22, S, 'small'); [c.line(s * 11, -36, s * 6, -37, S[0]) for s in (-1, 1)]
 def fish(c, n):
-    L = LOOKS[n]; S = L['skin']; bust(c, L); neck(c, L); y = -35 if n == 'kitrinos' else -34
+    L = LOOKS[n]; S = L['skin']; rich = L.get('rich', n == 'kitrinos'); bust(c, L); neck(c, L); y = -35 if rich else -34
     for s in (-1, 1): o = C(); o.ball(s * 19, y - 2, 8, 9, S, False); o.el(s * 19 + (s < 0) * .6, y - 1.4, 5.4, 6.6, PINK[2]); o.el(s * 19 + .8, y - .6, 4.6, 5.6, PINK[4]); over(c, o)
     o = C(); o.ball(0, -30, 16.5, 13.8, S); over(c, o)
-    eyes(c, -34, S, TEAL if n == 'kitrinos' else PURPLE); [c.r(x, -25, 4, 2, ORANGE[3] if n == 'kitrinos' else PINK[3]) for x in (-14, 11)]; brows(c, -37, S[1], 'up' if n == 'kitrinos' else 'kind'); c.r(-1, -25, 1, 1, S[1]); c.r(2, -25, 1, 1, S[1]); mouth(c, -23, S, 'grin' if n == 'kitrinos' else 'smile')
-    if n == 'kitrinos': [locks(c, S, [p]) for p in ([(-3, -43), (-2, -49), (1, -44)], [(1, -43), (4, -48), (4, -42)])]
+    eyes(c, -34, S, TEAL if rich else PURPLE); [c.r(x, -25, 4, 2, ORANGE[3] if rich else PINK[3]) for x in (-14, 11)]; brows(c, -37, S[1], 'up' if rich else 'kind'); c.r(-1, -25, 1, 1, S[1]); c.r(2, -25, 1, 1, S[1]); mouth(c, -23, S, 'grin' if rich else 'smile')
+    if rich: [locks(c, S, [p]) for p in ([(-3, -43), (-2, -49), (1, -44)], [(1, -43), (4, -48), (4, -42)])]
     else: [c.el(x, yy, 1.6, 1.2, S[2]) for x, yy in ((5, -41), (9, -38), (1, -40))]
 def robot(c, n):
     L = LOOKS[n]; W = WHITE; bust(c, dict(L, extras={})); c.r(-5, -18, 11, 5, METAL[1]); [c.r(-5, y, 11, 1, METAL[3]) for y in (-17, -15)]; mass(c, rect(-8, -11, 17, 6), IRON, lo=1); c.r(-6, -9, 6, 3, BLUE[3]); c.r(-6, -9, 6, 1, BLUE[5]); c.r(2, -9, 2, 2, GOLD[4]); c.r(5, -9, 2, 2, RED[4])

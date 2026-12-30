@@ -145,6 +145,7 @@ node tests/inner.js             # the Moon, Venus, Mars and the Belt: first visi
 node tests/flight.js            # take-offs, landings and the scenes on the way to somewhere new
 node tests/menu.js              # the menu in the corner: settings, a new game, back to the title
 node tests/deposits.js          # what can be built where, rich ground, and alliances
+node tests/outer.js             # Europa, Titan, the Sol Center, the Hub and the Core: who waits up for you, and taps on a phone
 ```
 
 It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx playwright install chromium`).

@@ -347,7 +347,20 @@
         for (var i = 0; i < 2; i++) for (var j = 0; j < 3; j++) { var t = an + i * Math.PI, c = Math.cos(t), s = Math.sin(t) * 0.72, L = 330 - j * 80, w = 46 - j * 12; ctx.globalAlpha = a * 0.11; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + c * L - s * w, y + s * L + c * w); ctx.lineTo(x + c * L + s * w, y + s * L - c * w); ctx.closePath(); ctx.fill(); }
         light(ctx, x, y, 30, '255,226,150', a * 0.8);
     }
+    // Banks of fog rolling through, where a world has some (fog: { rgb: 'r,g,b', a: how thick, 0 to 1 }): flat shapes with ragged edges
+    var bankOf = {};
+    function fogBank(rgb, k) {
+        var id = rgb + k, c = bankOf[id]; if (c) return c; var w = 250 + k * 50, h = 74 + k * 12; c = bankOf[id] = canvasOf(w, h); var g = c.getContext('2d'); g.fillStyle = 'rgb(' + rgb + ')';
+        for (var y = 0; y < h; y += 2) { var t = (y - h / 2) / (h / 2), r = Math.sqrt(Math.max(0, 1 - t * t)) * (w / 2 - 26), l = Math.round(r + PixelGround.noise(y / 9, k, 231) * 26), q = Math.round(r + PixelGround.noise(y / 9, k + 9, 232) * 26); g.fillRect(w / 2 - l, y, l + q, 2); }
+        return c;
+    }
+    function fog(m, time) {
+        var F = (SC.data.worlds[m.id] || {}).fog; if (!F) return; var t = SC.reducedMotion ? 0 : time;
+        for (var i = 0; i < 9; i++) { var c = fogBank(F.rgb, i % 3), w = W + 700, h = H + 260, x = ((i * 397 + t * (5 + i % 4 * 2) - CX) % w + w) % w - 350, y = ((i * 211 + Math.sin(t * 0.1 + i) * 14 - CY) % h + h) % h - 130; ctx.globalAlpha = F.a * (0.6 + (i % 3) * 0.2); ctx.drawImage(c, Math.round(x), Math.round(y)); }
+        ctx.globalAlpha = 1;
+    }
     function weather(m, time, look, lamps) {
+        fog(m, time);
         var rain = SC.raining(), i, n;
         if (look.shaft) { var q = look.shaft; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = q.color.replace('A', q.a * 0.5); for (i = 0; i < 2; i++) { ctx.beginPath(); ctx.moveTo((q.x + i * 0.3) * P - CX, 2 * P - CY); ctx.lineTo((q.x + q.w - i * 0.3) * P - CX, 2 * P - CY); ctx.lineTo((q.x + q.w + 1.5 - i * 0.5) * P - CX, 7.5 * P - CY); ctx.lineTo((q.x + 0.5 + i * 0.5) * P - CX, 7.5 * P - CY); ctx.fill(); } ctx.globalCompositeOperation = 'source-over'; }
         if (rain > 0.01) {
