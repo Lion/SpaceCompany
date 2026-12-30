@@ -124,6 +124,7 @@
              *   path: the kind of ground the way to the street is     flowers: [by the door, along the front]
              *   shrub: what stands in the corners by the house        grow: things for the lawn, left to right
              *   lawn: ground to lay inside the hedge ('g')
+             * With a `gate` in the world's own `garden`, there's one across the path, and people walk through it.
              * The world's own `garden` says which sprites to use for the hedge, the stepping stones and so on
              */
             home: function (sprite, x, y, o) {
@@ -149,6 +150,7 @@
                 if (!end) map.problems.push('no way to ' + (o.name || sprite));
                 while (end && end !== from) { end = came[end]; set(walk, end[0], end[1], '.:g'); }
                 Object.keys(stones).forEach(function (k) { var c = k.split(',').map(Number); if ('.g'.indexOf(at(c[0], c[1])) >= 0) { pen.put(stones[k], c[0], c[1], { pass: true, kind: 'rug' }); occ[k] = 'path'; } });
+                if (garden.gate && gate === 's' && o.edge !== 'flowers' && stones[door + ',' + B]) { delete occ[door + ',' + B]; pen.put(garden.gate, door, B, { pass: true }); occ[door + ',' + B] = 'path'; }
                 for (xx = L; xx <= R; xx++) if (o.edge === 'flowers') { if (lawn(xx, B)) pen.put(fl[1], xx, B, { pass: true }); } else hedge(xx, B);
                 for (yy = y; yy < B; yy++) { if (sides.indexOf('l') >= 0) hedge(L, yy); if (sides.indexOf('r') >= 0) hedge(R, yy); }
                 // By the wall: flowers each side of the door, shrubs at the corners. Then flowers along the path, and lawn

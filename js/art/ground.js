@@ -53,10 +53,10 @@ var PixelGround = (function () {
     };
     /*
      * A world drawn by hand can change any of these, and add its own (`art` in js/data/worlds/<id>.js):
-     *   sand, dirt, field, square, boards: as on Earth    water: five tones, deep to foam    green: planted ground, four tones
+     *   sand, dirt, field, square, boards: as on Earth (spine: boards are ribs, not planks)    water: five tones, deep to foam    green: planted ground, four tones
      *   bank: { v, rock, n, lip, step }: the sprites for a bank. Without them it's drawn from `rock`
      *   kind: how `pave` is laid: 'flags', 'setts', 'cobbles', 'plates' (bolted deck), 'duckboards' or 'sinter' (ground melted
-     *         flat, like a crust); squareKind: the same for `square`. Plates and duckboards keep to the tiles exactly
+     *         flat, like a crust), 'scales' or 'bigScales' (grown: a sixth colour in `pave` is for the odd polyp); squareKind: the same for `square`. Plates and duckboards keep to the tiles exactly
      *   decor: what the bits lying about on the ground are called ('dc_' + decor + 0, 1 and 2), or false for none
      */
     // A room on another world brings its own (`art` on the room: the same things as here, as hex)
@@ -455,7 +455,11 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         for (var y = B.y0; y < B.y1; y++) for (var x = B.x0; x < B.x1; x++) {
             if (!is(x, y)) continue;
             var X = x * P, Y = y * P, up = is(x, y - 1), dn = is(x, y + 1), lf = is(x - 1, y), rt = is(x + 1, y), vert = (up || dn) && !(lf && rt && !(up && dn)), i;
-            for (i = 0; i < 4; i++) { var t = hash(vert ? x : x * 4 + i, vert ? y * 4 + i : y, 181), c = C[t > 0.6 ? 2 : 1]; if (vert) { dot(g, X, Y + i * 6, c, P, 6); dot(g, X, Y + i * 6, C[3], P, 1); dot(g, X, Y + i * 6 + 5, C[0], P, 1); } else { dot(g, X + i * 6, Y, c, 6, P); dot(g, X + i * 6, Y, C[3], 1, P); dot(g, X + i * 6 + 5, Y, C[0], 1, P); } }
+            if (B.W.spine) for (i = 0; i < 3; i++) {                            // not planks: ribs, with a ridge down the middle
+                var a = i * 8, ridge = vert ? lf && rt : up && dn; if (vert) { dot(g, X, Y + a, C[0], P, 8); dot(g, X, Y + a, C[1], P, 6); dot(g, X, Y + a + 1, C[2], P, 2); if (ridge) { dot(g, X + 6, Y + a, C[2], 12, 7); dot(g, X + 7, Y + a + 1, C[3], 7, 3); } }
+                else { dot(g, X + a, Y, C[0], 8, P); dot(g, X + a, Y, C[1], 6, P); dot(g, X + a + 1, Y, C[2], 2, P); if (ridge) { dot(g, X + a, Y + 6, C[2], 7, 12); dot(g, X + a + 1, Y + 7, C[3], 3, 7); } }
+            }
+            else for (i = 0; i < 4; i++) { var t = hash(vert ? x : x * 4 + i, vert ? y * 4 + i : y, 181), c = C[t > 0.6 ? 2 : 1]; if (vert) { dot(g, X, Y + i * 6, c, P, 6); dot(g, X, Y + i * 6, C[3], P, 1); dot(g, X, Y + i * 6 + 5, C[0], P, 1); } else { dot(g, X + i * 6, Y, c, 6, P); dot(g, X + i * 6, Y, C[3], 1, P); dot(g, X + i * 6 + 5, Y, C[0], 1, P); } }
             if (!dn) { g.fillStyle = 'rgba(30,22,66,.34)'; g.fillRect(X, Y + P, P, 7); dot(g, X, Y + P - 1, C[0], P, 3); if (!lf) dot(g, X + 1, Y + P, C[0], 4, 9); if (!rt) dot(g, X + P - 5, Y + P, C[0], 4, 9); }
             if (vert) { if (!lf) rail(X, Y, 3, P); if (!rt) rail(X + P - 3, Y, 3, P); } else { if (!lf) rail(X, Y, 3, P); if (!rt) rail(X + P - 3, Y, 3, P); if (!up) rail(X, Y, P, 3); if (!dn) rail(X, Y + P - 3, P, 3); }
             if ((vert ? y : x) % 2 === 0) { if (vert ? !lf : !up) post(X + (vert ? 0 : 10), Y + (vert ? 8 : 0)); if (vert ? !rt : !dn) post(X + (vert ? P - 4 : 10), Y + (vert ? 8 : P - 4)); }
