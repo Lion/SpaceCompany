@@ -84,7 +84,7 @@
     function footShadow(x, y, w) { x = Math.round(x) - CX; y = Math.round(y) - CY; ctx.fillStyle = 'rgba(30,22,66,.35)'; ctx.fillRect(x - w + 1, y - 2, w * 2 - 2, 4); ctx.fillRect(x - w, y - 1, w * 2, 2); }
     function anchor(p) { return { x: (p.x + (p.footprint || [1, 1])[0] / 2) * P, y: (p.y + 0.5) * P }; }
     function buildingAnchor(type, x, y) { var f = SC.data.buildings[type].footprint || [1, 1]; return { x: (x - Math.floor((f[0] - 1) / 2) + f[0] / 2) * P, y: (y + 0.5) * P }; }
-    function nodeName(n, st, i) { var def = SC.nodeDef(n); return st.hp <= 0 ? def.spriteDone : Pixels.pick(def.sprite, i); }
+    function nodeName(n, st, i) { var def = SC.nodeDef(n); if (n.type === 'oil' && n.rich) return st.hp <= 0 ? 'oilGusherDone' : 'oilGusher'; return st.hp <= 0 ? def.spriteDone : Pixels.pick(def.sprite, i); }
     function boxOf(e) {
         var m = SC.map(), x = (e.x + 0.5) * P, y = (e.y + 0.5) * P, name, a;
         if (e.kind === 'node') name = nodeName(m.nodes[e.i], S.nodes[S.map][e.i], e.i);

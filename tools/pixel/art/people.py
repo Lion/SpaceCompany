@@ -64,6 +64,15 @@ HATS = dict(
   bowler=dict(d=(0, [".......yyYYYo.......", "....yyyYYYYYYYoo....", "...yyYYYYYYYYYYoo...", "...yYYYYYYYYYYYoo...", "...yYYYYYYYYYYYoo...", "...bbbbbbbbbbbbBB...", ".yyyYYYYYYYYYYYYooo.", "..ooooooooooooooOO.."]), r=None, u=None),
   flat=dict(d=(0, [".....yyyyYYYYY......", "...yyyyYYYYYYYYYo...", "..yyyYYYYYYYYYYYoo..", "..yYYYYYYYYYYYYYoo..", "..yYYYYYYYYYYYYYoo..", "...ooooooooooooooo..", "....yyyyYYYYYYYo....", ".....oooooooooo....."]),
             r=(0, ["......yyyyYYYY......", "...yyyyYYYYYYYYYY...", "..yyyYYYYYYYYYYYYo..", "..yYYYYYYYYYYYYYYo..", "..yYYYYYYYYYYYYYYYo.", "..ooooooooooooooooo.", "............yyyYYYYo", ".............ooooooo"]), u=(0, [".....yyyyYYYYY......", "...yyyyYYYYYYYYYo...", "..yyyYYYYYYYYYYYoo..", "..yYYYYYYYYYYYYYoo..", "..yYYYYYYYYYYYYYoo..", "...yYYYYYYYYYYYYo...", "...ooooooooooooooo.."])))
+HATS.update(
+  beanie=dict(d=(-2, ["........bbB.........", ".......bbbBB........", ".....yyyYYYYYo......", "....yyYYYYYYYYoo....", "...yyYYYYYYYYYYoo...", "...yYYYYYYYYYYYoo...", "..bbbbbbbbbbbbbBBB..", "..bbbbbbbbbbbbbBBB.."]), r=None, u=None),
+  cap=dict(d=(0, ["......yyyYYYYo......", "....yyyYYYYYYYoo....", "..yyyYYYYbbYYYYYoo..", "..yYYYYYYbbYYYYYoo..", "...bbbbbbbbbbbbBB...", "...bbbbbbbbbbbbBB...", "....OOOOOOOOOOOO....", ".....OOOOOOOOOO....."]),
+           r=(0, ["......yyyYYYYo......", "....yyyYYYYYYYoo....", "..yyyYYYYYYYYYYYoo..", "..yYYYYYYYYYYYYYoo..", "...bbbbbbbbbbbbBB...", "...bbbbbbbbbbbbBB...", "............OOOOOOO.", "..............OOOOO."]),
+           u=(0, ["......yyyYYYYo......", "....yyyYYYYYYYoo....", "..yyyYYYYYYYYYYYoo..", "..yYYYYYYYYYYYYYoo..", "...bbbbbbbbbbbbBB...", "...bbbbbbbbbbbbBB..."])),
+  kerchief=dict(d=(1, ["......yyyYYYYo......", "....yyyYYYYYYYoo....", "...yyYYYYbYYYYYoo...", "..yyYYbYYYYYYbYYoo..", "..yYYYYYYYYYYYYYoo..", "..yYYooooooooYYYoo..", "..yYo........oYYoo.."]),
+                r=(1, ["......yyyYYYYo......", "....yyyYYYYYYYoo....", "...yyYYYYbYYYYYYo...", "..yyYYbYYYYYYbYYYo..", "..yYYYYYYYYYYYYYYo..", "..yYYYYYYYYYooooo...", "..yYYYbYYYYo........", "..yYYYYYYYo.........", ".yyYYYYYYo..........", ".yo.oYYYo..........."]),
+                u=(1, ["......yyyYYYYo......", "....yyyYYYYYYYoo....", "...yyYYYYbYYYYYoo...", "..yyYYbYYYYYYbYYoo..", "..yYYYYYYYYYYYYYoo..", "..yYYYYYYbYYYYYYoo..", "..yYYbYYYYYYYbYYoo..", "...yYYYYYYYYYYYoo...", "....yYYYYYYYYYoo....", "......oYYYYYoo......", ".......yYoYo........"])))
+BEARD['tash'] = dict(d=(14, ["....HHHHHHHHHHDD....", "....HD..DmmD..DD...."]), r=(14, [".........HHHHHHHD...", ".........HD..DD....."]))
 for h in HATS.values():
     for k in 'ru': h[k] = h[k] or h['d']
 
@@ -239,6 +248,9 @@ def body(c, d, f, L, dy, t):
                 if (x + t) % 4 == 0: c.a[bot + OY, x + OX] = 0
     else: c.r(-hw, bot, 2 * hw, 1, P[1]) if not X.get('apron') else None
     front, side, back = d == 'd', d == 'r', d == 'u'
+    if X.get('stripes'): [cloth(-hw, y, 2 * hw, X['stripes']) for y in range(y0 + 2, bot, 2)]
+    if X.get('bib'):
+        K = X['bib']; x, wd = (-3, 6) if not side else (0, 4); c.r(x, y0 + 3, wd, bot - y0 - 2, K[3]); c.r(x, y0 + 3, wd, 1, K[4]); [c.r(q, y0, 1, 3, K[2]) for q in ((x, x + wd - 1) if not side else (1,))]; c.r(-hw, bot, 2 * hw, 1, K[2]); (c.p(x, y0 + 3, GOLD[4]), c.p(x + wd - 1, y0 + 3, GOLD[4])) if front else None
     if X.get('coat') and not back: K = X['coat']; x = (-2, 4) if front else (1, 3); [cloth(-hw, y, x[0] + hw, K) or (cloth(x[0] + x[1], y, hw - x[0] - x[1], K) if front or True else 0) for y in range(y0 + 1, bot + 2)]; c.r(x[0] - 1, y0 + 1, 1, bot - y0, K[2])
     if X.get('coat') and back: [cloth(-hw, y, 2 * hw, X['coat']) for y in range(y0 + 1, bot + 2)]; c.line(0, bot - 2, 0, bot + 1, X['coat'][1])
     if X.get('apron') and not back:
@@ -337,8 +349,47 @@ for i, (h, e, ex) in enumerate([('8fa4e6', BLUE, {}), ('a8b8e0', GOLD, {}), ('c0
 def flesh(h): return tint(h, (255, 252, 236), (120, 60, 90))
 for i, (sk, a, b, tp, ex) in enumerate([('ffd9a8', ORANGE, GOLD, WHITE, dict(scarf=ORANGE)), ('ffc8a0', RED, ORANGE, CREAM, {}), ('fbe6b4', GOLD, STRAW, PURPLE[1:] + [PURPLE[5]], dict(medal=GOLD)), ('cfeaf8', BLUE, BLUE, WHITE, dict(apron=GOLD)), ('ffd2cc', PINK, PINK, CREAM, dict(scarf=PINK)), ('e2f6c4', LEAF, LEAF, WHITE, dict(medal=LEAF))]): LOOKS[f'siriusCitizen{i}'] = dict(kind='flame', skin=flesh(sk), f1=a, f2=b, top=tp, robe=1, trim=a, shoes=a, extras=ex)
 
+# Hartley. Everybody here is somebody: nobody shares a look. mood, eyes, lashes: for the portrait
+H_ = HAIRS; SK = SKIN; NAVY = INDIGO[:1] + INDIGO[:5]
+def folk(n, skin, hair, style, top, legs, mood, eyes, lashes=0, **k): LOOKS['h_' + n] = dict(skin=SK[skin], hair=hair, style=style, top=top, legs=legs, shoes=k.pop('shoes', DARKWOOD), mood=mood, eyes=eyes, lashes=lashes, **k)
+folk('tamsyn', 0, H_['auburn'], 'bob', TEAL, DENIM, ('up', 'open'), GREEN, 1, hat=('cap', TEAL, GOLD), extras=dict(collar=CREAM, buttons=GOLD))
+folk('kit', 1, H_['dark'], 'messy', PURPLE, SLATE, ('calm', 'smirk'), WOOD, glasses=IRON[2], extras=dict(scarf=ORANGE))
+folk('jago', 0, WOOD, 'short', CREAM, WOOD, ('kind', None), BLUE, wide=1, beard=('tash', WOOD), hat=('flat', GREEN, GREEN), extras=dict(bib=WOOD))
+folk('trelawney', 0, H_['white'], 'curly', PINK, DARKWOOD, ('up', 'grin'), BLUE, 1, skirt=PURPLE, glasses=GOLD[3], extras=dict(medal=GOLD, collar=WHITE))
+folk('hocking', 1, H_['dark'], 'bun', CREAM, DARKWOOD, ('calm', 'smile'), WOOD, 1, skirt=SLATE, glasses=IRON[2], extras=dict(coat=TEAL))
+folk('col', 2, H_['black'], 'short', WHITE, DENIM, ('stern', None), WOOD, wide=1, small=1, beard=('short', H_['black']), hat=('beanie', RED, CREAM), extras=dict(stripes=BLUE))
+folk('wenna', 2, WOOD, 'long', TEAL, CREAM, ('up', 'grin'), GREEN, 1, hat=('brim', STRAW, TEAL), extras=dict(strap=DARKWOOD))
+folk('zeb', 0, H_['white'], 'messy', SLATE, IRON, ('kind', None), SLATE, beard=('long', WHITE), extras=dict(coat=WOOD, scarf=GREEN))
+folk('dewi', 1, H_['auburn'], 'short', ORANGE, IRON, ('up', None), GREEN, beard=('short', H_['auburn']), hat=('beanie', GREEN, GREEN))
+folk('rosie', 0, STRAW, 'long', PINK, DARKWOOD, ('kind', 'smile'), BLUE, 1, crown=1, skirt=PINK, bare=1)
+folk('ash', 3, H_['black'], 'short', RED, SLATE, ('up', 'smile'), WOOD, hat=('cap', RED, GOLD), extras=dict(strap=CREAM, collar=CREAM))
+folk('perce', 0, H_['white'], 'bald', CREAM, DENIM, ('up', 'open'), BLUE, goggles=1, gy=-25, beard=('tash', WHITE), extras=dict(bib=DENIM))
+folk('pascoe', 0, H_['auburn'], 'curly', LEAF, DARKWOOD, ('calm', 'smile'), GREEN, 1, wide=1, skirt=WOOD, extras=dict(apron=PINK))
+folk('hendra', 3, H_['black'], 'bun', BLUE, DARKWOOD, ('kind', 'smile'), WOOD, 1, skirt=BLUE, extras=dict(apron=WHITE, medal=METAL, collar=WHITE))
+folk('nance', 0, H_['dark'], 'bald', IRON, IRON, ('stern', None), SLATE, wide=1, glasses=GOLD[3], beard=('tash', H_['dark']), extras=dict(tie=GREEN, medal=GOLD))
+folk('morwenna', 1, STRAW, 'pony', GREEN, DENIM, ('kind', 'smile'), BLUE, 1, tie=ORANGE, hat=('beanie', ORANGE, CREAM), extras=dict(strap=WOOD))
+folk('bray', 2, H_['white'], 'short', WOOD, DARKWOOD, ('calm', None), WOOD, beard=('short', WHITE), hat=('flat', PURPLE, PURPLE), extras=dict(scarf=GOLD))
+folk('hedley', 1, STRAW, 'short', ORANGE, ORANGE, ('kind', 'open'), BLUE, hat=('brim', ORANGE, ORANGE), extras=dict(buttons=CREAM, collar=BLUE))
+folk('elowen', 3, H_['dark'], 'curly', GOLD, RED, ('up', 'open'), WOOD, 1, extras=dict(scarf=TEAL))
+folk('sorrel', 0, RED, 'pony', LEAF, WOOD, ('up', 'grin'), GREEN, 1, tie=LEAF, glasses=RED[2], extras=dict(pack=ORANGE, belt=WOOD))
+folk('clem', 0, STRAW, 'messy', GOLD, GOLD, ('kind', 'smile'), BLUE, beard=('short', STRAW), shoes=IRON, extras=dict(scarf=BLUE, buttons=IRON))
+folk('bettrys', 2, H_['dark'], 'sweep', CREAM, DARKWOOD, ('up', 'smirk'), WOOD, 1, skirt=ORANGE, hat=('kerchief', RED, CREAM), extras=dict(apron=ORANGE))
+folk('quill', 0, H_['white'], 'bun', INDIGO, DARKWOOD, ('stern', 'smirk'), PURPLE, 1, skirt=INDIGO, glasses=PURPLE[2], extras=dict(scarf=PINK))
+folk('tripp', 2, H_['dark'], 'short', NAVY, NAVY, ('stern', None), WOOD, beard=('tash', H_['dark']), hat=('cap', NAVY, METAL), extras=dict(buttons=GOLD, belt=IRON))
+folk('sister', 3, H_['black'], 'long', RED, DARKWOOD, ('calm', 'smirk'), WOOD, 1, skirt=RED, extras=dict(medal=WHITE, cape=NAVY))
+folk('digory', 1, H_['dark'], 'short', WHITE, DARKWOOD, ('calm', 'smirk'), GREEN, beard=('short', H_['dark']), hat=('kerchief', INDIGO, GOLD), extras=dict(stripes=RED, coat=DARKWOOD))
+folk('lowena', 0, WOOD, 'buns', ORANGE, DARKWOOD, ('up', 'open'), GREEN, 1, skirt=GREEN, extras=dict(apron=CREAM, scarf=CREAM))
+folk('perran', 3, H_['black'], 'bald', TEAL, IRON, ('calm', None), WOOD, beard=('long', H_['black']), extras=dict(apron=WHITE))
+folk('loveday', 3, H_['black'], 'curly', GREEN, DARKWOOD, ('up', 'grin'), WOOD, 1, skirt=PURPLE, glasses=GOLD[3], extras=dict(scarf=PINK))
+folk('hicks', 0, RED, 'short', WHITE, NAVY, ('up', None), BLUE, wide=1, beard=('long', RED), hat=('beanie', NAVY, NAVY), extras=dict(stripes=NAVY))
+folk('sal', 1, RED, 'sweep', BLUE, IRON, ('stern', 'smirk'), GREEN, 1, hat=('kerchief', BLUE, WHITE), extras=dict(bib=IRON))
+folk('bigtom', 2, WOOD, 'bald', RED, DENIM, ('kind', None), WOOD, wide=1, beard=('short', WOOD), extras=dict(bib=DENIM))
+folk('flo', 0, H_['white'], 'bob', TEAL, DARKWOOD, ('up', 'smirk'), BLUE, 1, skirt=TEAL, hat=('flat', RED, RED), extras=dict(buttons=CREAM))
+folk('cousin', 1, H_['dark'], 'long', LEAF, WOOD, ('calm', 'smirk'), GREEN, hat=('bowler', IRON, ORANGE), extras=dict(coat=SLATE, scarf=ORANGE))
+folk('jenna', 0, H_['dark'], 'bob', CREAM, DENIM, ('kind', 'smile'), GREEN, 1, extras=dict(coat=PINK))
+
 PAGE = dict(player='common', foreman='common', playerCasual='rooms', busker='rooms', irisOffice='rooms', robot='camps', scientist='camps', commander='mars', prospector='belt', diver='europa', professor='titan', keeper='sol', envoy='ooli', watcher='barnard', ember='sirius', overlord='core')
-def page(n): return PAGE.get(n) or ('hartley' if n.startswith('villager') or n in ('elder', 'child', 'landlady', 'fiddler') or n.startswith('fisher') else 'ooli' if n.startswith('ooli') else 'barnard' if n.startswith('barnard') else 'sirius' if n.startswith('sirius') else 'hub')
+def page(n): return PAGE.get(n) or 'folk' if n.startswith('h_') else PAGE.get(n) or ('hartley' if n.startswith('villager') or n in ('elder', 'child', 'landlady', 'fiddler') or n.startswith('fisher') else 'ooli' if n.startswith('ooli') else 'barnard' if n.startswith('barnard') else 'sirius' if n.startswith('sirius') else 'hub')
 def squash(fn):
     """A child: the same head on a shorter body."""
     def g(c, fr):

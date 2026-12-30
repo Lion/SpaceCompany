@@ -66,6 +66,9 @@ def beard(c, B, long, S):
     for x in (-11, -6, 0): o.curve([(x, -19), (x + 1, -15), (x * .6 + 1, -11)], hi)
     over(c, o); t = C(); t.poly([(-9, -20), (-6, -24), (0, -23), (6, -24), (9, -20), (4, -19), (0, -21), (-4, -19)], hi if B is WHITE or B is CREAM else md); t.poly([(0, -23), (6, -24), (9, -20), (4, -19), (1, -20)], md if B is WHITE or B is CREAM else lo); over(c, t, .7); c.r(-2, -18, 5, 1, S[1]); c.r(-1, -17, 3, 1, RED[2])
 
+def tash(c, B):
+    pale = B is WHITE; t = C(); t.poly([(-12, -21), (-8, -25), (0, -24), (8, -25), (12, -21), (6, -20), (0, -22), (-6, -20)], B[4 if pale else 3]); t.poly([(0, -24), (8, -25), (12, -21), (6, -20), (0, -22)], B[3 if pale else 2]); t.curve([(-10, -22), (-7, -24), (-2, -24)], B[5 if pale else 4]); over(c, t, .7)
+
 # ---- things worn on the head
 def hat(c, n, Y, B):
     o = C()
@@ -80,6 +83,15 @@ def hat(c, n, Y, B):
         if Y is STRAW: [o.p(x, y, Y[2]) or o.p(x + 1, y, Y[2]) for x, y in ((-8, -50), (-3, -48), (3, -51), (7, -47), (-10, -46), (1, -46))]
     if n == 'flat':
         m = polygon([(-19, -40), (-18, -47), (-9, -53), (6, -53), (17, -48), (20, -40), (12, -38), (-12, -38)]); mass(o, m, Y, lo=4); o.curve([(-14, -44), (-10, -49), (-2, -51)], Y[5], 2); o.line(0, -53, -5, -42, Y[2]); o.line(1, -53, 9, -42, Y[2]); o.r(-1, -54, 3, 2, Y[4]); b = polygon([(-15, -40), (15, -40), (13, -36), (-13, -36)]); mass(o, b, Y, lo=1, base=2)
+    if n == 'beanie':
+        o.ball(0, -56, 4.6, 4.2, B); m = oval(0, -40, 18.5, 14.5) & (YY < -40); mass(o, m, Y, lo=4); [o.curve([(x, -41), (x * .9, -48), (x * .4, -53)], Y[2]) for x in (-9, 0, 9)]; o.curve([(-14, -44), (-11, -50), (-5, -53)], Y[5], 2)
+        b = polygon([(-19, -44), (19, -44), (20, -37), (-20, -37)]); mass(o, b, B, lo=2); [o.r(x, -43, 1, 6, B[2]) for x in range(-17, 19, 4)]
+    if n == 'cap':
+        m = polygon([(-22, -47), (-15, -54), (0, -56), (15, -54), (22, -47), (17, -43), (-17, -43)]); mass(o, m, Y, lo=4); o.curve([(-17, -48), (-11, -52), (-3, -53)], Y[5], 2); o.r(-17, -44, 35, 4, B[3]); o.r(-17, -44, 14, 4, B[4]); o.r(-17, -41, 35, 1, B[1])
+        o.el(0, -48, 3.4, 3.4, B[2]); o.el(-.4, -48.4, 2.6, 2.6, B[4]); o.fill(oval(0, -40, 17, 4.6) & (YY > -41), Y[1]); o.r(-10, -39, 14, 1, Y[4])
+    if n == 'kerchief':
+        m = (oval(0, -36, 19.5, 19) & (YY < -40)) | polygon([(-19, -42), (-13, -42), (-16, -30), (-20, -30)]) | polygon([(19, -42), (13, -42), (16, -30), (20, -30)]); mass(o, m, Y, lo=4); o.curve([(-14, -43), (-10, -50), (-3, -53)], Y[5], 2); o.curve([(-14, -41), (0, -43), (14, -41)], Y[2])
+        [o.r(x, y, 2, 2, B[4]) for x, y in ((-10, -47), (-3, -50), (4, -46), (10, -49), (-4, -45), (14, -44), (-16, -39))]
     over(c, o)
 def goggles(c, y):
     o = C(); o.r(-17, y + 2, 35, 3, IRON[2]); o.r(-17, y + 2, 35, 1, IRON[3])
@@ -98,6 +110,8 @@ def bust(c, L):
     if X.get('cape'): K = X['cape']; mass(c, polygon([(-10, -20), (10, -20), (w + 3, -11), (w + 4, -5), (-w - 4, -5), (-w - 3, -11)]), K, base=2)
     m = polygon([(-6, -18), (6, -18), (w - 5, -14), (w, -10), (w + 1, -5), (-w - 1, -5), (-w, -10), (-w + 5, -14)]); mass(c, m, T, lo=4)
     for s in (-1, 1): c.curve([(s * (w - 6), -5), (s * (w - 6), -8), (s * (w - 5), -10)], T[1 if s > 0 else 2])
+    if X.get('stripes'): c.fill(m & (YY % 4 < 2) & (XX < w - 6), X['stripes'][3]); c.fill(m & (YY % 4 < 2) & (XX >= w - 6), X['stripes'][2])
+    if X.get('bib'): K = X['bib']; [c.line(s * 7, -16, s * 7, -9, K[2 if s > 0 else 3], 3) for s in (-1, 1)]; mass(c, polygon([(-9, -10), (10, -10), (11, -5), (-10, -5)]), K, lo=1); [c.r(s, -10, 2, 2, GOLD[4]) for s in (-8, 7)]
     if X.get('coat'):
         for s in (-1, 1): mass(c, polygon([(s * 5, -18), (s * (w - 5), -14), (s * w, -10), (s * (w + 1), -5), (s * 5, -5), (s * 3, -11)]), X['coat'], lo=3 if s > 0 else 1, base=4); mass(c, polygon([(s * 4, -18), (s * 10, -15), (s * 8, -10), (s * 4, -7), (s * 3, -11)]), X['coat'], lo=1, base=4); c.line(s * 10, -15, s * 5, -7, X['coat'][2])
     if X.get('apron'): K = X['apron']; k = 3 if K is WOOD else 4; mass(c, polygon([(-8, -10), (9, -10), (10, -5), (-9, -5)]), K, lo=1, base=k); [c.line(s * 8, -10, s * 6, -16, K[k], 2) for s in (-1, 1)]; [c.p(s, -9, GOLD[4]) for s in (-7, 7)]
@@ -123,7 +137,7 @@ def neck(c, L):
 MOOD = dict(fiddler=('up', 'grin'), fisher1=('kind', None), fisher2=('stern', None), fisher3=('up', 'grin'), landlady=('up', 'grin'), foreman=('up', 'grin'), irisOffice=('kind', 'smile'), playerCasual=('up', 'smile'), busker=('calm', 'smirk'), villager1=('kind', None), villager2=('stern', None), villager3=('up', 'open'), villager4=('calm', 'smile'), villager5=('up', 'open'), villager6=('kind', 'smile'), elder=('kind', None), child=('up', 'grin'), scientist=('up', 'grin'), commander=('stern', 'firm'), prospector=('kind', None), diver=('up', 'grin'), professor=('kind', 'small'), keeper=('kind', None))
 IRIS = dict(fiddler=GREEN, fisher1=BLUE, fisher2=WOOD, fisher3=GREEN, landlady=WOOD, foreman=ORANGE, irisOffice=ORANGE, playerCasual=TEAL, busker=PURPLE, villager1=BLUE, villager2=WOOD, villager3=GREEN, villager4=WOOD, villager5=GREEN, villager6=BLUE, elder=SLATE, child=WOOD, scientist=TEAL, commander=WOOD, prospector=BLUE, diver=BLUE, professor=PURPLE, keeper=ORANGE)
 def human(c, n):
-    L = LOOKS[n]; S = L['skin']; H = L.get('hair', WOOD); st = L.get('style', 'short'); b, mo = MOOD[n]; big = L.get('hat')
+    L = LOOKS[n]; S = L['skin']; H = L.get('hair', WOOD); st = L.get('style', 'short'); b, mo = L.get('mood') or MOOD[n]; big = L.get('hat')
     # behind the head
     if st == 'pony': locks(c, H, [[(12, -42), (20, -44), (25, -36), (25, -26), (21, -17), (19, -24), (16, -28)], [(17, -40), (22, -38), (22, -28), (20, -22), (18, -30)]]); o = C(); o.r(13, -42, 4, 6, L['tie'][3]); o.r(13, -42, 4, 2, L['tie'][4]); over(c, o)
     if st == 'long': mass(c, polygon([(-18, -38), (18, -38), (21, -22), (19, -9), (10, -8), (-10, -8), (-19, -9), (-21, -22)]), H, base=2)
@@ -135,15 +149,16 @@ def human(c, n):
     if st != 'bald': c.fill(f & (YY < -30) & (sh(~polygon(LINES.get(st, LINES['sweep'])), 0, 2)), S[3])
     if big: c.fill(f & (YY < -34), S[3])
     c.r(0, -25, 2, 1, S[2]); c.p(1, -26, S[3]); blush(c, S)
-    ey = -33; eyes(c, ey, S, IRIS[n]); 
-    if n in ('fisher3', 'landlady', 'villager4', 'villager5', 'villager6', 'foreman', 'irisOffice', 'busker', 'diver'): [c.p(x, ey + 1, INK) or c.p(x + (-1 if x < 0 else 1), ey, INK) for x in (-12, 11)]
+    ey = -33; eyes(c, ey, S, L.get('eyes') or IRIS[n]); 
+    if L.get('lashes') or n in ('fisher3', 'landlady', 'villager4', 'villager5', 'villager6', 'foreman', 'irisOffice', 'busker', 'diver'): [c.p(x, ey + 1, INK) or c.p(x + (-1 if x < 0 else 1), ey, INK) for x in (-12, 11)]
     brows(c, -37, tuple(H[1]) if H[3][0] < 235 else H[1], b)
     if mo: mouth(c, -23 if mo in ('grin', 'open') else -22, S, mo)
     if st == 'bald':
         c.curve([(-9, -43), (-6, -46), (-1, -46)], S[5], 2)
         if not big: [locks(c, H if n != 'keeper' else CREAM, [[(s * 14, -36), (s * 18, -35), (s * 19, -28), (s * 16, -24), (s * 14, -29)]]) for s in (-1, 1)]
         else: [locks(c, H, [[(s * 13, -38), (s * 18, -38), (s * 19, -28), (s * 16, -25), (s * 14, -31)]]) for s in (-1, 1)]
-    if L.get('beard'): beard(c, L['beard'][1], L['beard'][0] == 'long', S)
+    if L.get('beard') and L['beard'][0] == 'tash': tash(c, L['beard'][1])
+    elif L.get('beard'): beard(c, L['beard'][1], L['beard'][0] == 'long', S)
     if st == 'curly':
         P = [(-14, -41), (14, -41), (-9, -46), (9, -46), (-3, -49), (4, -49), (0, -45), (-6, -42), (6, -42)] if not big else [(-15, -37), (15, -37), (-9, -39.5), (9, -39.5), (0, -40)]; curls(c, H, P, 5.2 if not big else 4)
     elif st != 'bald':

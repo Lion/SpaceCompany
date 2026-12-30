@@ -60,7 +60,7 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
     }
 
     // Several looks for one thing, picked by where it stands
-    var VARIANTS = { tree: ['tree0', 'tree3', 'tree1', 'tree0', 'tree2', 'tree3', 'tree2', 'tree0', 'tree4'] };
+    var VARIANTS = { tree: ['tree0', 'tree3', 'tree1', 'tree0', 'tree2', 'tree3', 'tree2', 'tree0', 'tree4'], oil: ['oil0', 'oil1', 'oil2'] };
     function pick(name, seed) { var v = VARIANTS[name]; return v ? v[Math.abs(seed || 0) % v.length] : name; }
 
     // Townsfolk share the looks of a few villagers

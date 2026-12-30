@@ -120,7 +120,7 @@ var PixelGround = (function () {
         ore:  { show: -0.05, lumps: ['#4a2a2c', '#8a4632', '#c46d42', '#f0a566', '#ffd9a0'], best: ['#5a3018', '#b5681f', '#f0a02e', '#ffd45e', '#fff3b8'], ground: pal(['#8d7058', '#9f8064', '#b0916f', '#cbae8a']), bit: pal(['#7a4a38', '#c4703f', '#eda262']), rich: pal(['#85471f', '#eda23c', '#ffe08a']) },
         gem:  { show: -0.05, lumps: ['#2f3a72', '#3f6fb8', '#63b0e6', '#a5e2fb', '#f0fdff'], best: ['#3a2f80', '#5f7be0', '#8fd6ff', '#d6f7ff', '#ffffff'], shards: true, ground: pal(['#7c8a86', '#8f9d96', '#a3b0a6', '#c4cebf']), bit: pal(['#5f7c92', '#79bfe0', '#d3f4ff']), rich: pal(['#4f6a9c', '#8fdcff', '#ffffff']) },
         wood: { show: -0.13, ground: pal(['#6b7a44', '#7a8650', '#8a925b', '#a5a86e']), bit: pal(['#5f6338', '#a87a42', '#cf9f58']), rich: pal(['#6b4a2c', '#d08a3f', '#f4bd62']), litter: true },
-oil:  { show: 0, ground: pal(['#5c5a4a', '#6c6852', '#7b765c', '#94906f']), bit: pal(['#3c3a36', '#4a463e', '#8a866c']), rich: pal(['#2a2530', '#3a3440', '#8fa0c0']), pools: true }
+oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit: pal(['#3c3a36', '#4a463e', '#8a866c']), rich: pal(['#2a2530', '#3a3440', '#8fa0c0']) }
     };
     // How far through the turf it shows at a pixel: above 0 it's bare. deep: tiles in from the edge
     function worn(x, y, D, deep) { return noise(x / 44, y / 30, 141) * 0.6 + noise(x / 15, y / 11, 142) * 0.28 + noise(x / 5, y / 4, 143) * 0.12 + Math.min(deep, 3) * 0.075 - 0.665 + D.show; }
@@ -132,7 +132,6 @@ oil:  { show: 0, ground: pal(['#5c5a4a', '#6c6852', '#7b765c', '#94906f']), bit:
         if (D.lumps) f = 0;      // (they're lying about in the open: see lumps)
         if (f && (bare > 0 || D.litter || (rich && bare > -0.12))) return C[f - 1];
         if (bare <= 0) return bare > -0.022 ? G[0] : null;
-        if (D.pools && bare > 0.10) { var p = bare + (rich ? 0.03 : 0); return p < 0.115 ? S[0] : noise(x / 10, y / 3, 128) > 0.70 ? pal(['#6d6aa0'])[0] : [34, 27, 44]; }
         if (bare < 0.012) return S[0];
         var n = noise(x / 21, y / 13, 121), t = (n > 0.6 ? 2 : 1) + (mark(x, y, 15, 11, 135, 0.5, function (dx, dy) { return dx < 0 || dy < 0 ? 0 : dy === 0 && dx < 3 ? 1 : dy === 1 && dx < 4 ? -1 : 0; }) || 0);
         return S[Math.max(0, Math.min(3, t))];
@@ -182,8 +181,8 @@ oil:  { show: 0, ground: pal(['#5c5a4a', '#6c6852', '#7b765c', '#94906f']), bit:
         // Oil seeps stain the ground round them, gushers further
         var seeps = earth ? m.nodes.filter(function (n) { return n.type === 'oil' && n.x > tx0 - 3 && n.x < tx0 + tw + 3 && n.y > ty0 - 3 && n.y < ty0 + th + 3; }) : [];
         function stained(x, y) {
-            var most = -9, rich = false; seeps.forEach(function (n) { var d = (n.rich ? 1.55 : 0.95) - Math.hypot(x - (n.x + 0.5) * P, (y - (n.y + 0.62) * P) * 1.35) / P; if (d > most) { most = d; rich = n.rich; } });
-            return most > -1 && { D: LODE.oil, rich: rich, bare: (most + (noise(x / 11, y / 8, 145) - 0.5) * 1.1 + (noise(x / 4, y / 3, 146) - 0.5) * 0.3) * 0.105 };
+            var most = -9, rich = false; seeps.forEach(function (n) { var d = (n.rich ? 1.2 : 0.72) - Math.hypot(x - (n.x + 0.5) * P, (y - (n.y + 0.62) * P) * 1.35) / P; if (d > most) { most = d; rich = n.rich; } });
+            return most > -1 && { D: LODE.oil, rich: false, bare: (most + (noise(x / 11, y / 8, 145) - 0.5) * 1.1 + (noise(x / 4, y / 3, 146) - 0.5) * 0.3) * 0.105 };
         }
         function bared(x, y) {
             var u = (x + 0.5) / P - 0.5, v = (y + 0.5) / P - 0.5, a = Math.floor(u), b = Math.floor(v), fu = u - a, fv = v - b, deep = 0, rich = 0, kind = null, most = 0;

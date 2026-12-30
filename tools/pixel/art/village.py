@@ -169,14 +169,39 @@ def logbook(c):
 @art('questCat', 'hartley', depth=3)
 def cat(c):
     c.ball(1, -1, 9, 5.5, ORANGE, False); [c.r(x, -6, 2, 4, ORANGE[2]) for x in (0, 4, 8)]; c.line(9, 0, 12, -7, ORANGE[3], 3); c.r(11, -9, 3, 2, ORANGE[5]); c.ball(-6, -5, 6, 5.4, ORANGE, False); c.m(-12, -12, ['a     a', 'ba   ab', 'bbbbbbb'], {'a': ORANGE[4], 'b': ORANGE[3]}); c.r(-7, -10, 2, 3, ORANGE[2]); c.r(-9, -5, 1, 2, INK); c.r(-4, -5, 1, 2, INK); c.r(-8, -3, 4, 2, CREAM[5]); c.p(-6, -3, PINK[3]); [c.r(x, 3, 3, 2, CREAM[5]) for x in (-6, 1, 6)]
-@art('oil', 'hartley', depth=3)
-def oil(c):
-    for i in range(9): a = math.pi + i * math.pi / 8; c.ball(round(10 * math.cos(a)), round(0 + 6 * math.sin(a)), 3, 2.8, SAND, False)
-    c.el(0, 1, 10, 5.4, IRON[0]); c.r(-6, -2, 6, 1, PURPLE[3]); c.r(-4, -1, 7, 1, TEAL[3]); c.r(2, 2, 4, 1, PURPLE[2]); c.r(-7, 2, 3, 1, IRON[3]); [c.ball(round(10 * math.cos(a)), round(2 + 5 * math.sin(a)), 3, 2.8, SAND, False) for a in (.2, .8, 1.5, 2.3, 2.9)]
-@art('oilDone', 'hartley', depth=3)
-def oildone(c):
-    for i in range(9): a = math.pi + i * math.pi / 8; c.ball(round(10 * math.cos(a)), round(0 + 6 * math.sin(a)), 3, 2.8, SAND, False)
-    c.el(0, 1, 10, 5.4, SAND[1]); c.el(1, 2, 7, 3, SAND[0]); c.r(0, 2, 4, 1, IRON[1]); [c.ball(round(10 * math.cos(a)), round(2 + 5 * math.sin(a)), 3, 2.8, SAND, False) for a in (.2, .8, 1.5, 2.3, 2.9)]
+# Oil: a puddle that has come up through the ground by itself. No two the same shape, a slick of colour on top, and a bubble now and then
+TAR = [(16, 12, 26), (27, 21, 40), (44, 36, 62), (78, 70, 108)]
+def puddle(blobs, bubbles, drips=(), k=1):
+    m = np.zeros_like(XX, bool)
+    for x, y, rx, ry in blobs: m |= oval(x * k, y * k, rx * k, ry * k)
+    def f(c, t=0):
+        rim = lambda dx, dy: np.roll(np.roll(m, dy, 0), dx, 1); wet = (m | rim(1, 0) | rim(-1, 0) | rim(0, 1)) & ~m
+        c.fill(wet, (58, 44, 44)); c.fill(m, TAR[1]); c.fill(m & ~rim(0, 1), TAR[0]); c.fill(m & ~rim(0, -1), TAR[2])
+        for i, (x, y, w, col) in enumerate(drips):
+            q = [0, 0, 1, 1, 1, 0, 0, -1][(t + i * 3) % 8]
+            for j in range(w):
+                X, Y = x + j + q, y + (1 if j > w * .6 else 0)
+                if m[Y + OY, X + OX] and m[Y + 1 + OY, X + OX]: c.p(X, Y, col)
+        for i, (x, y, r) in enumerate(bubbles):
+            q = (t + i * 3) % 8
+            if q in (1, 2): c.r(x, y, 2, 1, TAR[3])
+            elif q in (3, 4, 5): c.el(x + .5, y - .5, r, r * .85, TAR[2]); c.el(x + .5, y - 1, r - .8, r * .6, TAR[1]); c.p(x - (r > 2), y - round(r * .7), WHITE[4])
+            elif q == 6: [c.p(x + d, y - abs(d) % 2, TAR[3]) for d in (-2, 0, 3)]
+    return f
+SEEPS = [([(-2, 1, 9, 4.6), (5, 3, 6.5, 3.4), (-7, 4, 4, 2)], [(-4, 1, 2), (5, 3, 1.6)], [(-7, -1, 6, PURPLE[3]), (-3, 0, 6, TEAL[3]), (2, 3, 5, PURPLE[2])]),
+         ([(1, 0, 8, 4), (-5, 3, 6.5, 3.4), (8, 3, 4, 2)], [(2, 0, 2), (-6, 3, 1.6)], [(-1, -2, 6, TEAL[3]), (-7, 2, 5, PURPLE[3]), (3, 2, 4, PINK[2])]),
+         ([(0, 2, 10, 3.8), (-3, -1, 5, 3.2), (6, 5, 4.6, 2)], [(4, 2, 2), (-3, 0, 1.6)], [(-6, 2, 5, PURPLE[3]), (-2, 3, 5, TEAL[3]), (4, 1, 4, PURPLE[2])])]
+for i, a in enumerate(SEEPS): art(f'oil{i}', 'hartley', frames=8, outline=False, shadow=None)(puddle(*a, k=1.3))
+art('oil', 'hartley', outline=False, shadow=None)(puddle(*SEEPS[0], k=1.3))
+GUSH = ([(-1, 1, 14, 6.4), (9, 5, 9, 4.4), (-11, 6, 7, 3.4), (3, -4, 8, 3.6), (18, 7, 3, 1.4), (-18, 2, 2.4, 1.2)], [(-5, 1, 3.4), (7, 3, 2.8), (-11, 6, 2), (3, -3, 2.4)], [(-12, 0, 8, PURPLE[3]), (-6, 3, 9, TEAL[3]), (1, 0, 7, PINK[2]), (6, 6, 7, PURPLE[2]), (-2, -5, 6, TEAL[2])])
+art('oilGusher', 'hartley', frames=8, outline=False, shadow=None)(puddle(*GUSH, k=1.15))
+# Skimmed off for now: a damp dark patch with a few drops left in it
+def drained(blobs, k):
+    m = np.zeros((290, 300), bool)
+    for x, y, rx, ry in blobs: m |= oval(x * k, y * k, rx * k, ry * k)
+    def f(c): c.fill(m, (74, 58, 54)); c.fill(m & ~np.roll(m, 1, 0), (56, 44, 46)); x, y = blobs[0][:2]; c.el(x + 1, y + 1, 3.6 * k, 1.7 * k, TAR[1]); c.r(x + 5, y + 2, 2, 1, TAR[1]); c.r(x - 5, y, 2, 1, TAR[2]); c.p(x, y + 1, PURPLE[3])
+    return f
+art('oilDone', 'hartley', outline=False, shadow=None)(drained(SEEPS[0][0], 1.2)); art('oilGusherDone', 'hartley', outline=False, shadow=None)(drained(GUSH[0], 1.05))
 @art('bird', 'hartley', frames=6, shadow=None)
 def bird(c, f):
     """A gull from the side, flying right. The game turns it round to fly left."""
