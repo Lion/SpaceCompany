@@ -70,7 +70,7 @@ Then: `put(sprite, x, y, {...})`, `house`, `home` (a house with a garden, and a 
 
 ## People
 
-One entry each in `people`, and nobody shares a look, a home life or a line. The fields are explained in `js/data/lives.js`; besides those: `post: [x, y]` (their spot: anyone with a quest stays near it), `name`, `look`, `quests`, `trades`, `wants`, `says` (four or more, a small story), `before`, `rumours`. Somebody without a `home` just stands there. Ids must not be used on any other world.
+One entry each in `people`, and nobody shares a look, a home life or a line. The fields are explained in `js/data/lives.js`; besides those: `post: [x, y]` (their spot: anyone with a quest stays near it, and whoever has the `intro` waits there until you've met, so put them by the lander), `name`, `look`, `quests`, `trades`, `wants`, `says` (four or more, a small story), `before`, `rumours`. Somebody without a `home` just stands there. Ids must not be used on any other world.
 
 `home`, `at` and `likes` are names of houses, or of `places`. A home can be a place out of doors: then that's where they rest, in plain sight. `pub: { house, open: [from, to], room }` is wherever people get together of an evening. `indoors: [{ house, map, out, door, middle, spots }]` makes a house one you can go into, with the people who are in it, if the map is in `rooms`. `words` changes what's said about what they're doing (`{ sleep: 'recharging', toPub: 'off to the baths' }`); `late: [20, 5]` is when they say their `night` line; `snores` is what a knock gets when everyone's asleep.
 

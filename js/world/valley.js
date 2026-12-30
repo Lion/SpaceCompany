@@ -112,7 +112,7 @@
             },
             // A building: its left-hand front tile, then how many tiles wide and deep it stands
             house: function (sprite, x, y, o) {
-                o = o || {}; o.fp = o.fp || [3, 3]; o.tall = true; if (!o.lines && civ.houseLines) o.lines = [civ.houseLines[U.seedOf(sprite + x) % civ.houseLines.length]]; if (!o.lines) map.problems.push('nothing to say about ' + sprite);
+                o = o || {}; o.fp = o.fp || [3, 3]; o.tall = true; if (!o.lines && civ.houseLines) o.lines = [civ.houseLines[U.seedOf(sprite + x) % civ.houseLines.length]]; if (!o.lines && o.kind !== 'way') map.problems.push('nothing to say about ' + sprite);
                 return pen.put(sprite, x, y, o);
             },
             /*

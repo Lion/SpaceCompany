@@ -64,10 +64,9 @@
     function isIn(n, house) { return n.life.there && n.life.goal.inside === house; }
     function inPub(n) { return !!N.pub && isIn(n, N.pub.house); }
     // Somebody with something to tell you, or something to give you, waits up until they've seen you
+    // Whoever's there to introduce you to a world waits by the lander until you've met.
     // People with a quest stay put, day and night, so you know where to find them: from when they've one to offer until you've finished it. Shopkeepers do the same in opening hours
-    // And somebody with an introduction to make, and plans to hand over, waits up until they've met you
-    function stranger(n) { return !!n.intro && !S.flags['met_' + n.id]; }
-    function waiting(n) { var w = n.life.P.work; return stranger(n) || SC.sideBusy(n) || !!(n.trades && w && within(hourAt(), w[0], w[1])); }
+    function waiting(n) { var w = n.life.P.work; return SC.sideBusy(n) || !!(n.intro && !S.flags['met_' + n.id]) || !!(n.trades && w && within(hourAt(), w[0], w[1])); }
     function pitch(n) { var p = n.life.post, r = Math.random; return r() < 0.6 ? p : { x: p.x + Math.round(r() * 4 - 2), y: p.y + Math.round(r() * 2 - 1), pitch: true }; }
 
     /* ---------- Making up their minds ---------- */
@@ -299,7 +298,7 @@
     var SNORES = ['You knock. Upstairs, somebody turns over and tells a dream to mind its own business.', 'You knock, quietly. The house is asleep. So is everybody in it.', 'You knock. A long, slow snore answers. It sounds like a "no".', 'You knock. Nothing. There\'s a pair of slippers by the door, and they\'re not expecting anyone.'];
     SC.knock = function (p) {
         var who = N && S.map === N.id && living(p.name), SNORE = (N && N.W.snores) || SNORES; if (!who || !who.length) return null; var home = who.filter(function (n) { return n.life.there && n.life.goal.inside === p.name; });
-        var up = home.filter(function (n) { return n.life.what !== 'sleep' || n.trades || n.quests || n.unlocks; })[0];
+        var up = home.filter(function (n) { return n.life.what !== 'sleep' || n.trades || n.quests; })[0];
         return up ? { npc: up } : home.length ? { say: SNORE[(p.x + p.y) % SNORE.length] } : null;
     };
     SC.folk = function () { return folk || []; };

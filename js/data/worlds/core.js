@@ -32,7 +32,7 @@
             function cache(x, y) { put('chest', x, y, { kind: 'cache', loot: { exotic: 20, antimatter: 10 } }); }
 
             /* ---------- The carpet and the Tower ---------- */
-            put('co_hole', 44, 9, { floats: true, pass: true, kind: 'rug' });
+            put('co_hole', 44, 11, { floats: true, pass: true, kind: 'rug' });
             house('co_tower', 42, 16, { fp: [5, 3], name: 'The Tower', lines: ['The Tower. It goes up for eleven miles. There\'s a bell push, and a small card: "PLEASE RING. IT IS LONELY AT THE TOP."'] });
             [[56, 0], [50, 0], [41, 1], [36, 1], [30, 2], [25, 2]].forEach(function (p) { put('co_pillar' + p[1], 39, p[0]); put('co_pillar' + p[1], 49, p[0]); });
             [[37, 19], [51, 19], [33, 17], [55, 17]].forEach(function (p) { put('co_brazier', p[0], p[1]); }); put('co_brazier', 41, 59); put('co_brazier', 47, 59);
