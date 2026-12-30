@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Packs the pixel style's sprites (assets/pixel). Each one is drawn by hand, in code: the kit and
+Packs the game's sprites (assets/pixel). Each one is drawn by hand, in code: the kit and
 the house rules are in px.py, the drawings in art/.
 
     pip install numpy pillow
     python3 tools/pixel/build.py                     draw and pack everything
     python3 tools/pixel/build.py --show out.png bench tree0 ...     look at a few, four times the size
 
-Ground isn't made here: js/styles/pixel/ground.js draws it.
+Ground isn't made here: js/art/ground.js draws it.
 """
 import glob, importlib, json, os, re, sys, traceback
 from multiprocessing import Pool

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /*
  * Takes screenshots of the running game: node tools/shots.js <outdir> [name ...]
- *   STYLE=pixel DPR=2 VIEW=phone node tools/shots.js out market night
+ *   DPR=2 VIEW=phone node tools/shots.js out market night
  * Every shot is a map, a tile to stand on, a time of day (0 noon, .5 midnight) and,
  * for some, a few machines placed around you.
  */
 const path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
-const URL = 'file://' + (process.env.GAME || ROOT + '/index.html') + '?style=' + (process.env.STYLE || 'blender');
+const URL = 'file://' + (process.env.GAME || ROOT + '/index.html') + '?weather=';
 const SHOTS = {
   apartment: { map: 'apartment', x: 6, y: 5 }, station: { map: 'station', x: 11, y: 7 }, office: { map: 'office', x: 8, y: 7 },
   market: { map: 'earth', x: 46, y: 18 }, night: { map: 'earth', x: 46, y: 18, t: 0.5 }, dusk: { map: 'earth', x: 46, y: 18, t: 0.33 },
@@ -53,7 +53,7 @@ if (require.main === module) (async () => {
     const s = SHOTS[n]; if (!s) { console.error('no shot', n); return; }
     const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: dpr });
     page.on('pageerror', e => console.log(n, 'ERR', e.message)); page.on('console', m => m.type() === 'error' && !/fonts/.test(m.text()) && !/ERR_/.test(m.text()) && console.log(n, m.text()));
-    await page.goto(URL + '&weather=' + (s.weather || 'clear'), { waitUntil: 'load' }); await page.waitForTimeout(900);
+    await page.goto(URL + (s.weather || 'clear'), { waitUntil: 'load' }); await page.waitForTimeout(900);
     await setup(page, s);
     if (!process.env.HUD) await page.addStyleTag({ content: '.hud{display:none!important}' });
     await page.waitForTimeout(+(process.env.WAIT || 1500));

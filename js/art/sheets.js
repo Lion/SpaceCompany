@@ -1,7 +1,7 @@
 /*
  * sheets.js
- * Sprites that come on packed sheets, for the styles that use them (3D and Pixel).
- * A style's manifest says where each one is. Sheets are plain images, one set per place,
+ * Sprites that come on packed sheets.
+ * The manifest (assets/pixel/manifest.js) says where each one is. Sheets are plain images, one set per place,
  * loaded when you get there. The game never reads their pixels back, so it also runs
  * from file:// (where it couldn't).
  *

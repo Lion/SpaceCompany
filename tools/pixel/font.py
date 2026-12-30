@@ -2,7 +2,7 @@
 """
 The pixel style's lettering: capitals seven pixels tall, strokes one pixel wide. Drawn here,
 saved as assets/fonts/valley.woff2. An em is eight pixels, so it is only sharp when the
-font-size is a multiple of 8: css/styles/pixel.css uses 16px (two screen pixels to one of these).
+font-size is a multiple of 8: css/style.css uses 16px (two screen pixels to one of these).
 
     pip install fonttools brotli
     python3 tools/pixel/font.py

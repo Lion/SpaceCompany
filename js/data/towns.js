@@ -14,7 +14,7 @@
  *     town's own legend, and 1-9 for the town's people with jobs (civ.givers, in order).
  *     Things wider than a tile are written out across their width: 'bb' is one bench.
  *
- * Buildings and props name their sprites, which are modelled in tools/blender
+ * Buildings and props name their sprites, which are drawn in tools/pixel/art
  * (hartley.py and worlds.py). Every lot has a building of its own.
  * The town's top left sits on map tile `at`.
  */

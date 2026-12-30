@@ -5,7 +5,7 @@
  * Cities (def.city on a map) are generated around the landing site: a grid of
  * streets, with blocks of houses, plazas, markets and parks. Citizens wander the
  * streets and chat. Each civilisation has its own buildings (sprites '<civ>_<base>',
- * modelled in tools/blender/worlds.py).
+ * drawn in tools/pixel/art).
  *
  * Camps (def.camp) are hand-placed: props relative to the landing site, and
  * paths (rectangles of paving) between them.

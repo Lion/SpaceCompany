@@ -1,6 +1,6 @@
 /*
  * ground.js
- * The ground in the pixel style, worked out one pixel at a time: 24 pixels to a tile.
+ * The ground, worked out one pixel at a time: 24 pixels to a tile.
  * Each pixel first finds out which layer it belongs to (water, sand, dirt, paving, turf...)
  * from the tiles round it, with a little wander so edges aren't straight; then it takes a
  * colour from that layer's own small palette. Layers meet with rims, drops and one flat shadow.

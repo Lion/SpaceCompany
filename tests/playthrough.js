@@ -2,8 +2,7 @@
 /*
  * End-to-end checks for the RPG, driven through a real browser.
  *
- *   node tests/playthrough.js [style]        (needs Playwright: npm i -D playwright)
- * style: blender, painted or pixel; without one, the style new players get.
+ *   node tests/playthrough.js        (needs Playwright: npm i -D playwright)
  *
  * Plays from a new game to the end of the current content. Real clicks and
  * keys are used where it matters (harvesting, talking, the build menu, every
@@ -15,7 +14,7 @@
 const path = require('path');
 const { chromium } = require('playwright');
 
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + (process.argv[2] ? '?style=' + process.argv[2] : '');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
 let failures = 0;
 function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!cond) failures++; }
 

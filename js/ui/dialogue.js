@@ -53,7 +53,7 @@
     // Who you're talking to. face: 0 at rest, 1 talking, 2 blinking
     var shownFace = '';
     function drawPortrait(face) {
-        var look = SC.lookOf(dialogue.look), key = [SC.style, look, face, window.devicePixelRatio].join();
+        var look = SC.lookOf(dialogue.look), key = [look, face, window.devicePixelRatio].join();
         if (key !== shownFace) { shownFace = key; SC.portrait($('portrait'), look, face); }
     }
 

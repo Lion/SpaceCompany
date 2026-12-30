@@ -1,6 +1,6 @@
 /*
  * render.js
- * The pixel style. The whole scene, light and weather included, is drawn on a small canvas
+ * Draws the world. The whole scene, light and weather included, is drawn on a small canvas
  * where one pixel is one pixel of the art (24 to a tile), then scaled up by a whole number,
  * so nothing is ever blurred and every pixel on screen is the same size. Only lettering is
  * drawn at full size, on top.
@@ -334,11 +334,10 @@
         g.globalAlpha = 1;
     }
 
-    /* ---------- What the game asks a style for (see js/styles.js) ---------- */
+    /* ---------- What the game asks for (see js/view.js) ---------- */
 
-    SC.addStyle('pixel', {
+    SC.setArt({
         view: view, resize: resize, render: render, enter: Pixels.enter,
-        leave: function () { PixelGround.clear(); sky = null; bits = []; fades = {}; },
         portrait: function (c, look) {
             if (c.width !== 56) c.width = c.height = 56;
             var g = c.getContext('2d'); g.clearRect(0, 0, 56, 56); Pixels.whenLoaded([Pixels.page('p_' + look)], function () { Pixels.fit(g, 'p_' + look, 56, 56); });

@@ -65,9 +65,8 @@ Plain scripts sharing one `SC` namespace, so there is no build step and the game
 | Path | What it does |
 |---|---|
 | `js/core.js` | The `SC` namespace, utilities, runtime state that isn't saved |
-| `js/styles.js` | The art styles: loads one, switches between them while the game runs, and passes on what the rest of the game asks for |
-| `js/styles/<id>/`, `css/styles/<id>.css` | One art style: everything it needs to draw the world, people, icons and interface |
-| `js/styles/sheets.js` | Loads and draws packed sprite sheets, for the styles that use them (3D and Pixel) |
+| `js/view.js` | Between the game and its art: what the rest of the game asks for, the time of day and the rain |
+| `js/art/*.js` | Draws the world: sprite sheets, the ground, and everything that stands on it, light and weather |
 | `js/data/*.js` | **Content**: resources, harvestable nodes, buildings, research, map recipes, quests |
 | `js/world/maps.js` | Generates maps from the recipes |
 | `js/world/query.js` | What's on a tile, footprints, interaction targets, pathfinding |
@@ -89,7 +88,7 @@ Most new content is data, not code:
 - **Research:** add it to `js/data/research.js` with its cost, prerequisites and what it unlocks.
 - **A quest:** add it to `js/data/quests.js` in order, with its objective, completion check, what it unlocks and the Foreman's hint.
 - **A town (Hartley, Ool-Kanar):** drawn by hand in `js/data/towns.js` as two layers of text the same size: `ground` (grass, sand, water, street and square paving, dirt paths, farmland, banks between terraces, steps, boardwalks, and a letter for each building's lot) and `things` (lamps, benches, stalls, trees, fences, crops, caches, landmarks, plus 1-9 for the people with jobs). Each lot names its building's sprite. A town replaces the generated city for its civilisation; the playthrough test checks every paved tile, everyone with a job and every cache and landmark can be walked to.
-- **A camp or an alien city:** camps are listed in `js/data/maps.js` (props placed relative to the landing site, and paths); a city is `city: { civ, w, h, ... }` on a map, with the civilisation (names, chatter, plaza, loot) in `js/data/civs.js` and its buildings in each art style.
+- **A camp or an alien city:** camps are listed in `js/data/maps.js` (props placed relative to the landing site, and paths); a city is `city: { civ, w, h, ... }` on a map, with the civilisation (names, chatter, plaza, loot) in `js/data/civs.js` and its buildings in `tools/pixel/art`.
 - **A side quest:** add it to `js/data/sidequests.js` (deliver, fetch, find or talk), then give it to someone: a `givers` entry on a civilisation in `js/data/civs.js`, or a camp's `citizens` in `js/data/maps.js`. Traders are givers with `trades`.
 - **Landmarks and caches:** add them to `js/data/landmarks.js`; they're placed automatically, well away from the landing site.
 - **A map:** add a recipe to `js/data/maps.js`; maps are generated and saved automatically. Give it a `travel` entry (fuel, and the research that unlocks it) to put it on the rocket's flight list, a `look` (ground, sky, dust, stars) for how it's drawn, and an `npc` with an introduction and the buildings they unlock.
@@ -103,23 +102,19 @@ Saves are versioned (`SC.SAVE_VERSION` in `js/state.js`). When the save format c
 
 ## Art
 
-The game comes in three art styles. Switch between them at any time with the buttons at the top of the screen or the **V** key: the world changes on the spot, and your progress isn't touched. The choice is remembered on that device (`?style=pixel` in the address forces one).
+The game is pixel art, 24 pixels to a tile, on a small canvas scaled up by a whole number so nothing is ever blurred. Every sprite is drawn directly, pixel by pixel, in code: the palettes and drawing kit are in [`tools/pixel/px.py`](tools/pixel/px.py), the drawings in [`tools/pixel/art`](tools/pixel/art), and [`tools/pixel/build.py`](tools/pixel/build.py) packs them into `assets/pixel`. The lettering is ours too ([`tools/pixel/font.py`](tools/pixel/font.py)). The ground, sky, light and weather are drawn in `js/art`.
 
-- **3D** (`blender`): modelled in Python and rendered with Blender, as soft, rounded, toy-like 3D. The scripts are in [`tools/blender`](tools/blender), the packed pictures in `assets/art`.
-- **Painted** (`painted`): every picture is painted in code when it's first needed, like a storybook illustration. The guide is in [`docs/art2d`](docs/art2d/README.md).
-- **Pixel** (`pixel`): 24 pixels to a tile, on a small canvas scaled up by a whole number. Every sprite is drawn directly, pixel by pixel, in code: the palettes and drawing kit are in [`tools/pixel/px.py`](tools/pixel/px.py), the drawings in [`tools/pixel/art`](tools/pixel/art), and [`tools/pixel/build.py`](tools/pixel/build.py) packs them into `assets/pixel`. The ground, sky, light and weather are drawn in `js/styles/pixel`.
+A new sprite name in the maps needs a picture: `node tests/art.js` draws every place, machine and person and lists what's missing.
 
-Rules, maps, people and saves are the same in every style. To retire one, delete its folder in `js/styles`, its stylesheet and its line in `js/styles.js`. A new sprite name in the maps needs a picture in every style: `node tests/styles.js` draws every place, machine and person in all of them and lists what's missing.
-
-Earth has day and night, lit windows and the odd passing shower (`?weather=rain` or `?weather=clear` to force it). `node tools/shots.js <folder>` takes screenshots of every place (`STYLE=pixel` picks the style).
+Earth has day and night, lit windows and the odd passing shower (`?weather=rain` or `?weather=clear` to force it). `node tools/shots.js <folder>` takes screenshots of every place.
 
 ## Tests
 
 `tests/playthrough.js` plays through all current content in a real browser (harvesting, talking, the build menu, research, storage, power, oil, upgrades, the Chemical Plant, the rocket, every world in the solar system, The Wanderer, the Wonders, the Dyson Sphere, the starship, every star system, the Stargate, the factions, the Overlord and rebirth) and checks storage limits, power shortages, flights and landings, offline progress, saving, reloading and migrating old saves:
 
 ```bash
-node tests/playthrough.js          # add blender, painted or pixel to play in that style
-node tests/styles.js               # draws everything in every style, and switches between them mid-game
+node tests/playthrough.js
+node tests/art.js               # draws everything there is, and lists what's missing
 ```
 
 It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx playwright install chromium`).

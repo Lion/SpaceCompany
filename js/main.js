@@ -41,8 +41,8 @@
     SC.unstick();
     if (SC.applyOfflineProgress()) setTimeout(function () { SC.toast('Your machines kept working while you were away'); }, 400);
 
-    // Start once the art style is ready
-    SC.startStyle(function () {
+    // Start once the art is ready
+    SC.startView(function () {
         // A new game: you wake up at your desk
         if (!S.flags.prologueDone && !S.flags.woke) {
             S.flags.woke = true;
