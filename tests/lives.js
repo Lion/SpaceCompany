@@ -105,9 +105,11 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
       let t = 0; while (ned.x < 0 && t < 200) { S.time += 0.1; SC.tickLives(0.1); t++; } out.out = t;
       // Take the quest on: there he stays, morning, noon and night
       S.side.gusStory = 'active'; const post = ned.life.post; let far = 0; for (let i = 0; i < 400; i++) { S.time += 0.1; SC.tickLives(0.1); } for (let i = 0; i < 2600; i++) { S.time += 0.1; SC.tickLives(0.1); far = Math.max(far, Math.hypot(ned.x - post.x, ned.y - post.y)); } out.far = far;
-      S.side.gusStory = 'done'; let went = 0; for (let i = 0; i < 2600; i++) { S.time += 0.1; SC.tickLives(0.1); if (Math.hypot(ned.x - post.x, ned.y - post.y) > 6) went = 1; } out.went = went; return out;
+      S.side.gusStory = 'done'; let went = 0; for (let i = 0; i < 2600; i++) { S.time += 0.1; SC.tickLives(0.1); if (Math.hypot(ned.x - post.x, ned.y - post.y) > 6) went = 1; } out.went = went;
+      // The shop's always minded in opening hours
+      const mo = SC.folk().find(n => n.id === 'mo'), w = SC.data.lives.mo.work, was = S.side.queue; S.side.queue = 'done'; out.shut = 0; for (let i = 0; i < 2400; i++) { S.time += 0.1; SC.tickLives(0.1); const h = SC.hour(); if (h > w[0] + 2 && h < w[1] && (mo.x < 0 || Math.hypot(mo.x - mo.life.post.x, mo.y - mo.life.post.y) > 6)) out.shut++; } S.side.queue = was; delete S.bonds; for (let i = 0; i < 1200; i++) { S.time += 0.1; SC.tickLives(0.1); } out.bonds = !!S.bonds; return out;
     });
-    check(r.lane && r.past && r.off, 'you can always squeeze past somebody ' + JSON.stringify(r)); check(r.wants === 'new' && r.out < 100, 'somebody with a quest for you comes out to be found'); check(r.far < 6 && r.went, 'and stays by their spot day and night until it\'s done (never more than ' + r.far.toFixed(1) + ' tiles off), then gets on with life');
+    check(r.lane && r.past && r.off, 'you can always squeeze past somebody ' + JSON.stringify(r)); check(r.wants === 'new' && r.out < 100, 'somebody with a quest for you comes out to be found'); check(r.far < 6 && r.went, 'and stays by their spot day and night until it\'s done (never more than ' + r.far.toFixed(1) + ' tiles off), then gets on with life'); check(r.bonds, 'a save from before friendships carries on'); check(!r.shut, 'and Mo minds the shop in opening hours');
   };
   await Promise.all([looks(), days(), pub(), walking(), iris(), manners()]); check(!errors.length, 'no page errors ' + errors.slice(0, 3).join('; '));
   await browser.close(); console.log(failures ? failures + ' failed' : 'All good'); process.exit(failures ? 1 : 0);

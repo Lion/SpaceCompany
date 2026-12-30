@@ -217,8 +217,12 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const talkToNpc = async (id) => {
     // (they might be indoors, or on their way out of the door: give them a moment, then knock)
     const about = () => ev((id) => { const n = SC.map().npcs.find(n => n.id === id); if (n && n.x >= 0 && (!n.life || n.life.show >= 1)) return { x: n.x, y: n.y }; const d = n && n.trades && n.life.there && SC.map().props.find(p => p.name === n.life.goal.inside); return d ? { x: d.x + (d.footprint[0] >> 1), y: d.y } : null; }, id);
-    let n = await about(); for (let i = 0; i < 400 && !n; i++) { await page.waitForTimeout(100); n = await about(); } await tap(n.x, n.y);
-    for (let i = 0; i < 150 && !(await dialogueOpen()) && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100);
+    const opened = async () => (await dialogueOpen()) || (await ev(() => SC.rt.panelOpen));
+    // (or they might go in just as you get there: try again)
+    for (let go = 0; go < 3 && !(await opened()); go++) {
+      let n = await about(); for (let i = 0; i < 700 && !n; i++) { await page.waitForTimeout(100); n = await about(); }
+      if (!n) break; await tap(n.x, n.y); for (let i = 0; i < 150 && !(await opened()); i++) await page.waitForTimeout(100);
+    }
     await closeDialogue();
   };
   // Tap-to-walk still arrives when the game runs slowly (10 frames a second, the longest step there is)

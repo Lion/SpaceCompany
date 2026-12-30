@@ -27,7 +27,7 @@
     /* ---------- Who and where ---------- */
 
     function start() {
-        var L = SC.data.lives, m = SC.MAPS.earth; folk = []; doors = {}; S.bonds = S.bonds || {};
+        var L = SC.data.lives, m = SC.MAPS.earth; folk = []; doors = {};
         var full = {}; m.props.forEach(function (p) { if (p.kind !== 'rug' && !p.pass) for (var y = 0; y < p.footprint[1]; y++) for (var x = 0; x < p.footprint[0]; x++) full[(p.x + x) + ',' + (p.y - y)] = true; });
         m.props.forEach(function (p) {
             if (!p.tall || !p.name) return; var c = p.x + (p.footprint[0] >> 1), y = p.y + 1, x = [c, c - 1, c + 1].filter(function (x) { return !full[x + ',' + y]; })[0];      // (not through the plant pot)
@@ -48,8 +48,8 @@
     function out(n) { return n.life.there && !n.life.goal.inside; }
     function inPub(n) { return n.life.there && n.life.goal.inside === PUB; }
     // Somebody with something to tell you, or something to give you, waits up until they've seen you
-    // People with a quest stay put, day and night, so you know where to find them: from when they've one to offer until you've finished it
-    function waiting(n) { return SC.sideBusy(n); }
+    // People with a quest stay put, day and night, so you know where to find them: from when they've one to offer until you've finished it. Shopkeepers do the same in opening hours
+    function waiting(n) { var w = n.life.P.work; return SC.sideBusy(n) || !!(n.trades && w && within(SC.hour(), w[0], w[1])); }
     function pitch(n) { var p = n.life.post, r = Math.random; return r() < 0.6 ? p : { x: p.x + Math.round(r() * 4 - 2), y: p.y + Math.round(r() * 2 - 1), pitch: true }; }
 
     /* ---------- Making up their minds ---------- */
@@ -234,6 +234,7 @@
     SC.tickLives = function (dt) {
         var m = SC.map(), see = S.map === 'earth' || S.map === 'pub'; if (SC.inPrologue() || (!see && !folk)) return;
         if (!folk) start();
+        S.bonds = S.bonds || {};      // (who's friends with whom: older saves haven't any)
         if (Math.abs(S.time - reckoned) > DAY / 2) { var t0 = Math.max(reckoned, S.time - DAY); if (S.time < reckoned) t0 = S.time - DAY; for (var t = t0; t < S.time; t += 1) think(t, 1, true); shown = null; }      // (you've been gone a while)
         reckoned = S.time;
         if (see && shown !== S.map) appear(m); else if (!see) shown = null;

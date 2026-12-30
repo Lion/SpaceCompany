@@ -35,7 +35,7 @@
             factions: {},         // reputation with each galactic faction
             found: {},            // landmarks inspected and caches opened, per map
             seenMap: {},          // how much of each map has been seen (see ui/map.js)
-            side: {}, sideData: {}, perks: {},   // side quests (see sidequests.js)
+            side: {}, sideData: {}, perks: {}, bonds: {},   // side quests (see sidequests.js)
             // Kept across rebirths: Dark Matter, Overlord upgrades and how many lives so far
             meta: { darkMatter: 0, upgrades: {}, rebirths: 0, earned: 0 },
             time: 0,
