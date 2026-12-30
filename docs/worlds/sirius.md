@@ -6,7 +6,7 @@ Everything is in map tiles, 216 across and 138 down; north is up. The map, and t
 
 Something small and very hot landed here once and never went out. It made a crater. People who are on fire like company, so they came down into the bowl to stand round it, and stayed. That is the **First Flame**, and the whole city faces it, the way a room faces a hearth.
 
-So the city is drawn like a sun: a round square in the middle, two round streets, and eight lanes going out like rays. A river of liquid light, the **Gilt**, comes down from the north, goes under the temple, and runs beside the main street and out to the edge of the world, where it falls off.
+So the city is drawn like a sun: a square in the middle, lanes going round it in rings, and streets going out like rays. A river of liquid light, the **Gilt**, comes down from the north, goes under the Hearth, and runs beside the main street and out to the edge of the world, where it falls off.
 
 It is never dark. That is the joke, and it is also the sadness: everybody here has heard of the evening, and nobody has had one. The city has numbered street lamps nobody can see shining, one pub with no windows, and a place in the wild called the Shade that people talk about in low voices.
 
@@ -14,25 +14,27 @@ It is never dark. That is the joke, and it is also the sadness: everybody here h
 
 ## The city (centre 112,60)
 
-| Ring | What it is | Size (from the centre) |
+Dense in the middle, with room to breathe further out. The main streets are three tiles wide and paved in gold; the lanes are two, and only sand; the Hearth is marble.
+
+| Part | What it is | Where |
 |---|---|---|
-| The Hearth | the round square; the First Flame in the middle | 15 across, 9 down |
-| The Round | the inner street, 3 wide | 27, 17 |
-| the terrace | a bank all the way round, with steps where the lanes cross it | 36, 21 |
-| Shade Lane | a lane above the Round, between the two; the Dimmings one side, Dazzle Row the other | 39, 24 |
-| The Long Round | the outer street, 3 wide | 48, 31 |
-| the rim | the lip of the crater, open where the roads leave | 60, 42 |
+| The Hearth | the square, the First Flame in the middle | 97-128 x 52-68 |
+| The High Street | shops wall to wall on one side, the backs of a terrace on the other | y 73-75 |
+| Back Lane | the front doors of that terrace | y 78-79 |
+| Shade Lane | round behind the Hearth | a ring, 33 by 21 |
+| The Long Round | homes with walled gardens, all the way round | a ring, 44 by 31 |
+| the rim | the lip of the crater, open where the roads leave | 54 by 40 |
 
-Buildings only have a front to the south, so each stands on the north side of its street, or beside it with a gate at the side.
+Buildings only have a front to the south. That's why the terrace on the low side of the High Street is only one storey: from the street you see its roofs, its awnings and its washing, and people walking by aren't hidden.
 
-- **The Hearth.** Temple of the First Light and the Mayor's Parlour along the top; the Twin Sun Fountain below the Flame; benches and stalls round the edge. The busiest place there is.
-- **The Round, south side: the shops.** Wick's Wares, the bakery, the Rare Steak, Shades, the Stone Library, the Constabulary. Second row behind, up against the square.
-- **Lamp Walk**, south from the Hearth to the South Gate, with the Gilt beside it. Forty lamps, numbered. The Lamp Depot is halfway. **Lamp Forty** stands by itself at the gate, with a bench and a neat pile of boxes.
-- **The Dimmings**, north-west. Lanes under sun-sails, for people who find it all a bit much: the Snuffer's Arms (no windows; you can go in, and feel about), the Blackout, the Last Ember, the Calm House.
-- **Dazzle Row**, north-east. Towers, and who has the shiniest: Corona House, the observatory, the Grand Finale (a theatre), the HO EL.
-- **Cinder Lane**, along the north-west of the Long Round. Small houses with gardens of glass flowers. The Grate House is the one with the scorch marks.
-- **The Kilns**, east and south-east. The glassworks, jars, sand, the brothers' two front doors, the Storm Kitchen (no roof).
-- **The Matchbox** is in a gap between two stone houses, for safety. Everybody else's.
+- **The Hearth.** The library, the HO EL, the Temple of the First Light, the Mayor's Parlour, the theatre and the Constabulary stand along the top; there's an arcade down each side; the roofs of the High Street close the bottom. Six stalls, tables and the Twin Sun Fountain stand round the Flame. The busiest place there is.
+- **The High Street.** Buckets, the Rare Steak, Wax & Wane, Shades, the Fireproof Tailor and Wick's Wares; then over Lamp Walk and the Gilt to the bakery, Very Hot Tea, Mirrors, Trims & Wicks and the Warm Bank. Lanterns are strung along it, with tables, crates and boards outside the doors.
+- **Lamp Walk**, south from the Hearth to the South Gate, with the Gilt beside it. Forty lamps, numbered (we don't see them all). The Lamp Depot is halfway. **Lamp Forty** stands at the gate, with a bench and a neat pile of boxes.
+- **The Dimmings**, Shade Lane's west half, under sun-sails, for people who find it all a bit much: the Snuffer's Arms (no windows; you can go in, and feel about), the Blackout, the Last Ember, the Calm House, Teatime.
+- **Dazzle Row**, its east half: the Observatory, and towers competing over who has the shiniest.
+- **Cinder Lane**, along the north-west of the Long Round. Small houses with gardens of glass flowers. The Grate House is the one with the scorch marks. Sunny Side is its mirror image in the north-east.
+- **West Side and East Side.** Homes on both sides of the street, each with a wall and a gate.
+- **The Kilns**, south-east. The brothers' two front doors, the Matchbox, Whizz Cottage, the Storm Kitchen (no roof), the Glassworks and its yard.
 
 ## Getting there
 
@@ -61,7 +63,7 @@ You land on the **Glass Flats** in the south-west (38,114), sixty-odd tiles from
 | Ember's hut | Glass Flats | Ember |
 | The Grate House | Cinder Lane | Spark, Marigold |
 | The Lamp Depot | Lamp Walk | Cinder |
-| Wick's Wares | the Round | Wick |
+| Wick's Wares | High Street | Wick |
 | Number 1, Lamp Walk | Lamp Walk | Glow |
 | Number 2, The Kilns / 2A | the Kilns | Blaze / Brand |
 | The Calm House | the Dimmings | Ash |
@@ -69,25 +71,25 @@ You land on the **Glass Flats** in the south-west (38,114), sixty-odd tiles from
 | Corona House | Dazzle Row | Lady Corona |
 | Whizz Cottage | the Kilns | Fizz |
 | The Last Ember | the Dimmings | Old Pilot |
-| The Rare Steak | the Round | Scorch |
-| The Constabulary | the Round | Constable Flare |
+| The Rare Steak | High Street | Scorch |
+| The Constabulary | the Hearth | Constable Flare |
 | The Well-Lit House | Cinder Lane | Lumen |
 | Number 3, Dazzle Row | Dazzle Row | Tinder |
 | The Observatory | Dazzle Row | Professor Prism |
 | Snowman's Rest | Cinder Lane | Singe |
 | The Storm Kitchen | the Kilns | Granny Volt |
-| All Ways | the Round | Beacon |
+| All Ways | the Long Round, south | Beacon |
 | Y Cottage | Cinder Lane | Cinnabar, Tallow |
 | Good Intentions | Cinder Lane | Halo |
 | The Log Pile | his camp | Bonfire Bill |
 | The Steam Room | the Quench | Sizzle |
-| The Small House | Lamp Walk | Little Dwarf |
-| The Grand Finale | Dazzle Row | Nova-Lynn |
+| The Small House | by the Lamp Depot | Little Dwarf |
+| The Grand Finale | the Hearth | Nova-Lynn |
 | The Matchbox | the Kilns | Match |
 | The Blackout | the Dimmings | Phoebe Phosphor |
 | The Finish | the relay track | Torch |
 | Teatime | the Dimmings | Dusk |
-| The HO EL | Dazzle Row | Nephew Neon, Inspector Gloam |
+| The HO EL | the Hearth | Nephew Neon, Inspector Gloam |
 | The Mayor's Parlour | the Hearth | Mayor Candela |
 | The Snuffer's Arms | the Dimmings | Snuff |
-| The bakery | the Round | Captain Proof |
+| The bakery | High Street | Captain Proof |

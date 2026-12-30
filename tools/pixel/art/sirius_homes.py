@@ -171,24 +171,12 @@ def steamroom(c):                                  # four wide: the swimming clu
 def awning(c, x, y, w, R, n=6):
     for X in range(x, x + w): s = (X - x) // n % 2; k = (X - x) % n; q = R if s else WHITE; [c.p(X, Y, q[4 if Y < y + 4 else 3]) for Y in range(y, y + 9 + (0 < k < n - 1))]; c.p(X, y, q[5]); c.p(X, y + 8 + (0 < k < n - 1), q[2])
 def shopglass(c, x, w, y=-6, h=11): c.r(x - 1, y - 1, w + 2, h + 2, LEAFG[3]); c.r(x, y, w, h, IRON[1]); c.glowr(x, y, w, h); c.r(x, y + h - 2, w, 2, WOOD[3])
-@home('wick')
-def wick(c):                                       # Wick's Wares, sagging a little where it got warm
-    wall(c, -31, -30, 63, 38, W_['mint']); parapet(c, -31, -34, 63); [awin(c, x, -28 + abs(x + 3) // 12, 6, 9) for x in (-25, -3, 19)]; plate(c, 0, -17, "WICK'S WARES", GREEN); shopglass(c, -28, 19); shopglass(c, 10, 19); [flame(c, x, 3, 1, q, q[3]) for x, q in ((-23, GREEN), (-15, FLAME), (15, MAGW), (24, CYANW))]; sdoor(c, 0, h=14, w=11, R=PURPLE, torches=False); c.r(-4, -48, 9, 14, CREAM[4]); c.r(2, -48, 3, 14, CREAM[2]); c.el(.5, -48, 4.5, 2, CREAM[5]); flame(c, 0, -48, 2, LEAF, GREEN[4]); [c.r(x, -36, 3, y, CREAM[3]) for x, y in ((-6, 5), (4, 7))]
 @home('bakery', depth=20)
 def bakery(c):                                     # four wide: a ship that came down nose first and took up baking
     S_ = PURPLE; m = polygon([(-40, 8), (-44, -14), (-36, -32), (-14, -41), (16, -41), (36, -34), (45, -22), (41, 8)]); c.fill(m, S_[3]); c.fill(m & (YY < -26 + XX * .12) & (XX < 26), S_[4]); c.fill(m & (YY > -10), S_[2]); c.fill(m & (XX > 32), S_[2]); [c.fill(m & (np.abs(XX - x) < .6), S_[1]) for x in (-28, 28)]; c.rivets(-38, -21, 76, 12, S_)
     c.poly([(16, -40), (30, -66), (42, -64), (36, -34)], ORANGE[3]); c.poly([(16, -40), (30, -66), (34, -65), (24, -39)], ORANGE[4]); c.line(-34, -31, -10, -39, S_[5], 2); [round_(c, x, -31, 4, TEAL) for x in (-24, 24)]; plate(c, 0, -32, 'BAKERY', GOLD, WHITE[5]); awning(c, -38, -20, 77, ORANGE); shopglass(c, -37, 24, -8, 13); shopglass(c, 14, 24, -8, 13)
     for x in (-34, -26, -18, 17, 25, 33): c.ball(x + 1, 0, 4, 3.4, W_['brown'] if x % 2 else STRAW, False); c.r(x - 1, -2, 3, 1, STRAW[5])
     sdoor(c, 0, h=15, w=12, R=TEAL, torches=False); c.stones(-12, -52, 9, 13, W_['brick'], 6, 4, 1); c.smoke(-8, -54, 1)
-@home('rare')
-def rare(c):                                       # the Rare Steak
-    wall(c, -31, -28, 63, 36, W_['brick']); m = polygon([(-34, -28), (-22, -42), (23, -42), (35, -28)]); c.tiles(m, RED, 6, 5, 3); c.r(-35, -29, 71, 2, LEAFG[4]); awning(c, -31, -14, 63, RED); shopglass(c, -28, 19, -4, 9); shopglass(c, 10, 19, -4, 9); plate(c, 0, -25, 'RARE STEAK', IRON); sdoor(c, 0, h=11, w=11, torches=False, R=WOOD)
-    [c.r(x, -1, 8, 5, IRON[3]) or flame(c, x + 4, -1) for x in (-23, 15)]; o = C(); o.el(0, -53, 16, 10, WHITE[2]); o.el(0, -54, 16, 10, WHITE[4]); o.el(0, -54, 12, 7, RED[2]); o.el(-1, -55, 11, 6, RED[4]); o.el(-3, -55, 3, 2, CREAM[5]); [o.line(x, -59, x + 3, -51, RED[1]) for x in (-7, 0, 6)]; c.put(o); [c.stones(x, -50, 7, 10, STONE, 5, 4, 1) for x in (-28,)]; c.smoke(-24, -51)
-@home('shades')
-def shades(c):                                     # sunglasses, the size of a boat
-    wall(c, -31, -26, 63, 34, W_['lemon']); parapet(c, -31, -30, 63); plate(c, 0, -23, 'SHADES', IRON); awning(c, -31, -12, 63, GOLD); shopglass(c, -28, 19, -2, 8); shopglass(c, 10, 19, -2, 8); [c.r(x, 0, 6, 3, q[2]) or c.r(x + 7, 0, 6, 3, q[2]) or c.r(x + 6, 0, 1, 1, q[4]) for x, q in ((-25, MAGW), (13, CYANW))]; sdoor(c, 0, h=10, w=11, R=IRON, torches=False)
-    for x in (-16, 16): m = polygon([(x - 14, -50), (x + 14, -50), (x + 12, -38), (x + 6, -34), (x - 6, -34), (x - 12, -38)]); c.fill(grow(m) | np.roll(grow(m), 1, 0), LEAFG[4]); c.fill(m, IRON[1]); c.fill(m & (np.abs(XX - x + (YY + 42)) < 3), IRON[3]); c.fill(m & (np.abs(XX - x + 6 + (YY + 42)) < 1), IRON[4])
-    c.r(-4, -49, 9, 3, LEAFG[4]); [c.r(x, -34, 2, 4, LEAFG[2]) for x in (-17, 16)]
 @home('library', depth=20)
 def library(c):                                    # four wide: stone books, spines outward
     R = W_['grey']; wall(c, -38, -30, 77, 38, STONE); c.poly([(-42, -30), (.5, -52), (43, -30)], STONE[3]); c.poly([(-34, -31), (.5, -48), (35, -31)], STONE[2]); c.r(-43, -31, 87, 3, STONE[4]); c.r(-43, -29, 87, 1, STONE[1]); o = C(); o.poly([(-9, -34), (0, -32), (9, -34), (9, -42), (0, -39), (-9, -42)], WHITE[4]); o.line(0, -39, 0, -33, WHITE[2]); c.put(o)
