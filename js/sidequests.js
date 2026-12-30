@@ -96,7 +96,7 @@
             }, npc.look);
         }
         if (npc.trades) return openTrades(npc);
-        SC.say(npc.name, [].concat(npc.idle), null, npc.look);
+        SC.say(npc.name, [npc.before && npc.quests.some(function (k) { return S.side[k] !== 'done'; }) ? npc.before : npc.idle], null, npc.look);     // before: until all their jobs are done
     };
     SC.decline = function () { SC.rt.declined = true; };
     // A battle of words: pick the best reply in each round (best). Win enough and it's done

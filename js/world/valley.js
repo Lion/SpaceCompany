@@ -159,7 +159,7 @@
             person: function (id, x, y) {
                 var g0 = civ.givers.filter(function (q) { return q.id === id; })[0];
                 if (occ[x + ',' + y]) map.problems.push(id + ' at ' + x + ',' + y);
-                map.npcs.push({ x: x, y: y, id: g0.id, name: g0.name, look: g0.look, idle: g0.idle, quests: g0.quests, trades: g0.trades }); occ[x + ',' + y] = id;
+                map.npcs.push({ x: x, y: y, id: g0.id, name: g0.name, look: g0.look, idle: g0.idle, before: g0.before, quests: g0.quests, trades: g0.trades }); occ[x + ',' + y] = id;
             },
             // Harvestable things (or just trees and bushes) scattered in a shape, never touching so there's always a way through
             scatter: function (what, count, pts, o) {

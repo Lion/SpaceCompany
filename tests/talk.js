@@ -18,7 +18,7 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
       const S = SC.S, Q = SC.data.sideQuests, bad = [], who = id => { for (const m of Object.keys(SC.MAPS)) { const n = (SC.MAPS[m].npcs || []).find(n => n.id === id) || (SC.MAPS[m].npc && SC.MAPS[m].npc.id === id && SC.MAPS[m].npc); if (n) return n; } };
       const finish = pick => { for (let i = 0; SC.dialogue.open && i < 500; i++) { if (SC.dialogue.asking) SC.choose(pick ? pick(SC.dialogue.asking) : 0); else SC.advanceDialogue(); } if (SC.dialogue.open) bad.push('never ends'); };
       ['moon', 'mars', 'europa', 'proxima', 'barnard', 'sirius'].forEach(m => S.flags['visited_' + m] = true); Object.keys(SC.data.resources).forEach(k => { S.caps[k] = 9999; S.seen[k] = true; });
-      let declined = 0;
+      let declined = 0; const tom = who('pubTom'); delete S.flags.visited_moon; SC.talkTo(tom); if (/Gerald/.test(SC.dialogue.line)) bad.push('Big Tom gives away Gerald'); finish(); S.flags.visited_moon = true;
       for (const id of Object.keys(Q)) {
         const q = Q[id], g = SC.sideGiver(id); if (!g) { bad.push(id + ' has nobody to give it'); continue; }
         // everything before it, so that it's on offer
@@ -53,7 +53,7 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
     console.log('     ' + JSON.stringify(list)); check(list.length === 5 && list.every(c => c.reach), 'five cats, and you can walk to every one');
     const near = (id, dx, dy) => page.evaluate(([id, dx, dy]) => { const c = SC.map().cats.find(c => c.cat === id), sp = SC.safeSpot(c.x + dx, c.y + dy); SC.S.player.x = (sp.x + .5) * 32; SC.S.player.y = (sp.y + .5) * 32; SC.rt.path = null; }, [id, dx, dy]);
     const dist = id => page.evaluate(id => { const c = SC.map().cats.find(c => c.cat === id); return Math.hypot(SC.S.player.x / 32 - .5 - c.fx, SC.S.player.y / 32 - .5 - c.fy); }, id);
-    await near('otto', 5, 1); await page.waitForTimeout(3500); check(await dist('otto') < 2.3, 'Otto comes over to say hello');
+    await near('otto', 5, 1); for (let i = 0; i < 40 && await dist('otto') > 1.8; i++) await page.waitForTimeout(200); check(await dist('otto') < 2.3, 'Otto comes over to say hello');
     const prompt = await page.evaluate(() => { const c = SC.map().cats.find(c => c.cat === 'otto'); return SC.promptFor({ kind: 'npc', npc: c }) + ' ' + SC.iconFor({ kind: 'npc', npc: c }); }); check(prompt === 'Stroke pet', 'the icon over a cat is a paw (' + prompt + ')'); await pic('otto');
     for (const id of ['otto', 'mario', 'nova', 'molly']) {
       await near(id, 1, 0); await page.evaluate(id => SC.talkTo(SC.map().cats.find(c => c.cat === id)), id); await page.waitForTimeout(100); await page.evaluate(() => { SC.advanceDialogue(); SC.advanceDialogue(); SC.advanceDialogue(); }); await page.waitForTimeout(500); await pic(id);
@@ -63,6 +63,8 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
     await page.evaluate(() => { const c = SC.map().cats.find(c => c.cat === 'cosmo'); SC.walkTo((x, y) => Math.abs(x - c.x) + Math.abs(y - c.y) <= 1); }); for (let i = 0; i < 14; i++) { await page.waitForTimeout(100); far = Math.max(far, await dist('cosmo')); } const ran = await page.evaluate(() => { const c = SC.map().cats.find(c => c.cat === 'cosmo'); return c.x !== c.hx || c.y !== c.hy; });
     await page.evaluate(() => { SC.rt.path = null; SC.rt.keys = {}; }); await near('cosmo', 3, 0); await page.waitForTimeout(6500); const c1 = await dist('cosmo'); await pic('cosmo');
     check(ran && c1 < 2.3, 'Cosmo runs off when you walk up, and comes to you when you stand still (' + [c0, far, c1].map(v => v.toFixed(1)) + ')');
+    // Nor does one get in the way of a tap on your machines
+    const tap = await page.evaluate(() => { const c = SC.map().cats.find(c => c.cat === 'otto'), x = 172, y = 102, bad = []; SC.S.buildings.earth.push({ type: 'miner', x, y, tier: 0 }); SC.rt.prompt = null; const F = SC.footprint('miner', x, y), taken = (a, b) => F.some(t => t.x === a && t.y === b); for (const [dx, dy] of [[1, 0], [2, 0], [-1, 0], [0, 1], [1, 1], [0, -1], [2, 1], [-1, 1]]) { if (taken(x + dx, y + dy)) continue; c.x = c.fx = x + dx; c.y = c.fy = y + dy; const e = SC.pick((x + .5) * 32, (y + .5) * 32, 52); if (!e || !e.b) bad.push([dx, dy, e && e.kind]); const o = SC.pick((c.x + .5) * 32, (c.y + .5) * 32, 16); if (!o || o.npc !== c) bad.push(['cat', dx, dy, o && o.kind]); } SC.S.buildings.earth.pop(); return bad; }); check(!tap.length, 'a cat beside a machine: a tap on either picks the right one ' + JSON.stringify(tap));
     // Nobody gets stuck on a cat
     const walk = await page.evaluate(() => { const c = SC.map().cats.find(c => c.cat === 'molly'); return !SC.blocked(c.x, c.y); }); check(walk, 'you can always get past a cat');
     check(!errors.length, 'cats: no page errors ' + errors.join('; '));

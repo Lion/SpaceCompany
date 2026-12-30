@@ -138,7 +138,7 @@
                 { x: 3, y: 6, id: 'pubPianist', name: 'Loveday', look: 'villager4', idle: 'I know four songs. Three of them are the same song.' },
                 { x: 5, y: 6, id: 'pubBo', name: 'Bosun Hicks', look: 'fisher1', idle: 'There I was, forty miles out, waves like houses, wind like a brass band... and this seagull lands on me, looks me dead in the eye, and says "is that cheese?"' },
                 { x: 8, y: 7, id: 'pubSal', name: 'Sal', look: 'fisher3', idle: 'I voted for the rockets. My husband voted against. We\'re very happy. He lives in the shed.' },
-                { x: 11, y: 6, id: 'pubTom', name: 'Big Tom', look: 'fisher2', quests: ['lobster'], idle: 'Gerald sleeps on my bed now. He\'s got his own bucket. He\'s got his own STAPLER.' },
+                { x: 11, y: 6, id: 'pubTom', name: 'Big Tom', look: 'fisher2', quests: ['lobster'], before: 'Bring me something nobody\'s ever done and I\'ll bet you a pasty on it.', idle: 'Gerald sleeps on my bed now. He\'s got his own bucket. He\'s got his own STAPLER.' },
                 { x: 4, y: 9, id: 'pubFlo', name: 'Flo', look: 'hartleyCitizen0', quests: ['manners'], idle: 'I\'m not listening in. I\'m just sitting very near, very quietly, with a notebook.' },
                 { x: 3, y: 7, id: 'pubFiddle', name: 'The fiddler\'s cousin', look: 'fiddler', idle: 'I don\'t play the fiddle. I\'m only here to look like someone who might stop him.' },
                 { x: 15, y: 7, id: 'pubJen', name: 'Jenna', look: 'hartleyCitizen4', idle: 'The stargazy pie\'s looking at me. I ordered it an hour ago. Now it knows my name.' }

@@ -49,7 +49,7 @@
             if (n.bolt > 0 || scared) { step(n, px, py, true, 16); return; }
             var comes = n.way === 'friend' ? 7 : n.way === 'mother' ? 4 : n.way === 'shy' && still > 1.5 ? 8 : 0;
             if (d < comes && Math.hypot(px - n.hx, py - n.hy) < 16) {
-                if (d > 1.6) { if (step(n, px, py, false, 18)) return; } else { look(n, dx, dy); if (n.way === 'friend' && Math.random() < dt * 0.25) heart(n); return; }
+                if (d > 1.6) { if (step(n, px, py, false, 18) || step(n, n.x + Math.random() * 6 - 3, n.y + Math.random() * 6 - 3, false, 18)) return; }      // something in the way: try round it else { look(n, dx, dy); if (n.way === 'friend' && Math.random() < dt * 0.25) heart(n); return; }
             }
             n.wait -= dt; if (n.wait > 0) return; n.wait = 1 + Math.random() * 4;
             if (n.way === 'lump') { n.dir = Math.random() < 0.5 ? 'left' : 'right'; return; }

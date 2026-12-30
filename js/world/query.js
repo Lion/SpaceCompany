@@ -125,7 +125,10 @@
             var node = e.kind === 'node', w = b.x1 - b.x0, h = b.y1 - b.y0, mx = node ? -w * 0.2 : Math.max(4, (size - w) / 2), my = node ? -h * 0.1 : Math.max(4, (size - h) / 2);
             var dx = Math.max(b.x0 - x, x - b.x1, 0), dy = Math.max(b.y0 - y, y - b.y1, 0); if (x < b.x0 - mx || x > b.x1 + mx || y < b.y0 - my || y > b.y1 + my) continue;
             // On the picture beats near it, unless it's a building and there's something small just by your finger
-            var off = Math.hypot(dx, dy), s = off ? (off < 8 && w < 40 && !node ? 300 : 2000) + off : (w < 40 ? 200 : 1000) - (b.y1 - y) / 10; if (s < score) { score = s; best = e; }
+            var off = Math.hypot(dx, dy), cat = e.npc && e.npc.cat, small = w < 40 && !node && !cat, s = off ? (off < 8 && small ? 300 : 2000) + off : (small ? 200 : w < 40 ? 500 : 1000) - (b.y1 - y) / 10;
+            // The very tile you tapped: one of your machines beats a tree or a cat that's in the way of it
+            if (big && key === (here.prop || here.b || here.npc || here)) s = here.b ? 150 : 400;
+            if (s < score) { score = s; best = e; }
         }
         if (!best) return big ? here : null;
         // Go for the nearest part of it

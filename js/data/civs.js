@@ -29,9 +29,9 @@
             palace: { name: 'Hartley Hall', lines: ['Hartley Hall: the village hall, the library and the polling station, all in one creaky old building.', 'A notice on the door: "SPACE CLUB - THURSDAYS - ALL WELCOME".'] },
             loot: { metal: 25, wood: 25, gem: 6 },
             givers: [
-                { id: 'tom', name: 'Farmer Tom', look: 'villager1', quests: ['firewood', 'fence', 'marrow'], idle: 'The cows have got Sundays off now. And a pension. I haven\'t got a pension.' },
-                { id: 'pip', name: 'Pip', look: 'child', quests: ['biscuit', 'cats'], idle: 'Biscuit sleeps on my bed now. He snores in CAT!', near: 'plaza' },
-                { id: 'bram', name: 'Bram the blacksmith', look: 'villager2', quests: ['ore', 'pickaxe'], idle: 'How\'s Susan?' },
+                { id: 'tom', name: 'Farmer Tom', look: 'villager1', quests: ['firewood', 'fence', 'marrow'], before: 'Morning. Or afternoon. I go by the cows, and they\'re not speaking to me.', idle: 'The cows have got Sundays off now. And a pension. I haven\'t got a pension.' },
+                { id: 'pip', name: 'Pip', look: 'child', quests: ['biscuit', 'cats'], before: 'I\'m going to be an astronaut. Or a cat. I haven\'t decided.', idle: 'Biscuit sleeps on my bed now. He snores in CAT!', near: 'plaza' },
+                { id: 'bram', name: 'Bram the blacksmith', look: 'villager2', quests: ['ore', 'pickaxe'], before: 'Busy.', idle: 'How\'s Susan?' },
                 { id: 'okafor', name: 'Mrs. Okafor', look: 'villager4', quests: ['stargazer', 'postcard', 'overdue'], idle: 'The space club meets on Thursdays. We\'ve launched a hamster\'s hat. The hamster is thrilled; he hated that hat.', near: 'plaza' },
                 { id: 'ned', name: 'Old Ned', look: 'elder', quests: ['gusStory'], idle: 'Gus used to say the stars owed him money. So did he. So did everybody, come to think of it.' },
                 { id: 'mo', name: 'Mo, the General Store', look: 'villager3', quests: ['queue'], near: 'market', idle: 'Mo\'s General Store! If we don\'t have it, you don\'t need it. If you do need it, that\'s a you problem.',
