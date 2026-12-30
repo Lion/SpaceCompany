@@ -315,3 +315,12 @@ def ear(c):
     c.poly([(-26, -20), (-30, -28), (10, -70), (34, -46), (-8, -16)], CORAL[3]); c.poly([(-26, -20), (-30, -28), (10, -70), (18, -62), (-16, -20)], CORAL[4]); [c.curve([(-22 + i * 9, -34 - i * 8), (-12 + i * 9, -26 - i * 6), (-6 + i * 8, -20 - i * 5)], CORAL[2]) for i in range(4)]
     m = np.zeros_like(XX, bool); a = .78; u = (XX - 22) * math.cos(a) + (YY + 58) * math.sin(a); v = -(XX - 22) * math.sin(a) + (YY + 58) * math.cos(a); o = (u / 23) ** 2 + (v / 9) ** 2; c.fill(o <= 1, BONE[5]); c.fill(((u / 20) ** 2 + (v / 6.6) ** 2) <= 1, CORAL[1]); c.fill(((u / 15) ** 2 + ((v + 1) / 4) ** 2) <= 1, INK)
     c.ball(-28, -23, 5, 5, GOLD); c.curve([(-30, -20), (-36, -10), (-33, -1)], WOOD[2], 2); c.dome(-33, 4, 5, 5, IRON); moss(c, -24, 9, 4); moss(c, 24, 9, 5, MAG); vane(c, 4, -22, GOLD)
+
+# ---------------------------------------------------------------- neighbours: more of the houses in ooli.py, each with colours of its own
+from ooli import shelled
+shroom('o_shroomG', GOLD, dc=PURPLE, iris=CORAL, seed=51, sideR=MAG); shroom('o_shroomP', PINK, dc=INDIGO, iris=GOLD, seed=57); shroom('o_shroomI', INDIGO, dc=ORANGE, iris=AQUA, seed=63, sideR=MAG, twin=PINK); shroom('o_shroomO', ORANGE, dc=TEAL, iris=MAG, seed=69, twin=TEAL)
+shelled('o_shellA', AQUA, CORAL, MAG, GOLD, 2); shelled('o_shellG', GOLD, MAG, PURPLE, AQUA, 3); shelled('o_shellP', PINK, AQUA, INDIGO, CORAL, 4)
+stacked('o_stackI', (INDIGO, GOLD), ORANGE, CORAL, 15); stacked('o_stackM', (MAG, AQUA), TEAL, GOLD, 19); stacked('o_stackT', (TEAL, ORANGE), MAG, AQUA, 23)
+tower('o_towerG', GOLD, ORANGE, TEAL, MAG, 27, 'cap'); tower('o_towerT', TEAL, TEAL, CORAL, GOLD, 31, 'cap'); tower('o_towerP', PINK, BONE, INDIGO, AQUA, 33, 'whelk')
+urchin('o_domeI', INDIGO, LILAC, 21, GOLD, CORAL, 7); urchin('o_domeR', CORAL, MAG, 20, TEAL, GOLD, 8)
+for n in 'shroomG shroomP shroomI shroomO shellA shellG shellP stackI stackM stackT towerG towerT towerP domeI domeR'.split(): px.ART['o_' + n]['page'] = PG

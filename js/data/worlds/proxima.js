@@ -4,11 +4,11 @@
  * The sun never moves here, so one side of a street is always sunny and the other always in the shade. It never
  * rains, either: all the water there is comes up warm out of one spring, the Welling, and the city follows it.
  *   The Crown: the high terrace in the north. The Welling, Council Square with the Great Eye, and the oldest homes.
- *     From the Balcony, along its edge, you look out over the roofs to the water.
+ *     Council Square is shut in by buildings on every side. From the Balcony, along the edge, you look out over the roofs.
  *   The Long Water: the spring falls off the terrace into the Round, runs west through the middle of everything,
  *     and pours off the edge of the world at the Drop.
  *   Sunside: its north bank, always in the sun. Shops, stalls, and everybody at once.
- *   Shadeside: its south bank, always in the shade. The Slow Baths, homes with gardens, and people who like a sit down.
+ *   Shadeside: its south bank, always in the shade. The Slow Baths, walled gardens, and people who like a sit down.
  *     Beyond that, Moss Lane and the moss fields.
  *   The Slipway: the east edge, where ships come in. The ship.
  *   The Dusk: the south-east corner, as near to the night side as anybody goes.
@@ -45,7 +45,7 @@
             /* ---------- The lie of the land ---------- */
             pen.area('.', [[8, 12], [30, 4], [64, 6], [90, 3], [130, 3], [168, 5], [190, 10], [201, 28], [203, 60], [199, 88], [204, 104], [196, 121], [172, 127], [140, 124], [110, 127], [84, 124], [60, 129], [34, 126], [14, 116], [5, 92], [8, 66], [4, 40]], 3);
             // The Gap, and the bite out of the city side where the water goes over
-            pen.area('~', [[93, -4], [89, 10], [92, 24], [88, 38], [91, 50], [90, 63], [87, 78], [91, 92], [89, 108], [92, 122], [88, 136], [98, 136], [102, 120], [99, 108], [103, 92], [100, 76], [101, 63], [103, 50], [99, 38], [104, 24], [99, 10], [102, -4]], 2.2); pen.rect('.', 102, 57, 104, 68, '~');
+            pen.area('~', [[93, -4], [89, 10], [92, 24], [88, 38], [91, 50], [90, 63], [87, 78], [91, 92], [89, 108], [92, 122], [88, 136], [98, 136], [102, 120], [99, 108], [103, 92], [100, 76], [101, 63], [103, 50], [99, 38], [104, 24], [99, 10], [102, -4]], 2.2); pen.rect('.', 102, 57, 104, 66, '~');
             pen.area('~', [[95, 81], [111, 81], [112, 88], [105, 94], [95, 93]], 0.8);
             // Moss: wild in the west, looked after in the city
             [[[60, 14], [86, 12], [90, 30], [80, 42], [66, 36]], [[10, 50], [26, 46], [34, 60], [22, 70], [10, 68]], [[62, 80], [88, 78], [90, 94], [76, 98], [62, 92]], [[16, 116], [44, 112], [50, 124], [30, 126]], [[108, 8], [198, 8], [200, 34], [196, 46], [150, 50], [106, 50], [104, 20]],
@@ -54,7 +54,7 @@
             /* ---------- The water ---------- */
             pen.area('r', [[165, 18], [172, 15], [180, 18], [181, 24], [176, 28], [168, 28], [164, 23]], 0.8);
             pen.line('r', [[172, 26], [174, 36], [172, 46], [172, 66]], 3);
-            pen.rect('r', 103, 69, 172, 74); pen.rect('r', 103, 69, 108, 80);
+            pen.rect('r', 103, 67, 172, 74); pen.rect('r', 103, 67, 108, 80);
             pen.area('r', [[164, 66], [170, 62], [178, 63], [182, 69], [180, 76], [172, 79], [165, 77]], 0.6);
             // The Aunts
             [[68, 84, 2.6, 1.7], [75, 88, 3, 2], [82, 83, 2.4, 1.6], [70, 92, 2, 1.4], [84, 91, 2.2, 1.5], [77, 81, 1.6, 1.1]].forEach(function (p) { pen.area('r', [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var a = i * Math.PI / 4; return [p[0] + Math.cos(a) * p[2], p[1] + Math.sin(a) * p[3]]; }), 0.3, land); });
@@ -63,22 +63,22 @@
             /* ---------- The edge of the Crown, and the streets ---------- */
             pen.bank([[99, 55], [120, 55], [156, 54], [176, 53], [186, 49], [196, 42], [206, 40]], land);
             // Welcome Square, Sunside and the quays
-            pen.rect('s', 102, 58, 118, 68, '.g~'); pen.rect('s', 112, 61, 166, 68, '.g'); pen.rect('c', 160, 61, 166, 64, '.gs');
-            pen.rect('c', 109, 75, 166, 77, '.g'); pen.rect('c', 109, 69, 111, 80, '.g');
-            pen.rect('w', 87, 63, 101, 65); pen.rect('c', 122, 69, 124, 74, 'r'); pen.rect('c', 146, 69, 148, 74, 'r');
+            pen.rect('s', 102, 58, 118, 66, '.g~'); pen.rect('s', 112, 61, 166, 66, '.g'); pen.rect('c', 160, 61, 166, 64, '.gs');
+            pen.rect('c', 109, 75, 166, 77, '.g'); pen.rect('c', 109, 75, 111, 80, '.g');
+            pen.rect('w', 87, 63, 101, 65); pen.rect('c', 122, 67, 124, 74, 'r'); pen.rect('c', 146, 67, 148, 74, 'r');
             // Round the Round to the Slipway
             pen.line('c', [[166, 62], [167, 59], [172, 58], [180, 60], [186, 66], [190, 70]], 3, '.gr'); pen.line('c', [[165, 77], [168, 81], [176, 81], [183, 77], [190, 73]], 3, '.g');
             pen.rect('c', 184, 63, 197, 77, '.g'); pen.rect('~', 198, 61, 207, 79); pen.rect('w', 198, 66, 205, 67); pen.rect('w', 198, 74, 203, 75);
             // Council Square and the grand stair down to the water
-            pen.rect('s', 124, 31, 148, 47, '.g'); pen.rect('c', 133, 47, 137, 61, '.g#'); pen.rect('=', 133, 53, 137, 56);
+            pen.rect('s', 125, 37, 146, 45, '.g'); pen.rect('c', 133, 45, 137, 61, '.g#'); pen.rect('=', 133, 53, 137, 56);
             pen.rect('c', 104, 40, 170, 41, '.g'); pen.rect('c', 171, 40, 176, 41, 'gr.'); pen.rect('c', 177, 40, 193, 41, '.g');      // Eye Street
-            pen.line('c', [[104, 28], [114, 26], [126, 25], [140, 27], [152, 26], [165, 27]], 2, '.g');                                                                                       // Crown Lane
+            pen.rect('c', 104, 26, 165, 27, '.g');                                // Crown Lane
             pen.rect('c', 104, 51, 170, 52, '.g');                                                                                       // the Balcony
-            pen.rect('c', 110, 26, 111, 60, '.g#'); pen.rect('=', 110, 54, 111, 57); pen.rect('c', 149, 26, 150, 52, '.g');
+            pen.rect('c', 110, 28, 111, 60, '.g#'); pen.rect('=', 110, 54, 111, 57); pen.rect('c', 152, 27, 153, 52, '.g');
             pen.rect('c', 182, 41, 183, 64, '.g#'); pen.rect('=', 182, 49, 183, 53);
             pen.line('c', [[164, 26], [165, 30], [172, 31], [180, 30], [184, 24], [181, 14], [172, 12], [164, 15], [161, 22], [163, 27]], 2, '.gr'); pen.rect('c', 175, 31, 176, 41, '.g');
             // Shadeside, Moss Lane, the fields and the way to the Dusk
-            pen.rect('c', 112, 87, 170, 88, '.g'); pen.line('c', [[170, 88], [178, 86], [186, 78]], 2, '.g'); pen.rect('c', 137, 77, 138, 100, '.g'); pen.rect('c', 112, 77, 113, 88, '.g'); pen.rect('c', 168, 80, 169, 88, '.g');
+            pen.rect('c', 112, 86, 170, 87, '.g'); pen.line('c', [[170, 87], [178, 86], [186, 78]], 2, '.g'); pen.rect('c', 137, 77, 138, 100, '.g'); pen.rect('c', 112, 77, 113, 87, '.g'); pen.rect('c', 168, 80, 169, 88, '.g');
             pen.rect('d', 104, 99, 168, 100, '.g'); pen.line('d', [[168, 100], [174, 105], [182, 106], [190, 104]], 2, land); pen.line('d', [[106, 100], [103, 105], [101, 109]], 2, land);
             [[111, 103, 122, 107], [126, 103, 136, 107], [140, 103, 151, 107], [111, 111, 122, 115], [126, 111, 136, 115]].forEach(function (f) { pen.rect('f', f[0], f[1], f[2], f[3], land); });
             pen.rect('d', 124, 100, 124, 117, land); pen.rect('d', 138, 100, 138, 117, land); pen.rect('d', 110, 109, 152, 109, land); pen.rect('w', 87, 108, 101, 109);
@@ -105,83 +105,104 @@
             function wild(x, y) { put('chest', x, y, { kind: 'cache', loot: { exotic: 8, titanium: 40 } }); }
             function town(x, y) { put('chest', x, y, { kind: 'cache', loot: { exotic: 6, titanium: 60, gold: 20 } }); }
 
+            // Terraces: houses shoulder to shoulder, [x, sprite, name, what you see]. walled: each with a strip of garden, and a wall between
+            function terrace(y, list) { list.forEach(function (h) { house(h[1], h[0], y, { name: h[2], lines: [].concat(h[3]) }); }); }
+            function walled(y, list, o) { list.forEach(function (h, i) { home(h[1], h[0], y, Object.assign({ front: 3, right: 0, sides: i === list.length - 1 || list[i + 1][0] > h[0] + 5 ? 'lr' : 'l', flowers: [STAR, PUFF, CUP, MIX][i % 4], name: h[2], lines: [].concat(h[3]) }, o, h[4])); }); }
+            // What stands behind: just roofs, over roofs
+            function behind(y, list) { list.forEach(function (h) { put(h[1], h[0], y, { fp: [3, 2], tall: true }); }); }
+
             /* ===== Welcome Square, at the end of the bridge ===== */
-            each([[102, 61], [102, 67]], 'gatePost');
-            house('o_gate', 104, 60, { name: 'The gatehouse', lines: ['The gatehouse. The city has a guard, and he has a hut, and the hut has a sign: "HALT. (PLEASE.) (IF YOU HAVE TIME.)"', 'There is no gate. They voted on one. It was felt to give the wrong impression.'] });
-            house('o_embassy', 114, 60, { name: 'The Embassy of Everywhere Else', lines: ['The Embassy of Everywhere Else. A shelf in the window holds one gift from every world that has ever visited.', 'There is a teaspoon on it. It is yours. You must have left it in your other suit.'] });
-            put('fountain_ooli', 109, 64, { fp: [2, 1], kind: 'lore', id: 'plaza', name: 'The First Welcome', lines: ['A fountain in the shape of a one-eyed figure with open arms.', 'The plaque reads: "TO WHOEVER COMES NEXT. YOU ARE WELCOME HERE."'] });
-            each([[105, 64], [114, 64]], 'seatO', { fp: [2, 1] }); each([[103, 58], [118, 63], [107, 67], [112, 67]], 'orb', { glow: true }); each([[110, 58], [111, 58]], 'potO'); 
-            put('snailStop', 116, 67, { kind: 'bus', id: 'city', label: 'Snail stop' });
+            each([[102, 61], [102, 66]], 'gatePost');
+            terrace(60, [[104, 'o_gate', 'The gatehouse', ['The gatehouse. The city has a guard, and he has a hut, and the hut has a sign: "HALT. (PLEASE.) (IF YOU HAVE TIME.)"', 'There is no gate. They voted on one. It was felt to give the wrong impression.']],
+                [107, 'o_houseB2', 'Three Caps', 'Three floors, and three families. The ones at the top send their compliments down on a string.'],
+                [113, 'o_embassy', 'The Embassy of Everywhere Else', ['The Embassy of Everywhere Else. A shelf in the window holds one gift from every world that has ever visited.', 'There is a teaspoon on it. It is yours. You must have left it in your other suit.']],
+                /* ===== Sunside ===== */
+                [116, 'o_shellG', 'The gift shop', 'The gift shop. It has never sold anything. A tray of tiny fountains is marked "ONE EACH. OR TWO. OR WE COULD JUST GIVE YOU THEM."'],
+                [119, 'o_inn', 'The Red Sun Rest', ['An inn for travellers. The sign on the door says "VACANCIES: ALWAYS". It has been in business for four hundred years, and is hoping for a guest.', 'Something in the kitchen is being stirred with great purpose.']],
+                [122, 'o_emporium', 'Kib\'s Exotic Emporium', 'Kib\'s Exotic Emporium. "BEST PRICES THIS SIDE OF THE RED SUN", in seven languages. Kib is out at the front, shouting the same thing in an eighth.'],
+                [125, 'o_bakery', 'Teeb\'s moss bakery', ['A bakery that smells of warm moss. That turns out to be a good smell.', 'A card in the window: "OUR BREAD STAYS WHERE YOU PUT IT". It appears to be aimed at somebody.']],
+                [128, 'o_shroomI', 'The Eyebrow Room', 'A barber\'s. There is one chair, one mirror, and one customer, who is having it done "the same, but surprised".'],
+                [138, 'o_loaf', 'The Loose Loaf', 'The other bakery. Every loaf in the window is tied down. One of them is straining towards the light.'],
+                [141, 'o_tea', 'The Glow-Tea House', ['A tea house. The tea glows. So, after a cup, do you.', 'They have a pot marked "FOR AFTER DARK". It has never been opened. It has been polished a great deal.']],
+                [144, 'o_hats', 'The hat shop', 'Hats for people with antennae. The holes are priced separately.'],
+                [147, 'o_houseA3', 'The Surprised Stick', 'A shop full of umbrellas. It has never rained here. The window display says "WHAT ARE THEY? COME IN AND HELP US FIND OUT".'],
+                [150, 'o_shellP', 'Second Winds', 'A shop of wind instruments. A very long horn comes out of the window, goes along the street, and back in at the door.'],
+                [153, 'o_shroomO', 'Moss by the Metre', 'Moss, on rolls. "WILL GROW ON YOU," says the sign. It is a promise, and also a warning.'],
+                [156, 'o_stackM', 'The bookbinder\'s', 'A bookbinder. In the window, volume six of something, with a bandage on, looking brave.']]);
+            behind(57, [[105, 'o_towerT'], [117, 'o_towerG'], [121, 'o_towerP'], [126, 'o_towerA2'], [139, 'o_towerB2'], [143, 'o_stackI'], [148, 'o_towerG'], [152, 'o_towerB'], [156, 'o_towerT']]);
+            each([[120, 56], [120, 57], [124, 57], [125, 57], [124, 56], [125, 56], [122, 81]], 'mossBall');
+            put('fountain_ooli', 109, 63, { fp: [2, 1], kind: 'lore', id: 'plaza', name: 'The First Welcome', lines: ['A fountain in the shape of a one-eyed figure with open arms.', 'The plaque reads: "TO WHOEVER COMES NEXT. YOU ARE WELCOME HERE."'] });
+            each([[105, 63], [113, 63]], 'seatO', { fp: [2, 1] }); each([[103, 58], [118, 66], [107, 66], [112, 66]], 'orb', { glow: true }); each([[112, 60], [103, 60]], 'potO');
+            put('snailStop', 116, 66, { kind: 'bus', id: 'city', label: 'Snail stop' });
             sign(117, 62, ['"SUNSIDE and THE SHOPS: straight on." "SHADESIDE: over the water." "THE GREAT EYE: up the steps. You cannot miss it. It cannot miss you."']);
 
-            /* ===== Sunside ===== */
-            house('o_inn', 119, 60, { name: 'The Red Sun Rest', lines: ['An inn for travellers. The sign on the door says "VACANCIES: ALWAYS". It has been in business for four hundred years, and is hoping for a guest.', 'Something in the kitchen is being stirred with great purpose.'] });
-            house('o_emporium', 124, 60, { name: 'Kib\'s Exotic Emporium', lines: ['Kib\'s Exotic Emporium. "BEST PRICES THIS SIDE OF THE RED SUN", in seven languages. Kib is out at the front, shouting the same thing in an eighth.'] });
-            house('o_bakery', 129, 60, { name: 'Teeb\'s moss bakery', lines: ['A bakery that smells of warm moss. That turns out to be a good smell.', 'A card in the window: "OUR BREAD STAYS WHERE YOU PUT IT". It appears to be aimed at somebody.'] });
-            house('o_loaf', 139, 60, { name: 'The Loose Loaf', lines: ['The other bakery. Every loaf in the window is tied down. One of them is straining towards the light.'] });
-            house('o_tea', 144, 60, { name: 'The Glow-Tea House', lines: ['A tea house. The tea glows. So, after a cup, do you.', 'They have a pot marked "FOR AFTER DARK". It has never been opened. It has been polished a great deal.'] });
-            house('o_hats', 149, 60, { name: 'The hat shop', lines: ['Hats for people with antennae. The holes are priced separately.'] });
-            house('o_houseA3', 154, 60, { name: 'The Surprised Stick', lines: ['A shop full of umbrellas. It has never rained here. The window display says "WHAT ARE THEY? COME IN AND HELP US FIND OUT".'] });
-            look('stall_moss', 126, 65, [4, 1], ['Moss bread, moss cakes, moss tea and, for the adventurous, plain moss.'], 'Browse');
-            look('stall_glow', 141, 65, [4, 1], ['Fruit that glows softly. The stallholder says it is "mostly" safe to eat.'], 'Browse');
-            look('stall_coral', 152, 65, [4, 1], ['Coral-red fruit in neat pyramids. One blinks at you. It was a fruit. You are fairly sure it was a fruit.'], 'Browse');
-            look('stall_bells', 133, 65, [4, 1], ['A stall of doorbells. "TRY BEFORE YOU BUY". Somebody is, all of them, in order of how worried they make you.'], 'Browse');
+            look('stall_moss', 124, 65, [4, 1], ['Moss bread, moss cakes, moss tea and, for the adventurous, plain moss.'], 'Browse');
+            look('stall_glow', 139, 65, [4, 1], ['Fruit that glows softly. The stallholder says it is "mostly" safe to eat.'], 'Browse');
+            look('stall_coral', 151, 65, [4, 1], ['Coral-red fruit in neat pyramids. One blinks at you. It was a fruit. You are fairly sure it was a fruit.'], 'Browse');
+            look('stall_bells', 131, 65, [4, 1], ['A stall of doorbells. "TRY BEFORE YOU BUY". Somebody is, all of them, in order of how worried they make you.'], 'Browse');
             look('cartO', 159, 63, [2, 1], ['Second-hand eyebrows, by the pair. The Ooli buy them for the exercise.'], 'Browse');
-            each([[120, 68], [130, 68], [139, 68], [151, 68], [158, 68]], 'orb', { glow: true }); each([[123, 66], [148, 66]], 'potO'); each([[137, 68], [156, 67]], 'seatO', { fp: [2, 1] }); each([[138, 60], [132, 60]], 'potO');
-            each([[144, 63], [147, 63], [121, 65], [150, 67]], 'teaTable', { fp: [2, 1] }); each([[127, 61], [131, 63], [157, 65]], 'crateO'); [118, 123, 128, 140, 145, 150, 155].forEach(function (x) { put('lanternsO', x, 64, { fp: [5, 1], pass: true }); });
-            look('oBoat', 114, 69, [2, 1], ['A leaf with a seat in it. The city has no word for "boat". They call it "the leaf with ideas".'], 'Look', { floats: true });
-            look('oBoat', 152, 69, [2, 1], ['The other leaf. The two of them raced once. It took a week, and they both won.'], 'Look', { floats: true });
-            each([[118, 73], [128, 70], [134, 73], [142, 70], [158, 73], [105, 76], [175, 72], [169, 67]], 'lilyLamp', { floats: true });
-            put('oBridgeRail', 122, 69, { fp: [1, 1], pass: true }); put('oBridgeRail', 124, 69, { fp: [1, 1], pass: true }); put('oBridgeRail', 146, 69, { fp: [1, 1], pass: true }); put('oBridgeRail', 148, 69, { fp: [1, 1], pass: true });
+            each([[120, 66], [129, 66], [137, 66], [144, 66], [150, 66], [158, 66]], 'orb', { glow: true }); each([[131, 60], [132, 60], [159, 60], [121, 66], [149, 66]], 'potO'); each([[126, 66], [141, 66], [156, 66]], 'seatO', { fp: [2, 1] });
+            each([[142, 63], [145, 63], [120, 63], [135, 63]], 'teaTable', { fp: [2, 1] }); each([[126, 63], [130, 65], [157, 63], [150, 63]], 'crateO'); [118, 123, 128, 138, 143, 148, 153].forEach(function (x) { put('lanternsO', x, 64, { fp: [5, 1], pass: true }); });
+            look('oBoat', 114, 67, [2, 1], ['A leaf with a seat in it. The city has no word for "boat". They call it "the leaf with ideas".'], 'Look', { floats: true });
+            look('oBoat', 152, 67, [2, 1], ['The other leaf. The two of them raced once. It took a week, and they both won.'], 'Look', { floats: true });
+            each([[118, 72], [128, 70], [134, 73], [142, 70], [158, 73], [105, 76], [175, 72], [169, 69]], 'lilyLamp', { floats: true });
+            [122, 124, 146, 148].forEach(function (x) { put('oBridgeRail', x, 67, { pass: true }); put('oBridgeRail', x, 74, { pass: true }); });
 
             /* ===== The Drop ===== */
             put('dropFall', 103, 81, { fp: [6, 1], floats: true, pass: true });
             lore('edgeSign', 111, 80, 'edge', 'The Drop', ['The Long Water slides over the edge, very smoothly, and turns into stars.', 'A small sign, in seven languages: "PLEASE DO NOT DROP THINGS. THEY DO NOT COME BACK."']);
             put('seatO', 109, 76, { fp: [2, 1] });
 
-            /* ===== The Crown ===== */
-            house('o_eye', 134, 33, { fp: [4, 3], kind: 'lore', id: 'palace', name: 'The Great Eye', lines: ['The Great Eye: a jade palace where the Council of the Red Sun meets.', 'Its doors are always open. Inside, a hundred one-eyed councillors argue about moss bread.'] });
-            house('o_archive', 126, 34, { name: 'The Archive', lines: ['The Archive of the Red Sun. Every visitor in four hundred years is written down here. There are eleven entries. You are the twelfth.', 'Your entry says "SMALL. POLITE. LEAKS WATER WHEN HAPPY."'] });
-            house('o_startower', 143, 34, { name: 'The Star Tower', lines: ['A tall round tower with a telescope on top. It is pointed at Sol. Someone has drawn a little smiley face on the lens cap.'] });
-            lore('oBellFrame', 130, 44, 'bell', 'The New Bell', ['A bell, on a very handsome frame. The plaque says "BOUGHT BY PUBLIC SUBSCRIPTION, TO REPLACE PELL AND HURRO".', 'Beneath that, in smaller letters: "THEY MAY STILL STAND NEXT TO IT."'], { fp: [2, 1] });
-            each([[126, 38], [144, 38], [126, 46], [145, 46]], 'orb', { glow: true }); each([[128, 41], [141, 41], [141, 45]], 'seatO', { fp: [2, 1] }); each([[131, 34], [140, 34], [125, 42], [147, 42]], 'potO'); each([[124, 31], [148, 31]], CORAL);
-            sign(139, 47, ['"DOWN: SUNSIDE." "EAST, over the stream: THE WELLING." Someone has added an arrow pointing straight up. It says "SUN".']);
-            put('notesO', 131, 38, { label: 'Read', lines: ['The Council\'s notice board. "MOTION 1: THAT IT IS A GOOD MORNING. (Adjourned.)" "MOTION 2: THAT THERE SHOULD BE A NIGHT. (Carried. Ten o\'clock.)" "MOTION 3: THAT SOMEBODY SHOULD TELL THE SUN."'] });
-            home('o_towerA', 105, 36, { front: 3, sides: 'lr', flowers: STAR, name: 'Number One, Council Rise', lines: ['A tall, thoughtful house. Upstairs, somebody is humming one line of an anthem. Downstairs, somebody has raised a point of order about it.'] });
-            home('o_houseC', 114, 36, { front: 3, sides: 'lr', flowers: PUFF, grow: ['-', 'elbowO'], name: 'The Left Elbow', lines: ['A house like a shell. There is a plaster cast of an elbow on the lawn, with a small light to show it off, and a rope to keep the crowds back.'] });
-            home('o_houseA', 119, 47, { front: 3, sides: 'lr', flowers: CUP, name: 'The House with the Kind Door', lines: ['"Oh, HELLO," says the door. "I like how you walked up here. Very even. Do come again."'] });
-            home('o_forty', 152, 36, { front: 3, left: 0, right: 1, sides: 'r', flowers: MIX, name: 'The House of Forty', lines: ['Forty children live here. It is all quite calm. Then a gong goes for lunch, and you hold on to the fence.'] });
-            home('o_towerB', 158, 36, { front: 3, right: 0, sides: 'l', flowers: STAR, name: 'Whelk House', lines: ['The stairs go round and round. Somebody inside has been on their way up to bed since Thursday. You can hear them being cheerful about it.'] });
-            home('o_houseB', 164, 36, { front: 3, sides: 'lr', flowers: PUFF, name: 'Echo House', lines: ['You knock. Something knocks back. You knock twice. It knocks twice, and then once more, to win.'] });
+            /* ===== The Crown: Council Square, with a building on every side of it ===== */
+            house('o_eye', 134, 36, { fp: [4, 3], kind: 'lore', id: 'palace', name: 'The Great Eye', lines: ['The Great Eye: a jade palace where the Council of the Red Sun meets.', 'Its doors are always open. Inside, a hundred one-eyed councillors argue about moss bread.'] });
+            terrace(36, [[124, 'o_shroomP', 'The Council\'s waiting room', 'The Council\'s waiting room. There are nine chairs, a pot plant and a skeleton. No, that is a hat stand.'], [127, 'o_archive', 'The Archive', ['The Archive of the Red Sun. Every visitor in four hundred years is written down here. There are eleven entries. You are the twelfth.', 'Your entry says "SMALL. POLITE. LEAKS WATER WHEN HAPPY."']],
+                [130, 'o_domeI', 'The Office of Second Thoughts', 'The Office of Second Thoughts. A notice says "WE ARE OPEN". It has been crossed out, and then put back.'], [139, 'o_domeR', 'The minutes', 'The minutes of every meeting there has ever been are kept in here. The walls bulge slightly.'],
+                [142, 'o_startower', 'The Star Tower', 'A tall round tower with a telescope on top. It is pointed at Sol. Someone has drawn a little smiley face on the lens cap.'], [145, 'o_shellA', 'The speaker\'s house', 'The Speaker of the Council lives here. A sign asks you to keep your voice down. It is for the Speaker.']]);
+            terrace(39, [[121, 'o_stackT', 'Number Two, Council Square', 'A house with a very good view of the square. The curtains are shut. It has seen enough.'], [147, 'o_shroomG', 'Number Seven, Council Square', 'There is a queue at the door. Nobody in it knows what for. They are having a lovely time.']]);
+            terrace(45, [[121, 'o_houseA2', 'Rim View', 'A birthday banner reads "HAPPY 400TH! DO NOT MAKE A FUSS". There is a second banner. It says "THIS IS THE FUSS".'], [147, 'o_domeA3', 'Sunny Bank', 'The curtains have faded, but only on the one side. Everything in there has, including the cat.']]);
+            // ...and the houses along the Balcony, whose backs make its south side
+            terrace(50, [[104, 'o_shellP', 'Lower Rim View', 'Exactly the same view as Rim View, but lower. They are asked about it a great deal, and have had a card printed.'], [107, 'o_shroomO', 'The House That Hums', 'The whole house is humming. You put a hand on the wall. It stops, embarrassed, and then goes on in a lower key.'],
+                [112, 'o_stackI', 'The Upstairs House', 'It has three upstairs and no downstairs. You decide not to look into it. So have they.'], [115, 'o_domeB2', 'Mossy Top', 'Somebody has shaved the moss on the roof into a face. It looks a lot like next door\'s.'], [118, 'o_houseA', 'The House with the Kind Door', '"Oh, HELLO," says the door. "I like how you walked up here. Very even. Do come again."'], [121, 'o_shellA', 'Coil Cottage', 'All of the rooms are the same room, further in. A voice from the middle shouts that dinner is ready. It arrives a bit later.'],
+                [124, 'o_towerT', 'The Watchtower', 'A tower for watching the sunset. There are six deckchairs on the roof, and a sign: "ANY MINUTE NOW".'], [127, 'o_shroomG', 'Number Four, the Balcony', 'Through the window, a family of Ooli are eating dinner. They wave. You wave. They lay another place.'], [130, 'o_domeR', 'Number Five, the Balcony', 'A child is teaching her grandfather to blink. He is making excellent progress.'],
+                [138, 'o_shellG', 'Number Six, the Balcony', 'Someone has left their shoes outside. All five.'], [141, 'o_shroomP', 'Number Seven, the Balcony', 'A sign: "BEWARE OF THE GRANDMOTHER". Under it is a plate of biscuits, and a sign: "TOO LATE".'], [144, 'o_towerG', 'The Long Stair', 'There are four hundred steps inside. At the top is a very small room with a chair in it, and somebody getting their breath back.'], [147, 'o_stackM', 'Number Nine, the Balcony', 'The doorbell is a small creature. It clears its throat, looks you over, and announces you as "somebody shiny".'],
+                [154, 'o_shellP', 'Number Eleven, the Balcony', 'Washing is hanging out to dry. It has been out since the city was founded. There is no hurry, in the sun.'], [157, 'o_domeI', 'Number Twelve, the Balcony', 'A little brass plate: "DENTIST (TOOTH)". Just the one.'], [160, 'o_shroomI', 'Number Thirteen, the Balcony', 'Through the window, somebody is teaching a chair to sit.'], [163, 'o_stackT', 'Number Fourteen, the Balcony', 'The mat says "WELCOME". When you step on it, the mat also says "ow".']]);
+            lore('oBellFrame', 129, 44, 'bell', 'The New Bell', ['A bell, on a very handsome frame. The plaque says "BOUGHT BY PUBLIC SUBSCRIPTION, TO REPLACE PELL AND HURRO".', 'Beneath that, in smaller letters: "THEY MAY STILL STAND NEXT TO IT."'], { fp: [2, 1] });
+            each([[126, 38], [145, 38], [126, 45], [145, 45], [138, 45]], 'orb', { glow: true }); each([[128, 42], [141, 42], [141, 45]], 'seatO', { fp: [2, 1] }); each([[133, 37], [138, 37], [125, 43], [146, 43]], 'potO'); each([[131, 41], [140, 41]], CORAL);
+            sign(139, 44, ['"DOWN: SUNSIDE." "EAST, over the stream: THE WELLING." Someone has added an arrow pointing straight up. It says "SUN".']);
+            put('notesO', 130, 38, { label: 'Read', lines: ['The Council\'s notice board. "MOTION 1: THAT IT IS A GOOD MORNING. (Adjourned.)" "MOTION 2: THAT THERE SHOULD BE A NIGHT. (Carried. Ten o\'clock.)" "MOTION 3: THAT SOMEBODY SHOULD TELL THE SUN."'] });
+            // Eye Street
+            walled(36, [[105, 'o_towerA', 'Number One, Council Rise', 'A tall, thoughtful house. Upstairs, somebody is humming one line of an anthem. Downstairs, somebody has raised a point of order about it.'], [113, 'o_houseC', 'The Left Elbow', 'A house like a shell. There is a plaster cast of an elbow on the lawn, with a small light to show it off, and a rope to keep the crowds back.', { grow: ['elbowO'] }], [117, 'o_shroomI', 'The Right Elbow', 'Next door to the Left Elbow. There is no cast on the lawn. There is a letter about it, framed, in the window.'],
+                [156, 'o_forty', 'The House of Forty', 'Forty children live here. It is all quite calm. Then a gong goes for lunch, and you hold on to the fence.', { right: 1 }], [161, 'o_towerB', 'Whelk House', 'The stairs go round and round. Somebody inside has been on their way up to bed since Thursday. You can hear them being cheerful about it.'], [165, 'o_houseB', 'Echo House', 'You knock. Something knocks back. You knock twice. It knocks twice, and then once more, to win.']]);
             home('o_walker', 180, 37, { front: 2, sides: 'lr', flowers: CUP, name: 'Oolma\'s house', lines: ['"FOR SALE: A CHARMING HOME, FULL OF CHARACTER." It shifts its weight from one foot to the other. It has feet. The sign does not mention the feet.'] });
-            home('o_domeA3', 188, 36, { front: 3, sides: 'lr', flowers: MIX, name: 'Sunny Bank', lines: ['The curtains have faded, but only on the one side. Everything in there has, including the cat.'] });
-            home('o_houseA2', 105, 23, { front: 3, sides: 'lr', flowers: PUFF, name: 'Rim View', lines: ['A birthday banner reads "HAPPY 400TH! DO NOT MAKE A FUSS". There is a second banner. It says "THIS IS THE FUSS".'] });
-            home('o_domeA2', 126, 20, { front: 3, sides: 'lr', flowers: STAR, name: 'Overdue Cottage', lines: ['Right behind the Archive. All the curtains are drawn. A voice says, "There is nobody in. And if there were, he would have no scrolls."'] });
-            home('o_towerA2', 142, 22, { front: 3, sides: 'lr', flowers: CUP, name: 'Number Nine, Crown Lane', lines: ['Nine small jumpers and one enormous sock are drying on the line. The sock has its own peg, and its own name tape.'] });
-            home('o_tall', 154, 22, { front: 3, sides: 'lr', flowers: MIX, name: 'The Tall House', lines: ['The tallest house in the city, by a hat. It is wearing the hat.'] });
+            home('o_towerP', 187, 36, { front: 3, sides: 'lr', flowers: MIX, name: 'The Pink Whelk', lines: ['The windows are eye-shaped. You could swear that one just narrowed. It is all right. It was a wink.'] });
+            // Crown Lane
+            walled(22, [[105, 'o_shellA', 'Rimside', 'Laughter, then a crash, then a very long pause, then more laughter.'], [109, 'o_stackM', 'Number Three, Crown Lane', 'A spare room is growing on the roof. It has got as far as the skirting boards.'], [113, 'o_shroomG', 'Number Four, Crown Lane', 'Someone has painted the door the same colour as next door, and is waiting to see if anybody says anything.'], [117, 'o_towerT', 'Number Five, Crown Lane', 'A very tall house for a very short family. They wave at you from the letterbox.'], [121, 'o_domeR', 'Number Six, Crown Lane', 'Inside, a choir of beetles is practising. The conductor is also a beetle, and is not happy with the altos.'],
+                [126, 'o_domeA2', 'Overdue Cottage', 'Right behind the Archive. All the curtains are drawn. A voice says, "There is nobody in. And if there were, he would have no scrolls."'], [130, 'o_shellP', 'Number Eight, Crown Lane', 'A window box of moss, clipped into the shape of a window box of flowers.'], [134, 'o_towerA2', 'Number Nine, Crown Lane', 'Nine small jumpers and one enormous sock are drying on the line. The sock has its own peg, and its own name tape.'], [138, 'o_shroomO', 'Number Ten, Crown Lane', 'A round house, a round door, and a square letterbox. There was clearly an argument.'], [142, 'o_stackI', 'Number Eleven, Crown Lane', 'The house is asleep. Not the people. They are on tiptoe.'], [146, 'o_shellG', 'Number Twelve, Crown Lane', 'A small sign in the garden: "PLEASE DO NOT FEED THE GARDEN". The garden looks at you with great hope.'],
+                [156, 'o_tall', 'The Tall House', 'The tallest house in the city, by a hat. It is wearing the hat.']]);
             home('o_domeB', 185, 22, { front: 3, sides: 'lr', gate: 'w', flowers: PUFF, name: 'Puddle End', lines: ['A row of buckets by the door, each with a name on. One of them says "Good afternoon, dear" as you go by.'] });
-            home('o_houseB2', 105, 47, { front: 3, sides: 'lr', flowers: MIX, name: 'Three Caps', lines: ['Three floors, and three families. The ones at the top send their compliments down on a string.'] });
             put('washing', 191, 28, { fp: [3, 1], lines: ['Somebody\'s washing. A small cloud is standing over it, doing its very best to help.'] });
             lore('oSpring', 171, 14, 'welling', 'The Welling', ['Warm water comes up here from a very long way down. It is all the water they have, and it has never once been late.', 'You put your hand in. It is exactly as warm as a hand. For a moment, it is like being greeted.'], { fp: [2, 1] });
-            each([[163, 18], [183, 27], [170, 33]], 'seatO', { fp: [2, 1] }); each([[162, 13], [182, 12], [167, 32], [178, 33]], 'orb', { glow: true }); each([[166, 22], [178, 20], [170, 26]], 'lilyLamp', { floats: true }); each([[163, 25], [182, 21], [167, 14]], 'reedO');
-            each([[106, 53], [115, 53], [126, 53], [142, 53], [154, 53], [163, 53]], 'seatO', { fp: [2, 1] }); each([[104, 53], [121, 53], [130, 53], [146, 53], [160, 53], [169, 53]], 'orb', { glow: true });
+            each([[163, 18], [183, 27], [168, 33]], 'seatO', { fp: [2, 1] }); each([[162, 13], [182, 12], [167, 32], [178, 33]], 'orb', { glow: true }); each([[166, 22], [178, 20], [170, 26]], 'lilyLamp', { floats: true }); each([[163, 25], [182, 21], [167, 14]], 'reedO');
+            each([[106, 53], [115, 53], [126, 53], [142, 53], [156, 53], [164, 53]], 'seatO', { fp: [2, 1] }); each([[104, 53], [121, 53], [130, 53], [146, 53], [160, 53], [169, 53]], 'orb', { glow: true });
             put('streamFall', 170, 54, { fp: [3, 1], floats: true, pass: true });
-            each([[113, 28], [151, 28], [123, 42], [168, 42]], 'orb', { glow: true });
-            pen.scatter(CORAL, 9, [[112, 8], [164, 8], [160, 18], [112, 18]], { gap: 1, on: '.g' }); pen.scatter(CORAL, 7, [[152, 43], [170, 43], [170, 50], [152, 50]], { gap: 0, on: 'g' }); pen.scatter(CORAL, 9, [[184, 10], [199, 26], [199, 40], [192, 46], [186, 34]], { gap: 1, on: '.g' });
+            each([[112, 29], [154, 28], [120, 42], [169, 42], [151, 42]], 'orb', { glow: true });
+            // Back gardens, and the odd tree where there's room
+            pen.scatter(CORAL, 16, [[104, 6], [164, 6], [160, 17], [104, 17]], { gap: 1, on: '.g' }); pen.scatter(CORAL, 14, [[104, 42], [120, 42], [120, 47], [104, 47]], { gap: 0, on: 'g' }); pen.scatter(CORAL, 12, [[153, 42], [170, 42], [170, 47], [153, 47]], { gap: 0, on: 'g' });  pen.scatter(CORAL, 12, [[184, 10], [199, 26], [199, 40], [192, 46], [186, 34]], { gap: 1, on: '.g' });
+            // The Council's orchard, in rows, by order of the Council (one is missing, so nobody gets shut in behind the Eye)
+            for (var row = 0; row < 3; row++) for (var tree = 0; tree < 12; tree++) if (row < 2 || tree !== 8) put(CORAL[(tree + row) % 3], 114 + tree * 3 + row % 2, 29 + row * 2);
+            pen.scatter(['fernO', 'mossBall', 'oBulb'], 14, [[154, 28], [168, 28], [168, 32], [154, 32]], { gap: 0, on: 'g' }); pen.scatter(['fernO', 'mossBall', 'oBulb'], 12, [[104, 43], [170, 43], [170, 47], [104, 47]], { gap: 0, on: 'g' }); pen.scatter(CORAL, 8, [[173, 43], [200, 43], [200, 58], [186, 58]], { gap: 1, on: '.g' });
 
-            /* ===== Shadeside ===== */
-            house('o_baths', 140, 85, { fp: [5, 3], kind: 'way', id: 'baths', label: 'Go in', to: { map: 'baths' }, name: 'The Slow Baths' });
-            home('o_houseC2', 115, 83, { front: 3, sides: 'lr', flowers: STAR, name: 'Shadow\'s End', lines: ['The only house in the city that is entirely in the shade. A note says "THANK YOU FOR NOT MENTIONING IT".'] });
-            home('o_domeA', 121, 83, { front: 3, sides: 'lr', flowers: PUFF, name: 'Four Million, Shade Lane', lines: ['"...three million, nine hundred thousand and six," says a small voice inside. Somebody else inside is crying, quietly and politely.'] });
-            home('o_clinic', 149, 83, { front: 3, sides: 'lr', flowers: CUP, name: 'The Nearly Clinic', lines: ['"THE DOCTOR IS IN. THE DOCTOR IS ALSO NOT A DOCTOR." There is a very good row of chairs.'] });
-            home('o_towerB2', 156, 83, { front: 3, sides: 'lr', flowers: MIX, name: 'The Golden Whelk', lines: ['The door has a knocker shaped like a single eye. It blinks at you. You blink back. You have been introduced.'] });
-            home('o_bells', 130, 83, { front: 3, sides: 'lr', flowers: STAR, name: 'The Bell House', lines: ['Two front doors, side by side. One is marked "DING". The other is marked "DONG (ON HOLIDAY)".'] });
-            home('o_domeC', 113, 95, { front: 3, sides: 'lr', path: 'd', flowers: CUP, name: 'The House Beside the Hole', lines: ['A tidy little house. There is a great deal of earth on the roof, and in the bath, and it has been given a room of its own.'] });
-            home('o_domeB2', 144, 95, { front: 3, sides: 'lr', path: 'd', flowers: PUFF, name: 'Mossy Bottom', lines: ['The moss has grown up over the windows. "It is all right," says a voice. "We have asked it to stop at the chimney."'] });
-            each([[115, 77], [126, 77], [142, 77], [154, 77]], 'seatO', { fp: [2, 1] }); each([[120, 78], [133, 78], [150, 78], [162, 78], [111, 89], [128, 89], [147, 89], [160, 89], [139, 98], [167, 90]], 'orb', { glow: true }); each([[139, 86], [145, 86]], 'potO');
+            /* ===== Shadeside: Shade Lane, a wall between each garden and the next ===== */
+            house('o_baths', 140, 84, { fp: [5, 3], kind: 'way', id: 'baths', label: 'Go in', to: { map: 'baths' }, name: 'The Slow Baths' });
+            walled(82, [[115, 'o_houseC2', 'Shadow\'s End', 'The only house in the city that is entirely in the shade. A note says "THANK YOU FOR NOT MENTIONING IT".'], [119, 'o_domeA', 'Four Million, Shade Lane', '"...three million, nine hundred thousand and six," says a small voice inside. Somebody else inside is crying, quietly and politely.'], [123, 'o_stackT', 'Number Three, Shade Lane', 'They have a lamp in the window all day long. It is not for the light. It is for the look of the thing.'], [127, 'o_shroomP', 'Number Four, Shade Lane', 'Someone is moving a sofa up the stairs. They have been told that there are no stairs. They are very nearly there.'], [131, 'o_bells', 'The Bell House', 'Two front doors, side by side. One is marked "DING". The other is marked "DONG (ON HOLIDAY)".'],
+                [147, 'o_clinic', 'The Nearly Clinic', '"THE DOCTOR IS IN. THE DOCTOR IS ALSO NOT A DOCTOR." There is a very good row of chairs.'], [152, 'o_towerB2', 'The Golden Whelk', 'The door has a knocker shaped like a single eye. It blinks at you. You blink back. You have been introduced.'], [156, 'o_shellA', 'Number Nine, Shade Lane', 'A sign on the gate: "NO HAWKERS, NO CIRCULARS, NO TRIANGULARS".'], [160, 'o_domeI', 'Number Ten, Shade Lane', 'You can hear a clock in there, ticking, and somebody telling it that it is doing very well.']]);
+            each([[115, 77], [126, 77], [142, 77], [154, 77]], 'seatO', { fp: [2, 1] }); each([[119, 78], [131, 78], [149, 78], [161, 78], [111, 88], [128, 88], [148, 88], [160, 88], [139, 98], [167, 89]], 'orb', { glow: true }); each([[139, 85], [145, 84]], 'potO');
             sign(136, 78, ['"THE SLOW BATHS: down here. Do not hurry." Beneath it: "MOSS LANE and THE DUSK: further. You may hurry, but it will not help."']);
-            put('auntie', 164, 85, { fp: [2, 1], lines: ['A puddle, on a deckchair, in a sun hat. It has a Do Not Disturb sign. The sign is the right way up. Mostly.'] });
-            pen.scatter(CORAL, 9, [[160, 80], [168, 90], [168, 97], [152, 97], [150, 90]], { gap: 0, on: 'g' }); pen.scatter(['fernO', 'mossBall', 'oBulb'], 26, [[111, 78], [168, 78], [168, 98], [111, 98]], { gap: 0, on: 'g' });
+            put('auntie', 165, 84, { fp: [2, 1], lines: ['A puddle, on a deckchair, in a sun hat. It has a Do Not Disturb sign. The sign is the right way up. Mostly.'] });
+            // Moss Lane: the last street, with the fields across the road
+            walled(95, [[113, 'o_domeC', 'The House Beside the Hole', 'A tidy little house. There is a great deal of earth on the roof, and in the bath, and it has been given a room of its own.', { right: 1, sides: 'lr' }], [122, 'o_shroomG', 'Number Two, Moss Lane', 'Boots by the door, in five sizes, each with a small plant in it. They have not been out for a while.'], [126, 'o_shellP', 'Number Three, Moss Lane', 'The moss from the field has been invited in for the evening. It has wiped its feet.'], [130, 'o_domeR', 'Number Four, Moss Lane', 'Forty kinds of moss are drying in the window, in order of loudness.'],
+                [141, 'o_domeB2', 'Mossy Bottom', 'The moss has grown up over the windows. "It is all right," says a voice. "We have asked it to stop at the chimney."'], [145, 'o_towerT', 'Number Six, Moss Lane', 'Somebody up there is shouting the weather. "THE SAME!" they shout. There is applause.'], [149, 'o_stackI', 'Number Seven, Moss Lane', 'Three generations, one on each floor. Every so often they all shout "WHAT?" at once.'], [153, 'o_shroomO', 'Number Eight, Moss Lane', 'The very last house. After this there is only the Dusk. They have left the porch light on, in case it wants to come in.']], { path: 'd' });
+            pen.scatter(CORAL, 14, [[161, 80], [168, 88], [168, 98], [158, 98], [158, 90]], { gap: 0, on: 'g' }); pen.scatter(CORAL, 10, [[112, 88], [160, 88], [160, 92], [112, 92]], { gap: 0, on: 'g' }); pen.scatter(['fernO', 'mossBall', 'oBulb'], 12, [[114, 78], [167, 78], [167, 79], [114, 79]], { gap: 0, on: 'g' }); pen.scatter(['fernO', 'mossBall', 'oBulb'], 16, [[111, 88], [168, 88], [168, 92], [111, 92]], { gap: 0, on: 'g' });
 
             /* ===== Moss Lane and the fields ===== */
             [[111, 122, 104, 'mossCrop'], [111, 122, 106, 'mossCrop'], [126, 136, 104, 'pods'], [126, 136, 106, 'pods'], [140, 151, 104, 'mossCrop'], [140, 151, 106, 'pods'], [111, 122, 112, 'pods'], [111, 122, 114, 'mossCrop'], [126, 136, 112, 'mossCrop'], [126, 136, 114, 'mossCrop']].forEach(function (c) { for (var x = c[0]; x <= c[1]; x++) if ((x * 7 + c[2]) % 8 && pen.free(x, c[2])) put(c[3], x, c[2]); });
@@ -236,7 +257,7 @@
         },
 
         /* ---------- Getting about ---------- */
-        stops: { field: [44, 88], city: [115, 68] },
+        stops: { field: [44, 88], city: [115, 65] },
         ride: { wait: ['A snail stop. The timetable is one word: "EVENTUALLY".', 'You had better find where the other end of the line is, or you could be on there for years.'], go: 'The snail arrives at once. It set off yesterday, to be sure of it. "{to}," it says, over the next minute or so.', names: { field: 'The Landing Field', city: 'Welcome Square' } },
 
         /* ---------- A day (the sun does not take part) ---------- */
@@ -245,10 +266,10 @@
         words: { toWork: 'on the way to work', sleep: 'off to bed (by a vote)', home: 'heading home', eat: 'after something to eat', toPub: 'off to the baths', pub: 'having a soak', see: 'looking for ', stroll: 'out in the sun' },
         snores: ['You knock. "We are ASLEEP," says a voice, very proudly.', 'You knock. Somebody inside does an impression of a snore. It is excellent. There is a small round of applause.', 'A card on the door: "IT IS NIGHT. (Motion 2.) PLEASE BEHAVE AS IF YOU COULD NOT SEE."'],
         pub: { house: 'The Slow Baths', open: [11, 1], room: 9 },
-        indoors: [{ house: 'The Slow Baths', map: 'baths', out: [142, 86], door: [10, 10], middle: [9, 6], spots: [[7, 7], [4, 7], [9, 5], [16, 8], [3, 9], [12, 4], [8, 9], [2, 5], [13, 9]] }],
+        indoors: [{ house: 'The Slow Baths', map: 'baths', out: [142, 85], door: [10, 10], middle: [9, 6], spots: [[7, 7], [4, 7], [9, 5], [16, 8], [3, 9], [12, 4], [8, 9], [2, 5], [13, 9]] }],
         places: {
-            field: [40, 85], bridge: [90, 66], gate: [104, 65], welcome: [110, 66], welcomeEast: [116, 63], sunside: [128, 63], market: [138, 66], sunsideEast: [150, 63], cart: [160, 65], stairs: [135, 59], waterside: [144, 68], squareWest: [128, 44], square: [136, 42], squareEast: [144, 43], bell: [131, 46], eyeSteps: [137, 36], balcony: [118, 52], balconyEast: [156, 52],
-            eyeStreet: [116, 41], eyeStreetEast: [160, 41], crownLane: [120, 27], crownLaneEast: [146, 27], welling: [163, 24], wellBench: [171, 12], washing: [190, 30], quay: [128, 76], quayEast: [156, 76], drop: [110, 78], shadeLane: [132, 88], shadeLaneEast: [158, 88], puddle: [163, 87], mossLane: [130, 100], fields: [124, 106], fieldsEast: [138, 108], hole: [117, 99], table: [130, 101], slipway: [188, 73], ship: [191, 73], pier: [199, 67], dusk: [188, 105], duskEdge: [193, 108], wobbly: [103, 108]
+            field: [40, 85], bridge: [90, 66], gate: [104, 65], welcome: [110, 66], welcomeEast: [116, 63], sunside: [128, 63], market: [136, 64], sunsideEast: [150, 63], cart: [160, 65], stairs: [135, 59], waterside: [143, 66], squareWest: [127, 41], square: [135, 42], squareEast: [143, 43], bell: [131, 44], eyeSteps: [136, 38], balcony: [118, 52], balconyEast: [156, 52],
+            eyeStreet: [116, 41], eyeStreetEast: [160, 41], crownLane: [120, 27], crownLaneEast: [146, 27], welling: [163, 24], wellBench: [171, 12], washing: [190, 30], quay: [128, 76], quayEast: [156, 76], drop: [110, 78], shadeLane: [132, 86], shadeLaneEast: [158, 86], puddle: [164, 86], mossLane: [130, 100], fields: [124, 106], fieldsEast: [138, 108], hole: [117, 99], table: [130, 101], slipway: [188, 73], ship: [191, 73], pier: [199, 67], dusk: [188, 105], duskEdge: [193, 108], wobbly: [103, 108]
         },
         food: [{ at: 'Teeb\'s moss bakery', from: 6, to: 17 }, { at: 'The Loose Loaf', from: 6, to: 16 }, { at: 'The Glow-Tea House', from: 9, to: 21 }, { at: 'The Red Sun Rest', from: 8, to: 22 }, { at: 'market', from: 10, to: 20 }],
 
@@ -257,12 +278,12 @@
             // The people you need, near their own spots. (Ooli, Kib, Teeb, Ossa and Zorl talk in data/voices.js)
             ooli: { post: [33, 84], home: 'The Embassy of Everywhere Else', up: 6, to: 23, work: [8, 19], job: 'welcoming whoever is next', at: ['post', 'field', 'welcome'], likes: ['square', 'sunside', 'bridge'], pub: 0.4, with: ['lil', 'ossa'],
                 night: 'It is night! We voted! Close your eye! No, the OTHER one, also! ...Is it not DARK? I thought of it myself!' },
-            kib: { name: 'Merchant Kib', look: 'ok_kib', post: [126, 63], home: 'Kib\'s Exotic Emporium', up: 7, to: 23, work: [8, 21], job: 'shouting the prices', at: ['post'], likes: ['sunsideEast', 'waterside'], pub: 0.5, with: ['ettiemo'],
+            kib: { name: 'Merchant Kib', look: 'ok_kib', post: [123, 62], home: 'Kib\'s Exotic Emporium', up: 7, to: 23, work: [8, 21], job: 'shouting the prices', at: ['post'], likes: ['sunsideEast', 'waterside'], pub: 0.5, with: ['ettiemo'],
                 trades: [{ give: { titanium: 60 }, get: { exotic: 4 } }, { give: { gold: 30 }, get: { exotic: 3 } }, { give: { exotic: 5 }, get: { antimatter: 3 } }],
                 night: 'We are closed. I am off duty. ...Three for two. I am sorry. It slips out.' },
-            teeb: { name: 'Teeb', look: 'ok_teeb', post: [130, 62], home: 'Teeb\'s moss bakery', up: 5, to: 22, work: [6, 17], job: 'baking bread that stays put', at: ['post'], likes: ['waterside', 'stairs'], pub: 0.45, with: ['bessbo'], quests: ['mossbread', 'smalltalk'],
+            teeb: { name: 'Teeb', look: 'ok_teeb', post: [127, 62], home: 'Teeb\'s moss bakery', up: 5, to: 22, work: [6, 17], job: 'baking bread that stays put', at: ['post'], likes: ['waterside', 'stairs'], pub: 0.45, with: ['bessbo'], quests: ['mossbread', 'smalltalk'],
                 night: 'I am setting the dough for the morning. I sing to it. Only slow songs. I do not want what happened next door.' },
-            ossa: { name: 'Archivist Ossa', look: 'ok_ossa', post: [128, 36], home: 'The Archive', up: 6, to: 22, work: [7, 20], job: 'keeping the archive', at: ['post'], likes: ['eyeSteps', 'squareWest'], pub: 0.2, shy: 0.5, with: ['ooli', 'merritra'], quests: ['firstWelcome', 'greetings'],
+            ossa: { name: 'Archivist Ossa', look: 'ok_ossa', post: [128, 38], home: 'The Archive', up: 6, to: 22, work: [7, 20], job: 'keeping the archive', at: ['post'], likes: ['eyeSteps', 'squareWest'], pub: 0.2, shy: 0.5, with: ['ooli', 'merritra'], quests: ['firstWelcome', 'greetings'],
                 night: 'I write up the day at this hour. Today I have put: "Nothing was returned. Somebody hummed near me. I believe it was Orrin."' },
             zorl: { name: 'Captain Zorl', look: 'ok_zorl', post: [190, 73], home: 'The hangar', up: 8, to: 0, work: [9, 20], job: 'commanding the fleet', at: ['post', 'pier'], likes: ['slipway', 'pier'], pub: 0.7, with: ['shonni'], quests: ['zorlCargo'],
                 night: 'I steer by the stars, you know. I aim for the gaps. It is the gaps that let you down.' },
@@ -288,11 +309,11 @@
                 wants: 'To be recognised as the left elbow of the statue before he goes out of fashion.',
                 says: ['I modelled for the statue in the plaza, you know. The left elbow. The elbow people talk about.', 'Tourists do not look at the elbow. They look at the arms, all open, "welcome, welcome". What do they think is HOLDING them open?', 'Today a child pointed, and said, "Nice elbow." I have retired. One must go out at the top.', 'I am asked back for the anniversary. They want the elbow only. I have said that I shall attend as a whole, or not at all.'],
                 night: 'It aches before a full moon. We have no moon. So it is always, in a sense, before one.' },
-            obo: { name: 'Obo', look: 'ok_obo', post: [118, 41], home: 'The Left Elbow', up: 8, to: 23, work: [10, 15], job: 'leaving, to see who notices', at: ['bridge', 'gate', 'stairs'], likes: ['market', 'square', 'quay'], pub: 0.75, with: ['fos', 'vonn'],
+            obo: { name: 'Obo', look: 'ok_obo', post: [119, 41], home: 'The Left Elbow', up: 8, to: 23, work: [10, 15], job: 'leaving, to see who notices', at: ['bridge', 'gate', 'stairs'], likes: ['market', 'square', 'quay'], pub: 0.75, with: ['fos', 'vonn'],
                 wants: 'To be missed. Keeps leaving parties to see.',
                 says: ['I left a party early, to see if they would miss me. I listened at the window. They said, "Where is Obo?" And then, "There, at the window."', 'I moved away for ever! Nobody wrote! I had not told them! It was a flaw in the plan!', 'They threw me a party for coming back. I stayed until the end! I was the last one there! I missed everybody SO much!', 'I have made a list of who I would miss. It is the whole city. It took a week. I got a little tearful at the letter G.'],
                 night: 'I said "goodnight, all" four times. By the third, they had started to join in. It is a song now.' },
-            nibs: { name: 'Nibs', look: 'ok_nibs', post: [153, 41], home: 'The House of Forty', up: 7, to: 20, work: [9, 15], job: 'looking for a quiet corner', at: ['eyeStreetEast', 'balconyEast', 'crownLaneEast'], likes: ['welling', 'waterside', 'market'], pub: 0, with: ['zimma'],
+            nibs: { name: 'Nibs', look: 'ok_nibs', post: [157, 41], home: 'The House of Forty', up: 7, to: 20, work: [9, 15], job: 'looking for a quiet corner', at: ['eyeStreetEast', 'balconyEast', 'crownLaneEast'], likes: ['welling', 'waterside', 'market'], pub: 0, with: ['zimma'],
                 wants: 'To be an only child. Is one of forty.',
                 says: ['I am one of forty! At breakfast, you must be quick, or you are breakfast! That is a joke! We have lost Bim.', 'Mother called me by my name today! She had to go through thirty-one others first, but I saw her EYE, and I knew!', 'We found Bim! He was in the hall! It is a big hall!', 'I had the whole house to myself for ten minutes! It ECHOED! I sat on the stairs until somebody came. I was not crying. I was counting.'],
                 night: 'We sleep in a heap. I am third from the top. It is a GOOD spot. There is a waiting list.' },
@@ -324,7 +345,7 @@
                 wants: 'To arrive on time. Was born late, and is catching up.',
                 says: ['I am late! I do not know what for! But I can feel it!', 'I set off for tomorrow yesterday, and I have only just missed it!', 'I was EARLY! I stood there, all alone, with nothing to apologise for! It was horrible! I am never doing it again!', 'I have been given a clock! It is wrong by the same amount as I am! We are perfect! It is everybody ELSE who is early!'],
                 night: 'I meant to go to bed at ten! It was ten when I meant it! What is it now? No! Do not tell me! Walk with me!' },
-            neem: { name: 'Professor Neem', look: 'ok_neem', post: [146, 36], home: 'The Star Tower', up: 11, to: 2, work: [12, 20], job: 'studying a photograph', at: ['post', 'squareEast', 'welcome'], likes: ['balconyEast', 'squareWest'], pub: 0.3, with: ['lil'],
+            neem: { name: 'Professor Neem', look: 'ok_neem', post: [143, 38], home: 'The Star Tower', up: 11, to: 2, work: [12, 20], job: 'studying a photograph', at: ['post', 'squareEast', 'welcome'], likes: ['balconyEast', 'squareWest'], pub: 0.3, with: ['lil'],
                 wants: 'To prove that Earth is flat, from the only photograph he has.',
                 says: ['I am the leading expert on your planet! I have a photograph! It is flat, and it is four inches wide!', 'You say it is ROUND? But there is writing on the back! "Wish you were here. Skegness."', 'My new paper: "Skegness: The Whole of the Earth?" I have had to add a question mark. It is the hardest thing I have ever done.', 'I looked through the telescope. It IS round. It is blue, and it is very small, and you came all that way. ...I have torn up the paper. I have kept Skegness.'],
                 night: 'I have it in the lens now. Your one. There is a light on. Did you leave a light on?' },
@@ -334,11 +355,11 @@
                 night: 'I only read after ten. Then, if I am caught, it is too dark for them to be sure.' },
 
             /* Welcome Square and Sunside */
-            pom: { name: 'Pom', look: 'ok_pom', post: [104, 66], home: 'The gatehouse', up: 6, to: 22, work: [7, 19], job: 'guarding the city', at: ['post', 'bridge', 'gate'], likes: ['welcome', 'quay'], pub: 0.5, with: ['bup'],
+            pom: { name: 'Pom', look: 'ok_pom', post: [104, 65], home: 'The gatehouse', up: 6, to: 22, work: [7, 19], job: 'guarding the city', at: ['post', 'bridge', 'gate'], likes: ['welcome', 'quay'], pub: 0.5, with: ['bup'],
                 wants: 'To be scary, professionally.',
                 says: ['Boo. ...I am the city\'s guard. Was that all right? I have been told to do it from the diaphragm.', 'I growled at a merchant. He gave me a sweet. I have asked for a bigger hat.', 'BOO! You jumped! I saw it! Your foot moved! I shall tell my children! ...Are you all right? Do you need to sit down? Have a sweet.', 'I have been guard of the year, eleven times. There is a cup. I keep it by the door, to frighten people. It has soup in it, at the moment.'],
                 night: 'Halt! Who goes there? ...Oh, good. Would you stand here with me a while? It gets very guard-y at this hour.' },
-            lil: { name: 'Ambassador Lil', look: 'ok_lil', post: [115, 62], home: 'The Embassy of Everywhere Else', up: 7, to: 22, work: [9, 17], job: 'preparing for ducks', at: ['post', 'welcome', 'eyeSteps'], likes: ['drop', 'waterside'], pub: 0.35, with: ['ooli', 'neem'],
+            lil: { name: 'Ambassador Lil', look: 'ok_lil', post: [114, 62], home: 'The Embassy of Everywhere Else', up: 7, to: 22, work: [9, 17], job: 'preparing for ducks', at: ['post', 'welcome', 'eyeSteps'], likes: ['drop', 'waterside'], pub: 0.35, with: ['ooli', 'neem'],
                 wants: 'To visit Earth. Is afraid of ducks, having read about them.',
                 says: ['I am to visit your planet! I have one question! Is it true about the ducks?', 'I am told they are on the WATER, and in the AIR, and on the LAND. Is there nowhere they are not? How do you sleep?', 'I have written to the ducks, to say I come in peace. I have enclosed bread. I hope that is not an insult.', 'I have made a duck, to practise with. Out of a cushion. I walked past it this morning, quite close. I said, "Good day." My voice did not shake until the "day".'],
                 night: 'I have put the cushion outside. It was looking at me.' },
@@ -350,7 +371,7 @@
                 wants: 'To be the first Ooli to eat a sandwich from Earth.',
                 says: ['Is it true? You put the food BETWEEN the food?', 'I made one! Bread, then a brick, then bread! I have questions about your teeth!', 'With cheese! You did not say it was not a brick! I have had nine! I must lie down in a circle!', 'I have invented one of my own! Bread, bread, BREAD! It is called a loaf! Teeb says that it has been done!'],
                 night: 'A midnight feast! You have them on your planet? In BED? With CRUMBS? You are the most advanced people I have ever met!' },
-            grenna: { name: 'Grenna', look: 'ok_grenna', post: [140, 62], home: 'The Loose Loaf', up: 4, to: 21, work: [5, 14], job: 'holding the bread down', at: ['The Loose Loaf', 'post', 'table'], likes: ['mossLane', 'waterside'], pub: 0.55, with: ['bessbo', 'quilla'],
+            grenna: { name: 'Grenna', look: 'ok_grenna', post: [139, 62], home: 'The Loose Loaf', up: 4, to: 21, work: [5, 14], job: 'holding the bread down', at: ['The Loose Loaf', 'post', 'table'], likes: ['mossLane', 'waterside'], pub: 0.55, with: ['bessbo', 'quilla'],
                 wants: 'To make moss bread that rises. It keeps leaving.',
                 says: ['I am a baker! My moss bread rises so well! It rose out of the window on Tuesday! We wave when it goes over!', 'I have tied the bread to the table. Now I have a flying table.', 'I charge for rides.', 'The first loaf came back! The Tuesday one! It has been all the way round! It has seen the night side! It will not say what was there, but it has gone quite crusty.'],
                 night: 'I leave a lamp on the roof. It is in case any of them are trying to get home.' },
@@ -358,29 +379,29 @@
                 wants: 'To finish his holiday, which he is taking in the same square he works in.',
                 says: ['I am on holiday. This is where I work. But I am standing here DIFFERENTLY.', 'I sent a postcard to my house. I arrived before it. I pretended to be surprised.', 'It is my last day. I shall miss this place, until tomorrow, when I am here.', 'I am back at work! I am so REFRESHED! Dong! Did you hear that? That was a NEW dong! I brought it back with me!'],
                 night: 'I ring them all to bed at ten. Then I must stay up, to see that it has worked. It is a lonely thing, a dong.' },
-            pell: { name: 'Pell', look: 'ok_pell', post: [129, 46], home: 'The Bell House', up: 7, to: 22, work: [8, 18], job: 'going "ding"', at: ['bell', 'square'], likes: ['stairs', 'quay'], pub: 0.45, with: ['hurro'],
+            pell: { name: 'Pell', look: 'ok_pell', post: [128, 44], home: 'The Bell House', up: 7, to: 22, work: [8, 18], job: 'going "ding"', at: ['bell', 'square'], likes: ['stairs', 'quay'], pub: 0.45, with: ['hurro'],
                 wants: 'To be promoted from Second Assistant Bell to Bell.',
                 says: ['Ding. That is my job. I am Second Assistant Bell. Dong is a man called Hurro.', 'Hurro is on holiday. I did "ding" AND "dong". My mother came to watch.', 'They have bought an actual bell. It is not as good. It has no feeling. I stand beside it and help.', 'The bell has a cold! There is a crack in its "ding"! They came to my house, in the morning, with their hats off. I had been WARMING UP.'],
                 night: 'Ding. ...That was a small one. It is for people who have just got off to sleep, and would like to know that they have.' },
-            ettiemo: { name: 'Ettie-Mo', look: 'ok_ettiemo', post: [155, 62], home: 'The Surprised Stick', up: 7, to: 22, work: [9, 18], job: 'finding out what umbrellas are', at: ['post', 'sunsideEast', 'cart'], likes: ['waterside', 'slipway'], pub: 0.5, with: ['kib', 'una'],
+            ettiemo: { name: 'Ettie-Mo', look: 'ok_ettiemo', post: [148, 62], home: 'The Surprised Stick', up: 7, to: 22, work: [9, 18], job: 'finding out what umbrellas are', at: ['post', 'sunsideEast', 'cart'], likes: ['waterside', 'slipway'], pub: 0.5, with: ['kib', 'una'],
                 wants: 'To sell umbrellas on a world without weather. They came by post, from Hartley.',
                 says: ['Do you know what THIS is? Neither do I! I have four hundred less two! A man called Mo sent them! It is a stick that becomes surprised!', 'I sold one as a boat for a very small person! I sold one as a plate for soup! He came back! I sold him another!', 'I have worked it out! It is for hiding from aunts!', 'Una\'s aunt came over, and it RAINED, and I put one UP! It went pat, pat, pat, pat! The whole street stood under it! Nobody said a word! ...I understand your Mo now.'],
                 night: 'I put one up over the bed. There is no reason. It is just that somebody has thought about you in advance.' },
 
             /* Shadeside */
-            tikto: { name: 'Tikto', look: 'ok_tikto', post: [116, 88], home: 'Shadow\'s End', up: 6, to: 21, work: [8, 16], job: 'keeping out of the light', at: ['shadeLane', 'quay'], likes: ['shadeLaneEast', 'dusk'], pub: 0.4, shy: 0.4, with: ['gruu', 'yub'],
+            tikto: { name: 'Tikto', look: 'ok_tikto', post: [116, 87], home: 'Shadow\'s End', up: 6, to: 21, work: [8, 16], job: 'keeping out of the light', at: ['shadeLane', 'quay'], likes: ['shadeLaneEast', 'dusk'], pub: 0.4, shy: 0.4, with: ['gruu', 'yub'],
                 wants: 'To beat the shadow at the game of standing.',
                 says: ['The sun never moves. So my shadow is always there. ALWAYS there. We have run out of things to say.', 'I walked very fast round a corner. It was already round it.', 'We have agreed to see other people. I am standing in the shade. It is so quiet. ...I may write to it.', 'I went over the bridge, to the sunny side, just to look. It came straight up to me. It has got longer. We stood there for some time. I bought it a hat.'],
                 night: 'Everybody else is pretending it is dark. I have been practising for years. I could teach a class.' },
-            yub: { name: 'Yub', look: 'ok_yub', post: [122, 88], home: 'Shadow\'s End', up: 8, to: 23, work: [10, 16], job: 'being told secrets', at: ['quay', 'shadeLane', 'stairs'], likes: ['waterside', 'mossLane'], pub: 0.65, with: ['tikto', 'dok'],
+            yub: { name: 'Yub', look: 'ok_yub', post: [122, 87], home: 'Shadow\'s End', up: 8, to: 23, work: [10, 16], job: 'being told secrets', at: ['quay', 'shadeLane', 'stairs'], likes: ['waterside', 'mossLane'], pub: 0.65, with: ['tikto', 'dok'],
                 wants: 'To see something through his other eye. Does not have another eye.',
                 says: ['What does the SECOND eye do? Does it check the first one\'s work?', 'I drew a second eye on my forehead. It sees nothing, but people have started telling it secrets.', 'My drawn-on eye has winked. I did not ask it to. I am washing my face tonight, and we are not discussing it.', 'I washed it off. A man came up and said, "Oh. Is the other one not in?" He had come all the way from the Slipway. I drew it back on.'],
                 night: 'If I close mine, and it is still open, WHICH of us is asleep? These are the things that keep me up. It, also.' },
-            lumla: { name: 'Lumla', look: 'ok_lumla', post: [124, 88], home: 'Four Million, Shade Lane', up: 6, to: 22, work: [9, 18], job: 'nearly getting the baby off', at: ['shadeLane', 'quayEast', 'puddle'], likes: ['quay', 'shadeLaneEast'], pub: 0.25, with: ['ish'],
+            lumla: { name: 'Lumla', look: 'ok_lumla', post: [124, 87], home: 'Four Million, Shade Lane', up: 6, to: 22, work: [9, 18], job: 'nearly getting the baby off', at: ['shadeLane', 'quayEast', 'puddle'], likes: ['quay', 'shadeLaneEast'], pub: 0.25, with: ['ish'],
                 wants: 'To get the baby to sleep on a planet with no night.',
                 says: ['Shhh. The little one is nearly asleep. The little one is nine. It has been a long day. It has been a VERY long day. It is always the same day.', 'I tried a song about counting. We have reached four million. I am so tired, and he is so good at counting.', 'Asleep! At last! Nobody mo... "FOUR MILLION AND ONE!"', 'He slept! A whole hour! I did not know what to do. So I sat beside him, and I counted. I got to six.'],
                 night: 'He asked me what the dark is. I said, "It is when I put my hand here, over your eye." He said, "Leave it there, then."' },
-            dok: { name: 'Dok', look: 'ok_dok', post: [147, 88], home: 'The Nearly Clinic', up: 7, to: 22, work: [9, 18], job: 'practising', at: ['post', 'shadeLaneEast', 'sunside'], likes: ['quayEast', 'market'], pub: 0.55, with: ['ish', 'yub'],
+            dok: { name: 'Dok', look: 'ok_dok', post: [148, 87], home: 'The Nearly Clinic', up: 7, to: 22, work: [9, 18], job: 'practising', at: ['post', 'shadeLaneEast', 'sunside'], likes: ['quayEast', 'market'], pub: 0.55, with: ['ish', 'yub'],
                 wants: 'To be a real doctor. Has the hat.',
                 says: ['I am a doctor! I have the hat! Does it hurt when you do that? Then that is where it hurts! Next!', 'A patient came today who was actually ill! I gave him the hat. He felt better at once. Now HE is a doctor.', 'I have enrolled in the medical school! It is seven years! They say I may keep the hat, but I must stop prescribing it!', 'I sat with an old lady all afternoon. I did not know what was wrong, so I only listened. She has written to the school. She says I am to be moved up a year.'],
                 night: 'I am on call. Nobody has called. I called myself, at eleven, to check. I was so relieved it was nothing.' },
@@ -409,7 +430,7 @@
                     { x: 5, y: 1, kind: 'flavour', sprite: 'rulesO', label: 'Read', lines: ['"RULES OF THE BATHS. 1: Slowly. 2: No diving. It is nine inches deep. 3: If you meet somebody\'s aunt, say good evening. 4: That is all. 5: SLOWLY."'] },
                     { x: 15, y: 1, kind: 'flavour', sprite: 'rulesO', label: 'Read', lines: ['A brass plate: "THIS WATER HAS BEEN WARM SINCE BEFORE ANYBODY. PLEASE LEAVE IT AS YOU FOUND IT."'] },
                     { x: 1, y: 10, footprint: [2, 1], kind: 'deco', sprite: 'seatO' }, { x: 17, y: 10, footprint: [2, 1], kind: 'deco', sprite: 'seatO' }, { x: 11, y: 8, kind: 'deco', sprite: 'potO' }, { x: 18, y: 7, kind: 'deco', sprite: 'potO' }, { x: 1, y: 6, kind: 'deco', sprite: 'potO' },
-                    { x: 10, y: 11, kind: 'way', id: 'bathsDoor', sprite: 'nDoor', label: 'Go out', to: { map: 'proxima', x: 142, y: 86 } }
+                    { x: 10, y: 11, kind: 'way', id: 'bathsDoor', sprite: 'nDoor', label: 'Go out', to: { map: 'proxima', x: 142, y: 85 } }
                 ],
                 npcs: [
                     { x: 9, y: 2, id: 'murl', name: 'Murl, who keeps the baths', look: 'ok_murl', rumours: [
@@ -433,7 +454,7 @@
         sound: {
             voice: 'alien', beds: { gale: 0.1, deep: 0.3 }, calls: { flit: [5, 0.5], chime: [2.5, 0.35] }, steps: { '.': 'grass', g: 'moss', d: 'dirt', f: 'moss', c: 'stone', s: 'stone', '=': 'stone', w: 'wood' },
             water: { beds: { stream: 0.24 }, calls: { gurgle: [16, 0.4] } },
-            near: [{ at: [172, 20], far: 16, beds: { stream: 0.4 }, calls: { gurgle: [40, 0.6] } }, { at: [106, 82], far: 26, beds: { drop: 0.7 } }, { at: [172, 56], far: 15, beds: { drop: 0.4 } }, { at: [140, 63], far: 26, hours: [8, 21], calls: { alien: [16, 0.35], chime: [9, 0.5] } }, { at: [131, 44], far: 34, hours: [7, 23], calls: { ding: [3, 0.6] } },
+            near: [{ at: [172, 20], far: 16, beds: { stream: 0.4 }, calls: { gurgle: [40, 0.6] } }, { at: [106, 82], far: 26, beds: { drop: 0.7 } }, { at: [172, 56], far: 15, beds: { drop: 0.4 } }, { at: [140, 63], far: 26, hours: [8, 21], calls: { alien: [16, 0.35], chime: [9, 0.5] } }, { at: [130, 44], far: 34, hours: [7, 23], calls: { ding: [3, 0.6] } },
                 { at: [142, 84], far: 9, beds: { water: 0.4 }, calls: { lap: [14, 0.4], alien: [8, 0.25] } }, { at: [190, 72], far: 14, calls: { clunk: [4, 0.4], creak: [3, 0.4] } }, { at: [75, 84], far: 13, beds: { water: 0.3 }, calls: { lap: [16, 0.5], blub: [8, 0.6] } }, { at: [96, 64], far: 14, beds: { gale: 0.35 }, calls: { creak: [5, 0.5] } }],
             make: {
                 beds: { drop: function (k, o) { var g = k.gain(0.36, o), f = k.filter('lowpass', 900, 0.3, g); k.hiss('pink', f); k.sway(f.frequency, 0.13, 220); k.hiss('brown', k.filter('lowpass', 260, 0.4, k.gain(0.5, o))); } },

@@ -88,6 +88,15 @@ One entry each in `people`, and nobody shares a look, a home life or a line. The
 
 Nothing to write: version 16 of the save moves machines along with the landing site, off anything that's in the way and out of `keep`, puts you by the lander, and keeps landmarks found if they have the same `id`. If you change one's id, say so: `renamed: { oldId: 'newId' }`. **Don't bump the version**: all the worlds share this one. Keep the ids that quests use (`plaza` and so on: see `landmark` in `js/data/sidequests.js`). Leave open ground about 30 tiles across round the landing site.
 
+## What it can't do, and what it can
+
+Not included, as no world needed them:
+
+- **Ice as a kind of ground of its own.** Use `g`, with `art.green` in ice colours and `sound: { steps: { g: 'ice' } }`.
+- **A gathering place out of doors.** `pub.house` has to be a house with a name. People can still have a spot outside in `places`, and `like` it.
+
+Easy to miss: any named prop with `tall: true` can be somebody's home, and `r` in the world's own colours will do for lava.
+
 ## Checking
 
 ```bash
