@@ -189,27 +189,30 @@
 
     /* ---------- Playing it ---------- */
 
-    var ctx = null, K = null, master = null, mix = null, wait = 0, walked = 0, lastX = 0, lastY = 0, lastMap = null, struck = -1, on = true;
+    var ctx = null, desk = null, K = null, master = null, mix = null, wait = 0, walked = 0, lastX = 0, lastY = 0, lastMap = null, struck = -1, on = true;
     try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* private browsing */ }
     var LOUD = 0.9;
     function wake() {
-        if (!on || document.hidden) return;
+        if (!(on || SC.musicOn()) || document.hidden) return;
         var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
         if (!ctx) {
             // (on an iPhone: mind the silent switch, and leave the player's own music on)
             try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* not there yet */ }
             try { ctx = new A(); } catch (e) { return; }
-            var squash = ctx.createDynamicsCompressor(); squash.threshold.value = -14; squash.ratio.value = 5; squash.connect(ctx.destination);
-            master = ctx.createGain(); master.gain.value = 0; master.connect(squash); K = kit(ctx, master); master.gain.setTargetAtTime(LOUD, ctx.currentTime, 0.8);
+            var squash = ctx.createDynamicsCompressor(); squash.threshold.value = -14; squash.ratio.value = 5; squash.connect(ctx.destination); desk = squash;
+            master = ctx.createGain(); master.gain.value = 0; master.connect(squash); K = kit(ctx, master); master.gain.setTargetAtTime(on ? LOUD : 0, ctx.currentTime, 0.8);
         }
         if (ctx.state !== 'running') { var p = ctx.resume(); if (p && p.catch) p.catch(function () { /* the next touch will do it */ }); }
     }
     ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) { window.addEventListener(n, wake, true); });
     document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else wake(); });
     SC.soundOn = function () { return on; };
+    // The music (js/music.js) plays through the same desk, with its own switch. Nothing on: nothing running
+    SC.audio = function () { return ctx && { ctx: ctx, out: desk }; };
+    SC.audioChanged = function () { if (on || SC.musicOn()) wake(); else if (ctx) setTimeout(function () { if (!on && !SC.musicOn()) ctx.suspend(); }, 700); };
     SC.toggleSound = function () {
         on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) { /* private browsing */ }
-        if (on) wake(); if (ctx) { master.gain.cancelScheduledValues(0); master.gain.setTargetAtTime(on ? LOUD : 0, ctx.currentTime, 0.12); if (!on) setTimeout(function () { if (!on) ctx.suspend(); }, 700); }
+        SC.audioChanged(); if (ctx) { master.gain.cancelScheduledValues(0); master.gain.setTargetAtTime(on ? LOUD : 0, ctx.currentTime, 0.12); }
     };
     // Set the beds, and let whatever's due in the next bit of time happen
     function play(k, mx, dt, now, glide) {

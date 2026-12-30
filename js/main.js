@@ -10,7 +10,7 @@
     function frame(now) {
         var dt = Math.min(0.1, (now - last) / 1000); last = now;
         SC.update(dt);
-        SC.tickDialogue(dt); SC.tickPlacing(dt); SC.tickSound(dt);
+        SC.tickDialogue(dt); SC.tickPlacing(dt); SC.tickSound(dt); SC.tickMusic(dt);
         SC.render(now / 1000);
         uiTimer += dt; saveTimer += dt;
         if (uiTimer > 0.2 || ui.dirtyQuest) {

@@ -123,7 +123,7 @@
             '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
             (S.meta && (S.meta.rebirths || S.meta.darkMatter) ? '<div class="row dm-row"><span>Dark Matter</span><b class="dm">' + S.meta.darkMatter + '</b></div>' +
                 (S.meta.rebirths ? '<div class="row dm-row"><span>Life</span><b>' + (S.meta.rebirths + 1) + '</b></div>' : '') : '') +
-            '<div class="row level-links"><button type="button" class="restart sound" aria-pressed="' + SC.soundOn() + '">Sound: ' + (SC.soundOn() ? 'on' : 'off') + '</button></div>' +
+            '<div class="row level-links"><button type="button" class="restart sound" aria-pressed="' + SC.soundOn() + '">Sound: ' + (SC.soundOn() ? 'on' : 'off') + '</button><button type="button" class="restart music" aria-pressed="' + SC.musicOn() + '">Music: ' + (SC.musicOn() ? 'on' : 'off') + '</button></div>' +
             '<div class="row level-links"><button type="button" class="restart again" title="Start the game over">Restart</button>' +
             '<a class="restart" href="classic/" title="The original Space Company">Classic game</a></div>';
         if (el._html !== html) { el._html = html; el.innerHTML = html; }
@@ -201,5 +201,5 @@
         if (rt.buildMode) { rt.buildMode = null; SC.renderLevel(); return; }
         SC.toggleMenu(false); SC.toggleBuildMenu();
     });
-    $('level').addEventListener('click', function (e) { if (e.target.closest('button.sound')) { SC.toggleSound(); SC.renderLevel(); } else if (e.target.closest('button.again')) SC.restart(false); });
+    $('level').addEventListener('click', function (e) { if (e.target.closest('button.sound')) { SC.toggleSound(); SC.renderLevel(); } else if (e.target.closest('button.music')) { SC.toggleMusic(); SC.renderLevel(); } else if (e.target.closest('button.again')) SC.restart(false); });
 }(SC));
