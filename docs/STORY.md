@@ -35,6 +35,21 @@ The same story, from the other side, and you don't notice until you're in it.
 
 Each is much shorter than the one before: people half remember you and skip the errand, research you've done costs half, your kit and the notebook come with you.
 
+### The other worlds
+
+Everybody out there has a problem, and there are two ways to solve it.
+
+- **The quick way** is a machine. It works, you get the resource, they thank you, and something small goes with it: the glass in Dr. Vega's garden stops growing, the hum under Europa's ice is a note lower.
+- **The slow way** is finding out what's really the matter. It costs more, it pays nothing, and at the end of it you hand it over and it belongs to them.
+
+**The rule: a fresh start takes back everything that's yours. What you gave away isn't yours.** So your machines go, every time, and the trouble they were covering up comes back, a bit worse. But what you put right properly is still right in the next life, and nobody there knows why. You're the only one who remembers doing it.
+
+Both ways are there from the first life. Nobody says which is which, the quick one is never called wrong, and the game never keeps a score. L-7 is the first slow one, and you do it before you know that there are two kinds: the message got delivered, and next time round it has "been keeping a space for it".
+
+In life 4 you have enough that you don't need anything from anybody, and what there is left to do is the slow things. Then you get to the Core with nothing to your name, and there's nothing for the Overlord to take. It's never happened before. It isn't sure what to do with its hands.
+
+And that's why you can stay at home. The worlds don't need a space company, because they're all right. Whoever you helped turns up at the farm, or writes, and brings something: the more of them you put right, the fuller the table.
+
 ### The last one
 
 You hand the Dark Matter back and take one last fresh start, as he did. Everything's there again, down to the fiddle. Iris asks her question, and you pick the farm. It isn't easier because of any bonus. It's easier because people come: Bram with a plough, Class 3 for the carrots.
@@ -75,4 +90,4 @@ It's a place full of true things, not a plot. We trust people to put them togeth
 
 ## Still to come
 
-The other nine worlds each get a page, a way of *earning* the plans that belongs to whoever lives there, a lock that opens with knowing something, and one more piece of this. Then what goes missing, the Overlord's nearer and nearer offers, the farm that people come to, and the last scenes.
+The other nine worlds each get a page, a way of *earning* the plans that belongs to whoever lives there, a quick way and a slow way to solve what's the matter, a lock that opens with knowing something, and one more piece of this. Then what goes missing, the Overlord's nearer and nearer offers, the farm that people come to, and the last scenes.
