@@ -149,6 +149,9 @@
             name: 'The Valley', generator: 'valley', W: 216, H: 138, seed: 1337,
             spawn: { x: 172, y: 98 },
             npc: { x: 169, y: 96, id: 'ada', name: 'Foreman Iris', look: 'foreman' },
+            // Names for the map, each shown once you've been near it
+            places: [{ x: 60, y: 57, name: 'The Strand' }, { x: 69, y: 20, name: 'Hall Square' }, { x: 172, y: 104, name: 'Launch Site' }, { x: 137, y: 60, name: 'Crossroads' }, { x: 94, y: 88, name: 'Hartley Light' }, { x: 37, y: 68, name: 'West Quay' },
+                { x: 34, y: 14, name: "Tom's Farm" }, { x: 46, y: 26, name: 'The Green' }, { x: 158, y: 38, name: 'The Lake House' }, { x: 170, y: 34, name: 'Telescope Hill' }, { x: 100, y: 57, name: 'The Six Sisters' }, { x: 21, y: 71, name: "Gus's Cove" }],
             travel: { fuel: 0 }
         },
         moon: {

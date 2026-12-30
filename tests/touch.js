@@ -39,6 +39,14 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
       for (let t = 0; t < 20 && await isOpen(opens); t++) await page.waitForTimeout(50);
       check(!through && !shut && b.height >= 44 && !await isOpen(opens) && await pos() === start, name + ': ' + id + ' takes taps edge to edge, opens, folds away, and you stay put (' + [through, shut, Math.round(b.height), await pos() === start] + ')');
     }
+    // The map: a tap anywhere on the small one opens it, fog hides where you haven't been, and dragging moves the map and not you
+    const mb = await page.locator('#miniMapBtn').boundingBox(), sheetOpen = () => page.evaluate(() => document.getElementById('mapSheet').classList.contains('open'));
+    const clear = await page.evaluate(() => ['quest', 'menuBtn', 'buildBtn', 'resources'].every(id => { const a = document.getElementById(id).getBoundingClientRect(), b = document.getElementById('miniMapBtn').getBoundingClientRect(); return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom; }));
+    await page.touchscreen.tap(mb.x + 4, mb.y + 4); await page.waitForTimeout(400); const mapUp = await sheetOpen(); await pic('map');
+    const fog = await page.evaluate(() => { const c = document.getElementById('bigMap'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, t = 0; for (let i = 0; i < d.length; i += 400) { t++; if ((d[i] === 226 && d[i + 1] === 205) || (d[i] === 214 && d[i + 1] === 191)) n++; } return n / t; });
+    const shot = () => page.evaluate(() => document.getElementById('bigMap').toDataURL().length), z0 = await shot();
+    await page.locator('#mapOut').tap(); await page.waitForTimeout(100); const z1 = await shot(); await page.locator('#mapClose').tap(); await page.waitForTimeout(150);
+    check(clear && mapUp && fog > 0.2 && fog < 0.98 && z0 !== z1 && !await sheetOpen() && await pos() === start, name + ': the small map opens the whole one, with fog over the unexplored, and closes again (' + [clear, mapUp, fog.toFixed(2), z0 !== z1] + ')');
     await page.locator('#buildBtn').tap(); await page.locator('#buildMenu .bm-item:not([disabled])').first().tap(); await page.waitForTimeout(300);
     const label = await page.locator('#buildLabel').textContent(); await page.locator('#buildBtn').tap(); await page.waitForTimeout(60);
     check(label === 'Cancel' && await page.evaluate(() => !SC.rt.buildMode), name + ': the Build button cancels while you are placing something');

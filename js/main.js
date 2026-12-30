@@ -15,7 +15,7 @@
         uiTimer += dt; saveTimer += dt;
         if (uiTimer > 0.2 || ui.dirtyQuest) {
             uiTimer = 0;
-            SC.renderResources(); SC.renderLevel();
+            SC.renderResources(); SC.renderLevel(); SC.renderMap();
             var q = SC.currentQuest();
             if (ui.dirtyQuest || (q && q.progress) || SC.sideActive().length) { SC.renderQuest(); ui.dirtyQuest = false; }
             if (ui.dirtyBuild) { SC.renderBuild(); ui.dirtyBuild = false; }
