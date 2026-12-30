@@ -12,12 +12,12 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 14;
+    var VERSION = 15;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
     function freshNodes(mapId) {
-        return SC.MAPS[mapId].nodes.map(function (n) { return { hp: SC.data.nodes[n.type].hp, regrowAt: 0 }; });
+        return SC.MAPS[mapId].nodes.map(function (n) { return { hp: SC.nodeDef(n).hp, regrowAt: 0 }; });
     }
 
     function freshState() {
@@ -173,6 +173,14 @@
                 if (q && q.item && q.item.map === 'earth' && !s.sideData[id].got) delete s.sideData[id].item;
             });
             s.v = 14;
+            return s;
+        },
+        // Version 15 (deposits): what there is to dig on Earth was laid out again. Machines stay where
+        // they are, on a deposit or not, and keep working (unless something solid now stands there)
+        14: function (s) {
+            if (s.buildings && s.buildings.earth) moveOutOfTown(SC.MAPS.earth, s.buildings.earth);
+            if (s.nodes) delete s.nodes.earth;
+            s.v = 15;
             return s;
         }
     };

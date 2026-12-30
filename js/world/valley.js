@@ -16,7 +16,7 @@
     SC.makeValley = function (id, def) {
         var W = def.W, H = def.H, g = [], x, y;
         for (y = 0; y < H; y++) { g.push([]); for (x = 0; x < W; x++) g[y].push('~'); }
-        var map = { id: id, name: def.name, W: W, H: H, tiles: null, nodes: [], props: [], npcs: (def.npcs || [def.npc]).slice(), spawn: def.spawn, look: def.look || {}, reserved: [], problems: [] };
+        var map = { id: id, name: def.name, W: W, H: H, tiles: null, nodes: [], props: [], npcs: (def.npcs || [def.npc]).slice(), spawn: def.spawn, look: def.look || {}, reserved: [], problems: [], ore: {} };
         map.npc = map.npcs[0];
         var r = U.rng(def.seed), occ = {}, hedges = {}, people = 0, civ = SC.data.civs.hartley, plan = SC.data.valley;
         map.npcs.concat([def.spawn]).forEach(function (n) { occ[n.x + ',' + n.y] = 'person'; });
@@ -167,12 +167,34 @@
                 var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
                 while (n < count && tries++ < count * 30) {
                     var x = Math.floor(x0 + r() * (x1 - x0)), y = Math.floor(y0 + r() * (y1 - y0)), ok = inPoly(pts, x + 0.5, y + 0.5) && inside(x, y);
+                    if (ok && (map.ore[x + ',' + y] || (o.not && x >= o.not[0] && x <= o.not[2] && y >= o.not[1] && y <= o.not[3]))) ok = false;
                     for (var dy = -gap; dy <= gap && ok; dy++) for (var dx = -gap; dx <= gap; dx++) if (occ[(x + dx) + ',' + (y + dy)] || on.indexOf(at(x + dx, y + dy)) < 0) { if (o.pass && (dx || dy)) continue; ok = false; break; }
                     if (!ok) continue;
                     if (SC.data.nodes[what]) { map.nodes.push({ type: what, x: x, y: y }); occ[x + ',' + y] = what; }
                     else pen.put(what, x, y, { pass: o.pass });
                     n++;
                 }
+            },
+            /*
+             * A deposit (data/nodes.js): ground of one kind, with outcrops of `what` to dig by hand, mostly along
+             * its top edge so there's room for machines below. rich: how much of it is rich ground, 0 to 1
+             */
+            deposit: function (kind, what, count, pts, o) {
+                o = o || {}; var q = U.rng(def.seed + Math.round(pts[0][0] * 31 + pts[0][1])), mine = [], n = 0, tries = 0, gap = o.gap === undefined ? 2 : o.gap, seed = 200 + pts[0][0];
+                for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+                    var ox = (U.noise(x / 4, y / 4, seed) - 0.5) * 2.4, oy = (U.noise(x / 4, y / 4, seed + 1) - 0.5) * 2.4;
+                    if (g[y][x] === '.' && inPoly(pts, x + 0.5 + ox, y + 0.5 + oy)) mine.push([x, y, U.noise(x / 2.6, y / 2.6, seed + 2)]);
+                }
+                var best = mine.slice().sort(function (a, b) { return b[2] - a[2]; }).slice(0, Math.round(mine.length * (o.rich || 0)));
+                mine.forEach(function (t) { map.ore[t[0] + ',' + t[1]] = { kind: kind, rich: best.indexOf(t) >= 0, deep: 0 }; });
+                // How many tiles in from the edge, up to 4 (the ground is barer in the middle)
+                for (var pass = 0; pass < 4; pass++) mine.filter(function (t) { return [[1, 0], [-1, 0], [0, 1], [0, -1]].every(function (d) { var o = map.ore[(t[0] + d[0]) + ',' + (t[1] + d[1])]; return o && o.deep >= pass; }); }).forEach(function (t) { map.ore[t[0] + ',' + t[1]].deep = pass + 1; });
+                while (n < count && tries++ < 4000) {
+                    var t = mine[Math.floor(Math.pow(q(), o.spread ? 1 : 1.9) * mine.length)], ok = true;
+                    for (var dy = -gap; dy <= gap && ok; dy++) for (var dx = -gap; dx <= gap; dx++) if (occ[(t[0] + dx) + ',' + (t[1] + dy)]) { ok = false; break; }
+                    if (!ok) continue; map.nodes.push({ type: what, x: t[0], y: t[1], big: true }); occ[t[0] + ',' + t[1]] = what; n++;
+                }
+                if (n < count) map.problems.push(kind + ' deposit: room for only ' + n + ' of ' + count);
             },
             // People out and about: they wander the paving
             citizens: function (count, x0, y0, x1, y1) {

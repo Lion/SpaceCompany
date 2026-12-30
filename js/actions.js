@@ -335,13 +335,15 @@
         var over = SC.overCap(cost, mult);
         return over.length ? '<div class="note">Needs more storage than you have: raise ' + over.map(function (r) { return RES[r].name; }).join(' and ') + ' storage at the Warehouse.</div>' : '';
     }
-    function tierStats(t) {
+    // rich: how much more it makes where it stands
+    function tierStats(t, rich) {
+        rich = rich || 1;
         var lines = [];
         if (t.produce) {
             // Include any Wonder bonuses
             var boosted = {}, extra = false;
-            Object.keys(t.produce).forEach(function (r) { boosted[r] = t.produce[r] * SC.prodMult(r); if (SC.prodMult(r) !== 1) extra = true; });
-            lines.push('Makes ' + amounts(boosted, '/s') + (extra ? ' (with Wonders)' : ''));
+            Object.keys(t.produce).forEach(function (r) { boosted[r] = t.produce[r] * SC.prodMult(r) * rich; if (SC.prodMult(r) !== 1) extra = true; });
+            lines.push('Makes ' + amounts(boosted, '/s') + (extra ? ' (with bonuses)' : '') + (rich > 1 ? ' <span class="ok">Rich ground: +' + Math.round((rich - 1) * 100) + '%</span>' : ''));
         }
         if (t.consume) lines.push('Uses ' + amounts(t.consume, '/s'));
         if (t.power) lines.push('Needs ' + U.fmt(t.power) + ' Energy/s');
@@ -372,7 +374,7 @@
         var def = SC.data.buildings[b.type], t = SC.tier(b);
         var rows = [];
 
-        rows.push({ html: '<p>' + def.desc + '</p><p class="stats">' + tierStats(t) + '</p>' });
+        rows.push({ html: '<p>' + def.desc + '</p><p class="stats">' + tierStats(t, SC.richness(b, S.map)) + '</p>' });
         if (t.produce || t.consume || t.power) rows.push({ live: function () { return '<p class="status">' + statusText(b) + '</p>'; } });
 
         if (def.use && USES[def.use]) USES[def.use](b, rows);
@@ -382,7 +384,7 @@
         if (nt && SC.canUpgrade(b)) {
             rows.push({
                 title: 'Upgrade to ' + nt.name,
-                live: function () { return '<span class="stats">' + tierStats(nt) + '</span><br>Costs ' + costHtml(nt.upgradeCost) + capNote(nt.upgradeCost); },
+                live: function () { return '<span class="stats">' + tierStats(nt, SC.richness(b, S.map)) + '</span><br>Costs ' + costHtml(nt.upgradeCost) + capNote(nt.upgradeCost); },
                 button: { label: 'Upgrade', enabled: function () { return SC.canAfford(nt.upgradeCost); }, run: function () { if (SC.upgradeBuilding(b)) refresh(); } }
             });
         }
@@ -592,12 +594,19 @@
         if (site && !tiles.every(function (t) { return t.x >= site[0] && t.x <= site[2] && t.y >= site[1] && t.y <= site[3]; })) return SC.OFF_SITE;
         var clear = tiles.every(function (t) { return !SC.blocked(t.x, t.y) && SC.tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y); });
         if (!clear) return 'Needs open ground';
+        // Deposits: machines that dig stand on their own kind, and everything else keeps off
+        var ore = SC.map().ore, D = SC.data.deposits;
+        if (ore) {
+            var under = tiles.map(function (t) { return ore[t.x + ',' + t.y]; });
+            if (def.on && !under.every(function (o) { return o && o.kind === def.on; })) return 'Goes on ' + D[def.on].name;
+            var other = !def.on && under.filter(Boolean)[0]; if (other) return 'Keep this for ' + D[other.kind].keep;
+        }
         if (def.placeNear) {
             var m = SC.map();
             var near = tiles.some(function (t) {
                 return m.nodes.some(function (n) { return n.type === def.placeNear && Math.abs(n.x - t.x) <= 1 && Math.abs(n.y - t.y) <= 1; });
             });
-            if (!near) return 'Must be next to ' + ({ oil: 'an oil seep', vent: 'a methane vent' }[def.placeNear] || 'a ' + def.placeNear);
+            if (!near) return 'Must be next to ' + ({ vent: 'a methane vent' }[def.placeNear] || 'a ' + def.placeNear);
         }
         return null;
     };
@@ -606,7 +615,7 @@
     SC.placeBuilding = function (type, x, y) {
         var def = SC.data.buildings[type];
         var problem = SC.placeProblem(type, x, y);
-        if (problem) { if (def.placeNear || problem === SC.OFF_SITE) SC.toast(problem); return false; }
+        if (problem) { if (def.placeNear || def.on || problem === SC.OFF_SITE) SC.toast(problem); return false; }
         var mult = SC.buildCostMult(type);
         if (!SC.canAfford(def.cost, mult)) return false;
         SC.spend(def.cost, mult);

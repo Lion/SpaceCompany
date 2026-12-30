@@ -5,6 +5,7 @@
  *   hp:     swings before it is used up
  *   regrow: seconds until it comes back
  *   sprite / spriteDone: sprite names
+ *   big:    { hp, sprite, spriteDone } for a full-size outcrop, the kind that stands on a deposit
  *   requires: research needed before it can be harvested; until then the
  *             player can only inspect it (lockedLabel / locked dialogue)
  */
@@ -13,8 +14,8 @@
 
     SC.data.nodes = {
         tree:     { label: 'Chop tree',     gives: 'wood',     hp: 4, regrow: 25, sprite: 'tree',     spriteDone: 'stump',        sway: true },
-        rock:     { label: 'Mine rock',     gives: 'metal',    hp: 4, regrow: 30, sprite: 'rock',     spriteDone: 'rockDone' },
-        crystal:  { label: 'Mine crystal',  gives: 'gem',      hp: 3, regrow: 40, sprite: 'crystal',  spriteDone: 'crystalDone',  sparkle: true },
+        rock:     { label: 'Mine rock',     gives: 'metal',    hp: 4, regrow: 30, sprite: 'rock',     spriteDone: 'rockDone', big: { hp: 8, sprite: 'oreRock', spriteDone: 'oreRockDone' } },
+        crystal:  { label: 'Mine crystal',  gives: 'gem',      hp: 3, regrow: 40, sprite: 'crystal',  spriteDone: 'crystalDone',  sparkle: true, big: { hp: 6, sprite: 'gemRock', spriteDone: 'gemRockDone' } },
         oil:      { label: 'Collect oil',   gives: 'oil',      hp: 5, regrow: 30, sprite: 'oil',      spriteDone: 'oilDone',      sparkle: true,
                     requires: 'oil', lockedLabel: 'Inspect',
                     locked: function () {
@@ -31,5 +32,20 @@
         flare:      { label: 'Collect plasma', gives: 'plasma', hp: 2, regrow: 60, sprite: 'flare', spriteDone: 'flareDone', sparkle: true },
         exotic:     { label: 'Harvest exotic matter', gives: 'exotic', hp: 3, regrow: 70, sprite: 'exoticnode', spriteDone: 'exoticnodeDone', sparkle: true },
         meteor:     { label: 'Break meteorite', gives: 'meteorite', hp: 3, regrow: 60, sprite: 'meteor', spriteDone: 'meteorDone', sparkle: true }
+    };
+    // How a particular one is: a full-size outcrop, or the ordinary kind
+    SC.nodeDef = function (n) { var d = SC.data.nodes[n.type]; return n.big && d.big ? Object.assign({}, d, d.big) : d; };
+
+    /*
+     * Deposits: ground that's rich in something. A machine with `on` (data/buildings.js) has to stand
+     * on its own kind, and nothing else may. They never run out. Rich ground gives RICH more
+     *   name: where it is, for messages     keep: who it's for
+     */
+    SC.data.RICH = 0.5;
+    SC.data.deposits = {
+        ore:  { name: 'the ore bank',       keep: 'Miners' },
+        gem:  { name: 'the crystal hollow', keep: 'Gem Drills' },
+        wood: { name: 'the wood',           keep: 'Lumber Mills' },
+        oil:  { name: 'the tar pools',      keep: 'Oil Pumps' }
     };
 }(SC));

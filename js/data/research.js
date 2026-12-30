@@ -20,7 +20,7 @@
         },
         oil: {
             name: 'Oil Processing', cost: { science: 40 }, requires: ['energy'], unlocks: ['pump'],
-            desc: 'Collect oil from the seeps on the coast, and build pumps next to them.'
+            desc: 'Collect oil from the tar pools, and build pumps on them.'
         },
         solar: {
             name: 'Solar Panels', cost: { science: 60 }, requires: ['energy'], unlocks: ['solar'],

@@ -22,7 +22,7 @@
             var t = SC.tier(b);
             if (t.capacity && t.capacity[r]) c += t.capacity[r];
         });
-        return c * SC.factionEffect('capMult');   // Allied with the Kitrinos Corporation doubles it
+        return c * SC.factionEffect('capMult');   // the Kitrinos Corporation's warehouses
     };
     SC.isFull = function (r) { return SC.have(r) >= SC.cap(r) - 1e-9; };
 
@@ -126,6 +126,13 @@
         m *= 1 + 0.2 * SC.upgradeLevel('industry');
         m *= 1 + 0.01 * SC.darkMatter();
         return m;
+    };
+
+    // What standing on rich ground is worth to a machine: up to half as much again, if all of it does
+    SC.richness = function (b, mapId) {
+        var ore = SC.MAPS[mapId].ore, on = SC.data.buildings[b.type].on; if (!ore || !on) return 1;
+        var ts = SC.footprint(b.type, b.x, b.y), n = ts.filter(function (t) { var o = ore[t.x + ',' + t.y]; return o && o.kind === on && o.rich; }).length;
+        return 1 + SC.data.RICH * n / ts.length;
     };
 
     SC.buildCostMult = function (type) {

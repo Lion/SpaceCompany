@@ -3,6 +3,7 @@
  *   cost:      base cost; each extra copy costs 35% more (unless unique)
  *   footprint: [width, height] in tiles, anchored on the bottom row.
  *              Even widths extend right of the anchor tile, odd widths are centred.
+ *   on:        the kind of deposit it has to stand on (data/nodes.js)
  *   placeNear: a node type the building must be placed next to (e.g. pumps by oil)
  *   maps:      where it can be built (map ids); leave out for Earth only, 'any' for everywhere
  *   use:       what happens when the player opens it (see actions.js); every
@@ -24,7 +25,7 @@
 
     SC.data.buildings = {
         miner: {
-            desc: 'Digs Metal on its own.', cost: { metal: 8, wood: 4 }, footprint: [2, 1], glow: WARM, glowRadius: 52,
+            desc: 'Digs Metal on its own. Goes on the ore bank.', on: 'ore', cost: { metal: 8, wood: 4 }, footprint: [2, 1], glow: WARM, glowRadius: 52,
             tiers: [
                 { name: 'Miner', sprite: 'miner', animSpeed: 5, produce: { metal: 0.5 } },
                 { name: 'Heavy Drill', sprite: 'miner2', animSpeed: 8, produce: { metal: 2 }, power: 1,
@@ -32,7 +33,7 @@
             ]
         },
         lumber: {
-            desc: 'Saws Wood on its own.', cost: { metal: 10, wood: 6 }, footprint: [2, 1], glow: WARM, glowRadius: 52,
+            desc: 'Saws Wood on its own. Goes in the wood.', on: 'wood', cost: { metal: 10, wood: 6 }, footprint: [2, 1], glow: WARM, glowRadius: 52,
             tiers: [
                 { name: 'Lumber Mill', sprite: 'lumber', animSpeed: 7, produce: { wood: 0.5 } },
                 { name: 'Laser Cutter', sprite: 'lumber2', animSpeed: 9, produce: { wood: 2 }, power: 1,
@@ -40,7 +41,7 @@
             ]
         },
         gemdrill: {
-            desc: 'Grinds out Gems slowly.', cost: { metal: 20, gem: 6 }, footprint: [2, 1], glow: WARM, glowRadius: 52,
+            desc: 'Grinds out Gems slowly. Goes in the crystal hollow.', on: 'gem', cost: { metal: 20, gem: 6 }, footprint: [2, 1], glow: WARM, glowRadius: 52,
             tiers: [
                 { name: 'Gem Drill', sprite: 'gemdrill', animSpeed: 2, produce: { gem: 0.3 } },
                 { name: 'Advanced Gem Drill', sprite: 'gemdrill2', animSpeed: 4, produce: { gem: 1.2 }, power: 1.5,
@@ -74,7 +75,7 @@
             ]
         },
         pump: {
-            desc: 'Pumps Oil. Must be built next to an oil seep.', cost: { metal: 20, gem: 10 }, footprint: [1, 1], placeNear: 'oil',
+            desc: 'Pumps Oil. Goes on the tar pools.', cost: { metal: 20, gem: 10 }, footprint: [1, 1], on: 'oil',
             glow: WARM, glowRadius: 40,
             tiers: [
                 { name: 'Small Pump', sprite: 'pump', animSpeed: 4, produce: { oil: 0.4 } },

@@ -65,6 +65,33 @@ def crystals(R, base=STONE):
         shard(-5, 4, 3, 13, -4); shard(6, 4, 3, 12, 4); shard(1, 4, 4, 20, 0); shard(-3, 6, 2.5, 8, -2); shard(5, 6, 2.5, 7, 2); c.ball(0, 6, 5, 2.4, base, False)
         c.glow(rect(-14, -20, 28, 24), R[3])
     return f
+def outcrop(R, V):
+    """A full-size outcrop on a deposit: a stack of boulders with a seam of V running through it."""
+    def f(c):
+        stone(c, R, 0, 0, 13, 27); stone(c, R, -11, 5, 9, 17); stone(c, R, 11, 5, 9, 15); stone(c, R, 0, 9, 9, 10)
+        # The seam: a ragged stripe that climbs across each boulder
+        for x, y, n, up in ((-6, -9, 13, .55), (-3, -17, 7, .3), (-17, -1, 10, .5), (6, -1, 11, .45), (-5, 6, 9, .35)):
+            for q in range(n):
+                X, Y = x + q, round(y - q * up + (q * 7 % 3 == 0)); thick = 1 if q in (0, n - 1) else 2 + (q * 5 % 4 == 1)
+                c.r(X, Y, 1, thick, V[3]); c.p(X, Y, V[5] if q % 3 else V[4]); c.p(X, Y + thick, V[1])
+    return f
+def dugout(R, V):
+    def f(c):
+        for x, y, w, h in ((-9, 0, 6, 4.4), (8, 0, 6, 4), (-1, -3, 6, 4.4), (1, 5, 6, 3.6), (-12, 5, 3, 2.4), (12, 5, 3, 2.4)): c.ball(x, y, w, h, R, False)
+        for x, y in ((-7, -2), (3, 3), (9, -2)): c.r(x, y, 2, 1, V[4]); c.r(x, y + 1, 2, 1, V[2])
+    return f
+def geode(R, base):
+    """A big spray of crystals growing out of broken rock."""
+    def f(c):
+        def shard(x, y, w, h, lean=0):
+            t = x + lean; c.poly([(x - w, y), (t - w, y - h + w * 1.4), (t, y - h), (t + w, y - h + w * 1.4), (x + w, y)], R[3])
+            c.poly([(x - w, y), (t - w, y - h + w * 1.4), (t, y - h), (t - w * .1, y - h + w * 1.5), (x - w * .1, y)], R[4]); c.poly([(x + w * .4, y), (t + w * .4, y - h + w * 1.5), (t + w, y - h + w * 1.4), (x + w, y)], R[2]); c.line(t - w + 1, y - h + w * 1.6, x - w + 1, y - 3, R[5])
+        stone(c, base, -11, 6, 8, 11); stone(c, base, 12, 6, 7, 10)
+        shard(-9, 3, 3.6, 21, -6); shard(10, 3, 3.6, 19, 6); shard(5, 2, 4, 27, 3); shard(-2, 3, 5, 34, -1); shard(-7, 6, 3, 12, -4); shard(8, 6, 3, 11, 4); shard(2, 7, 3.4, 15, 1)
+        stone(c, base, -3, 10, 7, 7); stone(c, base, 6, 10, 5, 5); c.glow(rect(-18, -34, 36, 38), R[3])
+    return f
+art('oreRock', 'hartley')(outcrop(STONE, ORANGE)); art('oreRockDone', 'hartley')(dugout(STONE, ORANGE))
+art('gemRock', 'hartley')(geode(BLUE, SLATE)); art('gemRockDone', 'hartley')(dugout(SLATE, BLUE))
 CRY = dict(crystal=(BLUE, STONE, 'hartley'), lunarite=(INDIGO, STONE, 'moon'), icecrystal=(BLUE, WHITE, 'europa'), exoticnode=(TEAL, IRON, 'stars'))
 for n, (R, b, pg) in CRY.items(): art(n, pg)(crystals(R, b)); art(n + 'Done', pg)(rubble(b, R))
 def bush(R, seed, berry=None):

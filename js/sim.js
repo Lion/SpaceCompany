@@ -30,8 +30,9 @@
         function run(e) {
             var t = e.t;
             for (var c in (t.consume || {})) S.res[c] = Math.max(0, SC.have(c) - t.consume[c] * dt);
+            var rich = SC.richness(e.b, e.map);
             for (var r in (t.produce || {})) {
-                var got = SC.gain(r, t.produce[r] * SC.prodMult(r) * dt, true);
+                var got = SC.gain(r, t.produce[r] * SC.prodMult(r) * rich * dt, true);
                 e.b.acc = (e.b.acc || 0) + got;
                 // At most one floater a second per building, so big producers don't flood the screen
                 var last = rt.floatAt.get(e.b) || -9;
@@ -102,7 +103,7 @@
         // Regrow harvested nodes
         S.nodes[S.map].forEach(function (n, i) {
             if (n.gone) return;
-            if (n.hp <= 0 && S.time >= n.regrowAt) n.hp = SC.data.nodes[m.nodes[i].type].hp;
+            if (n.hp <= 0 && S.time >= n.regrowAt) n.hp = SC.nodeDef(m.nodes[i]).hp;
         });
 
         // Harvesting

@@ -20,13 +20,19 @@
     }
     // The nearest spot to you where it could go, or just in front of you
     function goodSpot() {
-        var p = SC.playerTile(), far = SC.data.buildings[type].placeNear ? 40 : 14, best = null, near = 1e9;
+        var p = SC.playerTile(), on = SC.data.buildings[type].on, ore = SC.map().ore;
+        // A digging machine goes to the nearest free bit of its deposit, however far off that is
+        if (on && ore) {
+            var top = null, dist = 1e9; Object.keys(ore).forEach(function (k) { if (ore[k].kind !== on) return; var c = k.split(',').map(Number), d = Math.hypot(c[0] - p.x, c[1] - p.y); if (d >= 1.5 && d < dist && SC.canPlace(type, c[0], c[1])) { dist = d; top = { x: c[0], y: c[1] }; } });
+            if (top) return top;
+        }
+        var far = SC.data.buildings[type].placeNear ? 40 : 14, best = null, near = 1e9;
         for (var y = p.y - far; y <= p.y + far; y++) for (var x = p.x - far; x <= p.x + far; x++) { var d = Math.hypot(x - p.x, y - p.y); if (d >= 1.5 && d < near && SC.canPlace(type, x, y)) { near = d; best = { x: x, y: y }; } }
         return best || { x: p.x, y: p.y + 2 };
     }
     SC.startPlacing = function (which) {
         rt.buildMode = type = which; rt.path = null; rt.action = null; finger = null;
-        var s = goodSpot(); setAt((s.x + 0.5) * T, (s.y + 0.5) * T); setLook(S.player.x, S.player.y); rt.byHand = true;
+        var s = goodSpot(); setAt((s.x + 0.5) * T, (s.y + 0.5) * T); if (Math.hypot(s.x * T - S.player.x, s.y * T - S.player.y) > Math.min(SC.view.w, SC.view.h) / SC.view.scale / 3) setLook(s.x * T, s.y * T); else setLook(S.player.x, S.player.y); rt.byHand = true;
         bar.classList.add('open'); SC.toast('Drag to move, then Place'); SC.tickPlacing(0);
     };
     function stop() { type = null; rt.byHand = false; finger = null; bar.classList.remove('open'); }

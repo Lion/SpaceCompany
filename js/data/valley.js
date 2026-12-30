@@ -258,23 +258,31 @@
             for (var y = B[1]; y <= B[3]; y++) { if (y < gate[0] || y > gate[1]) if (pen.free(B[0] - 1, y, 1, 1, '.:')) put('siteFenceV', B[0] - 1, y); if (pen.free(B[2] + 1, y, 1, 1, '.:')) put('siteFenceV', B[2] + 1, y); }
             put('siteSign', 144, 89, { fp: [3, 1], label: 'Read', lines: ['"SPACE COMPANY LAUNCH SITE. Formerly Gus\'s farm. HARD HATS. LOUD NOISES. NO REFUNDS."', 'Below, stamped by the council: "ALL MACHINES TO STAY INSIDE THE FENCE. YES, ALL OF THEM. REGARDS, R. PEMBERTON (PLANNING)".'] });
             put('lampPost', 143, 90); put('lampPost', 146, 97); put('busStop', 144, 96, { kind: 'bus', id: 'site', label: 'Bus stop' });
-            sign(143, 86, ['"HARTLEY and THE HARBOUR: back up the road, over the bridge." "CRYSTAL QUARRY: straight through, the far side of the site."']);
+            sign(143, 86, ['"HARTLEY and THE HARBOUR: back up the road, over the bridge." "ORE BANK: past the workshop. CRYSTAL HOLLOW: straight on, up the far end. TAR POOLS: follow your nose."']);
             put('h_workshop', 155, 89, { fp: [3, 2], tall: true, kind: 'lore', id: 'workshop', name: 'Gus\'s old workshop', lines: ['Gus\'s old workshop, all but swallowed by ivy. Through a gap in the boards: a workbench, a pile of rocket magazines, and a model of the Moon.', 'Painted over the door, faded: "MIND THE GAP BETWEEN HERE AND THE STARS".'] });
             each([[163, 92], [182, 92], [163, 104], [182, 104]], 'lampPost'); put('crate', 159, 90); put('barrels', 160, 90, { fp: [3, 1] });
 
             /* ===== What there is to harvest ===== */
-            var site = function (x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; };
-            pen.scatter('oil', 9, site(156, 116, 200, 127), { on: '.:' });
-            pen.scatter('tree', 34, site(150, 80, 184, 91), {}); pen.scatter('tree', 16, site(149, 98, 160, 124), {});
-            pen.scatter('rock', 9, site(163, 106, 182, 112), {}); pen.scatter('rock', 10, site(178, 80, 192, 94), {}); pen.scatter('rock', 7, site(162, 86, 184, 92), {});
-            pen.scatter('crystal', 18, site(189, 80, 204, 112), {});
+            // Each deposit has its own ground (data/nodes.js). The middle of the site is left clear for everything else
+            pen.deposit('ore', 'rock', 7, [[163, 81], [175, 81], [176, 87], [174, 91], [163, 91], [161, 87]], { rich: 0.14 });           // the ore bank, beside the yard
+            pen.deposit('ore', 'rock', 7, [[188, 101], [203, 101], [204, 109], [197, 112], [187, 109]], { rich: 0.34 });              // the red seam: further off, and richer
+            pen.deposit('gem', 'crystal', 9, [[187, 80], [203, 80], [205, 88], [201, 94], [189, 94], [185, 88]], { rich: 0.18 });       // the crystal hollow
+            pen.deposit('oil', 'oil', 9, [[166, 115], [180, 114], [190, 116], [195, 120], [187, 124], [172, 124], [164, 120]], { rich: 0.18, spread: true });     // the tar pools
+            pen.deposit('wood', 'tree', 34, [[148, 99], [160, 100], [162, 108], [160, 119], [150, 124], [148, 112]], { rich: 0.16, gap: 1, spread: true });      // Gus's wood
+            pen.deposit('wood', 'tree', 11, [[148, 79], [160, 79], [160, 85], [153, 87], [148, 88]], { rich: 0.12, gap: 1, spread: true });
+            // Out in the valley, for whoever's passing with a pick
+            pen.deposit('ore', 'rock', 7, [[121, 66], [131, 64], [134, 72], [128, 78], [121, 75]], {}); pen.deposit('ore', 'rock', 5, [[128, 32], [138, 33], [139, 42], [130, 43]], {});
+            pen.deposit('gem', 'crystal', 6, [[200, 50], [212, 52], [211, 62], [202, 63]], {});
+            sign(162, 94, ['"ORE BANK. MINERS ONLY." Under it, in biro: "And drills. We\'re not snobs."']);
+            sign(187, 95, ['"CRYSTAL HOLLOW: up. RED SEAM: down." An arrow points at you. It says "HARD HAT?"']);
+            sign(163, 112, ['"TAR POOLS. NO SWIMMING, PADDLING OR SPLASHING." Beside it stands one abandoned welly.']);
+            sign(163, 101, ['"GUS\'S WOOD." And, carved much deeper: "PLEASE KNOCK. OWLS."']);
             // Woods: thick ones along the north and east, looser ones elsewhere
             var woods = [[70, [[128, 4], [216, 4], [216, 26], [176, 28], [150, 34], [134, 24]]], [60, [[146, 44], [178, 46], [206, 50], [214, 76], [150, 76], [142, 64]]], [26, [[101, 36], [113, 46], [115, 80], [110, 100], [98, 88], [100, 74]]], [14, [[122, 84], [138, 88], [146, 120], [126, 110]]], [10, [[208, 80], [216, 80], [216, 120], [208, 120]]], [16, [[66, 2], [84, 2], [82, 14], [66, 13]]], [10, [[18, 18], [32, 16], [34, 30], [22, 40]]], [7, [[88, 58], [98, 60], [98, 78], [92, 74]]]];
             woods.forEach(function (w) { pen.scatter('tree', w[0], w[1], {}); pen.scatter(TREES, Math.round(w[0] * 0.9), w[1], { gap: 0 }); pen.scatter('bush', Math.round(w[0] * 0.35), w[1], { gap: 0 }); });
-            pen.scatter('rock', 16, [[120, 60], [140, 76], [128, 100], [122, 90]], {}); pen.scatter('rock', 10, [[126, 28], [144, 34], [138, 50], [128, 48]], {}); pen.scatter('crystal', 8, [[196, 50], [214, 54], [212, 74], [200, 70]], {});
             // Tall grass and wild flowers
             var all = [[2, 2], [214, 2], [214, 126], [2, 126]]; pen.scatter(['tuft', 'tuft2', 'tuft', 'flowersA', 'flowersC', 'tuft2', 'flowersB'], 900, all, { gap: 0, pass: true });
-            pen.scatter('stones', 30, all, {});
+            pen.scatter('stones', 30, all, { not: SITE });
             // The edge of the map: too thick to walk through
             for (x = 18; x < pen.W; x++) for (y = 0; y < 2; y++) if ((x + y) % 2 === 0 && pen.free(x, y, 1, 1, '.')) put(TREES, x, y); else if (pen.free(x, y, 1, 1, '.')) put('bush', x, y);
             for (y = 2; y < 122; y++) for (x = pen.W - 2; x < pen.W; x++) if (pen.free(x, y, 1, 1, '.')) put((x + y) % 2 ? 'bush' : TREES, x, y);

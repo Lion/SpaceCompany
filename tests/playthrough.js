@@ -276,7 +276,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await page.click('#buildMenu .bm-item:not([disabled])');
   const spot = await ev(() => {
     const s = game.state(), p = { x: Math.floor(s.player.x / 32), y: Math.floor(s.player.y / 32) };
-    for (let r = 2; r < 8; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (SC.canPlace('miner', p.x + dx, p.y + dy)) return { x: p.x + dx, y: p.y + dy };
+    for (let r = 2; r < 14; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (SC.canPlace('miner', p.x + dx, p.y + dy)) return { x: p.x + dx, y: p.y + dy };
   });
   const sp = await ev(([x, y]) => { const v = SC.view; return { x: ((x + 0.5) * 32 - v.camX) * v.scale, y: ((y + 0.5) * 32 - v.camY) * v.scale }; }, [spot.x, spot.y]);
   await page.mouse.move(sp.x, sp.y); await page.mouse.click(sp.x, sp.y); await settle();
@@ -321,13 +321,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await fill({ science: 40 }); await open(lab); await clickRow('Oil Processing', 'Research'); await closePanel();
   check(await ev(([x, y]) => SC.promptFor(SC.entityAt(x, y)), [seep.x, seep.y]) === 'Collect oil', 'oil can be collected after Oil Processing');
   const pumpCheck = await ev(([x, y]) => {
-    let near = null, far = null;
+    let near = SC.placeProblem('pump', x + 1, y) === null ? { x: x + 1, y } : null, far = null;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (SC.placeProblem('pump', x + dx, y + dy) === null) near = near || { x: x + dx, y: y + dy };
     const s = game.state(), p = { x: Math.floor(s.player.x / 32), y: Math.floor(s.player.y / 32) };
-    for (let r = 2; r < 6 && !far; r++) for (let dx = -r; dx <= r && !far; dx++) { const pr = SC.placeProblem('pump', p.x + dx, p.y - r); if (pr && pr.indexOf('oil') !== -1) far = pr; }
+    for (let r = 2; r < 6 && !far; r++) for (let dx = -r; dx <= r && !far; dx++) { const pr = SC.placeProblem('pump', p.x + dx, p.y - r); if (pr && pr.indexOf('tar pools') !== -1) far = pr; }
     return { near, far };
   }, [seep.x, seep.y]);
-  check(!!pumpCheck.near && !!pumpCheck.far, 'pumps can only be placed next to an oil seep');
+  check(!!pumpCheck.near && !!pumpCheck.far, 'pumps can only be placed on the tar pools');
   await fill({ metal: 100, gem: 50 });
   await ev(([x, y]) => { game.placeBuilding('pump', x, y); }, [pumpCheck.near.x, pumpCheck.near.y]);
   await fill({ oil: 10 }); await ev(() => game.checkQuest()); await settle();
@@ -626,10 +626,10 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   for (let i = 0; i < 20 && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100);
   check(await ev(() => SC.rt.panelOpen && document.querySelector('#actionPanel h3').textContent) === 'Kitrinos Corporation', 'an envoy\'s introduction opens their tribute panel');
   for (let i = 0; i < 3; i++) { await fill({ metal: 3000 }); await clickRow('An investment of Metal', 'Offer'); }
-  check(await ev(() => SC.standing('kitrinos')) === 1 && await ev(() => SC.prodMult('metal')) === metalMult * 2, 'three tributes make the Kitrinos Corporation Friendly, doubling Metal');
+  check(await ev(() => SC.standing('kitrinos')) === 1 && await ev(() => SC.prodMult('metal')) === metalMult * 3, 'three tributes make the Kitrinos Corporation Friendly, tripling Metal');
   const capBefore = await ev(() => SC.cap('gold'));
   for (let i = 0; i < 3; i++) { await fill({ metal: 3000 }); await clickRow('An investment of Metal', 'Offer'); }
-  check(await ev(() => SC.standing('kitrinos')) === 2 && await ev(() => SC.cap('gold')) === capBefore * 2, 'Allied with the Kitrinos Corporation doubles storage');
+  check(await ev(() => SC.standing('kitrinos')) === 2 && await ev(() => SC.cap('gold')) === capBefore * 10, 'Allied with the Kitrinos Corporation: ten times the storage');
   await closePanel(); await closeDialogue();
   // Two more alliances, through the API
   await ev(() => { ['moviton', 'hyacinite'].forEach(id => { SC.S.flags['met_' + id] = true; }); });

@@ -114,6 +114,28 @@ var PixelGround = (function () {
         if (h > 0.9 && fy === (rh >> 1) && fx > 2 && fx < 5) return C[0];
         return c;
     }
+    // Deposits: grass worn through to what's underneath, in ragged patches that thin out towards the edge.
+    // show: how readily it shows through   bit, rich: the flecks in it, and where it's rich
+    var LODE = {
+        ore:  { show: 0.02,  ground: pal(['#8d7058', '#9f8064', '#b0916f', '#cbae8a']), bit: pal(['#7a4a38', '#c4703f', '#eda262']), rich: pal(['#85471f', '#eda23c', '#ffe08a']) },
+        gem:  { show: 0.00,  ground: pal(['#7c8a86', '#8f9d96', '#a3b0a6', '#c4cebf']), bit: pal(['#5f7c92', '#79bfe0', '#d3f4ff']), rich: pal(['#4f6a9c', '#8fdcff', '#ffffff']) },
+        wood: { show: -0.13, ground: pal(['#6b7a44', '#7a8650', '#8a925b', '#a5a86e']), bit: pal(['#5f6338', '#a87a42', '#cf9f58']), rich: pal(['#6b4a2c', '#d08a3f', '#f4bd62']), litter: true },
+        oil:  { show: -0.02, ground: pal(['#5c5a4a', '#6c6852', '#7b765c', '#94906f']), bit: pal(['#3c3a36', '#4a463e', '#8a866c']), rich: pal(['#2a2530', '#3a3440', '#8fa0c0']), pools: true }
+    };
+    // How far through the turf it shows at a pixel: above 0 it's bare. deep: tiles in from the edge
+    function worn(x, y, D, deep) { return noise(x / 44, y / 30, 141) * 0.6 + noise(x / 15, y / 11, 142) * 0.28 + noise(x / 5, y / 4, 143) * 0.12 + Math.min(deep, 3) * 0.075 - 0.665 + D.show; }
+    function lode(x, y, D, rich, bare, G) {
+        var C = rich ? D.rich : D.bit, S = D.ground, f = mark(x, y, rich ? 12 : 23, rich ? 10 : 17, 131, rich ? 0.8 : 0.5, function (dx, dy, h) {
+            if (dx < 0 || dy < 0) return 0; var w = h > 0.5 ? 4 : 3;
+            return dy === 0 && dx > 0 && dx < w - 1 ? 3 : dy === 1 && dx < w ? (dx === 0 ? 3 : 2) : dy === 2 && dx < w ? 1 : 0;
+        }) || 0;
+        if (f && (bare > 0 || D.litter || (rich && bare > -0.12))) return C[f - 1];
+        if (bare <= 0) return bare > -0.022 ? G[0] : null;
+        if (D.pools && bare > 0.10) { var p = bare + (rich ? 0.03 : 0); return p < 0.115 ? S[0] : noise(x / 10, y / 3, 128) > 0.70 ? pal(['#6d6aa0'])[0] : [34, 27, 44]; }
+        if (bare < 0.012) return S[0];
+        var n = noise(x / 21, y / 13, 121), t = (n > 0.6 ? 2 : 1) + (mark(x, y, 15, 11, 135, 0.5, function (dx, dy) { return dx < 0 || dy < 0 ? 0 : dy === 0 && dx < 3 ? 1 : dy === 1 && dx < 4 ? -1 : 0; }) || 0);
+        return S[Math.max(0, Math.min(3, t))];
+    }
     function furrow(x, y, F) { var fy = ((y % 8) + 8) % 8, w = hash(Math.floor(x / 5), Math.floor(y / 8), 51); return fy < 2 ? F[0] : fy === 2 ? F[1] : fy === 3 ? F[3] : fy === 4 && w > 0.6 ? F[3] : fy === 7 ? F[1] : w > 0.85 && fy === 5 ? F[1] : F[2]; }
     function deck(x, y, W) {
         var G = W.ground, X = Math.floor(x / 48), Y = Math.floor(y / 48), fx = x - X * 48, fy = y - Y * 48, h = hash(X, Y, 55), t = h > 0.7 ? 2 : h > 0.2 ? 1 : 0;
@@ -152,6 +174,15 @@ var PixelGround = (function () {
             dirt: layer(function (t, x, y) { return earth ? t === 3 && groundChar(m, x, y) !== 'f' : groundChar(m, x, y) === 'd' && t !== 11; }), field: layer(function (t, x, y) { return groundChar(m, x, y) === 'f' && t !== 11; }),
             pave: layer(function (t) { return t === 12; }), square: layer(function (t, x, y) { return t === 12 && groundChar(m, x, y) === 's'; }), turf: layer(function (t) { return earth && (t === 0 || t === 13); }), bank: layer(function (t) { return t === 13; })
         };
+        // Deposits: the kind here, and how far in from its edge, blended between tiles
+        var ore = m.ore, near = {};
+        if (ore) for (var oy = -1; oy < th; oy++) for (var ox = -1; ox < tw; ox++) { var od = ore[(tx0 + ox) + ',' + (ty0 + oy)]; if (od) near[(tx0 + ox) + ',' + (ty0 + oy)] = od; }
+        var someOre = Object.keys(near).length > 0;
+        function bared(x, y) {
+            var u = (x + 0.5) / P - 0.5, v = (y + 0.5) / P - 0.5, a = Math.floor(u), b = Math.floor(v), fu = u - a, fv = v - b, deep = 0, rich = 0, kind = null, most = 0;
+            for (var q = 0; q < 4; q++) { var o = near[(a + (q & 1)) + ',' + (b + (q >> 1))], w = (q & 1 ? fu : 1 - fu) * (q >> 1 ? fv : 1 - fv); if (!o) { deep -= w * 3; continue; } deep += w * o.deep; if (o.rich) rich += w; if (w > most) { most = w; kind = o.kind; } }
+            return kind && { D: LODE[kind], rich: rich > 0.5, bare: worn(x, y, LODE[kind], deep) };
+        }
         // 1 for paving at the water's edge, 2 for water beside paving
         var cuts = {};
         function quay(x, y) {
@@ -190,6 +221,7 @@ var PixelGround = (function () {
             else if (q === BANK) c = shaded(W.ground[0], 0.45);
             else {
                 c = earth ? grass(x, y, W.ground) : W.kind === 'deck' ? deck(x, y, W) : dust(x, y, W);
+                var seam = someOre && bared(x, y); if (seam) c = lode(x, y, seam.D, seam.rich, seam.bare, W.ground) || c;
                 for (var n = 0; n < craters.length; n++) c = crater(craters[n], x, y, c, W);
                 if (earth) { if (dn !== TOP && dn !== BANK) c = W.drop[0]; else if (up !== TOP && up !== BANK) c = W.rim; else if (lf !== TOP || rt !== TOP) c = lf !== BANK && rt !== BANK ? W.ground[0] : c; }
                 else if (dn === VOID) c = W.ground[3]; else if (up === VOID || lf === VOID || rt === VOID) c = W.ground[3]; else if (up === PAVE || lf === PAVE || rt === PAVE) c = W.ground[0];
@@ -268,7 +300,7 @@ var PixelGround = (function () {
     function scatter(B) {
         var m = B.m, g = B.g;
         for (var y = B.y0; y < B.y1; y++) for (var x = B.x0; x < B.x1; x++) {
-            if (B.tile(x, y) !== (B.earth ? 0 : 10) || (m.look || {}).room) continue;
+            if (B.tile(x, y) !== (B.earth ? 0 : 10) || (m.look || {}).room || (m.ore && m.ore[x + ',' + y])) continue;
             if (!B.earth) { if (!B.W.deck && hash(x, y, 72) < 0.04) { var n = Math.floor(hash(x, y, 95) * 3); Pixels.draw(g, 'dc_' + (m.id === 'proxima' ? 'ooli' : m.id) + n, Math.floor((x + 0.5) * P), Math.floor((y + 0.6) * P)); } continue; }
             var patch2 = noise(x / 4.5, y / 4.5, 71); if (hash(x, y, 72) > 0.05 + patch2 * 0.32) continue;
             var X = x * P + 3 + Math.floor(hash(x, y, 80) * 14), Y = y * P + 4 + Math.floor(hash(x, y, 90) * 14), col = PETALS[Math.floor(noise(x / 7, y / 7, 77) * 4.99)];
@@ -353,5 +385,5 @@ var PixelGround = (function () {
         if (!fresh && !(m.look || {}).room) for (y = Math.max(0, y0 - 1); y <= Math.min(my, y1 + 1); y++) for (x = Math.max(0, x0 - 1); x <= Math.min(mx, x1 + 1); x++) if (!pieces.has(x + ',' + y)) { get(m, x, y); return; }
     }
 
-    return { P: P, draw: draw, still: still, clear: function () { pieces.clear(); lastMap = null; }, ground: function (id) { return world(id); }, noise: noise };
+    return { lode: function (k) { return mix(LODE[k].ground[1], LODE[k].pools ? [40, 32, 50] : EARTH.ground[1], 0.4); }, P: P, draw: draw, still: still, clear: function () { pieces.clear(); lastMap = null; }, ground: function (id) { return world(id); }, noise: noise };
 }());

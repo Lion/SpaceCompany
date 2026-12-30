@@ -32,10 +32,10 @@
         },
         {
             title: 'First haul',
-            obj: function () { return 'Bring in 5 Metal from grey rocks and 5 Wood from trees. ' + upTo('metal', 5) + '/5 Metal, ' + upTo('wood', 5) + '/5 Wood.'; },
+            obj: function () { return 'Bring in 5 Metal from the ore bank and 5 Wood from the trees. ' + upTo('metal', 5) + '/5 Metal, ' + upTo('wood', 5) + '/5 Wood.'; },
             progress: function () { return (Math.min(5, have('metal')) + Math.min(5, have('wood'))) / 10; },
             done: function () { return have('metal') >= 5 && have('wood') >= 5; },
-            hint: 'Grey rocks give Metal, trees give Wood. Walk up to one and press E, or just tap it. The rocks don\'t fight back. I checked.',
+            hint: 'The ore bank\'s the bare red ground just north of the yard: those boulders give Metal. Trees give Wood. Walk up and press E, or just tap. The rocks don\'t fight back. I checked.',
             complete: function () {
                 SC.unlock('miner');
                 SC.say(FOREMAN, ['Lovely haul. Only another nine million to go and we\'ll have a rocket.', { ask: [['That\'s the spirit!', ['I was being sarcastic. It\'s how I cope.']], ['My arms hurt.', ['That\'s the rocketry leaving the body.']], ['Is there an easier way?', ['Funny you should say that.']]] }, 'I\'ve drawn up plans for a Miner. It digs, so you can stand next to it with your hands on your hips.', 'Open the Build menu and put one down on open ground. Inside the fence, please. The council was very clear about the fence. There were diagrams.']);
@@ -43,20 +43,20 @@
         },
         {
             title: 'Automate it',
-            obj: function () { return 'Open the Build menu (B) and place a Miner.'; },
+            obj: function () { return 'Open the Build menu (B) and place a Miner on the ore bank.'; },
             done: function () { return count('miner') > 0; },
-            hint: 'Open the Build menu, pick the Miner, and put it on a free patch of ground. Any patch. It isn\'t fussy, it\'s a drill.',
+            hint: 'Open the Build menu, pick the Miner, and put it on the ore bank. It lights up. The gold bits are the good bits: a Miner there digs faster and looks smug about it.',
             complete: function () {
                 SC.unlock('lumber');
-                SC.say(FOREMAN, ['Look at it go! Never complains, never asks for a day off. Reminds me of us, before Monday.', 'Now: there are glittering crystals at the far end of the site, out east. Gems. Bring back 10 and I\'ll have more designs for you.']);
+                SC.say(FOREMAN, ['Look at it go! Never complains, never asks for a day off. Reminds me of us, before Monday.', 'Now: there\'s a hollow full of crystals at the far end of the site, out east. Gems. Bring back 10 and I\'ll have more designs for you.']);
             }
         },
         {
             title: 'Something shiny',
-            obj: function () { return 'Find the crystals at the east end of the launch site and collect 10 Gems. ' + upTo('gem', 10) + '/10.'; },
+            obj: function () { return 'Find the crystal hollow at the east end of the launch site and collect 10 Gems. ' + upTo('gem', 10) + '/10.'; },
             progress: function () { return Math.min(10, have('gem')) / 10; },
             done: function () { return have('gem') >= 10; },
-            hint: 'The crystals are out east, past the rocks. Follow the track to the end. If your feet get wet, that\'s the sea.',
+            hint: 'The crystal hollow\'s out east. Follow the track to the end, then up. If your feet get wet, that\'s the sea.',
             complete: function () {
                 SC.unlock('gemdrill'); SC.unlock('lab');
                 SC.say(FOREMAN, ['Gems! Real ones! I was half expecting fly-tipping.', 'With these we can build a Lab. I\'ve always wanted a lab. There\'s a coat.', { me: 'Do you know any science?' }, 'I know which bits not to lick. That\'s most of it. Build one.']);
@@ -100,12 +100,12 @@
         {
             title: 'Black gold',
             list: function () {
-                return [['Research Oil Processing', researched('oil')], ['Build a Small Pump next to an oil seep', count('pump') > 0], ['Store 10 Oil', have('oil') >= 10]];
+                return [['Research Oil Processing', researched('oil')], ['Build a Small Pump on the tar pools', count('pump') > 0], ['Store 10 Oil', have('oil') >= 10]];
             },
             obj: function () { return steps(this.list()) + (researched('oil') ? '<br>' + upTo('oil', 10) + '/10 Oil' : ''); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The oil seeps are the black puddles at the south end of the launch site. Pumps have to sit right next to one. Don\'t paddle.',
+            hint: 'The tar pools are at the south end of the launch site: dark ground, black puddles. Pumps go anywhere on it. Don\'t paddle.',
             complete: function () {
                 SC.say(FOREMAN, ['It IS oil! I owe that puddle an apology.', 'Now we can make proper machines. Research Resource Machines, then open any of your machines and upgrade it.']);
             }
