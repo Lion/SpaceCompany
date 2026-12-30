@@ -30,6 +30,7 @@
             proxima: ['on Proxima b.', 'Your place in the queue is safe.'],
             barnard: ['on Barnard\'s World.', 'Nobody has said anything. It was lovely.'],
             sirius: ['on Sirius Prime.', 'Somebody has left all the lights on.'],
+            snuffers: ['in the Snuffer\'s Arms.', 'At least, you think it is.'],
             hub: ['at the Galactic Hub.', 'Your umbrella has been handed in.'],
             core: ['at the Galactic Core.', 'There are biscuits. They\'re being counted.']
         }

@@ -247,6 +247,10 @@
             /* ===== West: the pock field ===== */
             pen.scatter('meteor', 12, [[12, 70], [34, 72], [36, 94], [14, 98]], { gap: 2, on: '.d' }); each([[24, 82]], 's_meteor', { fp: [2, 1] }); look('s_notice', 28, 76, [1, 1], ['"THE POCK FIELD. FALLING ROCKS." Someone has added: "STANDING ROCKS. ROCKS HAVING A SIT DOWN."']); cache(12, 90);
             grove(WILD, 7, [[14, 40], [22, 18], [66, 34], [84, 30], [82, 20], [98, 19], [122, 20], [138, 26], [150, 30], [164, 34], [46, 72], [46, 92], [76, 98], [130, 98], [142, 94], [158, 92], [124, 102], [50, 10], [60, 26], [18, 54], [42, 54], [60, 32], [30, 60], [58, 104], [68, 104], [94, 121], [62, 114], [128, 124], [160, 107], [168, 122], [130, 115]]); grove(['s_glasstreeB', 's_glasstreeP'], 6, [[80, 7], [92, 8], [134, 19], [148, 11], [166, 10], [168, 24], [158, 22], [208, 98], [206, 110], [186, 86], [203, 76], [12, 118], [88, 124], [150, 124], [36, 66]]); pen.scatter(['s_pebbles'], 40, [[10, 14], [206, 10], [206, 124], [12, 126]], { gap: 1 });
+            // Anywhere a tree or a rock has shut off a corner, fill the corner in, so nobody can end up in it
+            var been = { '38,116': true }, todo = [[38, 116]], open = function (x, y) { return '.g:dcs=wf'.indexOf(pen.at(x, y)) >= 0 && pen.free(x, y); };
+            while (todo.length) { var t = todo.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var x = t[0] + d[0], y = t[1] + d[1]; if (!been[x + ',' + y] && open(x, y)) { been[x + ',' + y] = true; todo.push([x, y]); } }); }
+            for (var py = 1; py < pen.H; py++) for (var px = 1; px < pen.W; px++) if (!(px > 174 && py < 34) && '.g'.indexOf(pen.at(px, py)) >= 0 && open(px, py) && !been[px + ',' + py]) put('s_shardC', px, py);
         },
 
         /* ---------- The day ---------- */
