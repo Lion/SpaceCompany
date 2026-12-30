@@ -47,11 +47,9 @@
         }
         if (target && SC.interactable(target)) {
             if (Math.abs(target.x - p.x) <= 1 && Math.abs(target.y - p.y) <= 1) { SC.interact(target); return; }
-            rt.path = SC.findPath(p.x, p.y, function (x, y) { return Math.abs(x - target.x) <= 1 && Math.abs(y - target.y) <= 1; });
-            rt.pathTarget = rt.path ? target : null;
+            SC.walkTo(function (x, y) { return Math.abs(x - target.x) <= 1 && Math.abs(y - target.y) <= 1; }, target);
         } else if (!SC.blocked(t.x, t.y)) {
-            rt.path = SC.findPath(p.x, p.y, function (x, y) { return x === t.x && y === t.y; });
-            rt.pathTarget = null;
+            SC.walkTo(function (x, y) { return x === t.x && y === t.y; });
         }
         rt.action = null;
     });

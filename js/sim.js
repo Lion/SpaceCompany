@@ -142,8 +142,16 @@
                 rt.action = null;
                 var len = Math.hypot(vx, vy), sp = pace;
                 vx = vx / len * sp; vy = vy / len * sp;
-                S.player.dir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : (vy > 0 ? 'down' : 'up');
-                moveAxis(vx, 0); moveAxis(0, vy);
+                // Face the way you're mostly going. Near a true diagonal, don't flick between the two
+                var side = /left|right/.test(S.player.dir), lean = Math.abs(vx) * (side ? 1.15 : 1) > Math.abs(vy) * (side ? 1 : 1.15);
+                S.player.dir = lean ? (vx > 0 ? 'right' : 'left') : (vy > 0 ? 'down' : 'up');
+                var wasX = S.player.x, wasY = S.player.y;
+                if (!move(vx, vy)) { move(vx, 0); move(0, vy); }
+                // Somebody has wandered into the way: find another way round
+                if (rt.path) {
+                    rt.stuck = Math.hypot(S.player.x - wasX, S.player.y - wasY) < sp * 0.2 ? (rt.stuck || 0) + dt : 0;
+                    if (rt.stuck > 0.3) { var end = rt.path[rt.path.length - 1]; SC.walkTo(function (x, y) { return x === end.x && y === end.y; }, rt.pathTarget); }
+                }
                 S.player.moving = true;
             } else S.player.moving = false;
         }
@@ -175,13 +183,13 @@
         rt.floaters = rt.floaters.filter(function (f) { f.t += dt; return f.t < 1.4; });
     };
 
-    // Axis-separated collision against blocked tiles, using a small box at the feet
-    function moveAxis(dx, dy) {
+    // Take a step unless something's in the way, using a small box at the feet. Says whether it did
+    function move(dx, dy) {
         var nx = S.player.x + dx, ny = S.player.y + dy, hw = 8, top = 2, bottom = 10;
         var x0 = Math.floor((nx - hw) / TILE), x1 = Math.floor((nx + hw) / TILE);
         var y0 = Math.floor((ny + top) / TILE), y1 = Math.floor((ny + bottom) / TILE);
-        for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) if (SC.blocked(x, y)) return;
-        S.player.x = nx; S.player.y = ny;
+        for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) if (SC.blocked(x, y)) return false;
+        S.player.x = nx; S.player.y = ny; return true;
     }
 
     // Machines keep working while the game is closed (capped at an hour),

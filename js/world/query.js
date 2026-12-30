@@ -111,25 +111,50 @@
         return best;
     };
 
-    // Breadth-first search over walkable tiles until goal(x, y) is true
+    // The shortest walk to a tile where goal(x, y) is true, as a list of tiles, or null. Diagonal
+    // steps are allowed, but not through the gap between two corners or across the corner of anything
+    var STEPS = [[1, 0, 10], [-1, 0, 10], [0, 1, 10], [0, -1, 10], [1, 1, 14], [-1, 1, 14], [1, -1, 14], [-1, -1, 14]];
     SC.findPath = function (sx, sy, goal) {
-        var m = SC.map(), W = m.W, H = m.H;
-        var prev = new Int32Array(W * H).fill(-1), seen = new Uint8Array(W * H), q = [sx + sy * W];
-        seen[sx + sy * W] = 1;
-        for (var head = 0; head < q.length; head++) {
-            var cur = q[head], x = cur % W, y = (cur / W) | 0;
+        var m = SC.map(), W = m.W, H = m.H, start = sx + sy * W;
+        var prev = new Int32Array(W * H).fill(-1), cost = new Int32Array(W * H).fill(1e9), wall = new Int8Array(W * H).fill(-1), lists = [[start]];
+        function open(x, y) { if (x < 0 || y < 0 || x >= W || y >= H) return false; var i = x + y * W; if (wall[i] < 0) wall[i] = SC.blocked(x, y) ? 1 : 0; return !wall[i]; }
+        cost[start] = 0;
+        // lists[c] holds the tiles that can be reached at a cost of c: nearest first
+        for (var c = 0; c < lists.length; c++) for (var head = 0, list = lists[c] || []; head < list.length; head++) {
+            var cur = list[head], x = cur % W, y = (cur / W) | 0; if (cost[cur] !== c) continue;
             if (goal(x, y)) {
                 var path = [];
-                while (cur !== sx + sy * W) { path.unshift({ x: cur % W, y: (cur / W) | 0 }); cur = prev[cur]; }
+                while (cur !== start) { path.unshift({ x: cur % W, y: (cur / W) | 0 }); cur = prev[cur]; }
                 return path;
             }
-            var nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-            for (var k = 0; k < 4; k++) {
-                var nx = x + nb[k][0], ny = y + nb[k][1], id = nx + ny * W;
-                if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen[id] || SC.blocked(nx, ny)) continue;
-                seen[id] = 1; prev[id] = cur; q.push(id);
+            for (var k = 0; k < 8; k++) {
+                var s = STEPS[k], nx = x + s[0], ny = y + s[1], id = nx + ny * W, n = c + s[2];
+                if (!open(nx, ny) || cost[id] <= n || (k > 3 && (!open(nx, y) || !open(x, ny)))) continue;
+                cost[id] = n; prev[id] = cur; (lists[n] = lists[n] || []).push(id);
             }
         }
         return null;
+    };
+
+    // Is there room to walk in a straight line between two points (in world units)?
+    function clearWalk(ax, ay, bx, by) {
+        var T = SC.TILE, n = Math.ceil(Math.hypot(bx - ax, by - ay) / 4);
+        for (var i = 1; i <= n; i++) {
+            var x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n;
+            for (var ty = Math.floor((y + 1) / T); ty <= Math.floor((y + 11) / T); ty++) for (var tx = Math.floor((x - 9) / T); tx <= Math.floor((x + 9) / T); tx++) if (SC.blocked(tx, ty)) return false;
+        }
+        return true;
+    }
+    // Set off for the nearest tile where goal(x, y) is true, then use target if there is one. The
+    // route keeps only its turns, so on open ground you walk straight there, whatever the angle
+    SC.walkTo = function (goal, target) {
+        var p = SC.playerTile(), path = SC.findPath(p.x, p.y, goal), T = SC.TILE, out = [], ax = S.player.x, ay = S.player.y;
+        for (var i = 0; path && i < path.length;) {
+            var j = Math.min(path.length - 1, i + 40);
+            while (j > i && !clearWalk(ax, ay, (path[j].x + 0.5) * T, (path[j].y + 0.5) * T)) j--;
+            out.push(path[j]); ax = (path[j].x + 0.5) * T; ay = (path[j].y + 0.5) * T; i = j + 1;
+        }
+        SC.rt.path = path && out; SC.rt.pathTarget = path && target || null; SC.rt.stuck = 0;
+        return !!path;
     };
 }(SC));

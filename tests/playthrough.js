@@ -224,6 +224,18 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     return at.x === goal[0] && at.y === goal[1];
   });
   check(slowWalk, 'tap-to-walk arrives even on very slow frames');
+  // On open ground you go straight there at any angle, and in town you always arrive, never through a wall
+  const angles = await ev(() => {
+    const keep = JSON.stringify(SC.S.player), m = SC.map(), go = (x, y, tx, ty, dt) => {
+      SC.S.player.x = (x + 0.5) * 32; SC.S.player.y = (y + 0.5) * 32; if (!SC.walkTo((X, Y) => X === tx && Y === ty)) return null;
+      const turns = SC.rt.path.length; let n = 0, both = 0, bad = 0; while (SC.rt.path && n++ < 6000) { const a = SC.S.player.x, b = SC.S.player.y; SC.update(dt); if (Math.abs(SC.S.player.x - a) > 0.01 && Math.abs(SC.S.player.y - b) > 0.01) both++; const t = SC.playerTile(); if (!SC.walkableTile(SC.tileAt(t.x, t.y))) bad++; }
+      const at = SC.playerTile(); return { turns, both: both / n, ok: at.x === tx && at.y === ty && !bad };
+    };
+    const open = go(171, 98, 180, 102, 1 / 60); let walks = 0, lost = 0, r = 7; const rnd = n => (r = (r * 1103515245 + 12345) % 2147483648) % n;
+    for (let i = 0; i < 400 && walks < 60; i++) { const a = [36 + rnd(50), 18 + rnd(50)], b = [36 + rnd(50), 18 + rnd(50)]; if (SC.blocked(...a) || SC.blocked(...b)) continue; const w = go(...a, ...b, walks % 2 ? 1 / 30 : 0.1); if (!w) continue; walks++; if (!w.ok) lost++; }
+    SC.rt.path = null; Object.assign(SC.S.player, JSON.parse(keep)); return { open, walks, lost };
+  });
+  check(angles.open && angles.open.ok && angles.open.turns === 1 && angles.open.both > 0.9 && angles.walks >= 50 && !angles.lost, 'tap-to-walk goes straight there at any angle, and finds its way round the town (' + JSON.stringify(angles) + ')');
   // Biscuit the cat: accept, find him out in the valley, bring him back
   check(await ev(() => SC.sideMarker(SC.map().npcs.find(n => n.id === 'pip'))) === null, 'side quests appear only once you\'re ready (none before talking to Iris)');
 

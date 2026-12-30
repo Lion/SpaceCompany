@@ -92,8 +92,8 @@ button { font: inherit; }
 #level .bar { height: 7px; background: var(--panel-2); border-radius: 0; margin-top: 6px; overflow: hidden; }
 #level .bar span { display: block; height: 100%; background: var(--accent); transition: none; }
 
-/* On a small screen the level card is tucked behind a button in the corner (menuBtn) */
-#menuBtn { display: none; top: 12px; right: 12px; margin: var(--u); padding: 0 12px; min-width: 44px; height: 44px; border: 0; background: var(--panel); color: var(--ink); font: inherit; box-shadow: var(--shadow); cursor: pointer; }
+/* The level card is tucked behind a button in the corner (menuBtn) */
+#menuBtn { display: block; top: 12px; right: 12px; margin: var(--u); padding: 0 12px; min-width: 44px; height: 44px; border: 0; background: var(--panel); color: var(--ink); font: inherit; box-shadow: var(--shadow); cursor: pointer; }
 #menuBtn .xp { position: absolute; left: 6px; right: 6px; bottom: 7px; height: 3px; background: var(--panel-2); }
 #menuBtn .xp span { display: block; height: 100%; background: var(--accent); }
 
@@ -239,20 +239,24 @@ canvas, .res-icon > span { image-rendering: pixelated; image-rendering: crisp-ed
 /* Until the art is ready, there's nothing to show but the background */
 html:not(.ready) .hud { display: none !important; }
 
+#quest { right: 96px; }
+#level { display: none; left: auto; bottom: auto; top: 70px; right: 12px; min-width: 220px; z-index: 8; }
+#level.open { display: block; }
+#menuBtn:hover { filter: brightness(1.04); }
+
 /* ---------- Phones: the world gets the screen, and everything else folds away ---------- */
 @media (max-width: 640px), (max-height: 500px) {
 	#resources, #quest { top: max(8px, env(safe-area-inset-top)); }
 	#resources { left: max(8px, env(safe-area-inset-left)); }
 	#resources.collapsed { padding: 0 10px; }
 	#resources.collapsed .res-head { height: 44px; }
-	#menuBtn { display: block; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }
+	#menuBtn { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }
 	#quest { right: calc(max(8px, env(safe-area-inset-right)) + 80px); width: min(300px, calc(100vw - 100px)); max-height: 60vh; max-height: 60dvh; overflow-y: auto; }
 	#quest.collapsed { max-width: calc(100vw - 240px); padding: 0 12px; }
 	#quest.collapsed .q-head { height: 44px; }
 	#quest:not(.collapsed) { z-index: 7; }
 	#quest .skip-intro, #level .restart { min-height: 36px; }
-	#level { display: none; left: auto; bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 58px); right: max(8px, env(safe-area-inset-right)); min-width: 220px; z-index: 8; }
-	#level.open { display: block; }
+	#level { top: calc(max(8px, env(safe-area-inset-top)) + 58px); right: max(8px, env(safe-area-inset-right)); }
 	#buildBtn { right: max(8px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); min-height: 48px; padding: 10px 18px; }
 	#buildBtn kbd { display: none; }
 	#buildMenu { right: 8px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 62px); width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); z-index: 7; }
@@ -261,7 +265,7 @@ html:not(.ready) .hud { display: none !important; }
 }
 
 /* ---------- The map: small in the corner, and the whole of it when opened ---------- */
-#miniMapBtn { left: 12px; bottom: 112px; z-index: 4; margin: var(--u); padding: 0; width: 148px; height: 148px; border: 0; background: #e2cda4; box-shadow: var(--shadow); cursor: pointer; }
+#miniMapBtn { left: 12px; bottom: 12px; z-index: 4; margin: var(--u); padding: 0; width: 148px; height: 148px; border: 0; background: #e2cda4; box-shadow: var(--shadow); cursor: pointer; }
 #miniMap { display: block; width: 100%; height: 100%; }
 #miniMapBtn:hover { filter: brightness(1.07); }
 body:has(#mapSheet.open) #miniMapBtn { visibility: hidden; }
