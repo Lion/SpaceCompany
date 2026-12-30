@@ -84,7 +84,8 @@
                 reply: function (k, t, v, out) { k.ping('sine', 88, 90, t, 0.3, 2.2, v * 0.14, out); k.ping('sine', 132, 135, t + 0.05, 0.3, 2, v * 0.05, out); },
                 chime: function (k, t, v, out) { [440, 554, 660, 880].forEach(function (q, i) { k.ping('sine', q, q, t + i * 0.09, 0.01, 1.4, v * 0.05, out); }); } } } },
 
-/*PLAN*/        people: {
+        /* ---------- Who lives here ---------- */
+        people: {
             hale: { post: [86, 51], home: 'The field lab', up: 7, to: 23, work: [8, 20], job: 'lecturing, from slightly to the left', at: ['post'], likes: ['letters', 'shore'], pub: 0.3, with: ['ti_posy'],
                 night: 'Night lectures are compulsory. There\'s nobody here, I know. That\'s why there\'s so little marking.' },
             ti_fergus: { post: [44, 24], name: 'Fergus Oake', look: 'ti_fergus', home: 'The Foghorn', up: 10, to: 2, work: [12, 0], job: 'on the foghorn', at: ['The Foghorn', 'point'], likes: ['shore', 'stove'], pub: 0.4, shy: 0.3, with: ['ti_dilys'],

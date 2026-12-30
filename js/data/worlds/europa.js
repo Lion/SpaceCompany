@@ -109,7 +109,8 @@
                 // Graham: thirty-one hertz, give or take, and an octave for the small speakers
                 hum: function (k, t, v, out) { k.ping('sine', 62, 58, t, 0.9, 3.6, v * 0.22, out); k.ping('sine', 124, 117, t + 0.1, 1, 3.2, v * 0.10, out); k.ping('sine', 187, 174, t + 0.6, 0.8, 2, v * 0.03, out); } } } },
 
-/*PLAN*/        people: {
+        /* ---------- Who lives here ---------- */
+        people: {
             juno: { post: [47, 62], home: 'Juno\'s igloo', up: 6, to: 22, work: [7, 20], job: 'about to go in', at: ['post'], likes: ['jetty', 'balcony'], pub: 0.6, with: ['eu_osric'],
                 night: 'He sings LOWER at night! It\'s so his voice doesn\'t wake the SMALL ones! I haven\'t MET the small ones!' },
             eu_osric: { post: [31, 42], name: 'Dr. Osric Penhale', look: 'eu_osric', home: 'The Listening Hut', up: 7, to: 23, work: [8, 19], job: 'not hearing anything', at: ['The Listening Hut', 'horns', 'jetty'], likes: ['crackWalk', 'fire'], pub: 0.5, shy: 0.5, with: ['juno'],

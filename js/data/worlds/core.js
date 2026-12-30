@@ -60,7 +60,8 @@
                 abyss: function (k, t, v, out) { k.ping('sine', 55, 41, t, 1.6, 4, v * 0.2, out); k.ping('sine', 110, 82, t + 0.4, 1.4, 3, v * 0.06, out); },
                 honk: function (k, t, v, out) { k.ping('sawtooth', 340, 420, t, 0.02, 0.16, v * 0.05, out); k.ping('square', 170, 215, t, 0.02, 0.18, v * 0.03, out); } } } },
 
-/*PLAN*/        people: {
+        /* ---------- Who lives here ---------- */
+        people: {
             // (first in the list is whoever you came to see)
             overlord: { post: [44, 19] },
             co_usher: { post: [41, 56], name: 'The Usher', look: 'co_usher', home: 'The Cloakroom', up: 6, to: 23, work: [7, 22], job: 'announcing you', at: ['carpetFoot', 'The Cloakroom'], likes: ['arches', 'biscuits', 'pond'], pub: 0, shy: 0.1, with: ['co_goose'],

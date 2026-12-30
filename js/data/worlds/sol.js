@@ -58,7 +58,8 @@
         sound: { beds: { deep: 0.45, vents: 0.35 }, calls: { flarewash: [2, 0.6] }, steps: { '.': 'metal', c: 'metal', s: 'stone' }, near: [{ at: [33, 44], far: 9, calls: { tick: [60, 0.5] } }, { at: [32, 14], far: 24, beds: { gale: 0.4 } }],
             make: { calls: { flarewash: function (k, t, v, out) { k.puff('pink', 'lowpass', 520, 0.6, t, 1.2, 2.6, v * 0.35, out); k.ping('sine', 74, 60, t, 1, 2.4, v * 0.08, out); } } } },
 
-/*PLAN*/        people: {
+        /* ---------- Who lives here ---------- */
+        people: {
             helios: { post: [29, 63], home: 'The Keeper\'s Lodge', up: 5, to: 23, work: [6, 18], job: 'on duty, as per the rota', at: ['post'], likes: ['balcony', 'canteen'], pub: 0, with: ['so_porter'],
                 night: 'The clock says it is night. The Sun has not been told. I have never known how to raise it with him.' },
             so_porter: { post: [20, 45], name: 'The Night Porter', look: 'so_porter', home: 'The Night Office', up: 17, to: 9, work: [20, 7], job: 'waiting for it to get dark', at: ['The Night Office', 'balcony', 'canteen'], likes: ['canteen', 'balcony'], pub: 0, with: ['helios'],

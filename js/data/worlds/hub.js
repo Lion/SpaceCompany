@@ -125,7 +125,8 @@
                 bingbong: function (k, t, v, out) { k.ping('sine', 660, 660, t, 0.01, 0.7, v * 0.07, out); k.ping('sine', 523, 523, t + 0.42, 0.01, 1, v * 0.07, out); k.voice(t + 1.2, v * 0.12, k.filter('bandpass', 1500, 1.2, out), 170, 1.6, 7); },
                 choir: function (k, t, v, out) { [196, 247, 294, 392, 494].forEach(function (q, i) { k.ping('sine', q, q, t + i * 0.22, 0.7, 2.8, v * 0.045, out); }); } } } },
 
-/*PLAN*/        people: {
+        /* ---------- Who lives here ---------- */
+        people: {
             nyx: { post: [56, 61] },
             carnelian: { post: [44, 40] },
             prasnian: { post: [60, 34] },
