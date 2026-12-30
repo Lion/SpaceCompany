@@ -722,7 +722,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const mig = await ev(() => { const s = game.state(), E = SC.data.maps.earth, sh = { x: E.shift.x + E.moved.x, y: E.shift.y + E.moved.y }; return { v: s.v === SC.SAVE_VERSION ? 'ok' : s.v, metal: s.res.metal, quest: s.quest, nodes: s.nodes.earth.length, expect: SC.MAPS.earth.nodes.length, tier: s.buildings.earth[0].tier, wh: s.unlocked.indexOf('warehouse') !== -1,
     moved: s.buildings.earth[0].x === 26 + sh.x && s.buildings.earth[0].y === 18 + sh.y, skip: s.flags.prologueDone && s.map === 'earth' }; });
   check(mig.moved && mig.skip, 'old saves keep their buildings in place on the bigger map, and skip the office');
-  check(mig.v === 'ok' && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
+  check(mig.v === 'ok' && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && !mig.wh, 'an old spike save is migrated into the Earth chapter (and the Warehouse waits for Mo\'s shelves)');
 
   // A save from the end of the Earth chapter (version 4, quest 13 was the old ending) carries on
   await ev(() => {

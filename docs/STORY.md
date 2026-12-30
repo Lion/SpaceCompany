@@ -19,9 +19,13 @@ So: forty-one fresh starts, then forty-one years. He had forty-one goes at one s
 
 ## You
 
-The same story, from the other side, and you don't notice until you're in it.
+**Gus had a reason. You haven't got one.** There was a bar, and it filled up, and there was another bar. You went because the game said to, and it never occurred to either of you to ask what it was for. That's the darker half of the story, and the game is in on it: the quest box, the numbers, the little gold toast are the voice that says *more*.
 
-- **Robin** has come to mend the Hall clock. "About a week's work." Never *he* or *she*, like you. It works as a friendship, too. In every new life Robin has never met you, and you already know the right answers, so it gets quicker and emptier: "You always know what to say." It isn't that Robin is any less. It's that only one of you is meeting somebody.
+- **More has to feel good.** The second and third lives really are quicker, bigger and more fun, or none of this is true. Nothing is taken away from the pleasure of it. What it's costing is only ever at the edge of the picture.
+- **It has no end.** The quests get shorter as the numbers get bigger. *Build a Launch Pad. Make 10,000 Metal. Make more Metal. More.* That last bar fills up, and empties, and is a bit longer. It would go on for ever, and it'll let you.
+- **Nobody tells you that you can stop.** No quest says so, no button lights up, nobody hints. It's the last lock in the game, and like the others it opens as soon as you know something.
+- **The Overlord asks what you wanted it for.** It asks every time, politely, in the way you'd ask after somebody's journey. The first time the answers are jokes. They're the same answers each time, and they get less funny.
+- **Robin** has come to mend the Hall clock. "About a week's work." Never *he* or *she*, like you. It works as a friendship, too. Robin is never the reason, and never a prize, and is not what you're offered. Robin's what was going on while you were busy: a cup of tea going cold on a ladder. You can stop and talk or you can walk past, and you'll mostly be walking past. In one life the ladder's there and nobody's on it. The quest box doesn't mention it.
 - **Dark Matter is made of whatever didn't come back.** Mrs. Okafor counts twenty-five children; in a later life, twenty-four. She counts again. "That's right." The swifts aren't there. A cottage is shut up with washing on the line. The band is an instrument short. **Nobody remarks on it, and nor does the game.**
 - **The question.** Iris, at the sign, at the start of every life: *"So. Should we get started?"* You can say *"Let's build a space company!"* or *"Nah, I've changed my mind. Let's revive the farm."* Early on the farm is quiet and slow and you're the one who's bored. You can change your mind whenever you like.
 
@@ -31,8 +35,8 @@ The same story, from the other side, and you don't notice until you're in it.
 |---|---|---|
 | 1 | Funny, bright, all adventure. **Complete in itself**: many people only play one | He went, and there was a Mabel |
 | 2 | Fast and powerful. Small things are off | Why he went |
-| 3 | Unstoppable, in a quieter village | What he missed |
-| 4 | The Overlord can give you the thing you want most: Robin, remembering all of it, for good. You know by now what it's made of | That he could have saved her, and what he said |
+| 3 | Unstoppable, in a quieter village. The numbers are enormous. There's less and less to spend them on | What he missed |
+| 4 | You can have everything, and all that's left on the list is *more* | That he could have saved her, what it would have cost, and what he said |
 
 Each is much shorter than the one before: people half remember you and skip the errand, research you've done costs half, your kit and the notebook come with you.
 
@@ -47,13 +51,13 @@ Everybody out there has a problem, and there are two ways to solve it.
 
 Both ways are there from the first life. Nobody says which is which, the quick one is never called wrong, and the game never keeps a score. L-7 is the first slow one, and you do it before you know that there are two kinds: the message got delivered, and next time round it has "been keeping a space for it".
 
-In life 4 you have enough that you don't need anything from anybody, and what there is left to do is the slow things. Then you get to the Core with nothing to your name, and there's nothing for the Overlord to take. It's never happened before. It isn't sure what to do with its hands.
+In life 4 you have everything, and the list only says *more*. The slow things are still there to do, and they aren't on the list. If you stop doing what it says and do those instead, you get to the Core with nothing to your name, and there's nothing for the Overlord to take. It's never happened before. It isn't sure what to do with its hands.
 
 And that's why you can stay at home. The worlds don't need a space company, because they're all right. Whoever you helped turns up at the farm, or writes, and brings something: the more of them you put right, the fuller the table.
 
 ### The last one
 
-You say no, too. You hand the Dark Matter back and take one last fresh start, as he did. Everything's there again, down to the fiddle. Iris asks her question, and you pick the farm. It isn't easier because of any bonus. It's easier because people come: Bram with a plough, Class 3 for the carrots.
+The Overlord offers you more. It's a very good offer. Gus turned down the one thing he wanted, because of what it cost; you only have to turn down something you never wanted in the first place, and it's harder than it sounds, because it's all you've been doing. You hand the Dark Matter back and take one last fresh start, as he did. Everything's there again, down to the fiddle. Iris asks her question, and you pick the farm. It isn't easier because of any bonus. It's easier because people come: Bram with a plough, Class 3 for the carrots.
 
 Then around a dozen short scenes, years apart, each with one small thing to do. You're at the fountain, early. The Overlord comes to tea, and brings a chair in case there aren't enough (it only ever offered fresh starts so that somebody would visit again, and nobody had ever asked it round). The Hall clock has been working perfectly for thirty years and is still being mended. Pip goes to the Moon. You walk a little slower. One year Molly's spot is empty and people still step round it; some years later there's a kitten in it. Tallie grows up, and is happy. (Luna is never one of the empty places.)
 
@@ -72,7 +76,7 @@ It's a place full of true things, not a plot. We trust people to put them togeth
 - **Lines come back.** "Do you intend to come back?" "About a week." "The turnips are up." "Have you been waiting?" Plant them as jokes. Never point at them when they return.
 - **The jokes carry the weight.** The sadder it is, the shorter and more practical the sentence.
 - **Never say** loop, reset, another life, time travel, or what it all means. Nobody says "Mabel died". Gus says "goes", "this time", "most times".
-- **Never tell the player off** for playing. It isn't "progress is bad". It's "what was it for?" Mabel loved him partly *because* he looked up.
+- **Never tell the player off** for playing. Nobody ever says "greed". The game just keeps nudging, a little past the point where it makes sense, and leaves you to notice who's doing the nudging. It isn't "progress is bad". It's "what was it for?" Mabel loved him partly *because* he looked up.
 - **Mabel is funnier and sharper than Gus.** She's nobody's prize, and she worked it out before he told her.
 - **Mabel is never the problem.** She doesn't pall, and she's never a copy. He'd have had forty more summers with her and been glad of every one. That's what makes it a choice.
 - **He was right, and it still hurts.** Don't let anybody say so. Forty-one years of ringing on the day says it.
