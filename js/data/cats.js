@@ -34,10 +34,10 @@
                 ['He headbutts your hand, just the once, then looks around to check that nobody saw.']] },
 
         { id: 'nova', name: 'Nova', look: 'catNova', way: 'mother', home: [66, 26],     // tortoiseshell; mum to Mario and Cosmo
-            first: ['A small tortoiseshell cat trots over and looks you up and down. Her collar says NOVA.', 'She licks her paw and tidies a bit of your spacesuit. You had something on it.',
+            first: ['A small tortoiseshell cat trots over and looks you up and down. Her collar says NOVA.', 'She licks her paw and tidies a bit of your sleeve. You had something on it.',
                 { ask: [['Stroke Nova.', ['She purrs, and then checks you\'ve eaten.']],
                     ['"Are you Mario\'s mum?"', ['Nova sighs. It is the sigh of someone who has had a word with the fishmonger. Again.']],
-                    ['"I can wash myself, thank you."', ['Nova looks at your helmet. Nova looks at you. Nova carries on washing.']]] }],
+                    ['"I can wash myself, thank you."', ['Nova looks at your hair. Nova looks at you. Nova carries on washing.']]] }],
             gone: ['Nova has gone to check on the children. They are both fully grown.'],
             again: [
                 ['Nova headbutts your knee, which is as far up as she goes.'],

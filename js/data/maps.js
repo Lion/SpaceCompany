@@ -115,7 +115,7 @@
             props: [
                 { x: 11, y: 1, footprint: [6, 1], kind: 'deco', sprite: 'barShelf' },
                 { x: 10, y: 4, footprint: [7, 1], kind: 'counter', id: 'bar', npc: 'peg', sprite: 'bar', label: 'Order a ginger beer' },
-                { x: 3, y: 2, footprint: [3, 1], kind: 'flavour', sprite: 'hearth', label: 'Warm up', lines: ['The fire crackles. Your spacesuit steams gently. It smells of kippers.'] },
+                { x: 3, y: 2, footprint: [3, 1], kind: 'flavour', sprite: 'hearth', label: 'Warm up', lines: ['The fire crackles. Your jumper steams gently. It smells of kippers.'] },
                 { x: 7, y: 1, kind: 'flavour', sprite: 'dartboard', label: 'Play darts', lines: ['You throw three darts. One hits the board, one hits the wall, and one is still going.', '"That\'s the club record," says somebody.'] },
                 { x: 1, y: 1, kind: 'flavour', sprite: 'shipWheel', label: 'Look', lines: ['The wheel of the Persistence. "SHE SANK TWICE," says the brass plate. "WE WERE VERY PROUD."'] },
                 // Four tables down the sides, with clear lanes from the door to the bar, the fire and the piano. Stools don't stop you
