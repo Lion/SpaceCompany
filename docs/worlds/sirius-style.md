@@ -1,6 +1,6 @@
 # How Brightspire builds
 
-A sample, waiting for a yes: `docs/worlds/sirius-sample.png` (made by `python3 tools/pixel/sample.py`, drawn in `tools/pixel/art/sirius_glass.py`). Nothing in the game uses it yet.
+Everything in the city is drawn this way. The kit is `tools/pixel/art/sirius_glass.py`, the buildings are in `sirius_city.py`, and the street furniture is in `sirius_props.py`. (The people wear Earth hats and uniforms. That's the joke.)
 
 **They are flames, so they build by breathing.** A gather of hot sand, blown, pulled and left to set. Nothing is straight and nothing is stacked. There are no bricks, roofs, chimneys, windows, columns or awnings, because nobody here has ever needed keeping warm, dry or lit.
 
@@ -18,3 +18,7 @@ A sample, waiting for a yes: `docs/worlds/sirius-sample.png` (made by `python3 t
 | A lamp | a post | a pulled stalk with a bead of light, and smaller beads to count it by |
 | A seat | a bench | a dollop with dips worn in it, still warm |
 | A stall | a table and awning | a dish that floats, with everything on a thread so that it doesn't wander off |
+| A garden wall | a hedge | a low rim of glass, with two curls for a gate |
+| The riverbank | cut stone | a turquoise lip (`lip` in the world's `art`) |
+
+**Making another home.** Nine shapes (`curl`, `pod`, `loop`, `bubbles`, `twist`, `fan`, `drip`, `nest`, `shell`) take two colours each, so a new one is a line in a list. Don't put the same shape or the same pair of colours next to itself. A home that belongs to somebody gets its own function, and should tell you who it is before you read the sign.

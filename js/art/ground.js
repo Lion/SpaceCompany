@@ -55,6 +55,7 @@ var PixelGround = (function () {
      * A world drawn by hand can change any of these, and add its own (`art` in js/data/worlds/<id>.js):
      *   sand, dirt, field, square, boards: as on Earth    water: five tones, deep to foam (cold: the same, for the other kind)    green: planted ground, four tones
      *   bank: { v, rock, n, lip, step }: the sprites for a bank. Without them it's drawn from `rock`
+     *   lip: four tones, dark to light: paving meets the water in a smooth rim of glass instead of cut stone
      *   kind: how `pave` is laid: 'flags', 'setts', 'cobbles', 'plates' (bolted deck), 'duckboards' or 'sinter' (ground melted
      *         flat, like a crust); squareKind: the same for `square`. Plates and duckboards keep to the tiles exactly
      *   decor: what the bits lying about on the ground are called ('dc_' + decor + 0, 1 and 2), or false for none
@@ -340,6 +341,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             if (tileAt(tx, n) === 1 && b - a < 6) { var hw = (b - a + 1) * P / 2 - 5, dx = (x + 0.5 - (a + b + 1) * P / 2) / hw, r = dx * dx + Math.pow((fy - 14) / 11, 2); if (r < 1) return fy > 10 ? shaded((W.water || EARTH.water)[0], 0.55) : [38, 28, 66]; if (r < 1.35 && fy < 13) return paveC[3]; }
             var A = W.water || EARTH.water; if (fy > 12) return shaded(A[1], 0.45);
             if (fy === 12) return shaded(A[0], 0.6);
+            if (W.lip) return W.lip[fy < 1 ? 0 : fy < 4 ? 3 : fy < 6 ? 2 : fy < 10 ? 1 : 0];
             var c = laid(x, y, paveC, 6, 13, 79, false); return shaded(c, fy < 2 ? 0.55 : fy > 9 ? 0.52 : 0.3);
         }
         function sea(x, y, v, W, k) {

@@ -4,41 +4,38 @@ Everything is in map tiles, 216 across and 138 down; north is up. The map, and t
 
 ## Why Brightspire is where it is
 
-Something small and very hot landed here once and never went out. It made a crater. People who are on fire like company, so they came down into the bowl to stand round it, and stayed. That is the **First Flame**, and the whole city faces it, the way a room faces a hearth.
+Something small and very hot landed here once and never went out. That is the **First Flame**. It landed next to the **Gilt**, a river of liquid light, and people who are on fire like company and somewhere nice to look at. So they came and stood round the one, and then built along the other.
 
-So the city is drawn like a sun: a square in the middle, lanes going round it in rings, and streets going out like rays. A river of liquid light, the **Gilt**, comes down from the north, goes under the Hearth, and runs beside the main street and out to the edge of the world, where it falls off.
+So the city is long and thin: it's a riverbank. One street runs the whole length of the north bank with everything on it facing the water, narrow lanes climb the slope behind, and bridges go over to a quieter side. The river comes down from its spring in the north, round behind the Kilns, west past everybody's front, and away south to the edge of the world, where it falls off.
 
-It is never dark. That is the joke, and it is also the sadness: everybody here has heard of the evening, and nobody has had one. The city has numbered street lamps nobody can see shining, one pub with no windows, and a place in the wild called the Shade that people talk about in low voices.
+They build in blown glass, and what they show off is shade: see `sirius-style.md`. Pictures: `sirius-city.png`, `sirius-high-street.png`.
 
-**Two shifts.** With two suns up there's no night, so people don't agree about bedtime. *First-sun* people sleep from about nine at night, *second-sun* people from about six in the morning. When they sleep they "turn down": shutters closed, flame low. Some street is always just getting up.
+It is never dark. That is the joke, and it is also the sadness: everybody here has heard of the evening, and nobody has had one. The city has numbered street lamps nobody can see shining, one pub as dark as they can make it, and a place in the wild called the Shade that people talk about in low voices.
 
-## The city (centre 112,60)
+**Two shifts.** With two suns up there's no night, so people don't agree about bedtime. *First-sun* people sleep from about nine at night, *second-sun* people from about six in the morning. When they sleep they "turn down": pearl polished, flame low. Some street is always just getting up.
 
-Dense in the middle, with room to breathe further out. The main streets are three tiles wide and paved in gold; the lanes are two, and only sand; the Hearth is marble.
+## The city (54-178 x 22-98)
 
-| Part | What it is | Where |
-|---|---|---|
-| The Hearth | the square, the First Flame in the middle | 97-128 x 52-68 |
-| The High Street | shops wall to wall on one side, the backs of a terrace on the other | y 73-75 |
-| Back Lane | the front doors of that terrace | y 78-79 |
-| Shade Lane | round behind the Hearth | a ring, 33 by 21 |
-| The Long Round | homes with walled gardens, all the way round | a ring, 44 by 31 |
-| the rim | the lip of the crater, open where the roads leave | 54 by 40 |
+`river(x)` in the map file is the middle of the river at any point, and `kerb(x)` is the row the buildings on the street stand on. Going downstream, east to west, the glass goes from hot to cool, so you can tell where you are by the colour:
 
-Buildings only have a front to the south. That's why the terrace on the low side of the High Street is only one storey: from the street you see its roofs, its awnings and its washing, and people walking by aren't hidden.
+| Part | What it is | Colours | Where |
+|---|---|---|---|
+| The Kilns | the Glassworks, the brothers' two halves, the Matchbox, the Storm Kitchen; Whizz Cottage and Clinker Row behind | amber and coral | x 154-170 |
+| The High Street | seven shops shoulder to shoulder, stalls by the water; Back Lane and Sunny Side behind | every colour at once | x 128-151 |
+| The Hearth | the square: the First Flame, six stalls and dishes, civic buildings along the top, two shops down each side, open to the river; Cinder Lane behind | grand, on ground with a blush to it | 97-125 x 50-61 |
+| Dazzle Row | a tall terrace, Corona House, Number 3, the Observatory | pale, blue and pink | x 77-94 |
+| The Dimmings | the Snuffer's Arms (you can go in, and feel about), the Blackout, the Calm House, Teatime, the Last Ember; dark leaves of glass to sit under; Halfshade and Top Shade behind | violet, smoke and shade | x 58-74 |
+| The Quiet Side | over the bridges: a path by the water with seats facing the light, lawns, homes with gardens, the glass beds | all sorts | south bank |
+| Lamp Walk | from the main bridge down to the South Gate. Forty lamps, numbered (we don't see them all). The Lamp Depot, and **Lamp Forty** at the gate with a bench and a neat pile of boxes | | 110-112 x 70-97 |
 
-- **The Hearth.** The library, the HO EL, the Temple of the First Light, the Mayor's Parlour, the theatre and the Constabulary stand along the top; there's an arcade down each side; the roofs of the High Street close the bottom. Six stalls, tables and the Twin Sun Fountain stand round the Flame. The busiest place there is.
-- **The High Street.** Buckets, the Rare Steak, Wax & Wane, Shades, the Fireproof Tailor and Wick's Wares; then over Lamp Walk and the Gilt to the bakery, Very Hot Tea, Mirrors, Trims & Wicks and the Warm Bank. Lanterns are strung along it, with tables, crates and boards outside the doors.
-- **Lamp Walk**, south from the Hearth to the South Gate, with the Gilt beside it. Forty lamps, numbered (we don't see them all). The Lamp Depot is halfway. **Lamp Forty** stands at the gate, with a bench and a neat pile of boxes.
-- **The Dimmings**, Shade Lane's west half, under sun-sails, for people who find it all a bit much: the Snuffer's Arms (no windows; you can go in, and feel about), the Blackout, the Last Ember, the Calm House, Teatime.
-- **Dazzle Row**, its east half: the Observatory, and towers competing over who has the shiniest.
-- **Cinder Lane**, along the north-west of the Long Round. Small houses with gardens of glass flowers. The Grate House is the one with the scorch marks. Sunny Side is its mirror image in the north-east.
-- **West Side and East Side.** Homes on both sides of the street, each with a wall and a gate.
-- **The Kilns**, south-east. The brothers' two front doors, the Matchbox, Whizz Cottage, the Storm Kitchen (no roof), the Glassworks and its yard.
+- **Surfaces.** The street and the bridges are glass poured in slow sheets; the lanes are two tiles wide and only sand.
+- **Up the slope**: street, then a lane of terraces (five homes to a pour), then a lane of homes with gardens. Buildings only have a front to the south, so each row looks out over the one below. Garden walls are closed all the way round, with a gate on the lane.
+- **Bridges** at x 75, 95, 110 (the main one, in line with the Flame), 126, 141 and 160, so nobody has far to go round.
+- `tests/sirius.js` checks that every way in can be walked up to and isn't hidden, and that no two buildings are the same picture.
 
 ## Getting there
 
-You land on the **Glass Flats** in the south-west (38,114), sixty-odd tiles from the South Gate. It is flat because ships have been landing on it, and glass for the same reason. Ember's hut, a sign, and room for machines. One road goes east past Bonfire Bill's camp, meets the Gilt, and turns up it with the lamps to the gate.
+You land on the **Glass Flats** in the south-west (38,114), sixty-odd tiles from the South Gate. It is flat because ships have been landing on it, and glass for the same reason. Ember's hut, a sign, and room for machines. One road goes east past Bonfire Bill's camp, goes over the Gilt by a glass bridge, and turns up to the gate.
 
 ## The wild
 
@@ -67,7 +64,7 @@ You land on the **Glass Flats** in the south-west (38,114), sixty-odd tiles from
 | Number 1, Lamp Walk | Lamp Walk | Glow |
 | Number 2, The Kilns / 2A | the Kilns | Blaze / Brand |
 | The Calm House | the Dimmings | Ash |
-| Chapter One | Cinder Lane | Kindle |
+| Chapter One | Top Shade | Kindle |
 | Corona House | Dazzle Row | Lady Corona |
 | Whizz Cottage | the Kilns | Fizz |
 | The Last Ember | the Dimmings | Old Pilot |
@@ -78,12 +75,12 @@ You land on the **Glass Flats** in the south-west (38,114), sixty-odd tiles from
 | The Observatory | Dazzle Row | Professor Prism |
 | Snowman's Rest | Cinder Lane | Singe |
 | The Storm Kitchen | the Kilns | Granny Volt |
-| All Ways | the Long Round, south | Beacon |
-| Y Cottage | Cinder Lane | Cinnabar, Tallow |
-| Good Intentions | Cinder Lane | Halo |
+| All Ways | Lamp Walk | Beacon |
+| Y Cottage | Top Shade | Cinnabar, Tallow |
+| Good Intentions | Top Shade | Halo |
 | The Log Pile | his camp | Bonfire Bill |
 | The Steam Room | the Quench | Sizzle |
-| The Small House | by the Lamp Depot | Little Dwarf |
+| The Small House | Cinder Lane | Little Dwarf |
 | The Grand Finale | the Hearth | Nova-Lynn |
 | The Matchbox | the Kilns | Match |
 | The Blackout | the Dimmings | Phoebe Phosphor |
