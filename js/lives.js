@@ -87,6 +87,8 @@
             L.tired = U.clamp(L.tired + (w === 'sleep' ? -k / 7 : k / 17), 0, 1); L.hungry = U.clamp(L.hungry + (w === 'eat' || (w === 'home' && L.hungry > 0.5) ? -k * 1.2 : w === 'sleep' ? k / 20 : k / 7), 0, 1);
             L.lonely = U.clamp(L.lonely + (w === 'pub' ? -k / 5 : w === 'sleep' ? 0 : k * (1 - (P.shy || 0)) / 8), 0, 1);
             if (L.chat) { if (now > L.chat.until) L.chat = null; else return; }
+            // Somebody with something to ask you doesn't sit indoors, or wander off home
+            if (waiting(n) && L.goal.inside && !L.leaving) { choose(n, now, h); return; }
             if (!L.there) { if (away && now >= L.eta) arrive(n, now); return; }
             if (w === 'sleep' && (L.tired > 0.04 || within(h, P.to, P.up)) && !waiting(n)) return;
             // Down tools for lunch: not all at once, or who'd mind the shop?
@@ -141,7 +143,7 @@
         return null;
     }
     // Your feet, which nobody walks into
-    function yours(x, y) { var p = S.player; return x >= Math.floor((p.x - 9) / T) && x <= Math.floor((p.x + 9) / T) && y >= Math.floor((p.y + 1) / T) && y <= Math.floor((p.y + 11) / T); }
+    var yours = SC.underfoot;
     // Somewhere to stand near a spot: free, not in anyone's way, and not already spoken for
     function stand(m, n, x, y) {
         var g = gridOf(m), W = m.W, keep = [m.spawn].concat(m.props.filter(function (p) { return p.kind === 'way' || p.kind === 'passage'; }).map(function (p) { return { x: p.x + (p.footprint[0] >> 1), y: p.y + 1 }; }));

@@ -137,7 +137,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const visit = async (kind) => {
     const pr = await ev((kind) => { const m = SC.map(), i = m.props.findIndex(p => p.kind === kind); return Object.assign({ i }, m.props[i]); }, kind);
     await tap(pr.x, pr.y);
-    for (let i = 0; i < 120 && !(await ev((i) => SC.found(SC.S.map, i), pr.i)); i++) await page.waitForTimeout(100);
+    for (let i = 0; i < 300 && !(await ev((i) => SC.found(SC.S.map, i), pr.i)); i++) await page.waitForTimeout(100);
     await closeDialogue();
   };
   await visit('cache');
@@ -206,7 +206,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     let streets = 0, cut = 0; for (let y = 0; y < m.H; y++) for (let x = 0; x < W; x++) if (m.tiles[y][x] === 12 && !SC.entityAt(x, y)) { streets++; if (!seen[x + y * W]) cut++; }
     const near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen[(x + dx) + (y + dy) * W]);
     // (the smugglers' cove is only reached through its tunnel)
-    const givers = m.npcs.filter(n => n.quests || n.trades).every(n => near(n.x, n.y));
+    const givers = m.npcs.filter(n => (n.quests || n.trades) && n.x >= 0).every(n => near(n.x, n.y));
     // Caches and landmarks tucked away in the town's nooks can be reached too
     const V = m.village, secrets = m.props.filter(p => (p.kind === 'cache' || p.kind === 'lore') && p.x >= V[0] && p.x <= V[2] && p.y >= V[1] && p.y <= V[3]);
     return { streets, cut, givers, buildings: m.props.filter(p => p.tall).length, secrets: secrets.length, lost: secrets.filter(p => !near(p.x, p.y)).map(p => p.id || p.kind) };
@@ -215,7 +215,9 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     'Hartley\'s streets, everyone with a job and every secret can be walked to from the farm (' + townReach.buildings + ' buildings, ' + townReach.streets + ' paved tiles, ' + townReach.secrets + ' caches and landmarks' + (townReach.lost.length ? '; cut off: ' + townReach.lost.join(', ') : '') + ')');
   const npcById = (id) => ev((id) => SC.map().npcs.find(n => n.id === id), id);
   const talkToNpc = async (id) => {
-    const n = await npcById(id); await tap(n.x, n.y);
+    // (they might be indoors, or on their way out of the door: give them a moment, then knock)
+    const about = () => ev((id) => { const n = SC.map().npcs.find(n => n.id === id); if (n && n.x >= 0 && (!n.life || n.life.show >= 1)) return { x: n.x, y: n.y }; const d = n && n.trades && n.life.there && SC.map().props.find(p => p.name === n.life.goal.inside); return d ? { x: d.x + (d.footprint[0] >> 1), y: d.y } : null; }, id);
+    let n = await about(); for (let i = 0; i < 400 && !n; i++) { await page.waitForTimeout(100); n = await about(); } await tap(n.x, n.y);
     for (let i = 0; i < 150 && !(await dialogueOpen()) && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100);
     await closeDialogue();
   };

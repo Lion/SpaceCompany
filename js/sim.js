@@ -128,6 +128,7 @@
             var vx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
             var vy = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
             if (vx || vy) { rt.path = null; rt.pathTarget = null; }
+            if (!rt.path) rt.squeeze = false;
             if (!vx && !vy && rt.path && rt.path.length) {
                 var nxt = rt.path[0], tx = (nxt.x + 0.5) * TILE, ty = (nxt.y + 0.5) * TILE;
                 var ddx = tx - S.player.x, ddy = ty - S.player.y, dist = Math.hypot(ddx, ddy);
@@ -192,6 +193,8 @@
         var path = rt.path, target = rt.pathTarget, tries = (rt.tries || 0) + 1, end = path[path.length - 1], tiles = target ? SC.tilesOf(target) : [end];
         function within(d) { return function (x, y) { return tiles.some(function (q) { return Math.abs(x - q.x) <= d && Math.abs(y - q.y) <= d; }); }; }
         if (!target && SC.walkTo(within(0))) return;
+        // Nobody's on the spot, they're just in the only way to it: squeeze past
+        if (!target && !SC.entityAt(end.x, end.y)) { rt.squeeze = true; if (SC.walkTo(within(0))) return; rt.squeeze = false; }
         if (SC.walkTo(within(1), target)) return;
         if (tries < 8) { rt.path = path; rt.pathTarget = target; rt.stuck = -0.5; rt.tries = tries; }
     }
