@@ -8,6 +8,8 @@ A top-down 2D RPG take on Space Company, the science-fiction incremental game. Y
 
 **The valley**: Gus's farm is the launch site, and the village of Hartley is a good walk away over the river (or a bus ride, once you've found both stops). It has a harbour, a seafront of shops, a pub you can go into, a lighthouse and a secret or two.
 
+**Building on a phone**: pick a machine and a preview appears; drag anywhere to move it, then press Place. Nothing is built until you do.
+
 **The map**: a small one sits in the corner; click or tap it (or press M) for the whole thing. Places you haven't been near are under fog.
 
 **Side quests**: people with a gold **?** over them have jobs for you, for while your machines tick away: deliveries, lost things to find out in the world (Pip's cat Biscuit, a rover gear on Mars, a frozen music box...), landmarks to track down and messages to carry between worlds. A green tick shows where to hand them in; rewards are resources, XP and the odd lasting perk (Bram the blacksmith's gem-tipped pickaxe). Traders in the markets swap resources. Hartley, the village up the hill from Gus's farm, has six people with jobs or wares from the very start.

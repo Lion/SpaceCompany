@@ -168,7 +168,7 @@
                 '<div class="bm-desc">' + def.desc + '</div><div class="bm-cost">' + costHtml + '</div>' +
                 (SC.overCap(def.cost, mult).length ? '<div class="bm-note">Costs more than you can store: raise storage at the Warehouse</div>' : '');
             b.appendChild(info);
-            b.addEventListener('click', function () { rt.buildMode = type; SC.toggleBuildMenu(false); SC.toast(rt.touchUsed || !window.matchMedia('(hover: hover)').matches ? 'Tap open ground to place a ' + def.name : 'Click open ground to place a ' + def.name + ' (Esc to cancel)'); SC.renderLevel(); });
+            b.addEventListener('click', function () { SC.toggleBuildMenu(false); if (rt.touchUsed) { SC.startPlacing(type); return; } rt.buildMode = type; SC.toast('Click open ground to place a ' + def.name + ' (Esc to cancel)'); SC.renderLevel(); });
             menu.appendChild(b);
         });
         S.unseenUnlocks = S.unseenUnlocks.filter(function (type) { return here.indexOf(type) === -1; });

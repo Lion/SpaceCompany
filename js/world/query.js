@@ -148,13 +148,15 @@
     // Set off for the nearest tile where goal(x, y) is true, then use target if there is one. The
     // route keeps only its turns, so on open ground you walk straight there, whatever the angle
     SC.walkTo = function (goal, target) {
-        var p = SC.playerTile(), path = SC.findPath(p.x, p.y, goal), T = SC.TILE, out = [], ax = S.player.x, ay = S.player.y;
+        // Start from the tile your feet are in: against the foot of a wall, your middle is in the wall's
+        var T = SC.TILE, path = SC.findPath(Math.floor(S.player.x / T), Math.floor((S.player.y + 6) / T), goal), out = [], ax = S.player.x, ay = S.player.y;
         for (var i = 0; path && i < path.length;) {
             var j = Math.min(path.length - 1, i + 40);
             while (j > i && !clearWalk(ax, ay, (path[j].x + 0.5) * T, (path[j].y + 0.5) * T)) j--;
             out.push(path[j]); ax = (path[j].x + 0.5) * T; ay = (path[j].y + 0.5) * T; i = j + 1;
         }
-        SC.rt.path = path && out; SC.rt.pathTarget = path && target || null; SC.rt.stuck = 0;
+        SC.rt.path = path && out; SC.rt.pathTarget = path && target || null; SC.rt.stuck = SC.rt.tries = 0;
+        if (path && !out.length) { SC.rt.path = SC.rt.pathTarget = null; if (target) SC.interact(target); }     // already there
         return !!path;
     };
 }(SC));

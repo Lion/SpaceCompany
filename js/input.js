@@ -21,14 +21,17 @@
     window.addEventListener('blur', function () { Object.keys(rt.keys).forEach(function (k) { rt.keys[k] = false; }); });
 
     var canvas = SC.canvas;
+    // Fingers and mice can take turns: go by whichever was used last
+    window.addEventListener('pointerdown', function (e) { rt.touchUsed = e.pointerType === 'touch'; }, true);
     canvas.addEventListener('pointermove', function (e) {
+        if (rt.byHand) return;
         var t = SC.toTile(e.clientX, e.clientY); SC.mouse.tx = t.x; SC.mouse.ty = t.y;
     });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); rt.buildMode = null; });
     canvas.addEventListener('pointerdown', function (e) {
-        if (e.pointerType === 'touch') rt.touchUsed = true;
         if (SC.dialogue.open) { SC.advanceDialogue(); return; }
         if (rt.panelOpen) return;
+        if (rt.byHand) return;       // see ui/place.js
         // With a menu open, tapping the world just puts it away
         var menus = $('buildMenu').classList.contains('open') || $('level').classList.contains('open');
         SC.toggleBuildMenu(false); SC.toggleMenu(false);

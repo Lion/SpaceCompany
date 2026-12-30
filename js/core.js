@@ -22,6 +22,8 @@ var SC = window.SC = window.SC || {};
         path: null,          // tap-to-move route
         pathTarget: null,    // thing to interact with when the route ends
         buildMode: null,     // building type being placed
+        byHand: false,       // placing it by touch (see ui/place.js)
+        look: null,          // where the view is centred, when it isn't on you
         floaters: [],        // floating "+1 Metal" text
         keys: {},            // keys held down
         touchUsed: false,

@@ -158,8 +158,9 @@
         loading = null; texts = [];
         // The camera, to the nearest screen pixel; the rest of a px is made up when it's scaled up
         var vw = view.w / view.scale, vh = view.h / view.scale, mw = m.W * TILE, mh = m.H * TILE;
-        view.camX = mw < vw ? (mw - vw) / 2 : U.clamp(S.player.x - vw / 2, 0, mw - vw);
-        view.camY = mh < vh ? (mh - vh) / 2 - (look.room ? 5 : 0) : U.clamp(S.player.y - 10 - vh / 2, 0, mh - vh);
+        var eye = rt.look || S.player;
+        view.camX = mw < vw ? (mw - vw) / 2 : U.clamp(eye.x - vw / 2, 0, mw - vw);
+        view.camY = mh < vh ? (mh - vh) / 2 - (look.room ? 5 : 0) : U.clamp(eye.y - 10 - vh / 2, 0, mh - vh);
         var sx = Math.round(view.camX * K * Z), sy = Math.round(view.camY * K * Z); view.camX = sx / Z / K; view.camY = sy / Z / K;
         CX = Math.floor(sx / Z); CY = Math.floor(sy / Z);
         ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';

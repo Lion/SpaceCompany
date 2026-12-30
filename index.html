@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-version="695f6a4969">
+<html lang="en" data-version="24a947207e">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Space Company</title>
 	<link href="SpaceCompanyFavicon.png" rel="shortcut icon" type="image/x-icon">
-	<link href="css/style.css?v=695f6a4969" rel="stylesheet">
+	<link href="css/style.css?v=24a947207e" rel="stylesheet">
 </head>
 <body>
 	<canvas id="world" aria-label="Game world"></canvas>
@@ -20,6 +20,7 @@
 	</button>
 	<button id="miniMapBtn" class="hud" type="button" aria-label="Open the map" aria-expanded="false" aria-controls="mapSheet"><canvas id="miniMap" aria-hidden="true"></canvas></button>
 	<div id="buildMenu" class="hud panel" role="menu" aria-label="Buildings"></div>
+	<div id="placeBar" class="hud"><button id="placeStop" class="btn" type="button">Cancel</button><button id="placeGo" class="btn primary" type="button">Place</button></div>
 	<div id="dialogue" class="hud panel" role="dialog" aria-live="polite">
 		<canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas>
 		<div><div class="who" id="dlgWho"></div><div class="text" id="dlgText"></div><div class="more" id="dlgMore"></div></div>
@@ -33,39 +34,40 @@
 	<div id="fade"></div>
 
 	<!-- Load order matters: see js/core.js -->
-	<script src="js/core.js?v=695f6a4969"></script>
-	<script src="js/update.js?v=695f6a4969"></script>
-	<script src="js/data/resources.js?v=695f6a4969"></script>
-	<script src="js/data/nodes.js?v=695f6a4969"></script>
-	<script src="js/data/buildings.js?v=695f6a4969"></script>
-	<script src="js/data/research.js?v=695f6a4969"></script>
-	<script src="js/data/galaxy.js?v=695f6a4969"></script>
-	<script src="js/data/prologue.js?v=695f6a4969"></script>
-	<script src="js/data/maps.js?v=695f6a4969"></script>
-	<script src="js/data/civs.js?v=695f6a4969"></script>
-	<script src="js/data/towns.js?v=695f6a4969"></script>
-	<script src="js/data/valley.js?v=695f6a4969"></script>
-	<script src="js/data/sidequests.js?v=695f6a4969"></script>
-	<script src="js/data/landmarks.js?v=695f6a4969"></script>
-	<script src="js/data/quests.js?v=695f6a4969"></script>
-	<script src="js/world/valley.js?v=695f6a4969"></script>
-	<script src="js/world/maps.js?v=695f6a4969"></script>
-	<script src="js/state.js?v=695f6a4969"></script>
-	<script src="js/rules.js?v=695f6a4969"></script>
-	<script src="js/world/query.js?v=695f6a4969"></script>
-	<script src="js/actions.js?v=695f6a4969"></script>
-	<script src="js/sidequests.js?v=695f6a4969"></script>
-	<script src="js/sim.js?v=695f6a4969"></script>
-	<script src="js/view.js?v=695f6a4969"></script>
-	<script src="assets/pixel/manifest.js?v=695f6a4969"></script>
-	<script src="js/art/sheets.js?v=695f6a4969"></script>
-	<script src="js/art/art.js?v=695f6a4969"></script>
-	<script src="js/art/ground.js?v=695f6a4969"></script>
-	<script src="js/art/render.js?v=695f6a4969"></script>
-	<script src="js/ui/hud.js?v=695f6a4969"></script>
-	<script src="js/ui/dialogue.js?v=695f6a4969"></script>
-	<script src="js/ui/map.js?v=695f6a4969"></script>
-	<script src="js/input.js?v=695f6a4969"></script>
-	<script src="js/main.js?v=695f6a4969"></script>
+	<script src="js/core.js?v=24a947207e"></script>
+	<script src="js/update.js?v=24a947207e"></script>
+	<script src="js/data/resources.js?v=24a947207e"></script>
+	<script src="js/data/nodes.js?v=24a947207e"></script>
+	<script src="js/data/buildings.js?v=24a947207e"></script>
+	<script src="js/data/research.js?v=24a947207e"></script>
+	<script src="js/data/galaxy.js?v=24a947207e"></script>
+	<script src="js/data/prologue.js?v=24a947207e"></script>
+	<script src="js/data/maps.js?v=24a947207e"></script>
+	<script src="js/data/civs.js?v=24a947207e"></script>
+	<script src="js/data/towns.js?v=24a947207e"></script>
+	<script src="js/data/valley.js?v=24a947207e"></script>
+	<script src="js/data/sidequests.js?v=24a947207e"></script>
+	<script src="js/data/landmarks.js?v=24a947207e"></script>
+	<script src="js/data/quests.js?v=24a947207e"></script>
+	<script src="js/world/valley.js?v=24a947207e"></script>
+	<script src="js/world/maps.js?v=24a947207e"></script>
+	<script src="js/state.js?v=24a947207e"></script>
+	<script src="js/rules.js?v=24a947207e"></script>
+	<script src="js/world/query.js?v=24a947207e"></script>
+	<script src="js/actions.js?v=24a947207e"></script>
+	<script src="js/sidequests.js?v=24a947207e"></script>
+	<script src="js/sim.js?v=24a947207e"></script>
+	<script src="js/view.js?v=24a947207e"></script>
+	<script src="assets/pixel/manifest.js?v=24a947207e"></script>
+	<script src="js/art/sheets.js?v=24a947207e"></script>
+	<script src="js/art/art.js?v=24a947207e"></script>
+	<script src="js/art/ground.js?v=24a947207e"></script>
+	<script src="js/art/render.js?v=24a947207e"></script>
+	<script src="js/ui/hud.js?v=24a947207e"></script>
+	<script src="js/ui/dialogue.js?v=24a947207e"></script>
+	<script src="js/ui/map.js?v=24a947207e"></script>
+	<script src="js/ui/place.js?v=24a947207e"></script>
+	<script src="js/input.js?v=24a947207e"></script>
+	<script src="js/main.js?v=24a947207e"></script>
 </body>
 </html>

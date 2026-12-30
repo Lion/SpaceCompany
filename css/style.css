@@ -280,3 +280,11 @@ body:has(#mapSheet.open) #miniMapBtn { visibility: hidden; }
 	body:has(#dialogue.open) #miniMapBtn, body:has(#resources:not(.collapsed)) #miniMapBtn { visibility: hidden; }
 	#mapSheet { width: calc(100vw - 12px); height: calc(100vh - 12px); height: calc(100dvh - 12px); padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
 }
+
+/* ---------- Placing a building by touch ---------- */
+#placeBar { display: none; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); gap: 14px; z-index: 6; }
+#placeBar.open { display: flex; }
+#placeBar .btn { min-width: 124px; min-height: 56px; text-align: center; justify-content: center; }
+#placeBar .btn:disabled { opacity: 1; filter: grayscale(1) brightness(.8); }
+body:has(#placeBar.open) #buildBtn, body:has(#placeBar.open) #miniMapBtn { visibility: hidden; }
+body:has(#dialogue.open) #placeBar { visibility: hidden; }

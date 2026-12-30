@@ -150,7 +150,7 @@
                 // Somebody has wandered into the way: find another way round
                 if (rt.path) {
                     rt.stuck = Math.hypot(S.player.x - wasX, S.player.y - wasY) < sp * 0.2 ? (rt.stuck || 0) + dt : 0;
-                    if (rt.stuck > 0.3) { var end = rt.path[rt.path.length - 1]; SC.walkTo(function (x, y) { return x === end.x && y === end.y; }, rt.pathTarget); }
+                    if (rt.stuck > 0.3) replan();
                 }
                 S.player.moving = true;
             } else S.player.moving = false;
@@ -182,6 +182,16 @@
 
         rt.floaters = rt.floaters.filter(function (f) { f.t += dt; return f.t < 1.4; });
     };
+
+    // Somebody's in the way: go round them, or stop beside them if they're standing on the spot
+    // itself. If they're blocking the only way through, wait a few seconds for them to move
+    function replan() {
+        var path = rt.path, target = rt.pathTarget, tries = (rt.tries || 0) + 1, end = target || path[path.length - 1];
+        function within(d) { return function (x, y) { return Math.abs(x - end.x) <= d && Math.abs(y - end.y) <= d; }; }
+        if (!target && SC.walkTo(within(0))) return;
+        if (SC.walkTo(within(1), target)) return;
+        if (tries < 8) { rt.path = path; rt.pathTarget = target; rt.stuck = -0.5; rt.tries = tries; }
+    }
 
     // Take a step unless something's in the way, using a small box at the feet. Says whether it did
     function move(dx, dy) {
