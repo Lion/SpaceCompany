@@ -115,6 +115,7 @@
         S.flags[key] = times + 1;
         SC.say(c.name, times ? c.again[(times - 1) % c.again.length] : c.first, function () {
             for (var i = 0; i < 3; i++) heart(n);
+            SC.soundShot('purr', n.way === 'quiet' ? 0.25 : 0.5);
             enough(n);
             if (n.way === 'rascal') n.bolt = 2.5;
             if (!times) { SC.addXp(5); SC.toast('You\'ve met ' + c.name); SC.ui.dirtyQuest = true; }

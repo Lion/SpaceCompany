@@ -15,7 +15,7 @@
     'use strict';
 
     var S = SC.S, U = SC.util, T = SC.TILE, WHERE = 'assets/sound/', CUT = 1;
-    var SHOTS = { gulls: [[0.02, 4], [4.32, 4], [8.62, 6], [14.92, 4], [19.22, 4], [23.52, 5]], owl: [[0.02, 8], [8.32, 7.5], [16.12, 7.5]], thunder: [[0.02, 14], [14.32, 14], [28.62, 14], [42.92, 14]], hammer: [[0.02, 6], [6.32, 4], [10.62, 6]], purr: [[0.02, 8]], meow: [[0.02, 19]] };
+    var SHOTS = { gulls: [[0.02, 4], [4.32, 4], [8.62, 6], [14.92, 4], [19.22, 4], [23.52, 5]], owl: [[0.02, 8], [8.32, 7.5], [16.12, 7.5]], thunder: [[0.02, 14], [14.32, 14], [28.62, 14], [42.92, 14]], hammer: [[0.02, 6], [6.32, 4], [10.62, 6]], purr: [[0.02, 8]] };
     // Which made sounds each recording stands in for
     var INSTEAD = { sea: ['sea', 'wave'], shore: ['wave'], harbour: ['water', 'lap'], rigging: ['rigging'], stream: ['stream', 'gurgle'], lake: ['water', 'lap'], birds: ['bird'], dawn: ['bird'], crickets: ['cricket'], trees: ['wind'], gale: ['gale'], leaves: ['rain'], downpour: ['rain'], fire: ['hearth', 'crackle'], pub: ['talkers'], gulls: ['gull'], owl: ['owl'] };
     function near(v) { return U.clamp(v, 0, 1); }
@@ -32,20 +32,20 @@
         if (m.id === 'pub') {
             loop('fire', 0.3, -0.4); loop('pub', 0.1 + 0.05 * Math.min(8, mx.talkers.length), 0.1);
             // The harbour and the weather, through the wall
-            var w = SC.rain ? SC.rain('earth') : 0; loop('harbour', 0.12, 0.2, 0); loop('downpour', w * 0.35, 0, 0); return { loops: loops, shots: shots };
+            var w = SC.raining('earth'); loop('harbour', 0.12, 0.2, 0); loop('downpour', w * 0.35, 0, 0); return { loops: loops, shots: shots };
         }
         if (m.id === 'earth') {
             var wet = SC.raining(), sea = b.sea ? b.sea[0] : 0, side = b.sea ? b.sea[1] : 0, hb = c.rigging ? b.water[0] : 0, lk = b.water && !hb ? b.water[0] : 0, run = b.stream ? b.stream[0] : 0, day = c.bird ? near(c.bird[0] / 22) : 0;
-            loop('sea', sea * (0.34 + 0.14 * g), side, sea); loop('shore', near(sea * 2 - 0.7) * 0.5, side, near(sea * 1.4));
+            loop('sea', sea * (0.85 + 0.3 * g), side, sea); loop('shore', near(sea * 2 - 0.4) * 0.75, side, near(sea * 1.4));
             if (hb) { loop('harbour', hb * 0.5, b.water[1], hb); loop('rigging', hb * (0.12 + 0.4 * g * g), b.water[1], hb); }
             loop('lake', lk * 0.5, lk && b.water[1], near(lk * 2)); loop('stream', run * 0.62, run && b.stream[1], near(run * 2.2));
             loop(h < 8 ? 'dawn' : 'birds', day * 0.3 * hush, 0, 0.6 + 0.4 * hush); if (c.cricket) loop('crickets', c.cricket[0] / 18 * 0.2 * hush, 0);
-            loop('trees', (0.05 + 0.24 * g * near((SC.treesNear || 0) / 8)) * (1 + wet), 0, 0.4 + 0.6 * g); loop('leaves', near(wet * 2.4) * 0.34 * (1 - 0.5 * near(wet * 2 - 1)), 0); loop('downpour', near(wet * 1.7 - 0.7) * 0.45, 0);
+            loop('trees', (0.05 + 0.24 * g * near((mx.trees || 0) / 8)) * (1 + wet), 0, 0.4 + 0.6 * g); loop('leaves', near(wet * 2.4) * 0.34 * (1 - 0.5 * near(wet * 2 - 1)), 0); loop('downpour', near(wet * 1.7 - 0.7) * 0.45, 0);
             if (c.gull) shots.gulls = [c.gull[0] * 0.55, c.gull[1] * 0.5, c.gull[2], c.gull[3], c.gull[1]];
             if (c.owl) shots.owl = [c.owl[0] * 0.6, 0.22 * hush, 0, 0.8, 0.5]; if (wet > 0.6) shots.thunder = [1.1, 0.5 * wet, 0, 0.5, 0.35];
             // Bram, when he's at it
             var bram = (m.npcs || []).filter(function (n) { return n.id === 'bram'; })[0], L = bram && bram.life;
-            if (L && L.what === 'work' && L.there && bram.x > 0) { var dx = bram.x + 0.5 - S.player.x / T, d = Math.hypot(dx, bram.y + 0.5 - S.player.y / T); if (d < 26) shots.hammer = [7, Math.pow(1 - d / 26, 1.6) * 0.55, U.clamp(dx / 14, -0.7, 0.7), 0, near(1.1 - d / 22)]; }
+            if (h >= 8 && h < 18.5 && L && L.what === 'work' && L.there && bram.x > 0) { var dx = bram.x + 0.5 - S.player.x / T, d = Math.hypot(dx, bram.y + 0.5 - S.player.y / T); if (d < 26) shots.hammer = [7, Math.pow(1 - d / 26, 1.6) * 0.38, U.clamp(dx / 14, -0.7, 0.7), 0, near(1.1 - d / 22)]; }
             return { loops: loops, shots: shots };
         }
         if (b.gale) loop('gale', b.gale[0] * (0.25 + 0.45 * g), 0, 0.5 + 0.5 * g);
@@ -91,7 +91,7 @@
             }
         };
     }
-    SC.recorder = recorder; SC.recordings = function () { return Object.keys(INSTEAD).concat('thunder', 'hammer', 'purr', 'meow').filter(function (n, i, a) { return a.indexOf(n) === i; }); };
+    SC.recorder = recorder; SC.recordings = function () { return Object.keys(INSTEAD).concat('thunder', 'hammer', 'purr').filter(function (n, i, a) { return a.indexOf(n) === i; }); };
     // Take out of the mix whatever a recording is doing instead
     SC.without = function (mx, on) { var out = { beds: {}, calls: {}, talkers: mx.talkers }, gone = {}, n; for (n in on) (INSTEAD[n] || []).forEach(function (k) { gone[k] = true; }); for (n in mx.beds) if (!gone[n]) out.beds[n] = mx.beds[n]; for (n in mx.calls) if (!gone[n]) out.calls[n] = mx.calls[n]; if (gone.talkers) out.talkers = []; return out; };
     SC.tickCalm = function (dt) { var x = S.player.x, y = S.player.y; if (Math.hypot(x - last[0], y - last[1]) > 0.5) calm = Math.max(0, calm - dt * 2.5); else calm = Math.min(4, calm + dt); last = [x, y]; };

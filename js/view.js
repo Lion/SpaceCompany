@@ -22,8 +22,8 @@
 
     // Now and then a light shower drifts over the valley (?weather=rain or ?weather=clear to force it)
     var S = SC.S, U = SC.util, FORCE_WEATHER = (/[?&]weather=(rain|clear)/.exec(location.search) || [])[1] || null;
-    SC.raining = function () {
-        if (S.map !== 'earth' || SC.reducedMotion || FORCE_WEATHER === 'clear') return 0;
+    SC.raining = function (where) {
+        if ((where || S.map) !== 'earth' || SC.reducedMotion || FORCE_WEATHER === 'clear') return 0;
         if (FORCE_WEATHER === 'rain') return 1;
         var period = Math.floor(S.time / 80), t = (S.time % 80) / 80;
         if (U.hash(period, 3, 91) > 0.25) return 0;
