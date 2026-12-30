@@ -214,3 +214,28 @@ def barge(c):
 def onlydoor(c):
     """A door, shut. There's no wall."""
     c.r(-14, -34, 28, 44, STONEB[4]); c.r(-14, -34, 2, 44, STONEB[5]); c.r(12, -34, 2, 44, STONEB[2]); c.r(-10, -30, 20, 40, HONEY[3]); c.r(-10, -30, 3, 40, HONEY[4]); c.r(7, -30, 3, 40, HONEY[2]); [c.r(x, y, 5, 12, HONEY[2]) or c.r(x, y + 11, 5, 1, HONEY[5]) for x in (-6, 1) for y in (-26, -10)]; c.r(5, -9, 2, 3, WHITE[5]); c.r(-4, 3, 8, 6, HONEY[1]); c.r(-3, 4, 6, 5, DK); snowline(c, -16, 16, -35, 5, 4); c.r(-16, 9, 32, 3, STONEB[3]); c.r(-16, 9, 32, 1, SNOW[5]); [c.stones(x, 1, w, 9, STONEB, 7, 4, x + 90) for x, w in ((-23, 8), (15, 9))]; drift(c, -20, 10, 5, 4); drift(c, 21, 10, 5, 3)
+
+# ---------------------------------------------------------------- town houses, three tiles wide, to stand shoulder to shoulder
+def townhouse(n, floors, top, R, side=0, shop=None, shut=None, stack=1):
+    """top: 'eaves', 'gable', 'twin' or 'flat'. side: which way the door is (-1, 0, 1). shop: a colour for a shop window. shut: for shutters."""
+    def f(c):
+        h = 21 + (floors - 1) * 17; y = 9 - h; bwall(c, -34, y, 68, h, 400 + n, False); dx = side * 20
+        for k in range(floors - 1):
+            Y = y + 4 + k * 17
+            for x in ((-24, -5, 14) if n % 2 else (-20, 10)):
+                win(c, x, Y, 9, 9, WARM if (n + k + x) % 3 == 0 else CY)
+                if shut: [(c.r(X, Y - 1, 3, 11, shut[3]), c.r(X, Y - 1, 1, 11, shut[4])) for X in (x - 5, x + 11)]
+            c.r(-34, Y + 13, 68, 1, STONEB[1]); c.r(-34, Y + 12, 68, 1, STONEB[4])
+        if shop: x = -29 if side > 0 else 3 if side < 0 else -30; w = 26 if side else 18; shopfront(c, x, -7, w, 11, shop); awning(c, x - 3, -15, w + 6, shop, 6)
+        else: [win(c, x, -8, 10, 10) for x in ((-26, 16) if side == 0 else (-27, -8) if side > 0 else (-2, 17))]
+        door(c, dx, R)
+        if top == 'flat': c.r(-36, y - 6, 72, 7, STONEB[4]); c.r(-36, y + 1, 72, 1, STONEB[1]); [c.r(x, y - 4, 4, 3, STONEB[2]) for x in range(-31, 32, 9)]; snowline(c, -37, 37, y - 6, n, 4); q = y - 8
+        elif top == 'eaves': broof(c, -37, y - 21, 74, 22, 420 + n, 7); q = y - 24
+        elif top == 'gable': gable(c, 0, y - 28, 72, 30, 430 + n, 4); win(c, -4, y - 14, 8, 8, WARM); q = y - 18
+        else: broof(c, -37, y - 18, 74, 19, 440 + n, 5); [(gable(c, x, y - 22, 30, 22, 450 + n + x, 3), win(c, x - 3, y - 12, 7, 7)) for x in (-17, 18)]; q = y - 19
+        if stack: x = 17 if stack > 0 else -26; chimney(c, x, q - 9 + (8 if top == 'gable' else 0), 14)
+        drift(c, -29, 9, 7, 3); drift(c, 29, 9, 7, 3)
+    return f
+for n, a in enumerate(((3, 'eaves', WINE, -1, SEA, None, 1), (2, 'gable', SEA, 0, None, None, -1), (3, 'flat', MOSS, 1, WINE, None, 0), (2, 'twin', PLUM, 0, None, MOSS, 1), (2, 'flat', RUST, -1, HONEY, None, -1), (3, 'gable', ROSE_, 1, None, PLUM, 0),
+                       (2, 'eaves', MOSS, 1, ROSE_, None, -1), (3, 'twin', HONEY, -1, None, SEA, 1), (1, 'gable', WINE, 0, None, None, 1), (2, 'eaves', PLUM, -1, None, WINE, 1), (3, 'flat', SEA, 0, None, RUST, 1), (1, 'twin', RUST, 1, None, None, -1))):
+    art('bn_h%d' % n, 'barnard', depth=20)(townhouse(n, a[0], a[1], a[2], a[3], a[4], a[5], a[6]))

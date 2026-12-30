@@ -24,11 +24,14 @@ Everybody stayed, because they were in the middle of something. They still are. 
     | | SITE      |  snowmen  Long Rest  meadow       house      |
     +------------------------------------------------------------+
 
+**Keep it dense.** The square is framed on every side, terraces have no gaps, side streets are narrow and humbler than the avenues, and gardens are closed, with a gate at the path. Check it at the scale of the whole centre: `node tools/vista.js out.png barnard 58 24 152 122`.
+
 Everything in the city goes round. Hartley climbs a hill and faces the sea; this faces its own middle.
 
 - **The Empty Square** (104, 72): the fountain, the Founder, the Hall of Echoes to the north, the Town Hall, the Clock Tower and the Counting House beside it, the Assembly Rooms and the Opera House across from each other. This is where people are.
 - **The Ring**: a frozen canal round the square, four tiles wide. You can walk on it, and people do; it's the quickest way about. Four bridges, one to a compass point. The Patience, a barge, is moored at the south-east.
 - **The south bank**, busy: the market, the bakery, the Five To Four (tea room), the studio, the Counting House, and the number 9 tram, which is about to leave.
+- **Back Lane**: behind the terrace that stands all along the south of the canal: workshops, and small odd shops. **The Round** is the outer street, two tiles of trodden snow, with homes in railed gardens on both sides.
 - **Lamp Row and the north bank**, quiet: the schoolhouse and playground, Mother's house, Aldous's, the broom cupboard, homes with railings and frost flowers.
 - **The west side**, working: the Mason's Yard, the gate to the Glass Wood.
 - **The wall**: more gaps than wall. Gates north, south and west, and a water gate where the canal goes out to the harbour.
@@ -66,7 +69,7 @@ They don't sleep: they go home and *settle*. In the evening there's the dance at
 ## Pictures
 
 - People: `barnard_people.py`, `b_<name>`; the cat is `b_cat`.
-- Buildings: `barnard_town.py`, `bn_<name>`, one each. The old `barnard_r...` houses fill in as empty ones. Footprints in tiles: 5x3 townhall, assembly, opera, row; 4x3 school, guest; 4x2 hotel, barge; 4x1 tram; 3x3 counting, mother, end; 3x2 bakery, tea, studio, honey, mason, weather, ruin; 2x3 light; 2x2 clock, critic, aldous, watch, lookout, broom; 1x1 door.
+- Buildings: `barnard_town.py`, `bn_<name>`, one each. Twelve town houses, `bn_h0` to `bn_h11`, three tiles wide, stand shoulder to shoulder in the terraces. Footprints in tiles: 5x3 townhall, assembly, opera, row; 4x3 school, guest; 4x2 hotel, barge; 4x1 tram; 3x3 counting, mother, end; 3x2 bakery, tea, studio, honey, mason, weather, ruin; 2x3 light; 2x2 clock, critic, aldous, watch, lookout, broom; 1x1 door.
 - Small things: `barnard_props.py`, `bp_<name>`: railings `bp_rail0` to `15` join up like Hartley's hedges, stepping stones are `bp_slabA/B/H`, and frost flowers are `fl_bRose`, `fl_bBlue` and `fl_bLilac` (names that start `fl_` can be walked through).
 
 ## Sound
