@@ -22,7 +22,7 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
     var PLACES = {
         apartment: ['rooms'], station: ['rooms'], office: ['rooms'], earth: ['hartley', 'folk', 'earth'], pub: ['rooms', 'hartley', 'folk'],
         moon: ['camps', 'moon'], venus: ['camps', 'venus'], mars: ['camps', 'mars'], belt: ['camps', 'belt'], europa: ['camps', 'europa'], titan: ['camps', 'titan'],
-        sol: ['sol'], proxima: ['stars', 'ooli'], barnard: ['stars', 'barnard'], sirius: ['stars', 'sirius'], hub: ['hub'], core: ['stars', 'core']
+        sol: ['sol'], proxima: ['stars', 'ooli'], barnard: ['stars', 'barnard'], sirius: ['stars', 'sirius'], hub: ['hub', 'hubtown', 'hubfolk'], core: ['stars', 'core']
     };
     var KEEP = { common: true, ui: true };
 
