@@ -213,13 +213,12 @@
             // Wanderers walk where they're heading; everyone else faces you once you've met
             var dir = npc.cat ? npc.dir || 'down' : npc.wander || npc.life ? (npc.moving || (npc.life && npc.life.chat) ? npc.dir : near ? facing(npc) : npc.dir || 'down') : (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id] || !npc.intro) ? facing(npc) : 'down';
             list.push({ y: fy * P + 21, foot: [x, y, 7], draw: function () {
-                var name = 'c_' + (npc.look || 'foreman'), mood = SC.mood(npc); if (npc.act === 'nap') y -= 2; if (npc.z) y -= Math.round(npc.z * P); ctx.globalAlpha = seen; put(name, x, y, Pixels.charFrame(dir || 'down', npc.moving && !SC.reducedMotion, anim, npc.life ? npc.name.length : seed)); ctx.globalAlpha = 1;
+                var name = 'c_' + (npc.look || 'foreman'), mood = SC.mood(npc); if (npc.z) y -= Math.round(npc.z * P); ctx.globalAlpha = seen; put(name, x, y, Pixels.charFrame(dir || 'down', npc.moving && !SC.reducedMotion, anim, npc.life ? npc.name.length : seed)); ctx.globalAlpha = 1;
                 if (mood && rt.promptFor !== npc) put(mood, x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 2.6 + npc.name.length))), 0);
                 var wants = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada') : !!npc.intro && !S.flags['met_' + npc.id], side = SC.sideMarker(npc);
                 if ((wants || side) && !(rt.promptFor === npc)) put(side === 'new' ? 'markerQuest' : side === 'ready' ? 'markerReady' : 'marker', x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 3.4 + seed) * 1.5)), 0);
             } });
         });
-        (m.cats || []).forEach(function (n) { if (n.way === 'quiet') list.push({ y: n.hy * P, draw: function () { put('cushion', Math.round((n.hx + 0.5) * P), Math.round((n.hy + 0.5) * P) + 9); } }); });
         if (m.sparrow) (function (b) { var x = Math.round((b.x + 0.5) * P), y = Math.round((b.y + 0.5) * P) + 6; list.push({ y: b.y * P + 20, foot: [x, y, 3], draw: function () { Pixels.draw(ctx, 'sparrow', x - CX, y - Math.round(b.z * P) - CY, b.z > 0 ? 2 + Math.floor(b.t * 14) % 4 : Math.floor(b.t * 1.6) % 3 === 1 ? 1 : 0, b.away); } }); }(m.sparrow));
         if (m.lander) { var lx = (m.lander.x + 0.5) * P, ly = (m.lander.y + 0.5) * P; list.push({ y: m.lander.y * P + 21, n: 'lander', x: lx, ay: ly, draw: function () { put('lander', lx, ly); } }); }
         var px = Math.round(S.player.x * K), py = Math.round(S.player.y * K) + 7;

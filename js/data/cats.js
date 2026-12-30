@@ -60,7 +60,7 @@
                 ['She slow-blinks at you. You slow-blink back. That\'s a contract, that is.']] },
 
         { id: 'luna', name: 'Luna', look: 'catLuna', way: 'quiet', home: [26, 65], den: 'Moon Cottage',     // grey, folded ears; Tallie's. Lazy, hates noise, hopeless with birds
-            first: ['A round grey cat with folded ears is asleep on a purple cushion. Her collar has studs on it, and a tag: LUNA.', 'One copper eye opens. It asks, quite politely, whether you were planning to be loud.',
+            first: ['A round grey cat with folded ears is curled up asleep on the garden path. Her collar has studs on it, and a tag: LUNA.', 'One copper eye opens. It asks, quite politely, whether you were planning to be loud.',
                 { ask: [['Stroke her, quietly.', ['Her fur is like a very expensive slipper. She goes back to sleep around your hand.']],
                     ['Whisper that you\'re just passing.', ['Luna thinks this is an excellent plan and hopes you\'ll go through with it.']],
                     ['Ask about the bird.', ['What bird? She has never seen a bird. She was stretching, in that direction, at speed.']]] }],
