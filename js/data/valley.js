@@ -27,6 +27,7 @@
         village: [17, 4, 101, 92],
         site: SITE,                        // left, top, right, bottom: machines go inside this
         start: { you: [146, 91], iris: [144, 91] },      // the first time you see the place: by the company sign
+        harbour: [42, 52, 78, 84],         // the water inside the piers (for the sound of it)
         stops: { village: [87, 23], site: [145, 96] },   // where the bus sets you down
 
         ground: function (pen) {

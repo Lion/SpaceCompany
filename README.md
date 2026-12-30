@@ -127,6 +127,7 @@ node tools/stamp.js            # before going live: a new version number, so bro
 node tests/update.js           # an old copy of the page updates itself
 node tests/touch.js             # the phone controls, with real taps at three screen sizes
 node tests/talk.js              # every conversation, side quest and cat
+node tests/sound.js             # every sound, what's underfoot, and what each place sounds like
 node tests/lives.js             # Hartley's people: two days of work, chat, pub and bed; Iris's rounds
 node tests/deposits.js          # what can be built where, rich ground, and alliances
 ```

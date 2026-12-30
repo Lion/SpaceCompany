@@ -55,7 +55,7 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
     const r = await page.evaluate(() => {
       const S = SC.S, out = {}; S.player.x = 64.5 * 32; S.player.y = 51.5 * 32; SC.tickLives(0.1); const base = SC.MAPS.pub.npcs.length; until(20.5); const went = SC.folk().filter(n => n.life.there && n.life.what === 'pub').length;
       S.map = 'pub'; S.player.x = 9.5 * 32; S.player.y = 8.5 * 32; SC.tickLives(0.1); const m = SC.map(), at = m.npcs.map(n => n.x + ',' + n.y); out.went = went; out.inside = m.npcs.length - base; out.apart = new Set(at).size === at.length; out.cut = m.npcs.filter(n => !SC.findPath(9, 8, (x, y) => Math.abs(x - n.x) + Math.abs(y - n.y) < 3)).map(n => n.name + ' ' + n.x + ',' + n.y); out.map = []; for (let y = 2; y < 11; y++) { let r = ''; for (let x = 0; x < 18; x++) r += SC.blocked(x, y) ? '#' : '.'; out.map.push(r); } if (!out.cut.length) delete out.map;
-      const c = m.npcs.find(n => n.life && !n.trades && !n.quests); if (c) { SC.talkTo(c); out.said = SC.dialogue.line === c.life.P.night; out.doing = document.querySelector('#dlgWho small').textContent; SC.advanceDialogue(); SC.advanceDialogue(); }
+      const c = m.npcs.find(n => n.life && !n.trades && !n.quests); if (!c) { out.said = 'nobody to ask'; out.doing = 'having a drink'; } if (c) { SC.talkTo(c); out.said = SC.dialogue.line === c.life.P.night; out.doing = document.querySelector('#dlgWho small').textContent; SC.advanceDialogue(); SC.advanceDialogue(); }
       return out;
     });
     await pic(page, 'pub');

@@ -225,7 +225,7 @@
 
         map.tiles = g.map(function (row) { return row.map(function (c) { return TILE_OF[c]; }); });
         map.town = { x0: 0, y0: 0, W: W, H: H, civ: 'hartley', palette: {}, rows: g.map(function (row) { return row.join(''); }) };
-        map.village = plan.village; map.site = plan.site; map.stops = plan.stops; map.start = plan.start;
+        map.village = plan.village; map.site = plan.site; map.stops = plan.stops; map.start = plan.start; map.harbour = plan.harbour;
         map.paving = civ.paving;
         return map;
     };
