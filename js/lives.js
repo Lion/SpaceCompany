@@ -53,14 +53,14 @@
     /* ---------- Making up their minds ---------- */
 
     function choose(n, now, h) {
-        var L = n.life, P = L.P, night = within(h, P.to, P.up), wet = S.map === 'earth' && SC.raining() > 0.4 ? 1 : 0, best = null, r = Math.random;
+        var L = n.life, P = L.P, night = within(h, (P.to + 23) % 24, P.up), wet = S.map === 'earth' && SC.raining() > 0.4 ? 1 : 0, best = null, r = Math.random;
         function pull(what, goal, much, hours) { if (!goal) return; much += r() * 0.14 - (what === 'sleep' ? 0 : Math.hypot(goal.x - L.goal.x, goal.y - L.goal.y) / (what === 'work' ? 300 : 130)); if (!best || much > best.much) best = { what: what, goal: goal, much: much, hours: hours }; }
         function away2(f) { var p = place(f.at); return Math.hypot(p.x - L.goal.x, p.y - L.goal.y); }
         if (waiting(n)) { set(n, { what: 'work', goal: L.post, hours: 0.5 }, now); return; }
         pull('home', place(P.home), 0.22 + wet * 0.25 + (night ? 0.3 : 0), 0.8);
-        pull('sleep', place(P.home), L.tired * 1.1 + (night ? 0.55 : -0.55), 1.5);
+        pull('sleep', place(P.home), L.tired * 1.1 + (night ? 0.75 : -0.55), 1.5);
         if (P.work && within(h, P.work[0], P.work[1])) { var at = P.at[Math.floor(r() * P.at.length)]; pull('work', at === 'post' ? L.post : place(at), 0.72 - L.tired * 0.25, P.at.length > 1 ? 1.4 : 3); }
-        if (L.hungry > 0.45) { var open = SC.data.food.filter(function (f) { return within(h, f.from, f.to); }), f = open.sort(function (a, b) { return away2(a) - away2(b); })[Math.floor(r() * Math.min(2, open.length))]; pull('eat', f && r() < 0.75 ? place(f.at) : place(P.home), L.hungry * 1.1, 0.7); }
+        var noon = within(h, 12, 14); if (L.hungry > (noon ? 0.3 : 0.45)) { var open = SC.data.food.filter(function (f) { return within(h, f.from, f.to); }), f = open.sort(function (a, b) { return away2(a) - away2(b); })[Math.floor(r() * Math.min(2, open.length))]; pull('eat', f && r() < 0.75 ? place(f.at) : place(P.home), L.hungry * 1.1 + (noon ? 0.4 : 0), 0.7); }
         // The pub is better with friends in it
         if (P.pub && pubOpen(h) && folk.filter(function (o) { return o.life.goal.inside === PUB; }).length < 11 && (h >= 17 || h < 1 || r() < 0.12)) pull('pub', doors[PUB], P.pub * 0.6 + L.lonely * 0.35 - L.tired * 0.2 + (h >= 18 || h < 1 ? 0.15 : 0) + Math.min(0.3, folk.reduce(function (k, o) { return k + (o !== n && inPub(o) ? bond(n, o.id) * 0.2 : 0); }, 0)), 1.6);
         if (L.lonely > 0.35 && !night) {
@@ -89,6 +89,10 @@
             if (L.chat) { if (now > L.chat.until) L.chat = null; else return; }
             if (!L.there) { if (away && now >= L.eta) arrive(n, now); return; }
             if (w === 'sleep' && (L.tired > 0.04 || within(h, P.to, P.up)) && !waiting(n)) return;
+            // Down tools for lunch: not all at once, or who'd mind the shop?
+            if (w === 'work' && !L.lunch && within(h, 12, 14) && L.hungry > 0.3 && Math.random() < k * 1.2) { L.lunch = true; L.until = now; } else if (h < 12) L.lunch = false;
+            // Getting late: they call it a day one by one, unless they're having too good a time in the pub
+            if (w !== 'sleep' && within(h, (P.to + 23) % 24, P.up) && !waiting(n) && Math.random() < k * (w === 'pub' ? 0.4 : 3)) L.until = now;
             if (now >= L.until || (w === 'pub' && !pubOpen(h))) choose(n, now, h);
         });
         if (chatty <= 0) { chatty = 1; mingle(now, h, away); }
@@ -181,7 +185,7 @@
         if (going && L.show < 1 && !L.leaving) L.show = Math.min(1, L.show + dt * 3);
         if (going && !L.path && !L.asked && wait <= 0) {
             var to = leaving ? { x: PUB_DOOR[0], y: PUB_DOOR[1] } : spotFor(m, n); wait = 0.12; L.asked = true; L.spot = to && { x: to.x, y: to.y };
-            L.path = to && route(m, n.x, n.y, to.x, to.y, L.dodge ? yours : null); L.dodge = false; if (!L.path) { L.asked = false; L.stuck = (L.stuck || 0) + 1; if (L.stuck > 3) { L.stuck = 0; arrive(n, now); L.coming = false; if (leaving || L.goal.inside) { hide(n); if (pub) move(n, 'earth'); } } return; } L.stuck = 0;
+            L.path = to && route(m, n.x, n.y, to.x, to.y, L.dodge ? yours : null); L.dodge = false; if (!L.path) { L.asked = false; L.stuck = (L.stuck || 0) + 1; if (L.stuck > 3) { L.stuck = 0; L.coming = false; if (pub) { hide(n); move(n, 'earth'); } else { L.goal = { x: n.x, y: n.y }; L.what = 'stroll'; L.hours = 0.2; arrive(n, now); } } return; } L.stuck = 0;
         }
         // Stop for a word: with each other, or because you've put your hand up
         var held = L.chat || (rt.pathTarget && rt.pathTarget.npc === n), dx = n.x - n.fx, dy = n.y - n.fy, d2 = Math.hypot(dx, dy), step = dt * (L.what === 'stroll' ? 2.3 : 3.2);
