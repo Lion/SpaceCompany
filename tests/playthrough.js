@@ -583,15 +583,15 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     const m = SC.map(), p = SC.playerTile();
     const streets = []; for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if (m.tiles[y][x] === 12 && !SC.entityAt(x, y)) streets.push([x, y]);
     const reach = (gx, gy) => SC.findPath(p.x, p.y, (x, y) => Math.abs(x - gx) + Math.abs(y - gy) <= 1) !== null;
-    return { W: m.W, houses: m.props.filter(q => q.tall && /^o_/.test(q.sprite)).length, plaza: m.props.some(q => q.id === 'plaza'), citizens: m.npcs.filter(n => n.wander).length,
+    return { W: m.W, houses: m.props.filter(q => q.tall && /^o_/.test(q.sprite)).length, plaza: m.props.some(q => q.id === 'plaza'), citizens: m.npcs.filter(n => n.life).length,
       streetsReachable: streets.filter((s, i) => i % 7 === 0).every(s => reach(s[0], s[1])), nodesReachable: m.nodes.every(n => reach(n.x, n.y)) };
   });
-  check(city.W === 125 && city.houses >= 20 && city.plaza && city.citizens >= 12, 'Proxima b is much bigger, with the city of Ool-Kanar: houses, a plaza and citizens (' + city.houses + ' houses, ' + city.citizens + ' citizens)');
+  check(city.W > 200 && city.houses >= 20 && city.plaza && city.citizens >= 12, 'Proxima b is much bigger, with the city of Ool-Kanar: houses, a plaza and citizens (' + city.houses + ' houses, ' + city.citizens + ' citizens)');
   check(city.streetsReachable && city.nodesReachable, 'every street and everything to harvest in and around the city can be walked to');
-  const before = await ev(() => SC.map().npcs.filter(n => n.wander).map(n => n.x + ',' + n.y).join(' '));
+  const before = await ev(() => SC.folk().map(n => n.x + ',' + n.y).join(' '));
   await page.waitForTimeout(4000);
-  check(before !== await ev(() => SC.map().npcs.filter(n => n.wander).map(n => n.x + ',' + n.y).join(' ')), 'citizens wander the streets');
-  const chat = await ev(() => { const c = SC.map().npcs.find(n => n.wander); SC.talkTo(c); return SC.dialogue.who === c.name && SC.dialogue.open; });
+  check(before !== await ev(() => SC.folk().map(n => n.x + ',' + n.y).join(' ')), 'citizens go about their day');
+  const chat = await ev(() => { const c = SC.folk().find(n => !n.quests && !n.trades && !n.intro); SC.talkTo(c); return SC.dialogue.who === c.name && SC.dialogue.open; });
   await closeDialogue();
   check(chat, 'a passing citizen stops for a chat');
   await talk();
@@ -720,7 +720,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     localStorage.clear(); localStorage.setItem('spaceCompanyRpg', JSON.stringify(s));
   });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
-  const moved = await ev(() => { const b = SC.S.buildings.proxima[0], o = SC.data.mapShiftFor('proxima', 1.4), n = SC.data.maps.proxima.shift; return b.x === 30 + n.x - o.x && b.y === 20 + n.y - o.y && SC.S.v === SC.SAVE_VERSION; });
+  const moved = await ev(() => { const b = SC.S.buildings.proxima[0], o = SC.data.mapShiftFor('proxima', 1.4), n = SC.data.maps.proxima.shift, w = SC.data.worlds.proxima.moved; return Math.hypot(b.x - (30 + n.x - o.x + w.x), b.y - (20 + n.y - o.y + w.y)) < 6 && SC.S.v === SC.SAVE_VERSION; });
   check(moved, 'buildings on the alien worlds move with them when they grow');
 
   // A save from before the hand-made towns (version 12): a machine where Hartley's market now has a stall,

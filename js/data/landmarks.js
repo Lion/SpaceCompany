@@ -50,11 +50,6 @@
                 lines: ['A control terminal, still running after all these years.', 'The last log entry: "Evacuation complete. Keeper Helios has refused to leave. He says it\'s his turn on the rota."'] },
             { kind: 'cache', count: 2, sprite: 'chest', loot: { plasma: 8, hydrogen: 30 } }
         ],
-        proxima: [
-            { kind: 'lore', id: 'statue', sprite: 'statue', name: 'An alien statue',
-                lines: ['A statue of a one-eyed figure, arms raised to the red sun.', 'Ooli\'s people carved it a thousand years ago, to welcome the first visitors. That\'s you. There\'s a small dish for tips.'] },
-            { kind: 'cache', count: 3, sprite: 'chest', loot: { exotic: 8, titanium: 40 } }
-        ],
         barnard: [
             { kind: 'lore', id: 'wreck', sprite: 'wreck', name: 'A frozen wreck', footprint: [2, 1],
                 lines: ['The frozen wreck of a ship. Not one of ours. Not one of anyone\'s you know.', 'The Watcher says it was like that when it got here.'] },

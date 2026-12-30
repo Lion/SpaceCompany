@@ -380,7 +380,6 @@
     SC.data.embassies = ['nyx', 'carnelian', 'prasnian', 'hyacinite', 'kitrinos', 'moviton'];
 
     // Alien cities around other stars: generated around the landing site (see world/maps.js)
-    SC.data.maps.proxima.city = { civ: 'ooli', w: 74, h: 48, bw: 10, bh: 7, street: 2, citizens: 30 };
     SC.data.maps.barnard.city = { civ: 'barnard', w: 60, h: 40, bw: 10, bh: 7, street: 2, citizens: 16 };
     SC.data.maps.sirius.city = { civ: 'sirius', w: 74, h: 48, bw: 10, bh: 7, street: 2, citizens: 26 };
 

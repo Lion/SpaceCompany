@@ -36,22 +36,6 @@
                     trades: [{ give: { wood: 20 }, get: { metal: 12 } }, { give: { metal: 20 }, get: { wood: 15 } }, { give: { metal: 40 }, get: { gem: 8 } }, { give: { gem: 10 }, get: { metal: 30 } }] }
             ]
         },
-        ooli: {
-            name: 'Ool-Kanar', buildings: ['bHouseA', 'bHouseB', 'bHouseC', 'bHouseRed', 'bShop', 'bTeahouse', 'bTower', 'bHouseWood'],
-            paving: { a: '#9a6a62', b: '#8e6058', line: '#6a4038', fleck: '#b07a70' },
-            houseLines: ['A round little house with a coral roof. Someone inside is humming.', 'A shop. The sign says "OPEN" in seven languages, none of them yours.',
-                'The door has a knocker shaped like a single eye. It blinks at you.', 'Through the window, a family of Ooli are eating dinner. They wave.'],
-            plaza: { name: 'The First Welcome', lines: ['A fountain in the shape of a one-eyed figure with open arms.', 'The plaque reads: "TO WHOEVER COMES NEXT. YOU ARE WELCOME HERE."'] },
-            palace: { name: 'The Great Eye', lines: ['The Great Eye: a jade palace where the Council of the Red Sun meets.', 'Its doors are always open. Inside, a hundred one-eyed councillors argue about moss bread.'] },
-            loot: { exotic: 6, titanium: 60, gold: 20 },
-            givers: [
-                { id: 'kib', name: 'Merchant Kib', look: 'ooliCitizen1', near: 'market',
-                    trades: [{ give: { titanium: 60 }, get: { exotic: 4 } }, { give: { gold: 30 }, get: { exotic: 3 } }, { give: { exotic: 5 }, get: { antimatter: 3 } }] },
-                { id: 'teeb', name: 'Teeb', look: 'ooliCitizen3', quests: ['mossbread', 'smalltalk'] },
-                { id: 'ossa', name: 'Archivist Ossa', look: 'ooliCitizen4', quests: ['firstWelcome', 'greetings'], near: 'plaza' },
-                { id: 'zorl', name: 'Captain Zorl', look: 'ooliCitizen5', quests: ['zorlCargo'] }
-            ]
-        },
         barnard: {
             name: 'The Silent City', lamp: 'lamp_barnard', buildings: ['rWide', 'rTower', 'rHouse', 'rSmall'],
             paving: { a: '#4a5674', b: '#46526e', line: '#2e3850', fleck: '#5e6a88' },
