@@ -1,5 +1,5 @@
 /*
- * "So. Farm, or rockets?" The vegetable patch, and Gus's workshop (data/shed.js, docs/STORY.md).
+ * "Should we get started?" The vegetable patch, and Gus's workshop (data/shed.js, docs/STORY.md).
  * S.plots: when each bit of the patch was planted (S.time), or 0
  */
 (function (SC) {
@@ -21,7 +21,7 @@
     // The question, at the end of whatever Iris was saying. go: what she says if it's rockets
     SC.askFarm = function (before, go) {
         var farm = false, who = SC.data.FOREMAN;
-        SC.say(who, before.concat(F.choose, { ask: [['Rockets.', go], ['The farm.', F.yes.concat(SC.kept('book').got ? [] : F.box, F.wait), { run: function () { farm = true; } }]] }), function () {
+        SC.say(who, before.concat(F.choose, { ask: [[F.rockets, go], [F.farm, F.yes.concat(SC.kept('book').got ? [] : F.box, F.wait), { run: function () { farm = true; } }]] }), function () {
             if (farm) { S.flags.farming = true; SC.giveBox(); SC.ui.dirtyQuest = true; } else toRockets();
         });
     };

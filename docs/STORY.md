@@ -22,7 +22,7 @@ The same story, from the other side, and you don't notice until you're in it.
 
 - **Robin** has come to mend the Hall clock. "About a week's work." Never *he* or *she*, like you. It works as a friendship, too. In every new life Robin has never met you, and you already know the right answers, so it gets quicker and emptier: "You always know what to say." You've become the one who laughs at the joke.
 - **Dark Matter is made of whatever didn't come back.** Mrs. Okafor counts twenty-five children; in a later life, twenty-four. She counts again. "That's right." The swifts aren't there. A cottage is shut up with washing on the line. The band is an instrument short. **Nobody remarks on it, and nor does the game.**
-- **The question.** Iris, at the sign, at the start of every life: *"So. Farm, or rockets?"* Early on the farm is quiet and slow and you're the one who's bored. You can change your mind whenever you like.
+- **The question.** Iris, at the sign, at the start of every life: *"So. Should we get started?"* You can say *"Let's build a space company!"* or *"Nah, I've changed my mind. Let's revive the farm."* Early on the farm is quiet and slow and you're the one who's bored. You can change your mind whenever you like.
 
 ### Four lives
 

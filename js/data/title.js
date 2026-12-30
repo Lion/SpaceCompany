@@ -19,6 +19,7 @@
             station: ['At the station.', 'The 8:15 is on its way, in theory.'],
             office: ['At your desk.', 'The printer has been asking after you.'],
             earth: ['in the valley.', 'Iris has started a list.'],
+            shed: ['in the workshop.', 'You were only going to have a quick look.'],
             pub: ['in the Rocket & Anchor.', 'It\'s nearly your round.'],
             moon: ['on the Moon.', 'L-7 has recorded your absence.'],
             venus: ['on Venus.', 'Bring a coat you don\'t like.'],

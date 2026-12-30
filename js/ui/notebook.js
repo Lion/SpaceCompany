@@ -39,7 +39,7 @@
         var q = margins(P); if (q.length) h += '<div class="mine">' + q.map(function (m) { return '<p>' + esc(m.say) + '</p>'; }).join('') + '</div>';
         caught(P).forEach(function (k) { h += '<div class="caught"><canvas width="60" height="60" data-art="wl_' + k + '" aria-hidden="true"></canvas><div><h4>' + W[k].name + '</h4><p class="gus">"' + esc(W[k].gus) + '"</p></div></div>'; });
         var to = function (d) { return function () { SC.openBook(pages[(i + d + pages.length) % pages.length].id); }; };
-        SC.openPanel(P.title, [{ html: h }], pages.length > 1 ? [{ label: 'Back a page', run: to(-1), disabled: i === 0 }, { label: 'Next page', run: to(1), disabled: i === pages.length - 1 }] : []);
+        SC.openPanel(P.title, [{ html: h }], pages.length > 1 ? [{ label: 'Back', run: to(-1), disabled: i === 0 }, { label: 'Next', run: to(1), disabled: i === pages.length - 1 }] : []);
         var el = SC.$('actionPanel'); el.classList.add('book'); el.scrollTop = 0; [].forEach.call(el.querySelectorAll('canvas'), function (c) { Pixels.fit(c.getContext('2d'), c.dataset.art, 60, 60, 0); }); b.fresh = false; b.last = P.id;
     };
 }(SC));

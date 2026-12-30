@@ -47,7 +47,7 @@
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return count('miner') > 0; },
-            hint: 'Bram\'s forge is at the top of the village: back up the road, over the bridge, keep going. Then open the Build menu, pick the Miner, and put it on the ore bank. It lights up. The gold bits are the good bits: a Miner there digs faster and looks smug about it.',
+            hint: 'Bram\'s forge is at the top of the village: back up the road, over the bridge, keep going. Then put a Miner on the ore bank. The gold bits are the good bits: it digs faster there, and looks smug.',
             complete: function () {
                 SC.unlock('lumber');
                 SC.say(FOREMAN, ['Look at it go! Never complains, never asks for a day off. Reminds me of us, before Monday.', 'Now: there\'s a hollow full of crystals at the far end of the site, out east. Gems. Bring back 10 and I\'ll have more designs for you.']);

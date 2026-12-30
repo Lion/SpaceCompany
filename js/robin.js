@@ -17,6 +17,6 @@
     SC.tickRobin = function () {
         if (S.map !== 'earth' || S.flags.robin || SC.dialogue.open || rt.panelOpen || rt.skill || rt.buildMode || SC.flight || next() < 0) return;
         if (!robin) robin = SC.MAPS.earth.npcs.filter(function (n) { return n.id === 'robin'; })[0];
-        if (robin && robin.life && robin.life.show >= 1 && Math.hypot(robin.fx + 0.5 - S.player.x / SC.TILE, robin.fy + 0.5 - S.player.y / SC.TILE) < 3.4) { rt.doing = SC.doing(robin); rt.spoke = robin; SC.robinTalk(robin); }
+        if (robin && robin.life && robin.life.show >= 1 && Math.hypot(robin.fx - robin.life.post.x, robin.fy - robin.life.post.y) < 5 && Math.hypot(robin.fx + 0.5 - S.player.x / SC.TILE, robin.fy + 0.5 - S.player.y / SC.TILE) < 3.4) { rt.doing = SC.doing(robin); rt.spoke = robin; SC.robinTalk(robin); }
     };
 }(SC));

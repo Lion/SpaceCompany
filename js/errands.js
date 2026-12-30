@@ -121,7 +121,7 @@
     /* ---------- The first launch ---------- */
 
     // From when the rocket's together until it goes, half the village is at the launch site
-    SC.crowdOut = function (n) { return !!SC.data.crowd[n.id] && S.rocket && S.quest <= 11 && (!S.flags.launched || !!SC.flight); };
+    SC.crowdOut = function (n) { return !!SC.data.crowd[n.id] && S.rocket && S.quest <= 12 && (!S.flags.launched || !!SC.flight); };
     // Where each of them stands: in two rows, in front of the pad
     SC.crowdSpot = function (n) {
         var pad = S.buildings.earth.filter(function (b) { return b.type === 'pad'; })[0], i = Object.keys(SC.data.crowd).indexOf(n.id), row = i % 2, k = i >> 1;

@@ -33,14 +33,14 @@
     // Turnips, in seconds. What Iris says about it, by how many you've pulled up: she'd never tell you what to do. She'd just mention it
     SC.data.farm = {
         grows: 75, up: 'The turnips are up.',
-        choose: ['So. Farm, or rockets?'],
+        choose: ['So. Should we get started?'], rockets: 'Let\'s build a space company!', farm: 'Nah, I\'ve changed my mind. Let\'s revive the farm.',
         // Gus's net and notebook
         box: ['Oh, and there was a box by the workshop door, with your name on it. A net, and a notebook of your great-uncle\'s.', 'It\'s in pencil, the name. It\'s been rubbed out and written in again. Quite a few times.'],
         yes: ['The farm. Right. Good. Lovely. ...No, it is.', 'There\'s a vegetable patch, just behind the sign there. Turnips, I think. Something with a top.'],
         wait: ['I\'ll be here. By the sign. If you change your mind.'],
         chat: [['How\'s the farming?', { me: 'It\'s growing.' }, 'Is it? Which bit?'], ['I\'ve put the spanners in order of size. Then I put them in order of how much I like them. It\'s the same order.', 'How are the turnips?'], ['That\'s a turnip, is it? Well done. It\'s very round.', 'You keep looking up, you know. I\'m only mentioning it.'],
             ['I timed one. A turnip. I sat and I watched it. Nothing happened, very slowly, and then it was Wednesday.'], ['We could be the finest turnip farm in the county. There are two. I rang the other one. He sounded tired.']],
-        stay: 'Just seeing to the turnips.', go: 'All right. Rockets.',
+        stay: 'Just seeing to the turnips.', go: 'Go on, then. The space company.',
         gone: ['Oh, thank HEAVENS.', 'I mean: if you\'re sure. I haven\'t got a hard hat here that\'s already your size. I haven\'t been holding it behind my back since you got here.']
     };
 }(SC));

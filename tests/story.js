@@ -26,7 +26,7 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
 
   const farm = async () => {
     const { page, errors, pic } = await open();
-    await page.evaluate(() => { SC.talkTo(who('ada')); for (let i = 0; i < 40 && !(SC.dialogue.asking && SC.dialogue.asking[0][0] === 'Rockets.'); i++) SC.dialogue.asking ? SC.choose(0) : SC.advanceDialogue(); }); await pic('ask');
+    await page.evaluate(() => { SC.talkTo(who('ada')); for (let i = 0; i < 40 && !(SC.dialogue.asking && SC.dialogue.asking[0][0] === SC.data.farm.rockets); i++) SC.dialogue.asking ? SC.choose(0) : SC.advanceDialogue(); }); await pic('ask');
     const a = await page.evaluate(() => { const S = SC.S; const said = hear(1); return { said, farming: S.flags.farming, talked: !!S.flags.talked, net: SC.kit('net'), book: SC.hasBook(), quest: S.quest, obj: SC.currentQuest().obj() }; });
     check(a.farming && !a.talked && a.net === 1 && a.book && a.quest === 0 && /turnips/i.test(a.obj), 'you can say you\'d rather have the farm');
     const b = await page.evaluate(() => { const S = SC.S, plots = SC.map().props.filter(p => p.kind === 'plot'), reach = plots.every(p => SC.findPath(146, 92, (x, y) => Math.abs(x - p.x) + Math.abs(y - p.y) === 1)); plots.slice(0, 4).forEach(p => SC.useProp(p)); const s1 = SC.plotStage(plots[0]); S.time += 40; const s2 = SC.plotStage(plots[0]); S.time += 40; const s3 = SC.plotStage(plots[0]); return { n: plots.length, reach, stages: [SC.plotStage(plots[5]), s1, s2, s3] }; });
