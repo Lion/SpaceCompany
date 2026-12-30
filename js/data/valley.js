@@ -231,14 +231,14 @@
             put('caveMouth', 20, 67, { fp: [2, 1], kind: 'passage', label: 'Back through the tunnel', to: { x: 37, y: 63 } }); cache(22, 71); put('campfire', 19, 70, { fp: [2, 1] });
 
             /* ===== The people with jobs for you ===== */
-            pen.person('mo', 72, 48); pen.person('ned', 41, 69); pen.person('pip', 52, 54); pen.person('okafor', 52, 22); pen.person('bram', 84, 22); pen.person('tom', 33, 15);
+            pen.person('mo', 72, 48); pen.person('ned', 41, 69); pen.person('pip', 52, 54); pen.person('okafor', 52, 22); pen.person('bram', 84, 22); pen.person('tom', 33, 15); pen.person('pemberton', 73, 19); pen.person('robin', 68, 20);
             pen.citizens(12, 38, 48, 80, 53); pen.citizens(14, 34, 18, 90, 82);
 
             /* ===== Along the road ===== */
             sign(106, 33, ['"HARTLEY. Please drive carefully." Someone has added: "and launch carefully".', 'Pointing the other way: "LAUNCH SITE, over the bridge".']);
             each([[99, 30], [113, 37], [114, 47], [127, 51]], 'lampPost');
             sign(134, 63, ['A fingerpost at the crossroads.', '"HARTLEY: west, over the bridge." "SPACEDUDE LAUNCH SITE: south. NO CASUAL VISITORS. (Visitors welcome.)" "TELESCOPE HILL and THE LAKE: north-east." "FISHERMAN\'S BEACH: south-west."']);
-            put('well', 139, 59, { fp: [2, 1], kind: 'lore', id: 'well', name: 'The crossroads well', lines: ['An old stone well at the crossroads, halfway between the village and the farm. You drop a pebble in and count... seven seconds.', 'Somebody carved "G + M" into the stones. Your grandparents?'] });
+            put('well', 139, 59, { fp: [2, 1], kind: 'lore', id: 'well', name: 'The crossroads well', lines: ['An old stone well at the crossroads, halfway between the village and the farm. You drop a pebble in and count... seven seconds.', 'Somebody carved "G + M" into the stones. The G used to be something else.'] });
             put('bench', 132, 59, { fp: [2, 1] }); put('milestone', 112, 42, { label: 'Read', lines: ['A milestone. "HARTLEY 1". The other side says "NOWHERE MUCH 1", crossed out, and "SPACE 62". (It is 62 miles. Straight up. Somebody looked it up.)'] });
             // The moor, with its standing stones
             [[99, 53], [103, 55], [105, 59], [103, 63], [98, 63], [96, 58]].forEach(function (p) { if (pen.free(p[0], p[1], 1, 1, '.:')) put('standing', p[0], p[1]); });
@@ -263,8 +263,10 @@
             put('siteSign', 144, 89, { fp: [3, 1], label: 'Read', lines: ['"SPACEDUDE LAUNCH SITE. Formerly Gus\'s farm. HARD HATS. LOUD NOISES. NO REFUNDS."', 'Below, stamped by the council: "ALL MACHINES TO STAY INSIDE THE FENCE. YES, ALL OF THEM. REGARDS, R. PEMBERTON (PLANNING)".'] });
             put('lampPost', 143, 90); put('lampPost', 146, 97); put('busStop', 144, 96, { kind: 'bus', id: 'site', label: 'Bus stop' });
             sign(143, 86, ['"HARTLEY and THE HARBOUR: back up the road, over the bridge." "ORE BANK: past the workshop. CRYSTAL HOLLOW: straight on, up the far end. OIL SEEPS: follow your nose."']);
-            put('h_workshop', 155, 89, { fp: [3, 2], tall: true, kind: 'lore', id: 'workshop', name: 'Gus\'s old workshop', lines: ['Gus\'s old workshop, all but swallowed by ivy. Through a gap in the boards: a workbench, a pile of rocket magazines, and a model of the Moon.', 'Painted over the door, faded: "MIND THE GAP BETWEEN HERE AND THE STARS".'] });
+            put('h_workshop', 155, 89, { fp: [3, 2], tall: true, kind: 'lore', id: 'workshop', name: 'Gus\'s old workshop', lines: ['Gus\'s old workshop, all but swallowed by ivy. Through a gap in the boards: a workbench, a model of the Moon, and something large, under a sheet.', 'Painted over the door, faded: "MIND THE GAP BETWEEN HERE AND THE STARS".'] });
             each([[163, 92], [182, 92], [163, 104], [182, 104]], 'lampPost'); put('crate', 159, 90); put('barrels', 160, 90, { fp: [3, 1] });
+            // Gus's vegetable patch (js/farm.js)
+            [[149, 86], [150, 86], [151, 86], [149, 88], [150, 88], [151, 88]].forEach(function (q, i) { var p = put('wl_plot0', q[0], q[1], { kind: 'plot' }); if (p) p.plot = i; });
 
             /* ===== What there is to harvest ===== */
             // Each deposit has its own ground (data/nodes.js). The middle of the site is left clear for everything else

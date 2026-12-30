@@ -176,6 +176,7 @@
         });
         if (m.id === 'pub') { beds.room = [0.35, 0]; beds.hearth = [0.5, -0.4]; calls.crackle = [50, 0.6, -0.4, 0.1]; calls.glass = [4 + talkers.length * 1.6, 0.8, 0, 0.7]; }
         else if (m.id === 'apartment') { beds.room = [0.55, 0]; calls.tick = [60, 0.5, 0.3, 0]; calls.car = [5, 0.8, 0, 0.6]; calls.drip = [9, 0.7, -0.5, 0]; }
+        else if (m.id === 'shed') { beds.room = [0.4, 0]; calls.tick = [60, 0.6, 0.1, 0]; calls.creak = [2, 0.4, -0.4, 0.5]; }
         else if (m.id === 'station') { beds.room = [0.6, 0]; beds.vents = [0.4, 0]; calls.car = [4, 1, 0, 0.7]; calls.blip = [3, 0.8, 0.3, 0]; }
         else if (m.id === 'office') { beds.vents = [0.8, 0]; calls.keys = [16, 0.8, 0, 0.8]; calls.blip = [2, 0.6, 0.4, 0.3]; }
         else if (m.id === 'earth') {

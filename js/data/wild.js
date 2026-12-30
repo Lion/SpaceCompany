@@ -6,7 +6,7 @@
  *   on:     where: 'grass', 'road', 'sand', 'wood' (under trees), 'water' (beside it), 'dust' (the Moon)
  *   hours:  when, by the clock       often: how often, next to the others
  *   move:   'fly', 'hop' or 'crawl'  coins: what Mo gives you for one       xp: what it teaches you
- *   gus:    what Gus wrote about it in his notebook, which you read the first time. docs/VOICE.md, and docs/GUS.md
+ *   gus:    what Gus wrote about it in his notebook, which you read the first time. docs/VOICE.md, and docs/STORY.md
  *   keep:   not for sale. It only turns up once
  */
 (function (SC) {
@@ -51,6 +51,8 @@
         beacon: { on: 'moon', name: 'Fallen beacon', a: 'a fallen survey beacon', how: 'mend', where: ['dust'], often: 2, tip: 12, xp: 12, done: 'Lit again. There\'s an envelope taped underneath: "FOR REPAIRS"',
             gus: 'Something keeps knocking these over. The first few times it was me. I wasn\'t born knowing how to land.' }
     };
+    // From Gus's old vegetable patch (js/farm.js)
+    SC.data.wild.turnip = { on: 'earth', name: 'Turnip', a: 'a turnip', how: 'grow', coins: 3, xp: 3 };
     // What a patch of turned earth looks like, where there's something in it
     SC.data.digSprite = { earth: 'dig', moon: 'digM' };
 

@@ -88,6 +88,8 @@
             return nd.requires && !SC.researched(nd.requires) ? nd.lockedLabel || 'Inspect' : nd.label;
         }
         if (e.kind === 'npc') return e.npc.cat ? 'Stroke' : 'Talk';
+        if (e.kind === 'wild') return SC.wildLabel(e.w);
+        if (e.kind === 'prop' && e.prop.kind === 'plot') return SC.plotLabel(e.prop);
         if (e.kind === 'prop') return e.prop.label || (e.prop.kind === 'cache' ? 'Open' : 'Inspect');
         if (e.kind === 'lander') return 'Rocket';
         var use = SC.data.buildings[e.b.type].use;
@@ -100,6 +102,8 @@
     // ...and as a picture (the sprite act_<icon>), which is what floats over it
     var ICONS = [[/^(Read|Check email)/, 'read'], [/^(Look|Inspect|Watch)/, 'look'], [/^(Leave|Go |Board|Back )/, 'door'], [/^Browse/, 'bag'], [/^(Drink|Order|Make coffee)/, 'mug'], [/^Start a song/, 'music'], [/^Bus/, 'bus'], [/^Chop/, 'axe'], [/^(Mine|Chip|Break|Harvest)/, 'pick'], [/^Collect/, 'drop'], [/^Talk/, 'talk'], [/^Stroke/, 'pet'], [/^(Rocket|Launch)/, 'rocket'], [/^Enter Lab/, 'flask'], [/^Storage/, 'box']];
     SC.iconFor = function (e) {
+        if (e.kind === 'wild') return SC.wildIcon(e.w);
+        if (e.kind === 'prop' && e.prop.kind === 'plot') return SC.plotStage(e.prop) % 3 ? 'look' : SC.plotStage(e.prop) ? 'hand' : 'spade';
         if (e.kind === 'prop' && e.prop.kind === 'cache') return 'chest';
         if (e.kind === 'building' && !/^(lab|warehouse|pad)$/.test(SC.data.buildings[e.b.type].use)) return 'gear';
         var text = SC.promptFor(e); for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0].test(text)) return ICONS[i][1];
@@ -143,6 +147,9 @@
             if (big && key === (here.prop || here.b || here.npc || here)) s = here.b ? 150 : 400;
             if (s < score) { score = s; best = e; }
         }
+        // Something passing through
+        (SC.rt.wild || []).forEach(function (w) { var o = { kind: 'wild', w: w, x: w.x, y: w.y }, b = SC.boxOf(o), m = Math.max(6, (size - 14) / 2); if (!b || x < b.x0 - m || x > b.x1 + m || y < b.y0 - m || y > b.y1 + m) return; var s = 180 + Math.hypot(x - (b.x0 + b.x1) / 2, y - (b.y0 + b.y1) / 2); if (s < score) { score = s; best = o; } });
+        if (best && best.w) return best;
         if (!best) return big ? here : null;
         // Go for the nearest part of it
         var tiles = SC.tilesOf(best).sort(function (a, b) { return Math.hypot(a.x - tx, a.y - ty) - Math.hypot(b.x - tx, b.y - ty); });
@@ -165,6 +172,7 @@
             if (e.npc && e.npc.cat) score += 3;      // a cat at your heels doesn't come between you and anyone else
             if (score < bestScore) { best = e; bestScore = score; }
         }
+        (SC.rt.wild || []).forEach(function (w) { var d = Math.hypot(w.fx + 0.5 - S.player.x / TILE, w.fy + 0.5 - S.player.y / TILE); if (d < 1.5 && d + 0.3 < bestScore) { best = { kind: 'wild', w: w, x: w.x, y: w.y }; bestScore = d + 0.3; } });
         return turnFor(best, function (o) { return o.x === best.x && o.y === best.y; });
     };
 

@@ -397,6 +397,7 @@ folk('flo', 0, H_['white'], 'bob', TEAL, DARKWOOD, ('up', 'smirk'), BLUE, 1, ski
 folk('cousin', 1, H_['dark'], 'long', LEAF, WOOD, ('calm', 'smirk'), GREEN, hat=('bowler', IRON, ORANGE), extras=dict(coat=SLATE, scarf=ORANGE))
 folk('jenna', 0, H_['dark'], 'bob', CREAM, DENIM, ('kind', 'smile'), GREEN, 1, extras=dict(coat=PINK))
 folk('pemberton', 0, H_['white'], 'bald', SLATE, SLATE, ('kind', None), SLATE, glasses=IRON[2], hat=('bowler', IRON, IRON), beard=('tash', WHITE), extras=dict(tie=PURPLE, buttons=CREAM))
+folk('robin', 1, H_['dark'], 'messy', GOLD, GREEN, ('kind', 'smirk'), WOOD, 1, extras=dict(bib=GREEN, scarf=RED))
 folk('gus', 0, H_['white'], 'messy', TEAL, WOOD, ('kind', 'smile'), BLUE, beard=('short', WHITE), extras=dict(coat=WOOD, scarf=RED))
 LILAC = ramp('3c4478', '5a68a4', '7c8ecb', 'a3b4e6', 'c6d2f4', 'eaf0ff')
 folk('tallie', 0, ramp('4e2f22', '7d5232', 'a67646', 'c99a60', 'e4bd80', 'f8deac'), 'long', LILAC, DARKWOOD, ('kind', 'smile'), SLATE, 1, skirt=LILAC, bare=1, child=1, shoes=METAL, parasol=CREAM, extras=dict(lace=WHITE))

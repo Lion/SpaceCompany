@@ -56,7 +56,7 @@
 
             /* ===== L-7's side ===== */
             pen.house('m_survey', 23, 54, { fp: [3, 2], name: 'The survey post', lines: ['L-7\'s survey post. Inside: one chair, one desk, and forty-one years of very tidy notes. The chair has never been sat in. It\'s for visitors.'] });
-            look('m_cabinets', 28, 54, [2, 1], ['Filing cabinets, out in the open. There\'s no weather to speak of. The drawers say "ROCKS, A TO C", "ROCKS, C TO C" and "ROCKS, C CONTINUED".']);
+            put('m_cabinets', 28, 54, { fp: [2, 1], id: 'cabinets', lines: ['Filing cabinets, out in the open. There\'s no weather to speak of. The drawers say "ROCKS, A TO C", "ROCKS, C TO C" and "ROCKS, C CONTINUED".'] });
             lore('m_rock1', 24, 60, 'rock412', 'Rock 412', ['A smallish rock. The tag says "412". Somebody has swept round it, very carefully.', 'Rock 411 is right next to it. It looks as if it knows.']);
             put('m_rock0', 22, 60); put('m_rock2', 26, 62); put('m_rock0', 30, 61); put('m_rock1', 33, 55); put('m_rock2', 28, 60);
             each([[33, 60], [45, 53], [53, 55], [21, 56]], 'm_lamp'); put('solar', 19, 54); put('solar', 20, 54); put('mast', 31, 51); each([[42, 60], [43, 60]], 'crate');

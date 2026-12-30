@@ -161,8 +161,7 @@
             look: { ground: 'regolith', sky: '#05060f', dust: '#c9ccd6', stars: true, earth: true, craters: 14 },
             nodes: [ { type: 'lunarite', count: 16 } ],
             npc: { x: 23, y: 15, id: 'l7', name: 'Unit L-7', look: 'robot',
-                intro: ['BEEP. Hello, human. I am L-7, survey unit. I was sent here for two weeks, forty-one years ago.', { ask: [['I\'m so sorry.', ['Apology logged. It is the first item in the log since the word \'log\'.']], ['What have you been doing?', ['Counting the rocks. There are nine hundred and four thousand, one hundred and six. You are standing on one. Now I must start again.']], ['Nice place you\'ve got.', ['Thank you. I moved that rock from there to there. In March.']]] }, 'The ground here is rich in Lunarite. I have drawn up plans for a Lunarite Excavator. I have drawn them up eleven times. This is the good one.', 'Excavators only work here on the Moon. Place one on open ground.'],
-                unlocks: ['excavator'] },
+                intro: ['BEEP. Hello, human. I am L-7, survey unit. I was sent here for two weeks, forty-one years ago.', { ask: [['I\'m so sorry.', ['Apology logged. It is the first item in the log since the word \'log\'.']], ['What have you been doing?', ['Counting the rocks. There are nine hundred and four thousand, one hundred and six. You are standing on one. Now I must start again.']], ['Nice place you\'ve got.', ['Thank you. I moved that rock from there to there. In March.']]] }, 'The ground here is rich in Lunarite. I have drawn up plans for a Lunarite Excavator. I have drawn them up eleven times. One of them is good.', 'I cannot give it to you. I am on a posting. It was for two weeks. Nobody has told me that it is over.', 'My orders are in the filing cabinet. They are behind the rocks.'] },
             travel: { fuel: 20 }
         },
         venus: {

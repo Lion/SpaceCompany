@@ -53,7 +53,7 @@
         return null;
     }
     // Has this person got a quest on the go, or one to offer, or are you on your way to see them about somebody else's?
-    SC.sideBusy = function (npc) { return !!wantedBy(npc) || !!current(npc); };
+    SC.sideBusy = function (npc) { return !!wantedBy(npc) || !!current(npc) || SC.errandBusy(npc) || SC.robinWaiting(npc); };
     SC.sideMarker = function (npc) {
         if (wantedBy(npc)) return 'ready';
         var id = npc.quests && current(npc);
@@ -84,7 +84,7 @@
         var id = current(npc), q = id && Q[id];
         if (q && S.side[id] === 'active' && SC.sideReady(id)) return handIn(npc, id);
         if (q && S.side[id] === 'active' && q.type === 'duel') return duel(npc, id);
-        if (q && S.side[id] === 'active' && !npc.trades) return SC.say(npc.name, [q.reminder], null, npc.look);
+        if (q && S.side[id] === 'active' && !npc.trades && !SC.kitRows(npc).length) return SC.say(npc.name, [q.reminder], null, npc.look);
         if (q && S.side[id] !== 'active') {
             SC.rt.declined = false;
             return SC.say(npc.name, q.intro, function () {
@@ -97,7 +97,7 @@
                 if (q.type === 'duel') duel(npc, id);
             }, npc.look);
         }
-        if (npc.trades) return openTrades(npc);
+        if (npc.trades || SC.kitRows(npc).length) return openTrades(npc);
         SC.say(npc.name, [SC.chat(npc)], null, npc.look);
     };
     SC.decline = function () { SC.rt.declined = true; };
@@ -191,10 +191,11 @@
     /* ---------- Trading ---------- */
 
     function openTrades(npc) {
-        var rows = [{ html: '<p>' + SC.chat(npc) + '</p>' }, { heading: 'Trades' }];
-        npc.trades.forEach(function (T) {
+        var rows = [{ html: '<p>' + SC.chat(npc) + '</p>' }].concat(SC.errandRows(npc), SC.sellRows(npc), SC.kitRows(npc));
+        // (only goods you've come across)
+        var goods = (npc.trades || []).filter(function (T) { return Object.keys(T.give).concat(Object.keys(T.get)).every(function (r) { return S.seen[r]; }); }); if (goods.length) rows.push({ heading: 'Trades' });
+        goods.forEach(function (T) {
             var give = Object.keys(T.give), get = Object.keys(T.get);
-            if (!give.concat(get).every(function (r) { return S.seen[r]; })) return;   // only goods you've come across
             rows.push({
                 title: get.map(function (r) { return T.get[r] + ' ' + RES[r].name; }).join(', '),
                 live: function () { return 'For ' + SC.costHtml(T.give); },
@@ -208,4 +209,5 @@
         SC.rt.panelRefresh = function () { openTrades(npc); };
         SC.openPanel(npc.name, rows);
     }
+    SC.openTrades = openTrades;
 }(SC));

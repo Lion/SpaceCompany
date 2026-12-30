@@ -78,6 +78,7 @@
         var Y = P.stays && S.side[P.stays.until] !== 'done' && P.stays.area;
         function pull(what, goal, much, hours) { if (!goal || (Y && (goal.x < Y[0] || goal.y < Y[1] || goal.x > Y[2] || goal.y > Y[3]))) return; much += r() * 0.14 - (what === 'sleep' ? 0 : Math.hypot(goal.x - L.goal.x, goal.y - L.goal.y) / (what === 'work' ? 300 : 130)); if (!best || much > best.much) best = { what: what, goal: goal, much: much, hours: hours }; }
         function away2(f) { var p = place(f.at); return Math.hypot(p.x - L.goal.x, p.y - L.goal.y); }
+        if (SC.crowdOut(n)) { set(n, { what: 'watch', goal: SC.crowdSpot(n) || L.post, hours: 2 }, now); return; }
         if (waiting(n)) { set(n, { what: 'work', goal: pitch(n), hours: 0.5 }, now); return; }
         pull('home', place(P.home), 0.22 + wet * 0.25 + (night ? 0.3 : 0), 0.8);
         pull('sleep', place(P.home), L.tired * 1.1 + (night ? 0.75 : -0.55), 1.5);
@@ -108,7 +109,10 @@
             var L = n.life, w = L.there ? L.what : 'walk', P = L.P;
             L.tired = U.clamp(L.tired + (w === 'sleep' ? -k / 7 : k / 17), 0, 1); L.hungry = U.clamp(L.hungry + (w === 'eat' || (w === 'home' && L.hungry > 0.5) ? -k * 1.2 : w === 'sleep' ? k / 20 : k / 7), 0, 1);
             L.lonely = U.clamp(L.lonely + (w === 'pub' ? -k / 5 : w === 'sleep' ? 0 : k * (1 - (P.shy || 0)) / 8), 0, 1);
+            // Off to see the rocket go, or home again afterwards
+            if ((L.what === 'watch') !== SC.crowdOut(n)) { L.chat = null; choose(n, now, h); return; }
             if (L.chat) { if (now > L.chat.until) L.chat = null; else return; }
+            if (L.what === 'watch') { if (!L.there && away && now >= L.eta) arrive(n, now); return; }
             // Somebody with something to ask you doesn't sit indoors, or wander off home
             if (waiting(n) && L.goal !== L.post && !L.goal.pitch && !L.leaving) { choose(n, now, h); return; }
             if (!L.there) { if (away && now >= L.eta) arrive(n, now); return; }
@@ -268,7 +272,7 @@
         think(S.time, dt, !see); if (!see) return;
         wait -= dt; if (m.id === 'earth') rounds(m, dt);
         folk.forEach(function (n) {
-            var L = n.life; walk(n, m, dt);
+            var L = n.life; walk(n, m, dt); if (L.what === 'watch' && L.there && !n.moving) n.dir = 'up';
             // In at the door
             if (L.leaving) { L.show -= dt * 3; if (L.show <= 0) { L.leaving = false; if (N.rooms[m.id]) { hide(n); move(n, N.id); L.door = doors[N.rooms[m.id].house]; } else { hide(n); L.door = L.goal; arrive(n, S.time); } } }
         });
@@ -277,7 +281,7 @@
     /* ---------- What you notice ---------- */
 
     // What they're up to, for under their name when you talk to them. (Another world can have its own `words` for it)
-    var WORDS = { toWork: 'on the way to work', sleep: 'off to bed', home: 'heading home', eat: 'after something to eat', toPub: 'off to the pub', pub: 'having a drink', see: 'looking for ', stroll: 'out for a stroll' };
+    var WORDS = { toWork: 'on the way to work', sleep: 'off to bed', home: 'heading home', eat: 'after something to eat', toPub: 'off to the pub', pub: 'having a drink', see: 'looking for ', stroll: 'out for a stroll', watch: 'waiting for the rocket' };
     SC.doing = function (n) {
         var L = n.life; if (!L) return ''; var P = L.P, going = !L.there;
         if (n === iris) { if (!L.look || S.buildings.earth.indexOf(L.look) < 0) return ''; var st = rt.status.get(L.look); return (going ? 'on the way to inspect the ' : st && st !== 'ok' && st !== 'idle' ? 'frowning at the ' : 'inspecting the ') + SC.tier(L.look).name; }

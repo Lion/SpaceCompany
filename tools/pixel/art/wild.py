@@ -64,3 +64,48 @@ def beacon(c, i):
     if i:
         c.poly([(-5, 0), (-1, -9), (1, -9), (5, 0)], METAL[1]); c.line(-5, 0, 0, -9, METAL[4]); c.line(5, 0, 0, -9, METAL[2]); c.tube(-2, -16, 5, 7, ORANGE); c.el(.5, -18, 3, 3, GOLD[4]); c.p(0, -19, GOLD[5]); c.glow(oval(.5, -18, 4, 4)); c.light(0, -18, 2)
     else: c.pipe(-9, -4, 11, 4, ORANGE); c.el(4, -2, 3, 3, STONE[2]); c.p(3, -3, STONE[4]); c.line(-9, 0, -12, -7, METAL[3]); c.line(-9, -1, -14, -1, METAL[2])
+# ---- The vegetable patch (js/farm.js): bare, sown, coming on, ready
+def soil(c):
+    c.r(-11, -9, 22, 19, DARKWOOD[1]); c.r(-10, -9, 20, 18, WOOD[1])
+    for y in (-7, -2, 3): c.r(-9, y, 18, 3, WOOD[2]); c.r(-9, y, 18, 1, WOOD[3]); [c.p(x, y + 1, DARKWOOD[2]) for x in (-6, 0, 5)]
+@wild('plot0')
+def plot0(c): soil(c)
+@wild('plot1')
+def plot1(c): soil(c); [c.m(x, y - 2, ['a a', ' b '], dict(a=LEAF[4], b=LEAF[2])) for x, y in ((-7, -4), (3, -4), (-7, 5), (3, 5))]
+@wild('plot2')
+def plot2(c): soil(c); [c.m(x, y - 5, [' a b ', 'aabab', ' bab ', '  b  '], dict(a=LEAF[4], b=LEAF[2])) for x, y in ((-8, -3), (2, -3), (-8, 6), (2, 6))]
+@wild('plot3')
+def plot3(c): soil(c); [c.m(x, y - 8, [' a  b ', 'aab ba', ' baab ', ' pppp ', 'pPpppq', 'wwwwwv'], dict(a=LEAF[4], b=LEAF[2], p=PURPLE[4], P=PURPLE[5], q=PURPLE[2], w=WHITE[5], v=WHITE[3])) for x, y in ((-9, -2), (2, -2), (-9, 7), (2, 7))]
+@wild('turnip')
+def turnip(c): c.m(-5, -13, ['  a   b   ', ' aab bba  ', '  abab b  ', '   bab    ', '  pppppp  ', ' pPPppppq ', ' pPpppppq ', ' wwwwwwwv ', '  wwwwwv  ', '   wwwv   ', '     v    '], dict(a=LEAF[4], b=LEAF[2], p=PURPLE[4], P=PURPLE[5], q=PURPLE[2], w=WHITE[5], v=WHITE[3]))
+# ---- In Gus's workshop: a rocket with two seats and no engine, and the sheet over it
+@art('shipTwo', 'rooms', depth=4)
+def ship_two(c):
+    c.r(-30, 4, 60, 4, WOOD[2]); c.r(-30, 4, 60, 1, WOOD[4]); [c.r(x, 7, 4, 4, WOOD[1]) for x in (-28, 24)]
+    c.poly([(-34, 4), (-34, -14), (-24, -18), (-24, 4)], RED[2]); c.poly([(-34, -14), (-24, -18), (-24, -12), (-34, -8)], RED[4])
+    c.pipe(-26, -18, 46, 22, CREAM); c.poly([(20, -18), (30, -13), (34, -7), (30, -1), (20, 4)], RED[3]); c.poly([(20, -18), (30, -13), (32, -9), (20, -12)], RED[4])
+    c.r(-26, -4, 46, 2, TEAL[3]); [c.p(x, 1, CREAM[1]) for x in range(-22, 20, 6)]
+    c.r(-14, -23, 30, 9, INK); c.r(-13, -22, 28, 8, SLATE[1])                       # the open cockpit
+    for x, K in ((-11, WOOD), (3, WOOD)): c.r(x, -31, 9, 16, K[2]); c.r(x, -31, 9, 2, K[4]); c.r(x, -31, 1, 16, K[4]); c.r(x + 2, -27, 5, 9, K[3])
+    c.r(4, -19, 8, 4, PINK[3]); c.r(4, -19, 8, 1, PINK[5]); c.r(-14, -15, 30, 3, CREAM[3]); c.r(-14, -15, 30, 1, CREAM[5])
+    c.r(16, -20, 3, 5, WHITE[4]); c.r(16, -20, 3, 1, WHITE[5]); c.m(-6, -11, ['m   m  a  bb  eee l', 'mm mm a a b b e   l', 'm m m aaa bb  ee  l', 'm   m a a b b e   l', 'm   m a a bb  eee ll'], dict(m=RED[2], a=RED[2], b=RED[2], e=RED[2], l=RED[2]))
+@art('shipSheet', 'rooms', depth=4)
+def ship_sheet(c):
+    c.poly([(-36, 9), (-34, -14), (-24, -20), (-12, -23), (-9, -32), (0, -32), (4, -32), (13, -31), (17, -22), (30, -14), (36, 0), (35, 10), (24, 8), (14, 11), (2, 8), (-10, 11), (-22, 8)], WHITE[3])
+    c.poly([(-34, -14), (-24, -20), (-12, -23), (-9, -32), (0, -32), (-4, -18), (-16, -8), (-30, -4)], WHITE[4]); c.poly([(4, -32), (13, -31), (17, -22), (10, -18)], WHITE[4])
+    for a in ([(-24, -18), (-20, -4), (-22, 8)], [(-6, -26), (-8, -8), (-10, 10)], [(12, -28), (16, -8), (14, 10)], [(28, -13), (28, -2), (24, 8)], [(-1, -30), (4, -10), (2, 7)]): c.curve(a, WHITE[2])
+    for a in ([(-23, -18), (-19, -4), (-21, 8)], [(13, -28), (17, -8), (15, 10)]): c.curve(a, WHITE[5])
+# ---- Whoever's speaking on the tape (the only picture there is of either of them)
+@art('p_tape', 'common', shadow=None)
+def p_tape(c):
+    c.r(-26, -46, 52, 46, IRON[1]); c.r(-25, -45, 50, 44, IRON[3]); c.r(-25, -45, 50, 2, IRON[5]); c.r(-22, -40, 44, 24, SLATE[1])
+    for x in (-11, 11): c.el(x, -28, 9, 9, DARKWOOD[2]); c.el(x, -28, 9, 9, WOOD[2]); c.el(x, -28, 6, 6, IRON[4]); c.el(x, -28, 2, 2, SLATE[1]); [c.r(x + a, -28 + b, 2, 2, SLATE[1]) for a, b in ((-1, -5), (-5, 1), (3, 1))]
+    c.line(-11, -19, 11, -19, WOOD[2]); c.r(-20, -11, 26, 7, DARKWOOD[1]); [c.r(x, -10, 1, 5, WOOD[3]) for x in range(-18, 5, 3)]
+    c.el(14, -8, 3.4, 3.4, SLATE[1]); c.el(14, -8, 2.4, 2.4, IRON[2]); c.p(13, -9, IRON[4])
+# The engine he took out, under an old coat, with a plant pot on it
+@art('oldEngine', 'rooms', depth=3)
+def old_engine(c):
+    c.poly([(-14, 5), (-9, -8), (9, -8), (14, 5)], IRON[2]); c.poly([(-14, 5), (-9, -8), (-4, -8), (-6, 5)], IRON[4]); c.r(-15, 4, 30, 3, IRON[1])
+    c.pipe(-10, -20, 20, 12, IRON); c.r(-10, -14, 20, 2, GOLD[3]); c.r(-10, -14, 20, 1, GOLD[4])
+    c.poly([(-15, -4), (-13, -21), (-2, -25), (11, -23), (14, -10), (9, -6), (2, -12), (-6, -3)], WOOD[2]); c.poly([(-13, -21), (-2, -25), (11, -23), (12, -19), (-3, -19), (-13, -15)], WOOD[4]); c.p(-6, -12, GOLD[4]); c.p(-7, -7, GOLD[4])
+    c.r(-4, -32, 9, 7, ORANGE[2]); c.r(-5, -33, 11, 2, ORANGE[4]); c.m(-4, -40, ['  a  b  ', ' aab ba ', 'abaabaab', ' babbab ', '  bbbb  ', '   bb   '], dict(a=LEAF[4], b=LEAF[2]))

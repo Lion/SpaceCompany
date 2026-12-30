@@ -123,6 +123,7 @@
             '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
             (S.meta && (S.meta.rebirths || S.meta.darkMatter) ? '<div class="row dm-row"><span>Dark Matter</span><b class="dm">' + S.meta.darkMatter + '</b></div>' +
                 (S.meta.rebirths ? '<div class="row dm-row"><span>Life</span><b>' + (S.meta.rebirths + 1) + '</b></div>' : '') : '');
+        if (SC.kit('net')) html += '<div class="row coin-row"><span>Coins</span><b>' + SC.coins() + '</b></div><div class="row kit-row"><small>' + Object.keys(SC.data.kit).map(function (k) { var q = SC.data.kit[k].steps[SC.kit(k)]; return q && q.name; }).filter(Boolean).join(', ') + '</small></div>';
         if (el._html !== html) { el._html = html; el.innerHTML = html; }
         var b = 'Lv ' + S.level + '<span class="xp" aria-hidden="true"><span style="width:' + pct + '%"></span></span>';
         if (btn._html !== b) { btn._html = b; btn.innerHTML = b; btn.setAttribute('aria-label', 'Level ' + S.level); }

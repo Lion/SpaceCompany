@@ -102,6 +102,10 @@
             night: 'Twenty-six went home. I had twenty-five. I am going to have a small drink, and not think about it until the register.' },
         bram: { home: 'Forge Cottage', up: 6, to: 22, work: [7, 19], job: 'at the forge', at: ['post'], likes: ['topBench', 'hall'], pub: 0.4, shy: 0.6, with: ['citizen4'],
             night: 'Quiet. Stars look like sparks. Forget I spoke.' },
+        pemberton: { home: 'The old rectory', up: 7, to: 21, work: [9, 17], job: 'planning', at: ['post'], likes: ['hallBench', 'view'], pub: 0.2, shy: 0.4, with: ['citizen3'],
+            night: 'I\'m not at work. I\'m merely standing where work is. One gets fond of a doorway.' },
+        robin: { home: 'The old rectory', up: 7, to: 23, work: [8, 18], job: 'mending the clock', at: ['post'], likes: ['view', 'pierEnd', 'topBench', 'lookout'], pub: 0.5, with: ['ned'],
+            night: 'It loses a minute at night, that clock. I sat up with it. I think it just likes the quiet.' },
         tom: { home: 'Pound Cottage', up: 5, to: 21, work: [6, 19], job: 'in talks with the cows', at: ['post'], likes: ['park', 'topBench'], pub: 0.45, with: ['citizen2'],
             night: 'I\'ve come out for some peace. They\'ve sent a calf with me, to take notes.' }
     };

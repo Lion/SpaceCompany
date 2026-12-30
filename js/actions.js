@@ -22,6 +22,8 @@
             rt.action = { i: e.i, t: 0, dur: SC.harvestTime() };
         } else if (e.kind === 'prop') {
             SC.useProp(e.prop, e.index);
+        } else if (e.kind === 'wild') {
+            SC.touchWild(e.w);
         } else if (e.kind === 'npc') {
             talkTo(e.npc || SC.map().npc);
         } else if (e.kind === 'lander') {
@@ -40,6 +42,7 @@
         // Delivering a message for a side quest comes first; then people with jobs or wares
         if (npc.cat) return SC.petCat(npc);
         rt.doing = SC.doing(npc); rt.spoke = npc;
+        if (SC.errandTalk(npc) || SC.crowdTalk(npc) || SC.robinTalk(npc)) return;
         if (SC.sideTalkTarget(npc)) return;
         if (npc.quests || npc.trades) return SC.sideTalk(npc);
         if (npc.id === 'ada') return talkToForeman();
@@ -145,7 +148,7 @@
         var first = !SC.found(S.map, i);
         S.found[S.map] = S.found[S.map] || {};
         S.found[S.map][i] = true;
-        if (first) { SC.addXp(5); SC.toast('Discovery! (' + SC.discoveries() + ' found)'); }
+        if (first) { SC.addXp(5); SC.toast('Discovery! (' + SC.discoveries() + ' found)'); if (SC.map().props[i].kind === 'lore') SC.note(SC.map().props[i].id); }
         return first;
     }
     // Step from one place to another on the same map, behind a quick fade
@@ -180,6 +183,7 @@
             SC.save();
         }, SC.reducedMotion ? 50 : 700);
     }
+    SC.goThrough = goThrough;
     // A shanty, with everyone in the room joining in: a different verse each time
     var SHANTY = [
         ['Oh, she sailed from the Strand when the tide was low,', 'With a hold full of kippers and nowhere to go,', 'So the skipper looked up and he said, "I know!"', 'And it\'s up, me lads, to the Moon-oh!'],
@@ -201,6 +205,11 @@
     }
     SC.useProp = function (p, i) {
         if (p.kind === 'task') return SC.prologueTask(p);
+        if (SC.errandProp(p)) return;
+        if (p.kind === 'plot') return SC.usePlot(p);
+        if (p.kind === 'mabel') return SC.useShip();
+        if (p.id === 'workshop' && S.flags.shed) return goThrough({ to: { map: 'shed' } });
+        if (p.id === 'workshop' && SC.found(S.map, i)) return SC.padlock();
         if (p.kind === 'questItem') return SC.pickQuestItem(p);
         if (p.kind === 'flavour') {
             var door = p.tall && SC.knock(p);
@@ -224,6 +233,7 @@
         var first = markFound(i);
         SC.say(p.name, p.lines, function () {
             if (first && p.reward) Object.keys(p.reward).forEach(function (r) { SC.gain(r, p.reward[r]); });
+            if (p.id === 'workshop') SC.padlock();
         }, 'player');
     };
 
@@ -294,6 +304,7 @@
         SC.closePanel();
         var fade = SC.$('fade');
         fade.classList.add('on');
+        SC.passOn();
         setTimeout(function () {
             SC.resetState(true);
             rt.action = null; rt.path = null; rt.buildMode = null; rt.status = new Map(); rt.net = {};
@@ -306,21 +317,20 @@
         }, SC.reducedMotion ? 50 : 950);
     };
 
+    var START = ['Grab a pickaxe and bring in 5 Metal from the ore bank, up past the workshop, and 5 Wood from the trees.'];
     function talkToForeman() {
         var F = SC.data.FOREMAN;
+        if (S.quest === 0 && S.flags.farming && !S.flags.talked) return SC.farmChat(START);
         if (S.quest === 0 && S.meta && S.meta.rebirths > 0) {
-            S.flags.talked = true;
-            SC.say(F, ['There you are! Welcome to the valley.', 'Funny. I feel as if we\'ve done this before. I\'d already packed your sandwiches. I\'d already packed YOUR sandwiches for YOU.', 'You look like you know exactly what to do. Grab a pickaxe and bring in 5 Metal and 5 Wood, and let\'s find out.'], SC.checkQuest);
+            SC.askFarm(['There you are! Welcome to the valley.', 'Funny. I feel as if we\'ve done this before. I\'d already packed your sandwiches. I\'d already packed YOUR sandwiches for YOU.', 'You look like you know exactly what to do. I don\'t. I\'ll just ask it, shall I?'], START);
             return;
         }
         if (S.quest === 0 && S.flags.pAda) {
-            S.flags.talked = true;
-            SC.say(F, ['Right then, partner. No more spreadsheets. I made a spreadsheet of everything we own, and that\'s the last one.', { me: 'How long was it?' }, '\'Field.\'', { ask: [['It\'s a lovely field.', ['It\'s a field, some rocks, and a cat who seems to think he works here. His name\'s Otto. He\'s got more experience than you.']], ['What have we done?', ['Something stupid. I haven\'t felt this good in years.']], ['Where\'s the rocket?', ['You\'re the rocket. Metaphorically. I\'m the bit that stops you hitting things.']]] }, 'Now, you have to start somewhere. Grab a pickaxe and bring in 5 Metal from the ore bank, up past the workshop, and 5 Wood from the trees.'], SC.checkQuest);
+            SC.askFarm(['Right then, partner. No more spreadsheets. I made a spreadsheet of everything we own, and that\'s the last one.', { me: 'How long was it?' }, '\'Field.\'', { ask: [['It\'s a lovely field.', ['It\'s a field, some rocks, and a cat who seems to think he works here. His name\'s Otto. He\'s got more experience than you.']], ['What have we done?', ['Something stupid. I haven\'t felt this good in years.']], ['Where\'s the rocket?', ['You\'re the rocket. Metaphorically. I\'m the bit that stops you hitting things.']]] }], ['Good. You have to start somewhere.'].concat(START));
             return;
         }
         if (S.quest === 0) {
-            S.flags.talked = true;
-            SC.say(F, ['There you are! Welcome to the valley. Mind the cow. Mind what\'s behind the cow.', { me: 'Is this it?' }, 'One field, a few trees and some rocks. That\'s SpaceDude, all of it. We\'ve got a sign. It\'s the biggest thing we own.', { ask: [['Let\'s build a rocket!', ['Lovely. We\'re short of a rocket, the fuel, a pad, and any idea how. But I like your hat.']], ['I may have made a mistake.', ['Almost certainly. I brought sandwiches, though, so it\'s a picnic at worst.']]] }, 'Grab a pickaxe and bring in 5 Metal from the ore bank, up past the workshop, and 5 Wood from the trees.'], SC.checkQuest);
+            SC.askFarm(['There you are! Welcome to the valley. Mind the cow. Mind what\'s behind the cow.', { me: 'Is this it?' }, 'One field, a few trees and some rocks. That\'s SpaceDude, all of it. We\'ve got a sign. It\'s the biggest thing we own.', { ask: [['Let\'s build a rocket!', ['Lovely. We\'re short of a rocket, the fuel, a pad, and any idea how. But I like your hat.']], ['I may have made a mistake.', ['Almost certainly. I brought sandwiches, though, so it\'s a picnic at worst.']]] }], START);
             return;
         }
         var q = SC.currentQuest();
@@ -456,8 +466,8 @@
                 var R = SC.data.research[id];
                 rows.push({
                     title: R.name,
-                    live: function () { return R.desc + '<br>Costs ' + costHtml(R.cost); },
-                    button: { label: 'Research', enabled: function () { return SC.canAfford(R.cost); }, run: function () { if (SC.doResearch(id)) refresh(); } }
+                    live: function () { return R.desc + '<br>Costs ' + costHtml(SC.researchCost(id)) + (SC.researchCost(id) !== R.cost ? '. It feels familiar.' : ''); },
+                    button: { label: 'Research', enabled: function () { return SC.canAfford(SC.researchCost(id)); }, run: function () { if (SC.doResearch(id)) refresh(); } }
                 });
             });
             if (S.research.length) rows.push({ html: '<p class="muted small">Researched: ' + S.research.map(function (id) { return SC.data.research[id].name; }).join(', ') + '</p>' });
@@ -485,7 +495,7 @@
                     title: 'Assemble rocket',
                     live: function () { return 'Costs ' + costHtml(P.cost) + capNote(P.cost); },
                     button: { label: 'Assemble', enabled: function () { return SC.canAfford(P.cost); }, run: function () {
-                        SC.spend(P.cost); S.rocket = true; SC.addXp(10); SC.toast('Rocket assembled'); SC.ui.dirtyQuest = true; refresh();
+                        SC.spend(P.cost); S.rocket = true; SC.addXp(10); SC.toast('Rocket assembled'); if (!S.flags.launched) setTimeout(function () { SC.toast('Half the village is on its way up the road'); }, 1600); SC.ui.dirtyQuest = true; refresh();
                     } }
                 });
             } else {

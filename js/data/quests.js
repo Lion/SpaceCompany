@@ -27,7 +27,7 @@
     var Q = [
         {
             title: 'Report to the Foreman',
-            obj: function () { return 'Walk over to Foreman Iris and talk to her (E, or tap her).'; },
+            obj: function () { return SC.S.flags.farming ? 'Grow turnips, in the patch behind the sign. Iris is in front of it, if you change your mind.' : 'Walk over to Foreman Iris and talk to her (E, or tap her).'; },
             done: function () { return !!SC.S.flags.talked; }
         },
         {
@@ -37,15 +37,17 @@
             done: function () { return have('metal') >= 5 && have('wood') >= 5; },
             hint: 'The ore bank\'s the bare red ground just north of the yard: those boulders give Metal. Trees give Wood. Walk up and press E, or just tap. The rocks don\'t fight back. I checked.',
             complete: function () {
-                SC.unlock('miner');
-                SC.say(FOREMAN, ['Lovely haul. Only another nine million to go and we\'ll have a rocket.', { ask: [['That\'s the spirit!', ['I was being sarcastic. It\'s how I cope.']], ['My arms hurt.', ['That\'s the rocketry leaving the body.']], ['Is there an easier way?', ['Funny you should say that.']]] }, 'I\'ve drawn up plans for a Miner. It digs, so you can stand next to it with your hands on your hips.', 'Open the Build menu and put one down on open ground. Inside the fence, please. The council was very clear about the fence. There were diagrams.']);
+                var box = SC.kept('book').got ? [] : SC.data.farm.box; SC.giveBox();
+                SC.begin('drill', ['Lovely haul. Only another nine million to go and we\'ll have a rocket.', { ask: [['That\'s the spirit!', ['I was being sarcastic. It\'s how I cope.']], ['My arms hurt.', ['That\'s the rocketry leaving the body.']], ['Is there an easier way?', ['Funny you should say that.']]] }, 'I\'ve drawn up plans for a Miner. It digs, so you can stand next to it with your hands on your hips.'], ['All it wants is a drill bit. Bram makes them, at the forge, up at the top of the village. It\'s a nice walk.'].concat(box));
             }
         },
         {
             title: 'Automate it',
-            obj: function () { return 'Open the Build menu (B) and place a Miner on the ore bank.'; },
+            list: function () { return [['Ask Bram for a drill bit, at the forge at the top of Hartley', SC.errandDone('drill')], ['Place a Miner on the ore bank (B)', count('miner') > 0]]; },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
             done: function () { return count('miner') > 0; },
-            hint: 'Open the Build menu, pick the Miner, and put it on the ore bank. It lights up. The gold bits are the good bits: a Miner there digs faster and looks smug about it.',
+            hint: 'Bram\'s forge is at the top of the village: back up the road, over the bridge, keep going. Then open the Build menu, pick the Miner, and put it on the ore bank. It lights up. The gold bits are the good bits: a Miner there digs faster and looks smug about it.',
             complete: function () {
                 SC.unlock('lumber');
                 SC.say(FOREMAN, ['Look at it go! Never complains, never asks for a day off. Reminds me of us, before Monday.', 'Now: there\'s a hollow full of crystals at the far end of the site, out east. Gems. Bring back 10 and I\'ll have more designs for you.']);
@@ -58,23 +60,25 @@
             done: function () { return have('gem') >= 10; },
             hint: 'The crystal hollow\'s out east. Follow the track to the end, then up. If your feet get wet, that\'s the sea.',
             complete: function () {
-                SC.unlock('gemdrill'); SC.unlock('lab');
-                SC.say(FOREMAN, ['Gems! Real ones! I was half expecting fly-tipping.', 'With these we can build a Lab. I\'ve always wanted a lab. There\'s a coat.', { me: 'Do you know any science?' }, 'I know which bits not to lick. That\'s most of it. Build one.']);
+                SC.unlock('gemdrill');
+                SC.begin('class3', ['Gems! Real ones! I was half expecting fly-tipping.', 'With these we can build a Lab. I\'ve always wanted a lab. There\'s a coat.', { me: 'Do you know any science?' }, 'I know which bits not to lick.'], ['Mrs. Okafor has a whole class of scientists, up at the school. She might lend us some. Ask nicely. She\'ll know if you don\'t.']);
             }
         },
         {
             title: 'Think bigger',
-            obj: function () { return 'Build a Lab.'; },
+            list: function () { return [['Ask Mrs. Okafor for some scientists, at Hartley Primary', SC.errandDone('class3')]].concat(SC.S.flags.asked_class3 && !SC.errandDone('class3') ? [['Bring Class 3 something that moves', false]] : [], [['Build a Lab', count('lab') > 0]]); },
+            obj: function () { return steps(this.list()); },
+            progress: function () { return stepsDone(this.list()); },
             done: function () { return count('lab') > 0; },
             hint: 'A Lab needs Metal, Wood and Gems. Your machines will get you there. Meanwhile, try looking busy. I know you can; I sat next to you.',
             complete: function () {
-                SC.say(FOREMAN, ['The Lab\'s up! It gathers Science all on its own. I don\'t know where from. I\'ve decided not to ask.', 'Small snag. We can only hold 50 of anything. After that it all just... stops, and looks at us.', 'Go inside the Lab and research Storage first.']);
+                SC.begin('shelves', ['The Lab\'s up! It gathers Science all on its own. I don\'t know where from. I\'ve decided not to ask.', 'Small snag. We can only hold 50 of anything. After that it all just... stops, and looks at us.', 'Go inside the Lab and research Storage first.'], ['Then it\'ll want shelves. Mo sells shelves, down on the Strand. Mo sells everything. It\'s more a question of what\'s on top of it.']);
             }
         },
         {
             title: 'Room to grow',
             list: function () {
-                return [['Research Storage at the Lab', researched('storage')], ['Build a Warehouse', count('warehouse') > 0], ['Raise a storage limit at the Warehouse', !!SC.S.flags.storageUpgraded]];
+                return [['Research Storage at the Lab', researched('storage')], ['Buy some shelving from Mo, on the Strand', SC.errandDone('shelves')], ['Build a Warehouse', count('warehouse') > 0], ['Raise a storage limit at the Warehouse', !!SC.S.flags.storageUpgraded]];
             },
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
@@ -122,12 +126,12 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Upgraded machines need power. Build more Charcoal Engines, or research Solar Panels, so the grid keeps up. If the kettle goes slow, that\'s a warning.',
             complete: function () {
-                SC.say(FOREMAN, ['Look at that thing. It\'s magnificent. It\'s also about four decibels over what I told the council.', 'I had a letter. Mr. Pemberton, Planning. He\'d like to know if this is \'a farm\'.', { ask: [['Tell him yes.', ['I said we\'re growing holes. He\'s gone away to check.']], ['Tell him we\'re going to space.', ['I did. He sent me Form 12: \'Application to Leave the Parish, Vertically\'.']]] }, 'While he\'s reading, let\'s build something he\'ll really hate. Research Rocketry, then build a Launch Pad.']);
+                SC.begin('permit', ['Look at that thing. It\'s magnificent. It\'s also about four decibels over what I told the council.', 'I had a letter. Mr. Pemberton, Planning. He\'d like to know if this is \'a farm\'.', { ask: [['Tell him yes.', ['I said we\'re growing holes. He\'s gone away to check.']], ['Tell him we\'re going to space.', ['I did. He sent me Form 12: \'Application to Leave the Parish, Vertically\'.']]] }, 'While he\'s reading, let\'s build something he\'ll really hate. Research Rocketry, then build a Launch Pad.'], ['You\'ll have to take him the form, mind. He\'s at Hartley Hall, by the fountain. It\'s nineteen pages. I\'ve sharpened you a pencil.']);
             }
         },
         {
             title: 'Ready for launch',
-            list: function () { return [['Research Rocketry', researched('rocketry')], ['Build a Launch Pad', count('pad') > 0]]; },
+            list: function () { return [['Research Rocketry', researched('rocketry')], ['Take Form 12 to Mr. Pemberton, at Hartley Hall', SC.errandDone('permit')], ['Build a Launch Pad', count('pad') > 0]]; },
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
@@ -172,11 +176,11 @@
         },
         {
             title: 'Moonbase',
-            list: function () { return [['Talk to Unit L-7 on the Moon', met('l7')], ['Build a Lunarite Excavator', count('excavator') > 0]]; },
+            list: function () { return SC.postingSteps(); },
             obj: function () { return steps(this.list()); },
             progress: function () { return stepsDone(this.list()); },
-            done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'L-7 is the robot near the lander. Be nice. It\'s been a long fortnight.',
+            done: function () { return SC.postingOver(); },
+            hint: 'L-7 is the robot near the lander. Be nice. It\'s been a long fortnight. And read its orders. Somebody must have.',
             complete: function () {
                 SC.S.flags.moonbase = true;
                 SC.say('Radio: ' + FOREMAN, ['A base on the Moon! Machines keep working wherever you are, so it\'ll dig while you\'re away. Unlike some people. Dave.', 'There\'s a new idea in the Lab: Venus Exploration. It needs Lunarite, so keep that Excavator busy.', 'The rocket\'s waiting at the pad back home, or at the lander. Mind the step. There isn\'t one.']);

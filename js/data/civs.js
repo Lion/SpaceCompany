@@ -32,6 +32,8 @@
                 { id: 'bram', name: 'Bram the blacksmith', look: 'villager2', quests: ['ore', 'pickaxe'] },
                 { id: 'okafor', name: 'Mrs. Okafor', look: 'villager4', quests: ['stargazer', 'postcard', 'overdue'], near: 'plaza' },
                 { id: 'ned', name: 'Old Ned', look: 'elder', quests: ['gusStory'] },
+                { id: 'pemberton', name: 'Mr. Pemberton, Planning', look: 'h_pemberton' },
+                { id: 'robin', name: 'Robin', look: 'h_robin' },
                 { id: 'mo', name: 'Mo, the General Store', look: 'villager3', quests: ['queue'], near: 'market',
                     trades: [{ give: { wood: 20 }, get: { metal: 12 } }, { give: { metal: 20 }, get: { wood: 15 } }, { give: { metal: 40 }, get: { gem: 8 } }, { give: { gem: 10 }, get: { metal: 30 } }] }
             ]

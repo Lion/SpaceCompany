@@ -341,3 +341,17 @@ html.scene #flightSkip { display: block; z-index: 6; top: calc(12px + env(safe-a
 #gameMenu .switch b { color: var(--ink-3); font-weight: normal; }
 #gameMenu .switch[aria-pressed=true] b { color: var(--gain); }
 @media (max-width: 640px), (max-height: 500px) { #gameMenu { top: calc(max(8px, env(safe-area-inset-top)) + 58px); right: max(8px, env(safe-area-inset-right)); max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); } }
+
+/* A padlock, and Gus's notebook (js/farm.js, js/ui/notebook.js) */
+.dials { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+.btn.dial { display: flex; align-items: center; justify-content: center; line-height: 1; width: 52px; height: 60px; padding: 0; font-size: calc(var(--text) * 2); text-align: center; background: #e7c36a; color: #3a2348; }
+#actionPanel.book { background: #f6e8c8; }
+#actionPanel.book h4 { margin: 14px 0 4px; font-size: var(--text); color: #8a5a3c; font-weight: normal; }
+#actionPanel.book p.gus { color: #3f3a66; margin: 0 0 8px; }
+#actionPanel.book .mine { margin: 16px 0 4px; padding-left: 12px; border-left: 2px solid #b9a68a; }
+#actionPanel.book .mine p { color: #857a72; margin: 0 0 6px; }
+#actionPanel.book .caught { display: flex; gap: 12px; align-items: flex-start; border-top: 2px solid #e3d0a6; padding-top: 10px; margin-top: 10px; }
+#actionPanel.book .caught canvas { flex: none; width: 45px; height: 45px; image-rendering: pixelated; }
+#actionPanel.book .caught h4 { margin: 0 0 4px; }
+#gameMenu .fresh-ink::after { content: ' •'; color: var(--accent); }
+.kit-row small { color: var(--ink-2); }

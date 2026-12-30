@@ -47,7 +47,8 @@
             if (n.way === 'lump') return;      // (right up against the door)
             if (n.way === 'quiet') return quiet(n, dt);
             var px = S.player.x / T - 0.5, py = S.player.y / T - 0.5, dx = px - n.fx, dy = py - n.fy, d = Math.hypot(dx, dy);
-            var scared = n.way === 'shy' && still < 0.3 && d < 4, v = (n.bolt > 0 || scared ? 6 : n.way === 'friend' && d > 3 ? 4.2 : 2) * dt;
+            var knows = n.way === 'shy' && S.meta.rebirths > 0;      // (she's met you before. Don't ask)
+            var scared = n.way === 'shy' && !knows && still < 0.3 && d < 4, v = (n.bolt > 0 || scared ? 6 : n.way === 'friend' && d > 3 ? 4.2 : 2) * dt;
             n.bolt = Math.max(0, (n.bolt || 0) - dt);
             n.fx += Math.max(-v, Math.min(v, n.x - n.fx)); n.fy += Math.max(-v, Math.min(v, n.y - n.fy));
             n.moving = Math.abs(n.x - n.fx) > 0.02 || Math.abs(n.y - n.fy) > 0.02;
@@ -57,7 +58,7 @@
             if (n.hello) { n.hello += d < 1.7 ? dt * 2 : dt; if (n.hello > 8) enough(n); }
             if (n.moving || d > 40) return;
             if (n.bolt > 0 || scared) { step(n, px, py, true, 16); return; }
-            var comes = n.bored > 0 ? 0 : n.way === 'friend' ? 5 : n.way === 'mother' ? 3 : n.way === 'shy' && still > 1.5 ? 8 : 0;
+            var comes = n.bored > 0 ? 0 : n.way === 'friend' || knows ? 5 : n.way === 'mother' ? 3 : n.way === 'shy' && still > 1.5 ? 8 : 0;
             if (d < comes && Math.hypot(px - n.hx, py - n.hy) < (n.way === 'shy' ? 16 : 7)) {
                 n.hello = n.hello || 0.01;
                 // (towards you, or round whatever's in the way)

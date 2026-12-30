@@ -153,11 +153,11 @@
         return !SC.researched(id) && (R.requires || []).every(SC.researched) && (!R.requiresFlag || !!S.flags[R.requiresFlag]);
     };
     SC.doResearch = function (id) {
-        var R = SC.data.research[id];
-        if (!SC.researchAvailable(id) || !SC.canAfford(R.cost)) return false;
-        SC.spend(R.cost);
+        var R = SC.data.research[id], cost = SC.researchCost(id);
+        if (!SC.researchAvailable(id) || !SC.canAfford(cost)) return false;
+        SC.spend(cost);
         S.research.push(id);
-        (R.unlocks || []).forEach(SC.unlock);
+        (R.unlocks || []).forEach(function (t) { if (!SC.heldBack(t)) SC.unlock(t); });
         SC.addXp(8);
         SC.toast('Researched ' + R.name);
         SC.checkQuest();

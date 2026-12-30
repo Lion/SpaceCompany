@@ -37,9 +37,12 @@
                 'Question nineteen. Do you intend to come back?', { ask: [['Of course.', ['Good. It\'s a different form if you don\'t. It\'s longer, and I always find it a bit much.']], ['I hope so.', ['There isn\'t a box for that. I\'ll draw one.']], ['Did the last one?', ['...That\'s an odd thing to ask. What last one?']]] },
                 'Now, then. I\'ll just open a new file, under "Farm", and... oh.', 'There\'s one here already. The same farm. The same form. All nineteen pages, in pencil. It was approved.', { me: 'When?' }, 'Forty-one years ago. A Mr. Augustus Hartley. He never came to collect it.',
                 'There\'s a box for that, too. "Reason for not proceeding." He\'s put one word.', '"Mabel."', '...', 'It\'s transferable. To family. I\'ve never wanted to stamp a thing so much in my life.', 'There. You may go up. The regulations don\'t say a word about coming down. But do.'],
-            late: ['You\'ll be from the farm. You\'ve built the thing already, I see. I can see it from my conservatory.', 'It\'s quite all right. I went to refuse you, and found it had been approved. Forty-one years ago. A Mr. Augustus Hartley. He never came to collect it.', '"Reason for not proceeding." He\'s put one word. "Mabel."', 'I\'ve stamped it over to you. Do come down again, when you go up.'],
+            late: ['You\'ll be from the farm. You\'ve built the thing already, I see. I can see it from my conservatory.', 'It\'s quite all right. I went to refuse you, and found it had already been approved. Forty-one years ago. A Mr. Augustus Hartley. He never came to collect it.', '"Reason for not proceeding." He\'s put one word. "Mabel."', 'I\'ve stamped it over to you. Do come down again, when you go up.'],
             sent: ['An envelope came, from Mr. Pemberton. It\'s Form 12, stamped, all nineteen pages. We hadn\'t applied. There\'s a sticky note: "I seem to have done this already. Do come down."'] }
     };
+
+    // Somewhere to take L-7's number. Nobody suggests it
+    SC.data.tellHer = ['An old stone by the mill pond, carved with a heart: "G + M".', 'You tell it the number. Nine hundred and four thousand, one hundred and six.', 'You feel a bit daft. Then you stand there for rather longer than you meant to.', 'The flowers are fresh. They were fresh last time, as well.'];
 
     // The day of the first launch: who comes to watch, and what they say while they're waiting
     SC.data.crowd = {
@@ -52,6 +55,7 @@
         pemberton: 'I have worked out how loud it\'s going to be. I\'ve brought a second hat.',
         folk30_66: 'Luna\'s at home, under the bed. I said I\'d tell her all about it, very quietly.',
         folk60_51: 'I\'ve launched eleven boats, and you break a bottle on every one. I\'ve brought the bottle. It\'s empty. I was nervous for you.',
+        robin: 'I\'ve set the Hall clock by you, so you\'d better go on time. ...Or be late. I could always move the hands.',
         citizen0: 'I brought everybody up on the bus. I stopped at the gate. Well. We\'ve stopped, and that\'s where the gate is now.',
         citizen3: 'There was a sweepstake on what time you\'d go. I didn\'t put in for it. They\'ve just handed me an envelope.',
         citizen9: 'These are for you. They\'re forget-me-nots. It isn\'t a hint. It\'s just what was left.',
@@ -60,19 +64,21 @@
     };
 
     // The Moon. L-7 can't give you the plans until somebody tells it that its fortnight is up
-    var GUS = { who: 'Gus, on the tape', look: 'h_gus' };
+    var GUS = { who: 'Gus, on the tape', look: 'tape' };
+    // (somebody else in the room with him)
+    function far(t) { return { who: 'A voice, further off', look: GUS.look, say: t }; }
     function gus(t) { return { who: GUS.who, look: GUS.look, say: t }; }
     SC.data.posting = {
-        orders: ['You open the drawer marked "ROCKS, C CONTINUED". Behind a great many rocks, there\'s a single sheet of paper.', '"ORDERS FOR UNIT L-7. Two weeks. Count whatever\'s there. Stop where you are until I tell you to come home."', '"I\'ll ring you myself, on the fourteenth day. - Gus Hartley. P.S. Wrap up."',
+        orders: ['You open the drawer marked "ROCKS, C CONTINUED". Behind a great many rocks, there\'s a single sheet of paper.', '"ORDERS FOR UNIT L-7. Two weeks. Count the rocks. All of them, please, she\'ll check. Stop where you are until I tell you to come home."', '"I\'ll ring you myself, on the fourteenth day. - Gus Hartley. P.S. Wrap up."',
             'Great-Uncle Gus. That\'s his writing, all right. If he ever did ring, it would have come in at the big dish. That\'s in the crater, away to the north-east.'],
-        dish: ['There\'s a little brass door at the foot of the big dish. Behind it is a tape machine, still going round, and a bulb marked "MESSAGES". The bulb isn\'t lit.', 'You give it a tap. It isn\'t that there aren\'t any messages. It\'s that the bulb\'s gone.', 'The counter says 41. You\'ll have to wind the tape back by hand.'],
-        tape: [gus('Is this on? L-7? It\'s Gus. That\'s your fourteen days, lad. Time to come home. ...Hello?'), gus('Day fifteen. I expect you\'re busy.'), 'You wind it on. There\'s one for every year.',
-            gus('Nine years, now. I said I\'d come and fetch you myself. I had the permit and everything. Only Mabel was coming up the lane.'), gus('Twenty-two. I could pop up for an afternoon. That\'s the trouble. I know what I\'m like with an afternoon.'),
-            gus('Mabel says hello. She says it isn\'t fair, keeping one person waiting so as not to keep another. I said no. No, it isn\'t.'), 'The last one is very faint.', gus('Forty-one. It\'s quiet here, now. There\'s somebody coming to have the farm. They\'ll be up. They usually are.'),
-            gus('If you can hear this, L-7... you did ever so well. Time to come home.'), 'You put the tape in your pocket. It hardly weighs anything.'],
-        home: ['You have a tape. I do not have a tape player. I AM a tape player. One moment.', '...', '"Time to come home."', '...', 'He called on the fourteenth day.', { me: 'And every year after that. The bulb had gone.' }, 'I have changed eleven bulbs in this post. I did not know about that one. It was not in the log.', 'For forty-one years I have had this down as "forgotten". I will amend it.',
-            { ask: [['I can take you home.', ['Thank you. I have thought about it for four seconds. That is a long time, for me.']], ['What will you do now?', ['I do not know. I have never had an evening.']], ['He said you did ever so well.', ['Yes. I have saved it in nine places.', 'Ten.']]] },
-            'The posting is over. I find that I would like to stay. It is not the same. Before, I was left here. Now I live here.', 'These are yours: plans for a Lunarite Excavator. And this was with my orders. It says "for whoever comes". I believe you came.'],
+        dish: ['There\'s a little brass door at the foot of the big dish. Behind it is a tape machine, still going round, and a bulb marked "MESSAGES". The bulb isn\'t lit.', 'You give it a tap. It isn\'t that there aren\'t any messages. It\'s that the bulb\'s gone.', 'The counter says 42. You\'ll have to wind the tape back by hand.'],
+        tape: [gus('Is this on? L-7? It\'s Gus. That\'s your fourteen days, lad. Time to come home.'), far('Ask it how many rocks.'), gus('She says, how many rocks?'), far('And tell it to wrap up.'), gus('It\'s a robot, love.'), far('It\'s the MOON, Gus.'),
+            'You wind it on. The next one\'s a year later, to the day.', gus('Hello, L-7. I said I\'d ring. ...It\'s only me, this time.'), 'There\'s one for every year.',
+            gus('Nine years, that is. The permit\'s still down at the Hall. I went and had a look at the door.'), gus('Twenty-two. I could pop up for an afternoon. That\'s the trouble. I know what I\'m like with an afternoon.'), 'The last one is very faint.',
+            gus('Forty-one. There\'s somebody coming to have the farm. They\'ll be up. They usually are.'), gus('If you can hear this: she\'d have liked the number. Whatever it is. ...Time to come home, lad.'), 'You put the tape in your pocket. It hardly weighs anything.'],
+        home: ['You have a tape. I do not have a tape player. I AM a tape player. One moment.', '...', '"Time to come home."', '...', 'He called on the fourteenth day.', { me: 'And every year after that. The bulb had gone.' }, 'I have changed eleven bulbs in this post. I did not know about that one. It was not in the log.', 'I have had this down as "forgotten". I will amend it.',
+            'There is a question on the tape. I have the answer ready. Nine hundred and four thousand, one hundred and six.', { ask: [['I think she\'d have been pleased.', ['Then I am pleased. I had been wondering who it was for.']], ['Would you like to go home?', ['I have thought about it for four seconds. That is a long time, for me.']], ['She told you to wrap up.', ['Yes. I have saved that in nine places.', 'Ten.']]] },
+            'The posting is over. I find that I would like to stay. It is not the same. Before, I was left here. Now I live here.', 'These are yours: plans for a Lunarite Excavator. And if you see her, would you tell her the number?'],
         // Next time round, it has a line in its log that it didn't write
         again: ['BEEP. Hello, human. I am L-7, survey unit. I was sent here for two weeks, forty-one years ago.', 'Query. There is a line in my log that I did not write. It says: "About to be told something nice."',
             { ask: [['"Time to come home."', ['...', 'Yes. That was it. I had been keeping a space for it.']], ['You did ever so well.', ['That goes in nine places. There is already something in all nine. It is the same thing.']]] },

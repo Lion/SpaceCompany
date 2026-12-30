@@ -23,6 +23,14 @@
                 'If this all goes wrong, I want you to know it\'s been the best mistake I\'ve ever filed.', 'Dave wants to know if we\'re hiring. I\'ve said I\'ll circle back. It was the most beautiful moment of my life.', 'You go on. I\'ll be here. Somebody has to stand next to things and frown at them.'] },
 
         /* ---------- People you meet out there ---------- */
+        pemberton: { wants: 'To say yes to something. Has been in Planning for thirty years and has only ever been asked for sheds.',
+            voice: 'Precise, mild, a little wistful. Forms, boxes, conservatory. Never raises an objection he would not be glad to lose.',
+            says: ['I turned down a shed this morning. It was a perfectly good shed. I\'ve thought about it all day.', 'Somebody has applied to paint their door yellow. There\'s a policy on yellow. I\'ve mislaid it. On purpose.', 'I keep a list of everything I\'ve ever approved. It\'s short. It has a conservatory on it, and you.',
+                'There is no form for asking how it\'s going, so I\'ve made one. Question one: how is it going?', 'I watched your lights last night from the conservatory. I\'ve filed it under "Objections: none".'] },
+        robin: { wants: 'To mend the Hall clock, slowly. Had meant to stay a week, and keeps finding very small things wrong with it.',
+            voice: 'Easy, sideways, says the odd thing first. Time, springs, ladders. Teases, then means it.',
+            says: ['It struck thirteen this morning. Everybody was very nice about it.', 'You can tell a lot about a place from its clock. This one\'s eleven minutes slow, and nobody\'s ever been late.', 'There\'s a bird living behind the four. I\'ve asked it to move. It\'s asked for a week.', 'I found somebody\'s sandwich in the works. It was holding up the afternoons.',
+                'People keep bringing me tea up the ladder. I\'ve had to find something wrong with the top half.', 'I nearly finished it yesterday. I had to have a sit down.'] },
         l7: { wants: 'To finish counting the rocks and be told "well done" by somebody. Afraid the survey was forgotten.',
             voice: 'Literal, polite, third person when moved. Numbers. Slightly heartbreaking.',
             says: ['Rock four hundred and twelve is my favourite. I am not supposed to have a favourite. Please do not tell rock four hundred and eleven.', 'I have written forty-one years of weekly reports. There has been one reply. It said "unsubscribe".',

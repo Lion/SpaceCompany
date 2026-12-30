@@ -17,6 +17,7 @@
             var b = add('button', 'btn switch ' + q[0], '', function () { q[3](); show(); });
             function show() { var on = q[2](); b.setAttribute('aria-pressed', String(on)); b.innerHTML = '<span>' + q[1] + '</span><b>' + (on ? 'On' : 'Off') + '</b>'; } show();
         });
+        if (SC.hasBook() && !SC.inPrologue()) add('button', 'btn notebook' + (SC.kept('book').fresh ? ' fresh-ink' : ''), 'Gus\'s notebook', function () { SC.toggleGameMenu(false); SC.openBook(); });
         add('hr', '', ''); var n = add('button', 'btn fresh', T.fresh, ask); add('button', 'btn leave', 'Exit to title', exit); add('p', 'note', 'Your game is saved as you go.'); if (focus) n.focus();
     }
     // Starting again has to be meant: the safe answer's first, and a double tap can't get past it

@@ -36,6 +36,7 @@
             found: {},            // landmarks inspected and caches opened, per map
             laid: {},             // which worlds are already as they're drawn now (see layOut)
             seenMap: {},          // how much of each map has been seen (see ui/map.js)
+            coins: 0, finds: {}, plots: [0, 0, 0, 0, 0, 0],      // what's in your bag (js/wild.js), and the vegetable patch (js/farm.js)
             side: {}, sideData: {}, perks: {}, bonds: {},   // side quests (see sidequests.js)
             // Kept across rebirths: Dark Matter, Overlord upgrades and how many lives so far
             meta: { darkMatter: 0, upgrades: {}, rebirths: 0, earned: 0 },
@@ -252,6 +253,9 @@
         for (var r = 1; r < 60; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && fits(pad.x + dx, pad.y + dy, true)) { pad.x += dx; pad.y += dy; return; }
     }
 
+    // Is this building still waiting on an errand in the village? (js/errands.js)
+    function waiting(s, type) { var E = SC.data.errands; return Object.keys(E).some(function (id) { return E[id].gives === type && s.quest <= E[id].quest && !(s.flags || {})['errand_' + id]; }); }
+
     // Fill anything missing (new maps, nodes added to a map) from a fresh state
     function normalise(s) {
         var fresh = freshState();
@@ -272,7 +276,7 @@
             var R = SC.data.research[id];
             (R && R.unlocks || []).forEach(function (type) {
                 var built = Object.keys(s.buildings).some(function (m) { return s.buildings[m].some(function (b) { return b.type === type; }); });
-                if (s.unlocked.indexOf(type) === -1 && !(SC.data.buildings[type].unique && built)) s.unlocked.push(type);
+                if (s.unlocked.indexOf(type) === -1 && !waiting(s, type) && !(SC.data.buildings[type].unique && built)) s.unlocked.push(type);
             });
         });
         for (var m in s.buildings) s.buildings[m] = s.buildings[m].filter(function (b) { return SC.data.buildings[b.type]; });

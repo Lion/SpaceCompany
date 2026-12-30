@@ -100,6 +100,7 @@
     function nodeName(n, st, i) { var def = SC.nodeDef(n); return st.hp <= 0 ? def.spriteDone : Pixels.pick(def.sprite, i); }
     function boxOf(e) {
         var m = SC.map(), x = (e.x + 0.5) * P, y = (e.y + 0.5) * P, name, a;
+        if (e.kind === 'wild') { var wy = (e.w.fy - (e.w.z || 0) + 0.5) * P + 4, wx = (e.w.fx + 0.5) * P; return { x0: (wx - 9) / K, y0: (wy - 14) / K, x1: (wx + 9) / K, y1: (wy + 4) / K }; }
         if (e.kind === 'node') name = nodeName(m.nodes[e.i], S.nodes[S.map][e.i], e.i);
         else if (e.kind === 'building') { a = buildingAnchor(e.b.type, e.b.x, e.b.y); name = SC.tier(e.b).sprite; }
         else if (e.kind === 'prop') { a = anchor(e.prop); name = e.prop.sprite; }
@@ -246,7 +247,7 @@
         (m.props || []).forEach(function (p, i) {
             if (p.hideFlag && S.flags[p.hideFlag]) return; var fp = p.footprint || [1, 1]; if (p.x + fp[0] < cx0 || p.x > cx1 || p.y < cy0 || p.y > cy1) return;
             var a = anchor(p), name = p.sprite, opened = p.kind === 'cache' && SC.found(S.map, i);
-            if (opened && Pixels.has(name + 'Open')) name += 'Open'; if (p.doneFlag && S.flags[p.doneFlag]) name = p.doneSprite; if (p.id === 'bed' && S.flags.inBed) name = 'bedAsleep';
+            if (opened && Pixels.has(name + 'Open')) name += 'Open'; if (p.doneFlag && S.flags[p.doneFlag]) name = p.doneSprite; if (p.kind === 'plot') name = 'wl_plot' + SC.plotStage(p); if (p.id === 'bed' && S.flags.inBed) name = 'bedAsleep';
             list.push({ y: p.kind === 'rug' ? -1 : p.y * P + (p.holes ? 26 : p.pass ? 19 : 20), n: name, x: a.x, ay: a.y, off: !SC.lightOn(p), baked: PixelGround.still(p), tall: p.tall && !p.holes, draw: function () {
                 var bob = SC.reducedMotion ? 0 : name === 'boatMabel' ? Math.round(Math.sin(time * 1.3)) : p.kind === 'questItem' ? Math.round(Math.sin(time * 3)) - 1 : 0;
                 lean(name, a.x, a.y + bob, Math.floor(anim * 7 + i), SWAY.test(name) ? (p.pass && brush(a.x, a.y)) || wind(a.x, a.y, time) : 0); smokeFrom(Pixels.sprite(name), a.x, a.y, dt);
@@ -262,11 +263,15 @@
             list.push({ y: fy * P + 21, foot: [x, y, 7], draw: function () {
                 var name = 'c_' + (npc.look || 'foreman'), mood = SC.mood(npc); if (npc.z) y -= Math.round(npc.z * P); ctx.globalAlpha = seen; person(name, x, y, Pixels.charFrame(dir || 'down', npc.moving && !SC.reducedMotion, anim, npc.life ? npc.name.length : seed)); ctx.globalAlpha = 1;
                 if (mood && rt.promptFor !== npc) put(mood, x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 2.6 + npc.name.length))), 0);
-                var wants = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada') : !!npc.intro && !S.flags['met_' + npc.id], side = SC.sideMarker(npc);
+                var wants = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada') : (!!npc.intro && !S.flags['met_' + npc.id]) || SC.errandBusy(npc) || SC.robinWaiting(npc), side = SC.sideMarker(npc);
                 if ((wants || side) && !(rt.promptFor === npc)) put(side === 'new' ? 'markerQuest' : side === 'ready' ? 'markerReady' : 'marker', x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 3.4 + seed) * 1.5)), 0);
             } });
         });
         if (m.sparrow) (function (b) { var x = Math.round((b.x + 0.5) * P), y = Math.round((b.y + 0.5) * P) + 6; list.push({ y: b.y * P + 20, foot: [x, y, 3], draw: function () { Pixels.draw(ctx, 'sparrow', x - CX, y - Math.round(b.z * P) - CY, b.z > 0 ? 2 + Math.floor(b.t * 14) % 4 : Math.floor(b.t * 1.6) % 3 === 1 ? 1 : 0, b.away); } }); }(m.sparrow));
+        (rt.wild || []).forEach(function (w) {
+            var d = SC.data.wild[w.k], x = Math.round((w.fx + 0.5) * P), y = Math.round((w.fy + 0.5) * P) + 6, dig = d.how === 'dig', name = 'wl_' + (dig ? SC.data.digSprite[S.map] : w.k), f = d.move && !SC.reducedMotion ? Math.floor(w.t * (d.move === 'fly' ? 9 : w.moving ? 8 : 1.5)) % 2 : 0;
+            list.push({ y: w.fy * P + 20, foot: d.move ? [x, y, 3] : undefined, draw: function () { if (d.move) Pixels.draw(ctx, name, x - CX, y - Math.round(w.z * P) - CY, f, !!w.left); else put(name, x, y, 0); if (!w.missed && !known(w.k)) twinkle(x, y - 16 - Math.round(w.z * P), time * 0.9 + w.hx); } });
+        });
         if (m.lander && !(fly && !fly.pad)) { var lx = (m.lander.x + 0.5) * P, ly = (m.lander.y + 0.5) * P; list.push({ y: m.lander.y * P + 21, n: 'lander', x: lx, ay: ly, draw: function () { put('lander', lx, ly); } }); }
         var px = Math.round(S.player.x * K), py = Math.round(S.player.y * K) + 7;
         if (fly && fly.aboard) { /* you're in it */ }
@@ -387,7 +392,19 @@
         ctx.fillStyle = 'rgba(38,24,74,.4)'; ctx.fillRect(x - w, y - 1, w * 2, 4); ctx.fillRect(x - w - 2, y, 2, 2); ctx.fillRect(x + w, y, 2, 2);
         Pixels.draw(ctx, 'pin', x, y + 1 - up, 0);
     }
+    function known(k) { return !!((S.meta.book || {}).wild || {})[k]; }
+    // The bit of skill (js/wild.js): a bar, the bright part, and a mark going to and fro
+    function skillBar(o) {
+        var w = 60, x = Math.round(o.x * K) - CX - w / 2, y = Math.round(o.y * K) - CY - 34, z0 = Math.round((o.mid - o.w0 / 2) * w), zw = Math.max(3, Math.round(o.w0 * w)), hit = o.flash > 0;
+        box(x - 3, y - 1, w + 6, 10, SHADE); box(x - 2, y - 2, w + 4, 12, SHADE); box(x - 2, y, w + 4, 8, '#5b4a72'); box(x, y + 1, w, 6, hit ? (o.good ? '#2f7f5c' : '#8a3246') : '#43345a');
+        box(x + z0, y + 1, zw, 6, '#ffb52e'); box(x + z0, y + 1, zw, 1, '#ffe08a'); box(x + z0 + Math.round(zw * 0.3), y + 1, Math.max(2, Math.round(zw * 0.4)), 6, '#fff3d9');
+        var p = x + Math.round(o.pos * w); box(p - 2, y - 3, 4, 14, SHADE); box(p - 1, y - 2, 2, 12, '#ffffff');
+        for (var i = 0; o.need > 1 && i < o.need; i++) { var q = x + w / 2 - o.need * 4 + i * 8; box(q, y + 12, 6, 6, SHADE); box(q + 1, y + 13, 4, 4, i < o.hits ? '#ffb52e' : '#5b4a72'); }
+        if (hit && o.good) texts.push({ t: o.star ? 'Perfect' : 'Good', x: x + CX + w / 2, y: y + CY - 10, tag: '#2f7f5c', ink: '#fff' });
+        else if (o.age < 1.6 && !(S.meta.book && S.meta.book.wild)) texts.push({ t: rt.touchUsed ? 'Tap!' : 'E!', x: x + CX + w / 2, y: y + CY - 10, tag: '#3a2348', ink: '#fff3d9' });
+    }
     function marks(m, time) {
+        if (rt.skill) skillBar(rt.skill);
         if (rt.action) {
             var nd = m.nodes[rt.action.i], nx = Math.round((nd.x + 0.5) * P) - CX, ny = Math.round((nd.y + 0.5) * P - Math.min(48, Pixels.height(nodeName(nd, S.nodes[S.map][rt.action.i], rt.action.i)))) - 11 - CY, q = Math.min(1, rt.action.t / rt.action.dur);
             box(nx - 12, ny, 24, 6, SHADE); box(nx - 11, ny - 1, 22, 8, SHADE); box(nx - 11, ny + 1, 22, 4, '#5b4a72'); box(nx - 11, ny + 1, Math.round(22 * q), 4, '#ffb52e'); box(nx - 11, ny + 1, Math.round(22 * q), 1, '#ffe08a');
@@ -406,7 +423,7 @@
             if (more) texts.push({ t: (SC.data.buildings[rt.buildMode].over ? 'Gusher: +' : 'Rich ground: +') + more + '%', x: (mouse.tx + 0.5) * P, y: (mouse.ty + 1) * P + 10, tag: '#2f7f5c', ink: '#fff' });
             if (!ok) texts.push({ t: SC.placeProblem(rt.buildMode, mouse.tx, mouse.ty), x: (mouse.tx + 0.5) * P, y: (mouse.ty + 1) * P + 10, tag: '#c23b52', ink: '#fff' });
         }
-        var tgt = !SC.dialogue.open && !rt.panelOpen && !rt.buildMode && !rt.action && !SC.flight ? SC.nearbyTarget() : null;
+        var tgt = !SC.dialogue.open && !rt.panelOpen && !rt.buildMode && !rt.action && !rt.skill && !SC.flight ? SC.nearbyTarget() : null;
         rt.prompt = null; rt.promptFor = tgt && tgt.npc;
         if (tgt) {
             var x = (tgt.x + 0.5) * P, top = 33, base = (tgt.y + 0.5) * P;
@@ -414,12 +431,13 @@
             else if (tgt.kind === 'building') { var ba = buildingAnchor(tgt.b.type, tgt.b.x, tgt.b.y); x = ba.x; base = ba.y; top = Pixels.height(SC.tier(tgt.b).sprite) + 0; }
             else if (tgt.kind === 'prop' && tgt.prop) { var pa = anchor(tgt.prop); x = pa.x; base = pa.y; top = Pixels.height(tgt.prop.sprite); }
             else if (tgt.kind === 'npc') { top = tgt.npc.cat ? 24 : 46; if (tgt.npc.fx !== undefined) { x = (tgt.npc.fx + 0.5) * P; base = (tgt.npc.fy + 0.5) * P; } }
+            else if (tgt.kind === 'wild') { top = 16 + Math.round((tgt.w.z || 0) * P); x = (tgt.w.fx + 0.5) * P; base = (tgt.w.fy + 0.5) * P; }
             var py = Math.max(CY + 24, base - Math.min(top, 72) - 1), bob = SC.reducedMotion ? 0 : Math.round(Math.sin(time * 4));
             rt.prompt = { x: x / K, y: (py - 11) / K };
             Pixels.draw(ctx, 'act_' + SC.iconFor(tgt), Math.round(x) - CX, Math.round(py) - CY + bob, 0);
             if (!rt.touchUsed) texts.push({ t: 'E', s: 8, x: x + 15, y: py - 5, tag: '#3a2348', ink: '#fff3d9' });
         }
-        rt.floaters.forEach(function (f) { if (f.heart) { Pixels.draw(ctx, 'heart', Math.round(f.x * K + Math.sin(f.t * 7 + f.heart) * 2) - CX, Math.round((f.y - f.t * 24) * K) - CY, 0); return; } texts.push({ t: f.text, x: f.x * K, y: (f.y - f.t * 24) * K, a: Math.min(1, (1 - f.t / 1.4) * 1.6), ink: f.color }); });
+        rt.floaters.forEach(function (f) { if (f.wild) { ctx.globalAlpha = Math.min(1, (1.4 - f.t) * 3); Pixels.draw(ctx, 'wl_' + f.wild, Math.round(f.x * K) - CX, Math.round(f.y * K) + 13 - CY, 1); ctx.globalAlpha = 1; return; } if (f.heart) { Pixels.draw(ctx, 'heart', Math.round(f.x * K + Math.sin(f.t * 7 + f.heart) * 2) - CX, Math.round((f.y - f.t * 24) * K) - CY, 0); return; } texts.push({ t: f.text, x: f.x * K, y: (f.y - f.t * 24) * K, a: Math.min(1, (1 - f.t / 1.4) * 1.6), ink: f.color }); });
     }
     function letters(sx, sy) {
         var g = screen, D = view.dpr; g.textAlign = 'left'; g.textBaseline = 'alphabetic';

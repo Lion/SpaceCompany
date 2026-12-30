@@ -281,8 +281,11 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   check(await ev(() => SC.have('metal')) === metal0 + 12 && await ev(() => SC.have('wood')) === 10, 'trading 20 Wood for 12 Metal');
   await ev(() => { SC.S.res.wood = 0; SC.S.res.metal = 0; SC.S.res.gem = 0; SC.ui.dirtyResources = true; const sp = SC.MAPS.earth.spawn; SC.S.player.x = (sp.x + 0.5) * 32; SC.S.player.y = (sp.y + 0.5) * 32; });
 
-  // First haul, then a Miner from the build menu
+  // First haul, then up to the forge for a drill bit, then a Miner from the build menu
+  const back = () => ev(() => { const sp = SC.MAPS.earth.spawn; SC.S.player.x = (sp.x + 0.5) * 32; SC.S.player.y = (sp.y + 0.5) * 32; SC.rt.path = null; });
   await fill({ metal: 5, wood: 5 }); await ev(() => game.checkQuest()); await settle();
+  check(await quest() === 2 && await ev(() => !SC.S.unlocked.includes('miner') && SC.kit('net') === 1 && SC.hasBook()), 'Iris hands over a net and a notebook, and sends you to town for a drill bit');
+  await talkToNpc('bram'); check(await ev(() => SC.S.unlocked.includes('miner')), 'Bram makes the drill bit'); await back();
   await fill({ metal: 50, wood: 50 });
   await page.keyboard.press('KeyB'); await page.waitForTimeout(300);
   await page.click('#buildMenu .bm-item:not([disabled])');
@@ -302,6 +305,8 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   // Gems, then a Lab
   await fill({ gem: 10 }); await ev(() => game.checkQuest()); await settle();
+  await talkToNpc('okafor'); check(await ev(() => !SC.S.unlocked.includes('lab')), 'Class 3 want something that moves'); await ev(() => { SC.S.finds.cricket = 1; });
+  await talkToNpc('okafor'); check(await ev(() => SC.S.unlocked.includes('lab') && !SC.S.finds.cricket), 'a cricket will do'); await back();
   await fill({ metal: 50, wood: 50, gem: 50 });
   const lab = await place('lab'); await settle();
   check(await quest() === 5, 'building a Lab');
@@ -311,6 +316,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await open(lab);
   await clickRow('Storage', 'Research');
   await closePanel();
+  await ev(() => { SC.S.coins = 25; }); await talkToNpc('mo'); await page.locator('#actionPanel .prow', { hasText: 'umbrellas' }).locator('button').click(); await settle(); await closePanel(); check(await ev(() => SC.S.unlocked.includes('warehouse') && SC.S.coins === 5), 'Mo sells you the shelves'); await back();
   await fill({ metal: 50, wood: 50 });
   const wh = await place('warehouse');
   await fill({ metal: 50 });
@@ -361,6 +367,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   // Ready for launch: Rocketry and a Launch Pad
   await fill({ science: 150 }); await open(lab); await clickRow('Rocketry', 'Research'); await closePanel();
+  await talkToNpc('pemberton'); check(await ev(() => SC.S.unlocked.includes('pad')), 'Mr. Pemberton stamps Form 12'); await back();
   await fill({ metal: 100, wood: 50, gem: 50 });
   const pad = await place('pad'); await settle();
   check(await quest() === 10, 'researching Rocketry and building a Launch Pad');
@@ -412,9 +419,15 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     await landed();
   };
 
-  // Moonbase: meet L-7, who hands over the Excavator
+  // Moonbase: L-7's orders, the messages on the big dish, and the Excavator
   await talk();
-  check(await ev(() => SC.S.flags.met_l7 && SC.S.unlocked.includes('excavator')), 'talking to L-7 on the Moon unlocks the Lunarite Excavator');
+  check(await ev(() => SC.S.flags.met_l7 && !SC.S.unlocked.includes('excavator')), 'L-7 is still on its posting');
+  const go = async id => { const q = await ev(id => { const p = SC.map().props.find(p => p.id === id), s = SC.safeSpot(p.x, p.y + 1); SC.S.player.x = (s.x + 0.5) * 32; SC.S.player.y = (s.y + 0.5) * 32; return { x: p.x, y: p.y }; }, id); await page.waitForTimeout(600); await tap(q.x, q.y); for (let i = 0; i < 100 && !(await dialogueOpen()); i++) await page.waitForTimeout(100); await settle(); };
+  await go('cabinets'); await go('bigDish');
+  // Turn the dish: three times in the bright part (with the space bar, as you would)
+  await ev(() => new Promise(done => { const t0 = Date.now(), f = () => { const o = SC.rt.skill; if (!o || Date.now() - t0 > 40000) return done(); if (!o.over && o.age > 0.2 && Math.abs(o.pos - o.mid) < o.w0 * 0.25) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })); setTimeout(f, 8); }; f(); }));
+  await page.waitForTimeout(500); await settle(); await ev(() => { const s = SC.map().spawn; SC.S.player.x = (s.x + 0.5) * 32; SC.S.player.y = (s.y + 0.5) * 32; }); await page.waitForTimeout(500); await talk(); await settle();
+  check(await ev(() => SC.S.unlocked.includes('excavator')), 'the posting is over, and L-7 hands over the Lunarite Excavator');
   await ev(() => SC.toggleBuildMenu(true)); await page.waitForTimeout(150);
   const moonMenu = await ev(() => [...document.querySelectorAll('#buildMenu .bm-name')].map(e => e.textContent));
   await ev(() => SC.toggleBuildMenu(false));

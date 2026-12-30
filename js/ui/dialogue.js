@@ -111,7 +111,7 @@
      * rebuilding the panel, so keyboard focus stays put.
      */
     SC.openPanel = function (title, body, buttons) {
-        var el = $('actionPanel');
+        var el = $('actionPanel'); el.classList.remove('book');
         el.innerHTML = '<h3></h3><div class="panel-body"></div><div class="row-btns"></div>';
         el.querySelector('h3').textContent = title;
         var bodyEl = el.querySelector('.panel-body'), updaters = [];

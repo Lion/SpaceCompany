@@ -39,6 +39,7 @@
         SC.toast(X.got + '!'); if (X.page) SC.note(X.page); SC.addXp(10); SC.ui.dirtyQuest = true; SC.checkQuest();
     }
     SC.begin = function (id, before, ask) {
+        if (SC.errandDone(id)) return SC.say(F, before);
         if (!SC.provedBefore(id)) return SC.say(F, before.concat(ask));
         SC.say(F, before.concat(E[id].sent), function () { finish(id); });
     };
@@ -85,6 +86,7 @@
     }
     // What's in the cabinet, and at the foot of the dish
     SC.errandProp = function (p) {
+        if (p.id === 'initials' && S.flags.l7home && !S.flags.told) { S.flags.told = true; SC.say(p.name, SC.data.tellHer, function () { SC.addXp(20); SC.note('initials'); }, 'player'); return true; }
         if (S.map !== 'moon' || !S.flags.met_l7 || S.flags.l7home) return false;
         if (p.id === 'cabinets' && !S.flags.l7orders) { SC.say('You', P.orders, function () { S.flags.l7orders = true; SC.addXp(10); SC.ui.dirtyQuest = true; }, 'player'); return true; }
         if (p.id === 'bigDish' && S.flags.l7orders && !S.flags.l7tape) {
@@ -119,14 +121,14 @@
     /* ---------- The first launch ---------- */
 
     // From when the rocket's together until it goes, half the village is at the launch site
-    SC.crowdOut = function (n) { return !!SC.data.crowd[n.id] && S.rocket && !S.flags.launched && S.quest <= 11 && !(S.meta.rebirths > 0 && SC.provedBefore('launch')); };
+    SC.crowdOut = function (n) { return !!SC.data.crowd[n.id] && S.rocket && S.quest <= 11 && (!S.flags.launched || !!SC.flight); };
     // Where each of them stands: in two rows, in front of the pad
     SC.crowdSpot = function (n) {
-        var pad = S.buildings.earth.filter(function (b) { return b.type === 'pad'; })[0], ids = Object.keys(SC.data.crowd), i = ids.indexOf(n.id), row = i % 2, k = i >> 1; if (!pad) return null;
-        return { x: pad.x + (k % 2 ? 1 : -1) * (2 + (k >> 1) * 2 + row), y: pad.y + 3 + row, crowd: true };
+        var pad = S.buildings.earth.filter(function (b) { return b.type === 'pad'; })[0], i = Object.keys(SC.data.crowd).indexOf(n.id), row = i % 2, k = i >> 1;
+        return pad ? { x: pad.x + (k % 2 ? 1 : -1) * (2 + (k >> 1) * 2 + row), y: pad.y + 3 + row, pitch: true } : null;
     };
     SC.crowdTalk = function (n) {
-        if (!n.life || n.life.what !== 'watch' || !SC.crowdOut(n) || S.flags['crowd_' + n.id]) return false;
+        if (!SC.crowdOut(n) || S.flags['crowd_' + n.id]) return false;
         S.flags['crowd_' + n.id] = true; SC.addXp(3); SC.say(n.name, [SC.data.crowd[n.id]], null, n.look); return true;
     };
 }(SC));

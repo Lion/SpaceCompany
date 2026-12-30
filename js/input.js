@@ -10,6 +10,8 @@
         if (SC.onTitle) return;     // the title screen has its own keys
         if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
         if (SC.flight && !e.repeat && (!SC.dialogue.open || e.code === 'Escape')) { e.preventDefault(); SC.skipFlight(e.code === 'Escape'); return; }
+        if (rt.skill && /^(Space|Enter|KeyE|Escape)$/.test(e.code)) { e.preventDefault(); if (e.code === 'Escape') rt.skill = null; else if (!e.repeat) SC.pressSkill(); return; }
+        if (rt.skill && e.repeat) return;      // (still holding down the way you were walking)
         rt.keys[e.code] = true;
         if (SC.dialogue.open && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) { e.preventDefault(); SC.advanceDialogue(); return; }
         if (SC.dialogue.asking) {
@@ -23,9 +25,11 @@
             if (!rt.buildMode && !rt.panelOpen && !document.querySelector('#buildMenu.open, #level.open, #mapSheet.open, #gameMenu.open')) { SC.toggleGameMenu(true); return; }
             rt.buildMode = null; SC.toggleBuildMenu(false); SC.toggleMenu(false); SC.toggleMap(false); SC.closePanel(); return; }
         if (e.code === 'KeyM') { SC.toggleMap(); return; }
+        if (e.code === 'KeyN' && $('actionPanel').classList.contains('open') && $('actionPanel').classList.contains('book')) { SC.closePanel(); return; }
         if (rt.panelOpen || $('gameMenu').classList.contains('open')) return;
         if (e.code === 'KeyB' && $('buildBtn').style.display !== 'none') { SC.toggleBuildMenu(); return; }
         if ((e.code === 'KeyE' || e.code === 'Space') && !rt.buildMode) { e.preventDefault(); SC.interact(SC.nearbyTarget()); }
+        if (e.code === 'KeyN' && !rt.buildMode) SC.openBook();
         if (/^Arrow/.test(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', function (e) { rt.keys[e.code] = false; });
@@ -42,6 +46,7 @@
     canvas.addEventListener('pointerdown', function (e) {
         if (SC.dialogue.open) { SC.tapDialogue(); return; }
         if (SC.flight) { SC.skipFlight(); return; }
+        if (rt.skill) { SC.pressSkill(); return; }
         if (rt.panelOpen) return;
         if (rt.byHand) return;       // see ui/place.js
         // With a menu open, tapping the world just puts it away
