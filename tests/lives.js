@@ -125,6 +125,13 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
       // The shop's always minded in opening hours
       const mo = SC.folk().find(n => n.id === 'mo'), w = SC.data.lives.mo.work, was = S.side.queue; S.side.queue = 'done'; out.shut = 0; for (let i = 0; i < 2400; i++) { S.time += 0.1; SC.tickLives(0.1); const h = SC.hour(); if (h > w[0] + 2 && h < w[1] && (mo.x < 0 || Math.hypot(mo.x - mo.life.post.x, mo.y - mo.life.post.y) > 6)) out.shut++; } S.side.queue = was; delete S.bonds; for (let i = 0; i < 1200; i++) { S.time += 0.1; SC.tickLives(0.1); } out.bonds = !!S.bonds; return out;
     });
+    const pair = await page.evaluate(() => {
+      const S = SC.S, F = SC.folk(), a = F.find(n => n.id === 'ned'), b = F.find(n => n.id === 'pip'), out = []; S.map = 'earth'; SC.update = SC.render = () => {};
+      const set = (n, x, y) => { n.x = n.fx = x; n.y = n.fy = y; Object.assign(n.life, { path: null, there: true, show: 1, goal: { x, y } }); };
+      for (const [dx, dy] of [[0, 0], [0, 1]]) { F.forEach(n => { if (n !== a && n !== b) n.x = -9; }); set(b, 64, 50); set(a, 64 + dx, 50 + dy); S.player.x = 64.5 * 32; S.player.y = (52.5 + dy) * 32; const got = []; SC.rt.spoke = null;
+        for (let i = 0; i < 2; i++) { const e = SC.pick(64.5 * 32, 50.3 * 32, 20); got.push(e && e.npc && e.npc.id); if (e && e.npc) SC.talkTo(e.npc); SC.dialogue.queue = []; SC.dialogue.onDone = null; for (let j = 0; SC.dialogue.open && j < 50; j++) { if (SC.dialogue.asking) SC.choose(0); else SC.advanceDialogue(); } } out.push(got.sort().join()); }
+      set(a, 64, 50); S.player.y = 51.5 * 32; S.player.dir = 'up'; const one = SC.nearbyTarget().npc; SC.rt.spoke = one; out.push(SC.nearbyTarget().npc !== one ? 'ned,pip' : 'stuck'); return out; });
+    check(pair.slice(0, 1).concat(pair[2]).every(q => q === 'ned,pip') && /pip/.test(pair[1]), 'two people in the same spot: you can get a word with each ' + JSON.stringify(pair));
     check(r.lane && r.past && r.keys && r.on && r.round && r.off, 'you can walk through anybody who\'s in your way ' + JSON.stringify(r)); check(r.wants === 'new' && r.out < 100, 'somebody with a quest for you comes out to be found'); check(r.far < 6 && r.went, 'and stays by their spot day and night until it\'s done (never more than ' + r.far.toFixed(1) + ' tiles off), then gets on with life'); check(r.bonds, 'a save from before friendships carries on'); check(!r.shut, 'and Mo minds the shop in opening hours');
   };
   await Promise.all([looks(), days(), pub(), walking(), iris(), manners(), molly()]); check(!errors.length, 'no page errors ' + errors.slice(0, 3).join('; '));

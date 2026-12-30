@@ -39,7 +39,7 @@
     function talkTo(npc) {
         // Delivering a message for a side quest comes first; then people with jobs or wares
         if (npc.cat) return SC.petCat(npc);
-        rt.doing = SC.doing(npc);
+        rt.doing = SC.doing(npc); rt.spoke = npc;
         if (SC.sideTalkTarget(npc)) return;
         if (npc.quests || npc.trades) return SC.sideTalk(npc);
         if (npc.id === 'ada') return talkToForeman();

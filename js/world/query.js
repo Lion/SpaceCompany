@@ -118,6 +118,15 @@
      * have some room around them. size: how big a target should be at least
      */
     SC.pick = function (x, y, size) {
+        return turnFor(pick(x, y, size), function (o) { var b = SC.boxOf(o); return b && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1; });
+    };
+    // Two people in the same spot: when you've just heard from one, it's the other's turn
+    function turnFor(e, there) {
+        if (!e || !e.npc || e.npc.cat || e.npc !== SC.rt.spoke) return e;
+        var ns = SC.map().npcs; for (var i = 0; i < ns.length; i++) { var o = ns[i], q = { kind: 'npc', npc: o, x: o.x, y: o.y }; if (o !== e.npc && !o.cat && o.x >= 0 && (!o.life || o.life.show >= 1) && there(q)) return q; }
+        return e;
+    }
+    function pick(x, y, size) {
         var T = TILE, tx = Math.floor(x / T), ty = Math.floor(y / T), pr = SC.rt.prompt, best = null, score = 1e9, seen = [];
         if (pr && Math.abs(x - pr.x) < Math.max(14, size / 2) && Math.abs(y - pr.y) < Math.max(14, size / 2)) { var now = SC.nearbyTarget(); if (now) return now; }
         var here = SC.entityAt(tx, ty), big = here && SC.interactable(here) && SC.boxOf(here); if (big && big.x1 - big.x0 < 40) return here;
@@ -137,8 +146,8 @@
         if (!best) return big ? here : null;
         // Go for the nearest part of it
         var tiles = SC.tilesOf(best).sort(function (a, b) { return Math.hypot(a.x - tx, a.y - ty) - Math.hypot(b.x - tx, b.y - ty); });
-        return SC.entityAt(tiles[0].x, tiles[0].y) || best;
-    };
+        return (best.npc ? best : SC.entityAt(tiles[0].x, tiles[0].y)) || best;
+    }
 
     // The thing you would interact with: adjacent, preferring the one you face
     SC.nearbyTarget = function () {
@@ -156,7 +165,7 @@
             if (e.npc && e.npc.cat) score += 3;      // a cat at your heels doesn't come between you and anyone else
             if (score < bestScore) { best = e; bestScore = score; }
         }
-        return best;
+        return turnFor(best, function (o) { return o.x === best.x && o.y === best.y; });
     };
 
     // The shortest walk to a tile where goal(x, y) is true, as a list of tiles, or null. Diagonal
