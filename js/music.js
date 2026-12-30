@@ -114,6 +114,7 @@
     var on = true, bus = null, B = null, song = null, next = 0, pos = 0, rest = 3, last = null, been = null;
     try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* private browsing */ }
     SC.musicMood = function () {
+        if (SC.onTitle) return 'title';
         var m = SC.map(), h = SC.hour();
         if (m.id === 'pub') return 'pub'; if (/apartment|station|office/.test(m.id)) return 'indoors';
         if (m.id === 'earth') return h >= 5 && h < 10 ? 'morning' : h >= 10 && h < 17.5 ? 'day' : h >= 17.5 && h < 21.5 ? 'evening' : 'night';
@@ -127,6 +128,8 @@
     SC.tickMusic = function (dt) {
         var A = SC.audio(); if (!on || !A || A.ctx.state !== 'running') return;
         var ctx = A.ctx, mood = SC.musicMood(), now = ctx.currentTime;
+        // The title's tune starts with your first touch, and plays on into the game
+        if (been === null && mood === 'title') rest = 0.1; if (been === 'title' && mood !== 'title') been = null;
         // Through a door or off to the Moon: this one fades out. If it's only got late, they finish the tune
         if (been !== null && place(mood) !== been) { if (song) hush(ctx, 0.5); rest = Math.min(rest, 2.5); } been = place(mood);
         if (!song) { rest -= dt; if (rest > 0) return; bus = ctx.createGain(); bus.gain.value = LOUD; bus.connect(A.out); B = band(ctx, bus); song = pick(mood); last = song.id; pos = 0; next = now + 0.15; }

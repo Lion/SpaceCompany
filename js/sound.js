@@ -153,6 +153,7 @@
     function near(v) { return U.clamp(v, 0, 1); }
     // { beds: { name: [how loud, which side] }, calls: { name: [how many a minute, how loud, which side, how far to either side] }, talkers: [...] }
     SC.soundMix = function () {
+        if (SC.onTitle) return { beds: { sea: [0.4, 0], water: [0.3, 0.2] }, calls: { gull: [5, 0.35, 0, 0.8] }, talkers: [], trees: 0 };
         var m = SC.map(), look = m.look || {}, h = SC.hour(), px = S.player.x / T, py = S.player.y / T, beds = {}, calls = {}, talkers = [], trees = 0, day = h >= 6 && h < 20.5, night = h >= 21.5 || h < 4.5;
         (m.npcs || []).forEach(function (n) {
             if (n.cat || n.x < 0) return; var x = (n.fx === undefined ? n.x : n.fx) + 0.5 - px, y = (n.fy === undefined ? n.y : n.fy) + 0.5 - py, d = Math.hypot(x, y); if (d > 11 || (n.life && (n.life.show < 1 || !n.life.chat) && m.id !== 'pub')) return;

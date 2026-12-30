@@ -9,7 +9,7 @@ const dir = process.argv[2]; let failures = 0;
 const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) failures++; };
 (async () => {
   const browser = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] }), page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto('file://' + path.resolve(__dirname, '../index.html') + '?weather=clear'); await page.waitForFunction(() => window.SC && document.documentElement.classList.contains('ready')); await page.waitForTimeout(500);
+  await page.goto('file://' + path.resolve(__dirname, '../index.html') + '?play&weather=clear'); await page.waitForFunction(() => window.SC && document.documentElement.classList.contains('ready')); await page.waitForTimeout(500);
   await page.evaluate(() => {
     SC.dialogue.queue = []; SC.dialogue.onDone = null; while (SC.dialogue.open) SC.advanceDialogue(); Object.assign(SC.S.flags, { prologueDone: true, inBed: false, talked: true, woke: true, greeted: true }); SC.S.prologue = SC.data.prologue.length; SC.S.quest = 2; SC.S.map = 'earth'; SC.S.player.x = 172.5 * 32; SC.S.player.y = 98.5 * 32;
     window.at = (map, x, y, hour) => { SC.S.map = map; SC.S.player.x = (x + 0.5) * 32; SC.S.player.y = (y + 0.5) * 32; if (hour !== undefined) SC.S.time = Math.ceil(SC.S.time / 240) * 240 + ((hour + 12) % 24) * 10; SC.tickLives(0.1); };

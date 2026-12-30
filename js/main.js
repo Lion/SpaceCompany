@@ -6,7 +6,7 @@
 
     var S = SC.S, ui = SC.ui;
 
-    var last = performance.now(), uiTimer = 0, saveTimer = 0;
+    var last = 0, uiTimer = 0, saveTimer = 0;
     function frame(now) {
         var dt = Math.min(0.1, (now - last) / 1000); last = now;
         SC.update(dt);
@@ -25,7 +25,7 @@
         if (saveTimer > 5) { saveTimer = 0; SC.save(); }
         requestAnimationFrame(frame);
     }
-    window.addEventListener('beforeunload', SC.save);
+    window.addEventListener('beforeunload', SC.save);     // (does nothing on the title screen)
 
     // A small handle for tests and for debugging in the console
     window.game = {
@@ -36,23 +36,28 @@
     };
     window.spike = window.game; // old name, kept for anyone with it bookmarked in the console
 
-    SC.clearUnderBuildings();
-    SC.syncQuestItems();
-    SC.unstick();
-    if (SC.applyOfflineProgress()) setTimeout(function () { SC.toast('Your machines kept working while you were away'); }, 400);
+    // Get the art for wherever you are on its way while the title screen (js/ui/title.js) is up. It says when to start, and how
+    if (SC.onTitle) SC.startView(function () { });
+    SC.titleReady(function (how) {
+        if (how === 'new') SC.resetState();
+        SC.clearUnderBuildings();
+        SC.syncQuestItems();
+        SC.unstick();
+        if (SC.applyOfflineProgress()) setTimeout(function () { SC.toast('Your machines kept working while you were away'); }, 400);
 
-    // Start once the art is ready
-    SC.startView(function () {
-        // A new game: you wake up at your desk
-        if (!S.flags.prologueDone && !S.flags.woke) {
-            S.flags.woke = true;
-            setTimeout(function () { SC.prologueStart(); }, 600);
-        } else if (S.quest === 0 && !S.flags.greeted && S.map === 'earth') {
-            // First visit: the Foreman calls you over
-            S.flags.greeted = true;
-            setTimeout(function () { SC.say(SC.data.FOREMAN, ['Over here! In the hard hat! I\'m just to your left!']); }, 600);
-        }
-        ui.dirtyResources = true;
-        requestAnimationFrame(frame);
+        // Start once the art is ready
+        SC.startView(function () {
+            // A new game: you wake up at your desk
+            if (!S.flags.prologueDone && !S.flags.woke) {
+                S.flags.woke = true;
+                setTimeout(function () { SC.prologueStart(); }, 600);
+            } else if (S.quest === 0 && !S.flags.greeted && S.map === 'earth') {
+                // First visit: the Foreman calls you over
+                S.flags.greeted = true;
+                setTimeout(function () { SC.say(SC.data.FOREMAN, ['Over here! In the hard hat! I\'m just to your left!']); }, 600);
+            }
+            ui.dirtyResources = true; last = performance.now();
+            requestAnimationFrame(frame);
+        });
     });
 }(SC));

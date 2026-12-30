@@ -9,7 +9,7 @@ const PICS = process.argv[2];
   const browser = await chromium.launch(); let failed = 0;
   const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) failed++; };
   const page = await (await browser.newContext({ viewport: { width: 1200, height: 900 } })).newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto('file://' + path.join(__dirname, '..', 'index.html')); await page.waitForTimeout(700);
+  await page.goto('file://' + path.join(__dirname, '..', 'index.html') + '?play'); await page.waitForTimeout(700);
   await page.evaluate(() => { SC.dialogue.queue = []; SC.dialogue.onDone = null; while (SC.dialogue.open) SC.advanceDialogue(); const S = SC.S; S.flags.inBed = false; S.flags.talked = true; S.map = 'earth'; S.quest = 3; S.time = 60; S.player.x = 172.5 * 32; S.player.y = 98.5 * 32; Object.keys(SC.data.resources).forEach(r => S.caps[r] = 1e12); });
   const EARTH = { miner: 'ore', lumber: 'wood', gemdrill: 'gem' };
 

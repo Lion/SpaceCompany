@@ -7,6 +7,7 @@
     var rt = SC.rt, $ = SC.$;
 
     window.addEventListener('keydown', function (e) {
+        if (SC.onTitle) return;     // the title screen has its own keys
         if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
         rt.keys[e.code] = true;
         if (SC.dialogue.open && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) { e.preventDefault(); SC.advanceDialogue(); return; }

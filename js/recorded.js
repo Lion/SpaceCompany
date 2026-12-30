@@ -27,6 +27,7 @@
     SC.gust = function (t) { t = t === undefined ? S.time : t; return near(0.5 + 0.32 * Math.sin(t * 0.21) + 0.24 * Math.sin(t * 0.083 + 1.3) + 0.14 * Math.sin(t * 0.47 + 4)); };
     // { loops: { name: [how loud, which side, how clear: 1 right here, 0 far off or through a wall] }, shots: { name: [a minute, how loud, side, spread, how clear] } }
     SC.scene = function (mx) {
+        if (SC.onTitle) return { loops: { sea: [0.35, 0, 0.6], harbour: [0.2, 0.2, 0.8] }, shots: { gulls: [2.5, 0.16, 0, 0.7, 0.5] } };
         var m = SC.map(), h = SC.hour(), b = mx.beds, c = mx.calls, loops = {}, shots = {}, g = SC.gust(), hush = 0.35 + 0.65 * near(calm / 3);
         function loop(n, v, pan, clear) { if (v > 0.004) loops[n] = [v, pan || 0, clear === undefined ? 1 : clear]; }
         if (m.id === 'pub') {

@@ -10,7 +10,7 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
     if (f === '/version.json' && version) body = JSON.stringify({ version: version.v });
     r.writeHead(200, { 'Content-Type': TYPES[f.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'max-age=600' }); r.end(body);
   }).listen(0, '127.0.0.1'); await new Promise(r => server.once('listening', r));
-  const url = 'http://127.0.0.1:' + server.address().port + '/', browser = await chromium.launch(), ctx = await browser.newContext(), page = await ctx.newPage(), ready = () => page.waitForFunction(() => window.SC && document.documentElement.classList.contains('ready'));
+  const url = 'http://127.0.0.1:' + server.address().port + '/?play', browser = await chromium.launch(), ctx = await browser.newContext(), page = await ctx.newPage(), ready = () => page.waitForFunction(() => window.SC && document.documentElement.classList.contains('ready'));
   await page.goto(url); await ready(); await page.waitForTimeout(800); check(pages === 1, 'an up-to-date page stays put');
   await page.evaluate(() => { SC.S.res.wood = 7; SC.save(); });
   version = { v: 'newer1' }; await page.goto(url); await page.waitForURL(/v=newer1/, { timeout: 8000 }).catch(() => {}); await ready(); await page.waitForTimeout(800);

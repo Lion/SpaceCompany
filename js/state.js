@@ -266,9 +266,12 @@
         return normalise(s);
     }
 
-    SC.S = load() || freshState();
+    var loaded = load();
+    SC.hasSave = !!loaded;      // (for the title screen)
+    SC.S = loaded || freshState();
 
     SC.save = function () {
+        if (SC.onTitle) return;     // not playing yet: nothing has changed, and time here is time away
         SC.S.savedAt = Date.now();
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(SC.S)); } catch (e) { /* private mode: play without saving */ }
     };
