@@ -66,13 +66,13 @@ Then: `put(sprite, x, y, {...})`, `house`, `home` (a house with a garden, and a 
 
 ## Colours
 
-`art` changes how the ground is drawn (the list is at the top of `js/art/ground.js`: `ground`, `pave`, `square`, `green`, `sand`, `dirt`, `field`, `water`, `boards`, `rock`, `bank`, `decor`). `air` is the mood: `{ air: [r, g, b], lamps: 0-1, sky: [four], night: [r, g, b] }`, as in `js/art/render.js`. Without sprites of its own, a cliff is cut out of the world's `rock`. `sheets` lists the sprite pages it needs, if you add one: `['camps', 'moon', 'lunar']`. Put new sprites on a page of their own.
+`art` changes how the ground is drawn (the list is at the top of `js/art/ground.js`: `ground`, `pave`, `square`, `green`, `sand`, `dirt`, `field`, `water`, `boards`, `rock`, `bank`, `decor`). `kind` is how the paving (`c`) is laid and `squareKind` how a square (`s`) is: `flags`, `setts`, `cobbles`, `plates` (bolted deck), `duckboards` or `sinter` (ground melted flat); give them footsteps to match in `sound.steps`. `air` is the mood: `{ air: [r, g, b], lamps: 0-1, sky: [four], night: [r, g, b] }`, as in `js/art/render.js`. Without sprites of its own, a cliff is cut out of the world's `rock`. `sheets` lists the sprite pages it needs, if you add one: `['camps', 'moon', 'lunar']`. Put new sprites on a page of their own.
 
 ## People
 
 One entry each in `people`, and nobody shares a look, a home life or a line. The fields are explained in `js/data/lives.js`; besides those: `post: [x, y]` (their spot: anyone with a quest stays near it, and whoever has the `intro` waits there until you've met, so put them by the lander), `name`, `look`, `quests`, `trades`, `wants`, `says` (four or more, a small story), `before`, `rumours`. Somebody without a `home` just stands there. Ids must not be used on any other world.
 
-`home`, `at` and `likes` are names of houses, or of `places`. A home can be a place out of doors: then that's where they rest, in plain sight. `pub: { house, open: [from, to], room }` is wherever people get together of an evening. `indoors: [{ house, map, out, door, middle, spots }]` makes a house one you can go into, with the people who are in it, if the map is in `rooms` (a room with a pool in it can have `wade`: `[[x, y, how wide, how deep]]`, and people stand in it up to the middle). `words` changes what's said about what they're doing (`{ sleep: 'recharging', toPub: 'off to the baths' }`); `late: [20, 5]` is when they say their `night` line; `snores` is what a knock gets when everyone's asleep.
+`home`, `at` and `likes` are names of houses, or of `places`. A home can be a place out of doors: then that's where they rest, in plain sight. `pub: { house, open: [from, to], room }` is wherever people get together of an evening. `indoors: [{ house, map, out, door, middle, spots }]` makes a house one you can go into, with the people who are in it, if the map is in `rooms` (a room with a pool in it can have `wade`: `[[x, y, how wide, how deep]]`, and people stand in it up to the middle). `stays: { until: 'a side quest', area: [left, top, right, bottom] }` keeps somebody in their own part of the world until it's done. Whoever hands over plans (`intro`) waits by their `post` until you've met. `words` changes what's said about what they're doing (`{ sleep: 'recharging', toPub: 'off to the baths' }`); `late: [20, 5]` is when they say their `night` line; `snores` is what a knock gets when everyone's asleep.
 
 `day: { length, starts, dark }`: seconds in a day, the hour the game starts at, and how dark it gets (0: never). Hours always run from 0 to 24. A bigger town needs a longer day, or people never get to work.
 
@@ -86,7 +86,7 @@ One entry each in `people`, and nobody shares a look, a home life or a line. The
 
 ## Older saves
 
-Nothing to write: version 16 of the save moves machines along with the landing site, off anything that's in the way and out of `keep`, puts you by the lander, and keeps landmarks found if they have the same `id`. If you change one's id, say so: `renamed: { oldId: 'newId' }`. **Don't bump the version**: all the worlds share this one. Keep the ids that quests use (`plaza` and so on: see `landmark` in `js/data/sidequests.js`). Leave open ground about 30 tiles across round the landing site.
+Nothing to write: version 16 of the save moves machines along with the landing site, off anything that's in the way and out of `keep`, puts you by the lander, and keeps landmarks found if they have the same `id`. If you change one's id, say so: `renamed: { oldId: 'newId' }`. **Don't bump the version**: all the worlds share this one. Each save notes which worlds it has moved into (`S.laid`), so worlds can go live one at a time. Keep the ids that quests use (`plaza` and so on: see `landmark` in `js/data/sidequests.js`). Leave open ground about 30 tiles across round the landing site.
 
 ## What it can't do, and what it can
 

@@ -14,7 +14,7 @@
 const path = require('path');
 const { chromium } = require('playwright');
 
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?play';
 let failures = 0;
 function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!cond) failures++; }
 
@@ -399,7 +399,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const nearNode = (type) => ev((type) => { const n = game.nodes().find(n => n.type === type); SC.S.player.x = (n.x - 2.5) * 32; SC.S.player.y = (n.y + 0.5) * 32; SC.unstick(); return n; }, type);
   const flyFromHere = async (rowText) => {
     const l = await ev(() => SC.map().lander);
-    if (l) { await tap(l.x, l.y); for (let i = 0; i < 120 && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100); }
+    if (l) { await tap(l.x, l.y); for (let i = 0; i < 120 && !(await ev(() => SC.rt.panelOpen)); i++) { await page.waitForTimeout(100); if (await dialogueOpen()) { await closeDialogue(); await tap(l.x, l.y); } } }      // (somebody walked in front of it)
     else await open(pad);
     await clickRow(rowText, (await ev(() => SC.S.map)) !== 'earth' && rowText === 'The Valley' ? 'Fly home' : 'Launch');
     await page.waitForTimeout(1500); await closeDialogue();
@@ -448,7 +448,8 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await fill({ fuel: 60 }); await flyFromHere('Mars');
   check(await ev(() => SC.S.map) === 'mars' && await quest() === 18, 'flying from Venus to Mars');
   await talk();
-  await fill({ metal: 400, lunarite: 200, methane: 200 }); await place('tidrill'); await place('smelter');
+  await fill({ metal: 400, lunarite: 200, methane: 200 }); await nearNode('silica'); await place('smelter');      // (over the river)
+  await ev(() => { const s = SC.map().spawn; SC.S.player.x = (s.x + 0.5) * 32; SC.S.player.y = (s.y + 0.5) * 32; }); await place('tidrill');
   await fill({ titanium: 20, silicon: 20 }); await ev(() => game.checkQuest()); await settle();
   check(await quest() === 19, 'meeting Commander Mara, building a Titanium Drill and a Silicon Extractor');
 

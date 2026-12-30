@@ -55,6 +55,8 @@ var PixelGround = (function () {
      * A world drawn by hand can change any of these, and add its own (`art` in js/data/worlds/<id>.js):
      *   sand, dirt, field, square, boards: as on Earth    water: five tones, deep to foam    green: planted ground, four tones
      *   bank: { v, rock, n, lip, step }: the sprites for a bank. Without them it's drawn from `rock`
+     *   kind: how `pave` is laid: 'flags', 'setts', 'cobbles', 'plates' (bolted deck), 'duckboards' or 'sinter' (ground melted
+     *         flat, like a crust); squareKind: the same for `square`. Plates and duckboards keep to the tiles exactly
      *   decor: what the bits lying about on the ground are called ('dc_' + decor + 0, 1 and 2), or false for none
      */
     // A room on another world brings its own (`art` on the room: the same things as here, as hex)
@@ -177,7 +179,39 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         if (n > 0.95 && far < 2.6) return far < 1.1 ? C[4] : C[5] || C[2];
         return dy < h * 0.45 ? C[3] : C[n < 0.3 ? 2 : 1];
     }
-    function stoneOf(kind, x, y, C) { return kind === 'scales' ? scales(x, y, C, 16, 6) : kind === 'setts' ? laid(x, y, C, 7, 11, 71, true) : kind === 'cobbles' ? laid(x, y, C, 8, 10, 73, true) : laid(x, y, C, 12, 20, 75, false); }
+    // Bolted deck plates, two tiles square; some are cut in half, and the odd one is a grating. C is a paving: [joint, three tones, light]
+    function plates(x, y, C) {
+        var X = Math.floor(x / 48), Y = Math.floor(y / 48), fx = x - X * 48, fy = y - Y * 48, h = hash(X, Y, 161), c = C[h > 0.7 ? 2 : h > 0.25 ? 1 : 3], w = 48, t = 48, k = hash(X, Y, 162);
+        if (k < 0.14) { t = 24; fy %= 24; } else if (k < 0.28) { w = 24; fx %= 24; }
+        if (fx === w - 1 || fy === t - 1) return C[0]; if (fx === 0 || fy === 0) return mix(c, C[4], 0.6);
+        var bx = fx === 4 || fx === w - 6, by = fy === 4 || fy === t - 6;
+        if (bx && by) return C[4]; if (bx && (fy === 5 || fy === t - 5)) return mix(c, C[0], 0.7);
+        if (k > 0.84) {      // a grating, let into the middle
+            if (fx < 9 || fx > 37 || fy < 9 || fy > 37) return c; if (fx === 9 || fy === 9) return C[0]; if (fx === 37 || fy === 37) return mix(c, C[4], 0.5);
+            return fy % 4 === 1 || fx % 14 === 9 ? c : fy % 4 === 2 ? mix(c, C[0], 0.3) : mix(c, C[0], 0.75);
+        }
+        // Tread: short raised dashes, leaning one way and then the other
+        if (k > 0.5 && k < 0.68 && fx > 8 && fx < 38 && fy > 8 && fy < 38) { var u = (fx - 9) % 10, v = (fy - 9) % 10, o = ((Math.floor((fx - 9) / 10) + Math.floor((fy - 9) / 10)) & 1) ? 6 - v : v; if (u === o + 1 && v > 1 && v < 6) return mix(c, C[4], 0.35); }
+        return c;
+    }
+    // Slats across a frame, one to a tile, with the dark showing between them
+    function duckboards(x, y, C) {
+        var X = Math.floor(x / 24), Y = Math.floor(y / 6), fx = x - X * 24, fy = y - Y * 6, h = hash(X, Y, 163), c = C[h > 0.7 ? 2 : h > 0.25 ? 1 : 3];
+        if (fy === 5 || fx === 23) return C[0]; if (fy === 4) return mix(c, C[0], 0.45);
+        if ((fx === 3 || fx === 19) && fy === 2) return mix(c, C[0], 0.65);
+        return fy === 0 ? mix(c, C[4], 0.6) : c;
+    }
+    // Ground melted flat and left to set: a smooth crust in big uneven pours, darker where they meet, with a few bubbles in it
+    function sinter(x, y, C) {
+        var wx = x + (noise(x / 13, y / 13, 165) - 0.5) * 12, wy = y + (noise(x / 13, y / 13, 166) - 0.5) * 12, X = Math.floor(wx / 64), Y = Math.floor(wy / 56), i, j, one = 1e9, two = 1e9;
+        for (j = -1; j < 2; j++) for (i = -1; i < 2; i++) { var px = (X + i + 0.2 + hash(X + i, Y + j, 167) * 0.6) * 64 - wx, py = (Y + j + 0.2 + hash(X + i, Y + j, 168) * 0.6) * 56 - wy, d = Math.sqrt(px * px + py * py); if (d < one) { two = one; one = d; } else if (d < two) two = d; }
+        var e = two - one; if (e < 1.6) return mix(C[0], C[3], 0.35); if (e < 6) return C[3];
+        var m = mark(x, y, 26, 22, 169, 0.3, function (dx, dy) { return dy === 0 && (dx === 0 || dx === 1) ? 1 : dy === 1 && (dx === 0 || dx === 1) ? 2 : 0; });
+        return m === 1 ? C[3] : m === 2 ? mix(C[1], C[4], 0.45) : C[patch(x, y, 170) > 0.52 ? 2 : 1];
+    }
+    var MADE = { plates: plates, duckboards: duckboards, sinter: sinter, scales: function (x, y, C) { return scales(x, y, C, 16, 6); }, bigScales: function (x, y, C) { return scales(x, y, C, 24, 9); } };
+    function exact(kind) { return kind === 'plates' || kind === 'duckboards'; }
+    function stoneOf(kind, x, y, C) { return MADE[kind] ? MADE[kind](x, y, C) : kind === 'setts' ? laid(x, y, C, 7, 11, 71, true) : kind === 'cobbles' ? laid(x, y, C, 8, 10, 73, true) : laid(x, y, C, 12, 20, 75, false); }
 
     /* ---------- One piece ---------- */
 
@@ -242,7 +276,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             var q = earth ? SAND : TOP;
             if (L.dirt.any && L.dirt.at(x, y, 0.4) > (earth ? 0.36 : 0.42)) q = DIRT;
             if (L.field.any && L.field.at(x, y, 0.12) > 0.46) q = FIELD;
-            if (L.pave.any && L.pave.at(x, y, earth ? 0.22 : 0.12) > (earth ? 0.36 : 0.5)) q = PAVE;
+            if (L.pave.any && exact(W.kind) ? tileAt(Math.floor(x / P), Math.floor(y / P)) === 12 : L.pave.any && L.pave.at(x, y, earth ? 0.22 : 0.12) > (earth ? 0.36 : 0.5)) q = PAVE;
             if (L.square.any && L.square.at(x, y, 0) > 0.5) q = SQUARE;
             if (earth && L.turf.any && L.turf.at(x, y, 0.4) > 0.5) q = TOP;
             if (L.beach.any && q === TOP && L.beach.at(x, y, 0.4) > 0.5) q = SAND;
@@ -264,7 +298,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             else if (q === DIRT) c = dirt(x, y, W.dirt || W.ground);
             else if (q === FIELD) c = furrow(x, y, W.field || EARTH.field);
             else if (q === PAVE) { c = stoneOf(W.kind, x, y, paveC); if (up !== PAVE && up !== SQUARE && up !== TOP + (earth ? 0 : 9)) c = paveC[0]; else if ((lf !== PAVE && lf !== SQUARE) || (rt !== PAVE && rt !== SQUARE) || (dn !== PAVE && dn !== SQUARE)) c = paveC[0]; }
-            else if (q === SQUARE) { c = W.kind === 'scales' ? scales(x, y, W.square || paveC, 24, 9) : laid(x, y, W.square || paveC, 12, 16, 77, false); if (up !== SQUARE || lf !== SQUARE || rt !== SQUARE || dn !== SQUARE) c = (W.square || paveC)[0]; else if (mat[k - 2 * w] !== SQUARE || mat[k - 2] !== SQUARE || mat[k + 2] !== SQUARE || mat[k + 2 * w] !== SQUARE) c = (W.square || paveC)[4]; }
+            else if (q === SQUARE) { c = MADE[W.squareKind] ? MADE[W.squareKind](x, y, W.square || paveC) : laid(x, y, W.square || paveC, 12, 16, 77, false); if (up !== SQUARE || lf !== SQUARE || rt !== SQUARE || dn !== SQUARE) c = (W.square || paveC)[0]; else if (mat[k - 2 * w] !== SQUARE || mat[k - 2] !== SQUARE || mat[k + 2] !== SQUARE || mat[k + 2 * w] !== SQUARE) c = (W.square || paveC)[4]; }
             else if (q === BANK) c = shaded(W.ground[0], 0.45);
             else {
                 c = earth ? grass(x, y, W.ground) : W.kind === 'deck' ? deck(x, y, W) : dust(x, y, W);

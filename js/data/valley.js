@@ -237,7 +237,7 @@
             /* ===== Along the road ===== */
             sign(106, 33, ['"HARTLEY. Please drive carefully." Someone has added: "and launch carefully".', 'Pointing the other way: "LAUNCH SITE, over the bridge".']);
             each([[99, 30], [113, 37], [114, 47], [127, 51]], 'lampPost');
-            sign(134, 63, ['A fingerpost at the crossroads.', '"HARTLEY: west, over the bridge." "SPACE COMPANY LAUNCH SITE: south. NO CASUAL VISITORS. (Visitors welcome.)" "TELESCOPE HILL and THE LAKE: north-east." "FISHERMAN\'S BEACH: south-west."']);
+            sign(134, 63, ['A fingerpost at the crossroads.', '"HARTLEY: west, over the bridge." "SPACEDUDE LAUNCH SITE: south. NO CASUAL VISITORS. (Visitors welcome.)" "TELESCOPE HILL and THE LAKE: north-east." "FISHERMAN\'S BEACH: south-west."']);
             put('well', 139, 59, { fp: [2, 1], kind: 'lore', id: 'well', name: 'The crossroads well', lines: ['An old stone well at the crossroads, halfway between the village and the farm. You drop a pebble in and count... seven seconds.', 'Somebody carved "G + M" into the stones. Your grandparents?'] });
             put('bench', 132, 59, { fp: [2, 1] }); put('milestone', 112, 42, { label: 'Read', lines: ['A milestone. "HARTLEY 1". The other side says "NOWHERE MUCH 1", crossed out, and "SPACE 62". (It is 62 miles. Straight up. Somebody looked it up.)'] });
             // The moor, with its standing stones
@@ -260,7 +260,7 @@
             var B = SITE, gate = [90, 95];
             for (var x = B[0]; x <= B[2]; x += 2) if (x < 176 || x > 180) put('siteFence', x, B[1] - 1, { fp: [2, 1] });
             for (var y = B[1]; y <= B[3]; y++) { if (y < gate[0] || y > gate[1]) if (pen.free(B[0] - 1, y, 1, 1, '.:')) put('siteFenceV', B[0] - 1, y); if (pen.free(B[2] + 1, y, 1, 1, '.:')) put('siteFenceV', B[2] + 1, y); }
-            put('siteSign', 144, 89, { fp: [3, 1], label: 'Read', lines: ['"SPACE COMPANY LAUNCH SITE. Formerly Gus\'s farm. HARD HATS. LOUD NOISES. NO REFUNDS."', 'Below, stamped by the council: "ALL MACHINES TO STAY INSIDE THE FENCE. YES, ALL OF THEM. REGARDS, R. PEMBERTON (PLANNING)".'] });
+            put('siteSign', 144, 89, { fp: [3, 1], label: 'Read', lines: ['"SPACEDUDE LAUNCH SITE. Formerly Gus\'s farm. HARD HATS. LOUD NOISES. NO REFUNDS."', 'Below, stamped by the council: "ALL MACHINES TO STAY INSIDE THE FENCE. YES, ALL OF THEM. REGARDS, R. PEMBERTON (PLANNING)".'] });
             put('lampPost', 143, 90); put('lampPost', 146, 97); put('busStop', 144, 96, { kind: 'bus', id: 'site', label: 'Bus stop' });
             sign(143, 86, ['"HARTLEY and THE HARBOUR: back up the road, over the bridge." "ORE BANK: past the workshop. CRYSTAL HOLLOW: straight on, up the far end. OIL SEEPS: follow your nose."']);
             put('h_workshop', 155, 89, { fp: [3, 2], tall: true, kind: 'lore', id: 'workshop', name: 'Gus\'s old workshop', lines: ['Gus\'s old workshop, all but swallowed by ivy. Through a gap in the boards: a workbench, a pile of rocket magazines, and a model of the Moon.', 'Painted over the door, faded: "MIND THE GAP BETWEEN HERE AND THE STARS".'] });

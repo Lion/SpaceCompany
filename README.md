@@ -1,6 +1,6 @@
-# Space Company
+# SpaceDude
 
-A top-down 2D RPG take on Space Company, the science-fiction incremental game. You walk a big valley as an engineer, harvest by hand, take quests from Foreman Iris and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
+A top-down 2D RPG take on [Space Company](classic/), the science-fiction incremental game. You walk a big valley as an engineer, harvest by hand, take quests from Foreman Iris and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
 
 **The prologue**: an ordinary Monday. Wake up in a dingy city apartment, turn off the alarm, do the chores, and find a letter: Great-Uncle Gus has left you his old farm, "of no commercial value". Catch the 8:15 to work, check your email, make a coffee, fight the printer, file the quarterly report... until 7:42 PM, when you look out of the window, decide to give it all up and start a space company, and talk your coworker Iris into coming with you. (There's a "Skip the intro" link. After ascending you wake up back at your office desk.)
 
@@ -14,7 +14,7 @@ A top-down 2D RPG take on Space Company, the science-fiction incremental game. Y
 
 **Side quests**: people with a gold **?** over them have jobs for you, for while your machines tick away: deliveries, lost things to find out in the world (Pip's cat Biscuit, a rover gear on Mars, a frozen music box...), landmarks to track down and messages to carry between worlds. A green tick shows where to hand them in; rewards are resources, XP and the odd lasting perk (Bram the blacksmith's gem-tipped pickaxe). Traders in the markets swap resources. Hartley, the village up the hill from Gus's farm, has six people with jobs or wares from the very start, and six cats with neither. Luna, a grey one with folded ears, lives at Moon Cottage with Tallie: she sleeps, misses sparrows and goes indoors when it's noisy (`js/cats.js`).
 
-**Camps and alien cities**: the solar system's worlds have little camps around their residents (L-7's survey outpost on the Moon, Dr. Vega's tents on Venus, Mars Colony One with its domes, greenhouse and colonists, Sol's camp in the Belt, Juno's igloos on Europa, Professor Hale's field lab on Titan). The worlds around other stars are much bigger, each with a whole alien city to explore: Ool-Kanar on Proxima b, the Silent City on Barnard's World and Brightspire on Sirius Prime.
+**Camps and alien cities**: the solar system's worlds have little camps, each on a map with a shape of its own: a Moon cut in two by a crack, with L-7 on one side and four neighbours it has never met on the other; Venus, with a camp up on a plateau out of the lava and a garden of glass; Mars Colony One, eleven people, a robot and a canyon; and the Belt, rocks joined up by Tansy's bridges. Their people have homes, jobs and friends, like Hartley's (`js/data/worlds`; the plans are in `docs/plans/inner-worlds.md`). Further out: Juno's igloos on Europa, Professor Hale's field lab on Titan). The worlds around other stars are twice the size, with a whole alien city around the landing site to explore: Ool-Kanar on Proxima b, the Silent City on Barnard's World and Brightspire on Sirius Prime, each with its own look, streets of houses, plazas, markets and parks, and citizens wandering about who stop to chat.
 
 **Ool-Kanar**: the sun never moves on Proxima b, so every street has a sunny side and a shady one, and night is at ten, by a vote. The city follows the one warm spring it has, from the Welling down the Long Water and over the edge of the world. Thirty-five people live there, each with a home, a job and a story of their own, and most of them end the day in the Slow Baths. You land a good walk away, over the Gap (or take the snail).
 
@@ -84,6 +84,7 @@ Plain scripts sharing one `SC` namespace, so there is no build step and the game
 | `js/actions.js` | Harvesting, talking, using buildings, travel, building |
 | `js/sidequests.js` | Side quests (accepting, tracking, handing in, lost items) and trading |
 | `js/sim.js` | The simulation step and offline progress |
+| `js/ui/title.js`, `js/art/title.js`, `js/data/title.js` | The title screen, its picture, and its words |
 | `js/ui/*.js` | HUD, build menu, dialogue and panels |
 | `js/input.js` / `js/main.js` | Input, start-up and the main loop |
 
@@ -106,6 +107,16 @@ Most new content is data, not code:
 - **A Wonder (or a Beacon):** a unique building with a `bonus` (`{ resource: multiplier }`), applied to that resource's production everywhere. Bonuses stack.
 - **Another star:** mark the map `interstellar: true`. Flying back to the solar system from there costs what it took to get there; home is always free.
 
+### The title screen
+
+Hartley across the water at dusk. It has its own sprites (`tools/pixel/art/title.py`, about 20 KB; `python3 tools/pixel/build.py title` builds only those) and loads first, so it's up before the rest of the game. The game doesn't run or save until you leave it, and time spent there counts as time away.
+
+- **The name** is `name` in `js/data/title.js`, and nowhere else on the title: the logo is spelt from it, and the first A is the rocket.
+- **`index.html?play`** goes straight into the game. Every test and tool uses it. A page that has just reloaded for a new version does the same by itself.
+- **New game** asks first, and keeps the old save in the browser's storage under `spaceCompanyRpg.backup`.
+- **A new world** wants a line in `where`, for "Continue".
+- **More ways to start**, such as several saves: `menu()` in `js/ui/title.js` lists the choices, and `SC.titleReady` in `js/main.js` is told which one was picked.
+
 ### Saves
 
 Saves are versioned (`SC.SAVE_VERSION` in `js/state.js`). When the save format changes, bump the version and add a migration. Saves are also normalised against a fresh game on load, so adding maps or nodes doesn't break existing saves. Progress from the old spike carries over automatically.
@@ -126,13 +137,16 @@ Earth has day and night, lit windows and the odd passing shower (`?weather=rain`
 node tests/playthrough.js
 node tests/art.js               # draws everything there is, and lists what's missing
 node tools/stamp.js            # before going live: a new version number, so browsers fetch the new files
+node tests/title.js             # the title screen: starting, carrying on, starting again, every size of screen
 node tests/update.js           # an old copy of the page updates itself
 node tests/touch.js             # the phone controls, with real taps at three screen sizes
 node tests/talk.js              # every conversation, side quest and cat
 node tests/music.js             # every tune: in key, in time, not too loud, and played in the right place
+node tests/recorded.js          # the field recordings: they load, take over, and follow the world
 node tests/sound.js             # every sound, what's underfoot, and what each place sounds like
 node tests/lives.js             # Hartley's people: two days of work, chat, pub and bed; Iris's rounds
 node tests/worlds.js            # worlds drawn by hand: homes, paths, two days of life, room for machines, older saves
+node tests/inner.js             # the Moon, Venus, Mars and the Belt: first visits, side quests and hidden places
 node tests/deposits.js          # what can be built where, rich ground, and alliances
 ```
 
@@ -141,3 +155,5 @@ It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx
 ## Debugging
 
 `window.game` exposes `state()`, `nodes()`, `gain(resource, n)`, `travel(map)`, `checkQuest()` and `placeBuilding(type, x, y)`. Everything else is on `window.SC`.
+
+**Where it lives**: https://spacedude.app, from the `spacedude` repository (just the files the browser needs: `index.html`, `version.json`, `js`, `css`, `assets`, `classic` and the licence, plus its own `CNAME`). The old address, https://lion.github.io/SpaceCompany/, is this repository's `gh-pages` branch: `js/moving.js` there packs up a player's game and sends it on. Keep it running, and keep both on the same version.

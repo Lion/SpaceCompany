@@ -104,8 +104,11 @@
             SC.checkQuest();
             if (T.travel === 'earth') {
                 SC.conversation([[ADA[0], 'Okay. Here it is: Great-Uncle Gus\'s farm. A field, a few trees, some rocks and an old well.', ADA[1]],
-                    [ADA[0], '"Of no commercial value." We\'ll see about that. Welcome to the Space Company. Population: two.', ADA[1]],
-                    [ADA[0], 'Come and find me when you\'re ready.', ADA[1]]]);
+                    [ADA[0], '"Of no commercial value." We\'ll see about that. What are we calling ourselves, anyway?', ADA[1]],
+                    [YOU[0], 'SpaceDude. One word. The sign man was going to charge for the gap.', YOU[1]],
+                    [ADA[0], 'We\'re not in space. And there are two of us.', ADA[1]],
+                    [YOU[0], 'He was going to charge for an S, too.', YOU[1]],
+                    [ADA[0], '...Welcome to SpaceDude, then. Come and find me when you\'re ready.', ADA[1]]]);
             } else if (T.arrive) SC.say('You', T.arrive, null, 'player');
         });
     };
@@ -317,7 +320,7 @@
         }
         if (S.quest === 0) {
             S.flags.talked = true;
-            SC.say(F, ['There you are! Welcome to the valley. Mind the cow. Mind what\'s behind the cow.', { me: 'Is this it?' }, 'One field, a few trees and some rocks. The Space Company. We\'ve got a sign. It\'s the biggest thing we own.', { ask: [['Let\'s build a rocket!', ['Lovely. We\'re short of a rocket, the fuel, a pad, and any idea how. But I like your hat.']], ['I may have made a mistake.', ['Almost certainly. I brought sandwiches, though, so it\'s a picnic at worst.']]] }, 'Grab a pickaxe and bring in 5 Metal from the ore bank, up past the workshop, and 5 Wood from the trees.'], SC.checkQuest);
+            SC.say(F, ['There you are! Welcome to the valley. Mind the cow. Mind what\'s behind the cow.', { me: 'Is this it?' }, 'One field, a few trees and some rocks. That\'s SpaceDude, all of it. We\'ve got a sign. It\'s the biggest thing we own.', { ask: [['Let\'s build a rocket!', ['Lovely. We\'re short of a rocket, the fuel, a pad, and any idea how. But I like your hat.']], ['I may have made a mistake.', ['Almost certainly. I brought sandwiches, though, so it\'s a picnic at worst.']]] }, 'Grab a pickaxe and bring in 5 Metal from the ore bank, up past the workshop, and 5 Wood from the trees.'], SC.checkQuest);
             return;
         }
         var q = SC.currentQuest();
