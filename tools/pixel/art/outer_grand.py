@@ -73,6 +73,13 @@ def so_bench(c): c.box(-18, 0, 37, 5, BRZ, 3); [c.r(x, 5, 4, 5, PLATE[2]) for x 
 @art('so_grille', 'sol', outline=False, shadow=None)
 def so_grille(c): c.r(-11, -9, 23, 20, PLATE[0]); [c.r(-10, y, 21, 2, BRZ[2]) for y in range(-7, 10, 4)]; c.r(-11, -9, 23, 1, BRZ[4]); c.r(-11, 10, 23, 1, BRZ[4]); c.r(-11, -9, 1, 20, BRZ[4]); c.r(11, -9, 1, 20, BRZ[4])
 
+@art('so_bigsun', 'sol', outline=False, shadow=None)
+def bigsun(c):
+    """The Sun, from the front row."""
+    o = lambda r: oval(0, -45, r, r); n = np.hypot(XX + .5, YY + 45.5); th = np.arctan2(YY + 45.5, XX + .5); flick = 9 * np.sin(th * 9) + 6 * np.sin(th * 23 + 1) + 4 * np.sin(th * 41)
+    c.fill(n < 128 + flick, SUNL[1]); c.fill(n < 122 + flick * .7, SUNL[2]); c.fill(n < 115 + flick * .3, SUNL[3]); c.fill(o(112), SUNL[4]); X, Y = (XX + .5) / 112, (YY + 45.5) / 112; Z = np.sqrt(np.clip(1 - X * X - Y * Y, 0, 1)); w = sum(.6 ** i * np.sin((X * a + Y * b + Z * e) * 3 * 1.8 ** i + g) for i, (a, b, e, g) in enumerate(((1.2, -.7, .4, 0), (-.6, 1.1, .8, 2), (.9, .8, -.5, 4), (-1, .5, .9, 1), (.4, -1.2, .7, 3))))
+    m = o(112); c.fill(m & (w > .55), SUNL[5]); c.fill(m & (w < -.55), SUNL[3]); c.fill(m & (w < -1.15), SUNL[2]); c.fill(m & (n > 104), SUNL[4]); c.fill(m & (n > 108), SUNL[5]); c.glow(n < 128 + flick, SUNL[4])
+
 # ================================================================ the Core
 @art('co_tower', 'core', depth=24)
 def co_tower(c):
@@ -85,6 +92,16 @@ def co_tower(c):
     a = (oval(0, -10, 15, 16) & (YY < -10)) | rect(-15, -10, 30, 20); b = (oval(0, -9, 11, 12) & (YY < -9)) | rect(-11, -9, 22, 19); c.fill(a, GOLD[3]); c.fill(a & (XX < -12), GOLD[5]); c.fill(b, MAG[1]); c.fill(b & (np.abs(XX) < 7) & (YY > -14), MAG[2]); c.fill(b & (np.abs(XX) < 3) & (YY > -10), MAG[4]); c.glow(b, MAG[3]); c.el(0, -39, 9, 7, GOLD[3]); c.el(0, -39, 7.6, 5.6, WHITE[4]); c.el(0, -39, 3.4, 5, MAG[2]); c.r(-1, -42, 2, 6, INK); c.glow(oval(0, -39, 7.6, 5.6), MAG[4]); c.ball(0, -140, 4, 5, MAG); c.glow(oval(0, -140, 4, 5), MAG[4])
     for j in range(3): c.r(-20 - j * 5, 6 + j * 2, 40 + j * 10, 2, VOIDS[4 - j]); 
     c.light(0, 12, 5, '#ff6bd6'); c.light(0, -60, 5, '#ff6bd6')
+@art('co_hole', 'core', outline=False, shadow=None)
+def co_hole(c):
+    """What the Tower was built in front of."""
+    k = 1.68; X, Y = (XX + .5) / k, (YY + .5 + 30) / k; a = -.2; u, v = X * math.cos(a) - Y * math.sin(a), X * math.sin(a) + Y * math.cos(a); d = np.sqrt(u ** 2 + (v / .36) ** 2); th = np.arctan2(v / .36, u); w = d + 2.2 * np.sin(th * 5 + d * .16); h = np.sqrt(X ** 2 + Y ** 2)
+    def disc(m):
+        for lim, q in ((84, PURPLE[1]), (76, PURPLE[2]), (67, PINK[2]), (58, PINK[3]), (50, ORANGE[3]), (43, GOLD[4]), (38, GOLD[5])): c.fill(m & (w < lim) & (d > 32), q)
+        c.fill(m & (d > 40) & (d < 80) & (np.sin(th * 3 + d * .5) > .94), PINK[4])
+    disc(v <= 0)
+    for lim, q in ((43, PURPLE[2]), (41, PINK[2]), (38, ORANGE[3]), (35, GOLD[5])): c.fill((h < lim + .8 * np.sin(np.arctan2(Y, X) * 11)) & (v < 4), q)
+    c.fill((h < 31) & (v < 12), (12, 6, 24)); c.fill((h < 31) & (h > 30) & (X + Y < 0), PURPLE[1]); disc(v > 0); c.glow(c.a[..., 0] > 200, PINK[4])
 def co_pillar(h):
     def f(c):
         c.tube(-8, 4 - h, 17, h, VOIDS); [c.r(x, 6 - h, 1, h - 4, VOIDS[1]) for x in (-4, 0, 4)]; c.box(-12, 2, 25, 8, VOIDS, 3); c.r(-12, 2, 25, 1, GOLD[4]); cornice(c, -11, -1 - h, 23, GOLD, 5); c.poly([(-6, -1 - h), (0, -17 - h), (7, -1 - h)], MAG[3]); c.poly([(-6, -1 - h), (0, -17 - h), (0, -1 - h)], MAG[4]); c.line(-1, -13 - h, -4, -3 - h, MAG[5]); c.glow(rect(-7, -18 - h, 15, 17), MAG[3]); [c.r(-3, y, 7, 2, MAG[2]) or c.glowr(-3, y, 7, 2, MAG[2]) for y in range(-h + 14, -6, 13)]; c.light(0, -h, 4, '#ff6bd6')

@@ -124,6 +124,18 @@ def stack(c): [(c.box(x, y, 21, 15, R, 5), c.r(x + 9, y, 3, 15, R[4]), c.r(x + 2
 @art('hb_arcade', 'hubtown', depth=5)
 def vend(c): c.box(-12, -31, 25, 41, GOLD, 4); c.r(-9, -27, 15, 23, INDIGO[0]); [c.r(-8 + i * 5, -25 + j * 7, 3, 5, (RED, TEAL, ROSEQ, LEAF)[(i + j) % 4][3 + (i == 0)]) for i in range(3) for j in range(3)]; c.glowr(-9, -27, 15, 23, WARM); c.r(8, -22, 3, 6, IRON[2]); c.r(8, -14, 3, 2, RED[4]); c.r(-8, 1, 16, 5, IRON[1]); c.light(0, 2, 2)
 
+@art('hb_lodge', 'hubtown', depth=12)
+def lodge(c):
+    """The Lamp Room: round, warm, and nearly all window."""
+    c.tube(-19, -24, 38, 34, PLUM); c.r(-15, -18, 30, 13, AMBER[3]); c.r(-15, -18, 30, 3, AMBER[2]); [c.r(x, -18, 1, 13, PLUM[1]) for x in (-8, 0, 7)]; [c.ball(x, -11, 2.4, 2.4, NEON, False) for x in (-12, -4, 4, 12)]; c.glowr(-15, -18, 30, 13, WARM); c.el(0, -24, 23, 7, GOLD[2]); c.dome(0, -25, 22, 17, INDIGO); c.r(-22, -26, 44, 2, GOLD[4]); c.ball(0, -45, 5, 5, AMBER); c.glow(oval(0, -45, 5, 5), WARM); door(c, 9, 10, 11, 13, GOLD, False); c.light(0, -8, 4)
+@art('hb_fireproof', 'hubtown', depth=12)
+def fproof(c):
+    """The Fireproof Room, and its two buckets."""
+    c.stones(-20, -26, 40, 36, STONE, 9, 5, 7); c.r(-23, -30, 46, 5, IRON[3]); c.r(-23, -30, 46, 1, IRON[5]); c.tube(8, -46, 8, 16, IRON); c.smoke(12, -48); c.r(-15, -19, 13, 10, IRON[1]); c.r(-14, -18, 11, 8, ORANGE[4]); [c.r(x, -18, 1, 8, IRON[1]) for x in (-11, -7)]; c.glowr(-14, -18, 11, 8, WARM); door(c, 8, 10, 12, 21, RED, False); [(c.poly([(x - 4, 3), (x + 4, 3), (x + 3, 10), (x - 3, 10)], RED[3]), c.r(x - 4, 2, 8, 1, METAL[5])) for x in (-15, -6)]; c.light(6, 13, 2)
+
+@art('hb_planter', 'hubtown', depth=6)
+def planter(c): c.tube(-10, -3, 21, 13, MARB); c.el(.5, -3, 10.5, 3.4, WOOD[1]); c.r(-10, 3, 21, 2, NEON[3]); c.glowr(-10, 3, 21, 2, CY); c.curve([(0, -3), (-2, -10), (1, -17)], WOOD[3], 3); foliage(c, [(-6, -19, 8, 7), (7, -20, 8, 7), (0, -26, 10, 8)], TEAL, 4); [(c.r(x, y, 2, 2, ROSEQ[4]), c.glowr(x, y, 2, 2, ROSEQ[4])) for x, y in ((-8, -22), (3, -29), (8, -18), (-2, -17))]
+
 # ---- the Slow Garden
 def gtree(R, T, seed):
     def f(c): c.curve([(0, 9), (-4, -6), (2, -20)], T[2], 5); c.curve([(-1, 9), (-5, -6), (1, -20)], T[4], 2); c.curve([(0, -10), (9, -16), (13, -24)], T[2], 3); foliage(c, [(-10, -28, 11, 9), (12, -30, 11, 9), (0, -38, 15, 12), (2, -24, 12, 7)], R, seed); r = random.Random(seed); [(c.r(x, y, 2, 2, AMBER[5]), c.glowr(x, y, 2, 2, AMBER[4])) for x, y in [(r.randint(-15, 15), r.randint(-44, -22)) for _ in range(7)]]
@@ -297,3 +309,6 @@ def bandst(c):
     """The Bandstand: a round stage, a striped shell, and room for a very long pause."""
     c.el(0, 5, 34, 9, PANEL[1]); c.el(0, 0, 34, 9, PANEL[3]); c.el(0, -1, 32, 8, WOOD[4]); [c.r(x, -6, 1, 11, WOOD[2]) for x in range(-24, 26, 8)]; [c.r(x, -42, 3, 40, GOLD[3]) or c.r(x, -42, 1, 40, GOLD[5]) for x in (-29, -12, 10, 27)]
     m = oval(0, -40, 36, 22) & (YY < -40); c.fill(m, ROSEQ[3]); k = np.floor((XX + .5) / np.maximum(1.5, 7.2 * np.sqrt(np.clip(1 - ((YY + 40) / 22.) ** 2, .02, 1)))) % 2 == 0; c.fill(m & k, WHITE[4]); c.fill(m & (XX > 15) & k, WHITE[2]); c.fill(m & (XX > 15) & ~k, ROSEQ[2]); c.r(-38, -41, 76, 3, GOLD[3]); c.r(-38, -41, 76, 1, GOLD[5]); c.ball(0, -63, 3, 3, GOLD); [(c.ball(x, -36, 1.8, 1.8, AMBER, False), c.glow(oval(x, -36, 1.8, 1.8), WARM)) for x in range(-32, 34, 8)]; c.light(0, -10, 4)
+
+@art('hb_line', 'hubtown', outline=False, shadow=None)
+def yline(c): c.r(-36, 1, 72, 4, GOLD[4]); c.r(-36, 1, 72, 1, GOLD[5]); c.r(-36, 4, 72, 1, GOLD[2]); [c.r(x, 1, w, 1, MARB[4]) for x, w in ((-20, 3), (7, 2), (24, 4))]

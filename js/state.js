@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 15;
+    var VERSION = 16;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -152,6 +152,7 @@
             // (Earth has been laid out again since: see version 14)
             ['proxima'].forEach(function (id) {
                 if (s.found) delete s.found[id];
+                if (SC.data.worlds[id]) return;        // (drawn by hand since: see version 16)
                 if (s.buildings && s.buildings[id]) moveOutOfTown(SC.MAPS[id], s.buildings[id]);
                 if (s.map === id && s.player && SC.MAPS[id]) { var sp = SC.MAPS[id].spawn; s.player.x = (sp.x + 0.5) * SC.TILE; s.player.y = (sp.y + 0.5) * SC.TILE; }
             });
@@ -182,11 +183,48 @@
             if (s.nodes) delete s.nodes.earth;
             s.v = 15;
             return s;
+        },
+        // Version 16 (the other worlds): every world with a plan of its own (js/data/worlds) was laid out afresh.
+        // Machines go with the landing site, `moved` tiles from where it was, and off anything that's in the way.
+        // Landmarks that are still there (by id, or by `renamed`) stay found; the rest, and the fog, start afresh
+        15: function (s) {
+            Object.keys(SC.data.worlds).forEach(function (id) {
+                var W = SC.data.worlds[id], m = SC.MAPS[id], mv = W.moved, bs = s.buildings && s.buildings[id], was = SC.data.landmarksWere[id] || [], found = s.found && s.found[id], kept = {};
+                if (!mv) return;       // (Earth, or a world that hasn't changed)
+                if (bs) { bs.forEach(function (b) { b.x += mv.x; b.y += mv.y; }); moveOutOfTown(m, bs); }
+                if (s.map === id && s.player) { s.player.x = (m.spawn.x + 0.5) * SC.TILE; s.player.y = (m.spawn.y + 0.5) * SC.TILE; s.player.dir = 'down'; }
+                if (found) {
+                    Object.keys(found).forEach(function (i) { var name = was[i]; name = (W.renamed || {})[name] || name; m.props.forEach(function (p, j) { if (name && p.id === name && p.kind === 'lore') kept[j] = true; }); });
+                    s.found[id] = kept;
+                }
+                if (s.nodes) delete s.nodes[id];
+                if (s.seenMap) delete s.seenMap[id];
+                // What people were halfway through saying, and lost things that haven't been picked up yet
+                Object.keys(s.flags || {}).forEach(function (k) { if (k.indexOf('chat_' + id + '_') === 0) delete s.flags[k]; });
+                Object.keys(s.sideData || {}).forEach(function (k) { var q = SC.data.sideQuests[k]; if (q && q.item && q.item.map === id && !s.sideData[k].got) delete s.sideData[k].item; });
+            });
+            s.v = 16;
+            return s;
         }
+    };
+    // Where the landmarks were on each world before version 16: S.found remembers them by their place in the list
+    SC.data.landmarksWere = {
+        moon: { 12: 'flag', 13: 'moonrover' },
+        venus: { 8: 'probe' },
+        mars: { 14: 'marsrover', 15: 'marsflag' },
+        belt: { 8: 'shack' },
+        europa: { 8: 'icehole' },
+        titan: { 9: 'monolith' },
+        sol: { 0: 'terminal' },
+        proxima: { 4: 'palace', 6: 'ruins', 32: 'wishTree', 79: 'plaza', 103: 'edge', 159: 'oldStone', 203: 'statue' },
+        barnard: { 32: 'palace', 51: 'plaza', 85: 'wreck' },
+        sirius: { 98: 'plaza', 126: 'palace', 200: 'spire' },
+        hub: { 0: 'starmap' },
+        core: { 0: 'throne' }
     };
 
     // Move machines off anything a rebuilt world put where they stood, to the nearest open ground
-    // (inside the launch site, on Earth; clear of the town, elsewhere)
+    // (inside the launch site, on Earth; clear of the town, or whatever a world's plan says to keep clear of, elsewhere)
     function moveOutOfTown(m, bs) {
         if (!m || !m.town) return;
         var taken = {}, people = (m.npcs || []).concat([m.spawn, m.lander]).filter(Boolean);
@@ -202,8 +240,8 @@
             return out;
         }
         function open(t) { var row = m.tiles[t.y]; return !!row && [0, 3, 10, 12].indexOf(row[t.x]) >= 0 && !taken[t.x + ',' + t.y]; }
-        function fits(t) { return m.site ? t.x >= m.site[0] && t.x <= m.site[2] && t.y >= m.site[1] && t.y <= m.site[3] : !inTown(m.town, t.x, t.y); }
-        var stuck = bs.filter(function (b) { return !tiles(b, b.x, b.y).every(function (t) { return open(t) && (!m.site || fits(t)); }); });
+        function fits(t) { return m.site ? t.x >= m.site[0] && t.x <= m.site[2] && t.y >= m.site[1] && t.y <= m.site[3] : m.kinds ? !(m.keep || []).some(function (k) { return t.x >= k[0] && t.x <= k[2] && t.y >= k[1] && t.y <= k[3]; }) : !inTown(m.town, t.x, t.y); }
+        var stuck = bs.filter(function (b) { return !tiles(b, b.x, b.y).every(function (t) { return open(t) && (!(m.site || m.kinds) || fits(t)); }); });
         bs.forEach(function (b) { if (stuck.indexOf(b) < 0) tiles(b, b.x, b.y).forEach(function (t) { taken[t.x + ',' + t.y] = true; }); });
         stuck.forEach(function (b) {
             for (var r = 1; r < 90; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {

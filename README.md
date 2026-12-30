@@ -95,6 +95,7 @@ Most new content is data, not code:
 - **Research:** add it to `js/data/research.js` with its cost, prerequisites and what it unlocks.
 - **A quest:** add it to `js/data/quests.js` in order, with its objective, completion check, what it unlocks and the Foreman's hint.
 - **The valley (Earth):** a plan of the whole map, drawn with a small pen (areas, roads, banks, houses, woods) in `js/data/valley.js`; `js/world/valley.js` turns it into the map. Hartley is a fishing village round a harbour in the west, with terraces of shops along the front; `home()` in the pen makes a cottage with a garden and a path to the nearest street; the fenced launch site is in the south-east, and `site` there is the only part of Earth where machines can go. `node tools/plan.js out.png` draws the plan, one square to a tile, and lists anything that doesn't fit or can't be reached; `node tools/vista.js out.png earth 17 2 102 92` draws that part of the map in the game's art.
+- **Another world, drawn by hand like the valley:** one file, `js/data/worlds/<map id>.js`, with its land, people, voices, deposits and sound. [`docs/WORLDS.md`](docs/WORLDS.md) explains it with an example.
 - **A town (Ool-Kanar):** drawn by hand in `js/data/towns.js` as two layers of text the same size: `ground` (grass, sand, water, street and square paving, dirt paths, farmland, banks between terraces, steps, boardwalks, and a letter for each building's lot) and `things` (lamps, benches, stalls, trees, fences, crops, caches, landmarks, plus 1-9 for the people with jobs). Each lot names its building's sprite. A town replaces the generated city for its civilisation; the playthrough test checks every paved tile, everyone with a job and every cache and landmark can be walked to.
 - **A camp or an alien city:** camps are listed in `js/data/maps.js` (props placed relative to the landing site, and paths); a city is `city: { civ, w, h, ... }` on a map, with the civilisation (names, chatter, plaza, loot) in `js/data/civs.js` and its buildings in `tools/pixel/art`.
 - **A side quest:** add it to `js/data/sidequests.js` (deliver, fetch, find or talk), then give it to someone: a `givers` entry on a civilisation in `js/data/civs.js`, or a camp's `citizens` in `js/data/maps.js`. Traders are givers with `trades`.
@@ -130,7 +131,9 @@ node tests/talk.js              # every conversation, side quest and cat
 node tests/music.js             # every tune: in key, in time, not too loud, and played in the right place
 node tests/sound.js             # every sound, what's underfoot, and what each place sounds like
 node tests/lives.js             # Hartley's people: two days of work, chat, pub and bed; Iris's rounds
+node tests/worlds.js            # worlds drawn by hand: homes, paths, two days of life, room for machines, older saves
 node tests/deposits.js          # what can be built where, rich ground, and alliances
+node tests/outer.js             # Europa, Titan, the Sol Center, the Hub and the Core: who waits up for you, and taps on a phone
 ```
 
 It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx playwright install chromium`).

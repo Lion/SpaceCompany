@@ -1,6 +1,7 @@
 """Europa's Camp Ear and Titan's Camp Sidestep: huts, tractors, trumpets, laundry, geysers and one very wide boat."""
 from px import *
-from planets import ICE, SULF, DEEP, igloo
+from planets import ICE, SULF, DEEP, igloo, bit
+from nature import cliff
 from nature import stone
 from seafront import word
 
@@ -191,7 +192,10 @@ def ti_stove(c, f):
     d = oval(10, -32, 31, 19) & (YY < -32); c.fill(d, METAL[3]); [c.fill(d & (np.floor((XX - 10) / np.maximum(1, 6 - (-32 - YY) * .12)) % 2 == 0), METAL[2])]; c.fill(d & (XX < 2) & ~oval(12, -29, 31, 19), METAL[5]); [c.el(-16 + i * 10.4, -32, 5.4, 2.6, METAL[1]) for i in range(6)]; c.r(9, -55, 2, 4, METAL[4]); [c.el(x, y, 2.6, 1.8, METAL[1]) for x, y in ((2, -42), (21, -38), (-10, -36))]
 @art('ti_lamp', 'titan', depth=4)
 def ti_lamp(c): c.r(-1, -30, 3, 38, IRON[2]); c.r(-1, -30, 1, 38, IRON[4]); c.r(-4, 7, 9, 3, IRON[3]); c.ball(.5, -34, 7, 7, AMB); c.fill(oval(.5, -34, 7, 7) & ((XX == 0) | (YY == -34)), IRON[2]); c.glow(oval(.5, -34, 7, 7), GLOW['lamp']); c.r(-3, -43, 7, 2, IRON[3]); c.light(0, -26, 4, 'lamp')
+TANG = ramp('5a2c30', '7e4234', 'a86640', 'd29a56', 'efbf7c', 'ffe2a8')
+for i in range(3): art(f'dc_orange{i}', 'titan', outline=False, shadow=None)(bit(TANG, i, PURPLE)); art(f'ti_rock{i}', 'titan', outline=False)(cliff(TANG, i, PURPLE))
 def dune(i):
+    SULF = TANG
     def f(c):
         P, Q, S_ = [([(-37, 9), (-22, -2), (-4, -9), (12, -8), (37, 9)], [(-4, -9), (12, -8), (37, 9), (6, 9), (0, 0)], [(-37, 9), (-22, -2), (-4, -9)]), ([(-37, 9), (-10, -11), (6, -14), (22, -5), (37, 9)], [(6, -14), (22, -5), (37, 9), (14, 9), (9, -2)], [(-37, 9), (-10, -11), (6, -14)]), ([(-37, 9), (-28, 1), (-8, -5), (20, -6), (37, 9)], [(12, -6), (20, -6), (37, 9), (22, 9), (16, 1)], [(-28, 1), (-8, -5), (14, -6)])][i]
         c.poly(P, SULF[4]); c.poly(Q, SULF[2]); [c.line(*S_[k], *S_[k + 1], SULF[5], 1) for k in range(len(S_) - 1)]; [c.curve([(-26 + k * 9, 7), (-18 + k * 8, 5 - k), (-10 + k * 6, 7 - k * 2)], SULF[3]) for k in range(3)]; c.dim(rect(-40, 8, 80, 3), .9, (120, 70, 40))

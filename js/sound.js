@@ -116,6 +116,14 @@
             dust: function (t, k, o) { puff('pink', 'lowpass', 620 * k, 0.6, t, 0.02, 0.12, 0.3, o); ping('sine', 78 * k, 50, t, 0.006, 0.08, 0.18, o); }
         };
         var EVEN = { grass: 1.8, dirt: 0.85, gravel: 1.2, sand: 1.7, stone: 0.9, wood: 0.6, carpet: 1.3, tile: 0.9, metal: 0.65, ice: 3, dust: 0.65 };      // (so none of them stands out)
+        // Sounds a world brought with it (sound.make in its own file): each is given the tools above to make itself with
+        var TOOLS = { gain: gain, filter: filter, hiss: hiss, tone: tone, shape: shape, sway: sway, puff: puff, ping: ping, voice: voice, rnd: rnd };
+        Object.keys(SC.data.worlds).forEach(function (id) {
+            var make = (SC.data.worlds[id].sound || {}).make || {};
+            Object.keys(make.beds || {}).forEach(function (n) { BEDS[n] = function (o) { make.beds[n](TOOLS, o); }; });
+            Object.keys(make.calls || {}).forEach(function (n) { CALLS[n] = function (t, v, o, who) { make.calls[n](TOOLS, t, v, o, who); }; });
+            Object.keys(make.steps || {}).forEach(function (n) { STEPS[n] = function (t, k, o) { make.steps[n](TOOLS, t, k, o); }; });
+        });
         function step(on, v, t) { foot = 1 - foot; (STEPS[on] || STEPS.dirt)(t === undefined ? ctx.currentTime + 0.005 : t, (foot ? 1.06 : 0.95) * rnd(0.95, 1.05), side(foot ? 0.07 : -0.07, gain(v * (EVEN[on] || 1) * rnd(0.8, 1), out))); }
         return { bed: bed, beds: beds, call: call, step: step, surfaces: Object.keys(STEPS), calls: Object.keys(CALLS), bedNames: Object.keys(BEDS) };
     }
@@ -127,6 +135,8 @@
         var m = SC.map(), look = m.look || {}, t = SC.tileAt(x, y);
         if ((m.props || []).some(function (p) { return p.kind === 'rug' && x >= p.x && x < p.x + p.footprint[0] && y <= p.y && y > p.y - p.footprint[1]; })) return 'carpet';
         if (look.room) return { carpet: 'carpet', platform: 'tile' }[look.floor] || 'wood';
+        // A world's own idea of it, by the kind of ground on its plan ({ c: 'stone', g: 'grass' }), then the usual
+        var own = SC.data.worlds[m.id] && (SC.data.worlds[m.id].sound || {}).steps, row = own && m.town && m.town.rows[y]; if (row && own[row[x]]) return own[row[x]];
         if (t === 14) return 'wood'; if (t === 12) return 'stone'; if (t === 2) return 'sand'; if (t === 3) return 'dirt';
         if (m.ore && m.ore[x + ',' + y]) return m.ore[x + ',' + y].kind === 'wood' ? 'grass' : 'gravel';
         return t === 0 ? 'grass' : GROUND[look.ground] || 'dirt';
@@ -154,7 +164,7 @@
     SC.soundMix = function () {
         var m = SC.map(), look = m.look || {}, h = SC.hour(), px = S.player.x / T, py = S.player.y / T, beds = {}, calls = {}, talkers = [], day = h >= 6 && h < 20.5, night = h >= 21.5 || h < 4.5;
         (m.npcs || []).forEach(function (n) {
-            if (n.cat || n.x < 0) return; var x = (n.fx === undefined ? n.x : n.fx) + 0.5 - px, y = (n.fy === undefined ? n.y : n.fy) + 0.5 - py, d = Math.hypot(x, y); if (d > 11 || (n.life && (n.life.show < 1 || !n.life.chat) && m.id !== 'pub')) return;
+            if (n.cat || n.x < 0) return; var x = (n.fx === undefined ? n.x : n.fx) + 0.5 - px, y = (n.fy === undefined ? n.y : n.fy) + 0.5 - py, d = Math.hypot(x, y); if (d > 11 || (n.life && (n.life.show < 1 || !n.life.chat) && !look.room)) return;
             if (m.id === 'earth' && !n.life) return; talkers.push({ v: Math.pow(1 - d / 12, 1.5), pan: U.clamp(x / 9, -0.8, 0.8), who: U.hash(n.name.length, n.name.charCodeAt(0), 7) });
         });
         if (m.id === 'pub') { beds.room = [0.35, 0]; beds.hearth = [0.5, -0.4]; calls.crackle = [50, 0.6, -0.4, 0.1]; calls.glass = [4 + talkers.length * 1.6, 0.8, 0, 0.7]; }
@@ -177,6 +187,23 @@
             if (V) { var bx = 52 - px, by = 18 - py, away = Math.hypot(bx, by); if (away < 70) calls.bell = [0, near(1 - away / 75) * (town ? 1 : 0.7), U.clamp(bx / 25, -0.6, 0.6), 0]; }
             // The pub, from outside
             if (town && (h >= 17 || h < 1)) { var pd = Math.hypot(60.5 - px, 48 - py); if (pd < 9) { calls.talk = [40, near(1 - pd / 9) * 0.5, U.clamp((60.5 - px) / 9, -0.6, 0.6), 0.1]; calls.glass = [8, near(1 - pd / 9) * 0.4, U.clamp((60.5 - px) / 9, -0.6, 0.6), 0.1]; } }
+        } else if (SC.data.worlds[m.id] && SC.data.worlds[m.id].sound) {
+            // A world with sounds of its own: what's heard everywhere, what's heard near a place (`near`: how far off it
+            // carries, and when), and the water, if there is any
+            var Q = SC.data.worlds[m.id].sound;
+            var add = function (what, k, pan) {
+                Object.keys(what.beds || {}).forEach(function (n) { var v = what.beds[n] * k; if (v > 0.01 && (!beds[n] || beds[n][0] < v)) beds[n] = [v, pan]; });
+                Object.keys(what.calls || {}).forEach(function (n) { var c = what.calls[n], v = c[1] * k; if (v > 0.03 && (!calls[n] || calls[n][1] < v)) calls[n] = [c[0], v, pan, c[2] === undefined ? (pan === 0 ? 0.8 : 0.2) : c[2]]; });
+            };
+            add(Q, 1, 0); if (day && Q.day) add(Q.day, 1, 0); if (night && Q.night) add(Q.night, 1, 0);
+            (Q.near || []).forEach(function (o) {
+                if (o.hours && !(o.hours[0] <= o.hours[1] ? h >= o.hours[0] && h < o.hours[1] : h >= o.hours[0] || h < o.hours[1])) return;
+                var d = Math.hypot(o.at[0] + 0.5 - px, o.at[1] + 0.5 - py), k = near(1 - d / o.far); if (k > 0) add(o, Math.pow(k, 1.4), U.clamp((o.at[0] + 0.5 - px) / o.far, -0.7, 0.7));
+            });
+            if (Q.water) {
+                var wd = 99, wx = 0, r2 = 11; for (var wy = Math.max(0, Math.floor(py) - r2); wy <= Math.min(m.H - 1, py + r2); wy++) for (var wz = Math.max(0, Math.floor(px) - r2); wz <= Math.min(m.W - 1, px + r2); wz++) if (m.tiles[wy][wz] === 1) { var e = Math.hypot(wz + 0.5 - px, wy + 0.5 - py); if (e < wd) { wd = e; wx = wz + 0.5 - px; } }
+                var wk = Math.pow(near(1.08 - wd / 11), 1.7); if (wk > 0) add(Q.water, wk, U.clamp(wx / 12, -0.7, 0.7));
+            }
         } else {
             // Other worlds. Where there's air there's wind, and everywhere there's the deep
             var air = { venus: 0.8, mars: 0.6, titan: 0.6, proxima: 0.35, sirius: 0.3 }[m.id] || 0; if (air) beds.gale = [air * 0.6, 0]; beds.deep = [m.id === 'core' ? 0.7 : 0.45, 0]; if (look.ground === 'station') { beds.vents = [0.45, 0]; calls.blip = [7, 0.8, 0, 0.7]; }
@@ -219,7 +246,7 @@
         k.bedNames.forEach(function (n) { var q = mx.beds[n]; if (!q && !k.beds[n]) return; var b = k.bed(n); b.gain.setTargetAtTime(q ? q[0] : 0, now, glide); if (q && b.pan) b.pan.setTargetAtTime(q[1], now, glide); });
         for (var n in mx.calls) { var c = mx.calls[n]; if (Math.random() < c[0] / 60 * dt) k.call(n, c[1], U.clamp(c[2] + rnd(-c[3], c[3]), -0.9, 0.9), now + rnd(0.02, dt)); }
         // Not everybody at once
-        mx.talkers.forEach(function (w) { if (Math.random() < dt * 0.55 / Math.max(1, mx.talkers.length / 4)) k.call(SC.data.towns && /proxima|barnard|sirius|hub/.test(S.map) ? 'alien' : 'talk', w.v, w.pan, now + rnd(0.02, dt), w.who); });
+        mx.talkers.forEach(function (w) { if (Math.random() < dt * 0.55 / Math.max(1, mx.talkers.length / 4)) k.call(((SC.worldOf(S.map) || {}).sound || {}).voice || (SC.data.towns && /proxima|barnard|sirius|hub/.test(S.map) ? 'alien' : 'talk'), w.v, w.pan, now + rnd(0.02, dt), w.who); });
     }
     SC.tickSound = function (dt) {
         var x = S.player.x, y = S.player.y, went = Math.hypot(x - lastX, y - lastY), same = lastMap === S.map; lastX = x; lastY = y; lastMap = S.map;

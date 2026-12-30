@@ -45,7 +45,7 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
         if (!n) return cb();
         wait.forEach(function (p) { p.waiting.push(function () { if (!--n) cb(); }); });
     }
-    function placePages(map) { return ['common', 'ui'].concat(PLACES[map] || []).filter(function (p) { return DATA.pages[p]; }); }
+    function placePages(map) { return ['common', 'ui'].concat((SC.data.worlds[map] || {}).sheets || (SC.data.maps[map] || {}).sheets || PLACES[map] || []).filter(function (p) { return DATA.pages[p]; }); }
     // Get a place's art ready, then let go of what the last place used (to save memory on phones)
     var current = null;
     function enter(map, cb) {

@@ -7,9 +7,9 @@ The people are in `js/data/worlds/<map>.js`, the drawings in `tools/pixel/art/ou
 |---|---|---|---|---|---|
 | Europa | 78 x 54 | 128 x 96 | One great crack, corner to corner, and a stair down to black water | Blue, creaking, huge | 6 |
 | Titan | 82 x 54 | 132 x 94 | A lake in the north-west, dunes marching to the south-east | Orange, muffled, kind | 6 |
-| Sol Center | 57 x 39 | 80 x 58 | A long hall that opens on a balcony facing the Sun | Grand, empty, polite | 2 |
-| Galactic Hub | 53 x 38 | 116 x 90 | A wheel: a round concourse, five quarters, a garden | Everybody at once | 41 |
-| Core | 74 x 51 | 88 x 78 | One long carpet over nothing, with islands of the past either side | Enormous, then a biscuit | 3 |
+| Sol Center | 57 x 39 | 66 x 82 | A long hall that opens on a balcony facing the Sun | Grand, empty, polite | 2 |
+| Galactic Hub | 53 x 38 | 120 x 100 | A wheel: a round concourse, five quarters, a garden | Everybody at once | 41 |
+| Core | 74 x 51 | 90 x 78 | One long carpet over nothing, with islands of the past either side | Enormous, then a biscuit | 3 |
 
 The rule for all of them: you land in the open, in sight of whoever you need, and there's a road or a run of lamps from there
 to everything else. No dead end is more than a screen long without something at the end of it.
@@ -66,12 +66,13 @@ to everything else. No dead end is more than a screen long without something at 
 
 ## The Sol Center
 
-A hall 11 tiles wide runs west to east. Everything lines up on it, and at the east end there's no wall: it opens on the **Balcony**, a
-half circle of deck in front of the Sun, inside a crown of great folded mirrors. Landing is in the west, so you walk toward the light.
+A hall runs from south to north, so everything in it faces you. You land on the works deck at the south end, in the open, and walk toward
+the light: past the rota and the orrery, through an arch with a sun on it, onto the **Balcony**, a great oval of golden paving inside a
+crown of folded mirrors. There's no wall at the far end. There's the Sun.
 
-- North side: the Canteen (four hundred chairs, one mug), the Night Office. South side: the Keeper's Lodge, the lockers (KEVIN).
-- The **orrery** stands in the crossing. The **rota** hangs by the pad: every square says Helios.
-- The works deck, north-east and south-east of the hall, is clear for the big machines. Flares come up through its grilles.
+- **West wing:** the Canteen (four hundred chairs, one mug) and the Night Office. **East wing:** the Keeper's Lodge, and the lockers (KEVIN).
+- The **orrery** stands where the wings cross the hall. The **rota** hangs near the pad: every square says Helios, except one.
+- The works deck is clear for the big machines. Flares come up at both ends of it.
 - Two people. It stays quiet, on purpose.
 
 ## The Galactic Hub
@@ -83,26 +84,28 @@ half circle of deck in front of the Sun, inside a crown of great folded mirrors.
    THE BARRICADES           [gate]             THE OPEN QUESTION
    (Carnelian)  ===[gate]             [gate]===  (Hyacinite)
    hall, press          ( THE CONCOURSE )        library, choir
-   catapult        lost     [pad] + Nyx  tea     crystal walk
-                   snooze   fountain   noodles
+   catapult        lost               tea        crystal walk
+   THE GALLERY ==  snooze   fountain   noodles  == THE SLOW GARDEN
    DIVIDEND ROW ===[gate]             [gate]===  THE BACK STAIRS
    (Kitrinos)          queue  departures         (Moviton)
-   tower, bank              |                    docks, alley
-                     THE SLOW GARDEN
+   tower, bank            [Nyx]                  docks, alley
+                            |
+                        ARRIVALS [pad]
 ```
 
-- You land in the middle of the **concourse**, a great round floor. All five envoys stand on it, each on a carpet between two standards at
-  the mouth of their own quarter, so you can see where each one is from the pad or a few steps away, and none of them ever moves. Nyx is on the desk beside the pad.
+- You land on **Arrivals**, a deck to the south with room for machines, and walk up one straight bridge into the **concourse**, a great round
+  floor. Nyx is at the top of the bridge. All five envoys stand round the edge, each on a carpet between two standards at
+  the mouth of their own quarter, and none of them ever moves. The furthest is fifty steps from where you land.
 - Round its edge: noodles, tea, the barber, the clinic, Lost Property, Left Luggage, the Snooze (a hotel of drawers) and the bar, *The Long Way Round*.
 - Each **quarter** is its own deck on the end of a short bridge, with its own floor, lamps and silhouette: scrap and bunting; green and gold columns;
-  crystal and white; glass towers; crates, nets and one lamp in three.
-- **The Slow Garden** hangs below: trees, a pond, benches, no announcements.
+  crystal and raked white; glass towers on pinstripe carpet; crates, nets and one lamp in three.
+- **The Slow Garden** hangs off the east side: trees, a pond, benches, no announcements. Opposite it is **the Gallery**, with the bandstand and the map of the galaxy.
 - **The queue** isn't for anything.
 - **To find:** the table tennis court; the penny; the listening statue; the ordinary door; an umbrella from Hartley; the map of the galaxy.
 
 ## The Core
 
-You land at the foot of the **carpet**: forty tiles of dark stone, five wide, between pairs of pillars that get taller as you go, up three flights of
+You land at the foot of the **carpet**: forty tiles of dark stone, five wide, between pairs of pillars that get taller as you go, up two flights of
 steps to the **Tower** and the Overlord, under the black hole. Small bridges leave it on either side for islands, one for each people who
 got this far and didn't stay: one of clocks, one of nothing but chairs, one with a pond and a goose. Exotic Matter grows on them.
 The newest arch, by the pad, is unfinished. It has your company's name on it, spelt wrong.
@@ -115,5 +118,6 @@ Anyone with something to sell, give or unlock stays at their post: Juno, Hale, H
 
 ## Old saves
 
-Every landing site moves, so machines move with it, then to the nearest open ground if something stands there. Discoveries on these five
-start again (they're counted by position). Anyone saved on one of them wakes up on its pad.
+Every landing site moves, so machines move with it, then to the nearest open ground if something stands there, and anyone saved on one of
+these worlds wakes up on its pad (version 16 of the save does all this: see docs/WORLDS.md). Landmarks that were already here keep their ids, so
+they stay found.
