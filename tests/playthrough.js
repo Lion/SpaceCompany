@@ -217,7 +217,8 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   check(townReach.streets > 300 && townReach.cut === 0 && townReach.givers && townReach.buildings >= 40 && townReach.secrets >= 10 && !townReach.lost.length,
     'Hartley\'s streets, everyone with a job and every secret can be walked to from the farm (' + townReach.buildings + ' buildings, ' + townReach.streets + ' paved tiles, ' + townReach.secrets + ' caches and landmarks' + (townReach.lost.length ? '; cut off: ' + townReach.lost.join(', ') : '') + ')');
   const npcById = (id) => ev((id) => SC.map().npcs.find(n => n.id === id), id);
-  const talkToNpc = async (id) => {
+  const talkToNpc = async (id, again) => {
+    for (let i = 0; i < 3; i++) { await closeDialogue(); await page.waitForTimeout(150); }      // (nothing left over from before)
     // (they might be indoors, or on their way out of the door: give them a moment, then knock)
     const about = () => ev((id) => { const n = SC.map().npcs.find(n => n.id === id); if (n && n.x >= 0 && (!n.life || n.life.show >= 1)) return { x: n.x, y: n.y }; const d = n && n.trades && n.life.there && SC.map().props.find(p => p.name === n.life.goal.inside); return d ? { x: d.x + (d.footprint[0] >> 1), y: d.y } : null; }, id);
     const opened = async () => (await dialogueOpen()) || (await ev(() => SC.rt.panelOpen));
@@ -226,7 +227,9 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
       let n = await about(); for (let i = 0; i < 700 && !n; i++) { await page.waitForTimeout(100); n = await about(); }
       if (!n) break; await tap(n.x, n.y); for (let i = 0; i < 150 && !(await opened()); i++) await page.waitForTimeout(100);
     }
-    await closeDialogue();
+    // (somebody else might have answered, in a crowd: hear them out, then try again)
+    const other = await ev(id => { const n = SC.map().npcs.find(n => n.id === id), d = SC.dialogue; return !!n && d.open && d.look !== undefined && d.who !== n.name && d.who !== 'You' && SC.map().npcs.some(o => o.name === d.who) ? d.who : null; }, id);
+    await closeDialogue(); if (other && !again) { console.log('  (' + other + ' answered instead of ' + id + ')'); return talkToNpc(id, true); }
   };
   // Tap-to-walk still arrives when the game runs slowly (10 frames a second, the longest step there is)
   const slowWalk = await ev(() => {
