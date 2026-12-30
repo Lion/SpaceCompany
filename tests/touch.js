@@ -34,7 +34,7 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
       // Near a corner, well away from the lettering
       await page.touchscreen.tap(b.x + b.width - 3, b.y + 4); for (let t = 0; t < 20 && !await isOpen(opens); t++) await page.waitForTimeout(50); if (!await isOpen(opens)) shut++;
       await pic(opens);
-      if (id === 'buildBtn' || id === 'menuBtn') await page.touchscreen.tap(20, viewport.height - 20);
+      if (id === 'buildBtn' || id === 'menuBtn') await page.touchscreen.tap(viewport.width * 0.4, viewport.height - 12);
       else await page.locator('#' + id + ' button').first().tap();
       for (let t = 0; t < 20 && await isOpen(opens); t++) await page.waitForTimeout(50);
       check(!through && !shut && b.height >= 44 && !await isOpen(opens) && await pos() === start, name + ': ' + id + ' takes taps edge to edge, opens, folds away, and you stay put (' + [through, shut, Math.round(b.height), await pos() === start] + ')');
@@ -50,7 +50,10 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
     await page.locator('#buildBtn').tap(); await page.locator('#buildMenu .bm-item:not([disabled])').first().tap(); await page.waitForTimeout(300);
     const label = await page.locator('#buildLabel').textContent(); await page.locator('#buildBtn').tap(); await page.waitForTimeout(60);
     check(label === 'Cancel' && await page.evaluate(() => !SC.rt.buildMode), name + ': the Build button cancels while you are placing something');
-    await page.touchscreen.tap(viewport.width / 2 + 60, viewport.height / 2 + 30); await page.waitForTimeout(500);
+    await page.evaluate(() => { const d = Pixels.draw; window.pins = 0; Pixels.draw = function (g, n) { if (n === 'pin') window.pins++; return d.apply(this, arguments); }; });
+    await page.touchscreen.tap(viewport.width / 2 + 60, viewport.height / 2 + 30); await page.waitForTimeout(300); await pic('pin'); const pinned = await page.evaluate(() => window.pins); await page.waitForTimeout(3000);
+    const gone = await page.evaluate(async () => { const a = window.pins; await new Promise(r => setTimeout(r, 300)); return !SC.rt.path && window.pins === a; });
+    check(pinned > 0 && gone, name + ': a pin marks where you are walking to, and goes when you arrive');
     check(await pos() !== start, name + ': tapping the ground still walks there');
     check(!errors.length, name + ': no page errors ' + errors.join('; ')); await ctx.close();
   };

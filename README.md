@@ -121,6 +121,8 @@ Earth has day and night, lit windows and the odd passing shower (`?weather=rain`
 ```bash
 node tests/playthrough.js
 node tests/art.js               # draws everything there is, and lists what's missing
+node tools/stamp.js            # before going live: a new version number, so browsers fetch the new files
+node tests/update.js           # an old copy of the page updates itself
 node tests/touch.js             # the phone controls, with real taps at three screen sizes
 ```
 

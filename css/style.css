@@ -261,10 +261,10 @@ html:not(.ready) .hud { display: none !important; }
 }
 
 /* ---------- The map: small in the corner, and the whole of it when opened ---------- */
-#miniMapBtn { right: 12px; bottom: 66px; margin: var(--u); padding: 0; width: 148px; height: 148px; border: 0; background: #e2cda4; box-shadow: var(--shadow); cursor: pointer; }
+#miniMapBtn { left: 12px; bottom: 112px; z-index: 4; margin: var(--u); padding: 0; width: 148px; height: 148px; border: 0; background: #e2cda4; box-shadow: var(--shadow); cursor: pointer; }
 #miniMap { display: block; width: 100%; height: 100%; }
 #miniMapBtn:hover { filter: brightness(1.07); }
-body:has(#buildMenu.open) #miniMapBtn, body:has(#mapSheet.open) #miniMapBtn { visibility: hidden; }
+body:has(#mapSheet.open) #miniMapBtn { visibility: hidden; }
 #mapSheet { display: none; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(1100px, calc(100vw - 32px)); height: min(760px, calc(100vh - 32px)); height: min(760px, calc(100dvh - 32px)); margin: 0; padding: 10px; flex-direction: column; gap: 8px; z-index: 9; }
 #mapSheet.open { display: flex; }
 #mapSheet .map-head { display: flex; align-items: center; gap: 6px; }
@@ -272,7 +272,7 @@ body:has(#buildMenu.open) #miniMapBtn, body:has(#mapSheet.open) #miniMapBtn { vi
 #mapSheet .btn { min-width: 44px; min-height: 44px; }
 #bigMap { flex: 1; min-height: 0; width: 100%; box-shadow: 0 0 0 3px var(--dark); touch-action: none; cursor: grab; }
 @media (max-width: 640px), (max-height: 500px) {
-	#miniMapBtn { width: 84px; height: 84px; right: max(8px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 62px); }
-	body:has(#dialogue.open) #miniMapBtn, body:has(#level.open) #miniMapBtn { visibility: hidden; }
+	#miniMapBtn { width: 84px; height: 84px; left: max(8px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); }
+	body:has(#dialogue.open) #miniMapBtn, body:has(#resources:not(.collapsed)) #miniMapBtn { visibility: hidden; }
 	#mapSheet { width: calc(100vw - 12px); height: calc(100vh - 12px); height: calc(100dvh - 12px); padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
 }

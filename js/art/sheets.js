@@ -35,7 +35,7 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
             var im = new Image(); p.imgs[i] = im;
             im.onload = function () { if (im.decode) im.decode().then(done, done); else done(); };
             im.onerror = function () { console.warn('Could not load ' + f); p.imgs[i] = EMPTY; done(); };
-            im.src = DIR + f;
+            im.src = DIR + f + (SC.VERSION ? '?v=' + SC.VERSION : '');
         });
         if (!files.length) p.ready = true;
         return p;

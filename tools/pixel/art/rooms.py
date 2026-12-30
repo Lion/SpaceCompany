@@ -338,3 +338,7 @@ def bubble(R, mark, key, tail=True):
 MARK = {'k': INK, 'w': WHITE[5], 'g': GREEN[0]}
 art('marker', 'common', shadow=None)(bubble(CREAM[:2] + ramp('dcc8a8', 'f8ecd0', 'fffaea', 'ffffff'), ['k k k', 'k k k'], MARK))
 art('markerQuest', 'common', shadow=None)(bubble(GOLD, ['kk', 'kk', 'kk', 'kk', '  ', 'kk'], MARK)); art('markerReady', 'common', shadow=None)(bubble(GREEN, ['     w', '    ww', 'w  ww ', 'wwww  ', ' ww   '], MARK)); art('alert', 'common', shadow=None)(bubble(RED, ['ww', 'ww', 'ww', 'ww', '  ', 'ww'], MARK, False))
+@art('pin', 'common', shadow=None)
+def pin(c):
+    # Where you're walking to: the point is at (0, 0)
+    c.m(-6, -16, ['    bbbb    ', '  baaabbbb  ', ' baaabbbbbc ', ' baabwwbbbc ', 'baabwwwwbbbc', 'bbbbwwwwbbcc', 'bbbbbwwbbbcc', ' bbbbbbbbcc ', ' bbbbbbbbcc ', '  bbbbbbcc  ', '  bbbbbbcc  ', '   bbbbcc   ', '    bbcc    ', '    bbcc    ', '     bc     '], {'a': ramp('ff9a86')[0], 'b': ramp('f0302e')[0], 'c': ramp('b81a34')[0], 'w': WHITE[5]})
