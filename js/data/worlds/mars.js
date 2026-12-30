@@ -13,7 +13,7 @@
         spawn: [72, 58], lander: [72, 56], keep: [[17, 43, 55, 66]], keepText: 'Not in the colony. There is a form, and the answer on it is no',
         names: [{ x: 72, y: 56, name: 'Landing Site' }, { x: 37, y: 55, name: 'Colony One' }, { x: 62, y: 72, name: 'The Purple Bank' }, { x: 103, y: 54, name: 'The Red Glass' }, { x: 60, y: 17, name: 'The Long Gash' }, { x: 104, y: 17, name: 'The Dig' }, { x: 108, y: 78, name: 'The Dunes' }],
         look: { craters: 0 },
-        art: { pave: ['#83413a', '#c07a5c', '#c98666', '#b46e54', '#e0a684'], square: ['#8f5044', '#dba682', '#e4b28e', '#cf9874', '#f4d2ac'], dirt: ['#d0815a', '#dd9468', '#e6a578', '#f6c496'], sand: ['#cc7850', '#dc8c5e', '#e69c6c', '#f6bd8c'] },
+        art: { kind: 'plates', squareKind: 'sinter', pave: ['#5d4654', '#94808a', '#9e8a92', '#8a7682', '#c4b0b2'], square: ['#b98266', '#dba682', '#e4b28e', '#d5a07c', '#f4d2ac'], dirt: ['#d0815a', '#dd9468', '#e6a578', '#f6c496'], sand: ['#cc7850', '#dc8c5e', '#e69c6c', '#f6bd8c'] },
         deposits: {
             titanium: { name: 'the purple bank', keep: 'Titanium Drills', look: { ground: ['#8a4a5c', '#985868', '#a86876', '#c48a92'], bit: ['#6a3a6a', '#b48ac8', '#ecd8ff'], rich: ['#5a3a80', '#c0a0f0', '#ffffff'], lumps: ['#3a2048', '#7a4a8c', '#a878c0', '#d4b0ea', '#faeaff'], best: ['#2f1b5e', '#7058c8', '#a090f0', '#d8d0ff', '#ffffff'] } },
             silicon: { name: 'the red glass', keep: 'Silicon Extractors', look: { ground: ['#d89a68', '#e2ac78', '#ecbf8c', '#f8dcb0'], bit: ['#a8503c', '#ff8f6a', '#ffe0c0'], rich: ['#a03a3c', '#ff7a5a', '#fff0d8'], lumps: ['#7a2434', '#c84438', '#f07850', '#ffb488', '#fff0d8'], best: ['#701c3c', '#d83048', '#ff6a5a', '#ffb0a0', '#ffffff'], shards: true } } },
@@ -171,7 +171,7 @@
                 home: 'The long habitat', up: 7, to: 22, work: [9, 19], job: 'preparing some fun', at: ['The mess', 'square', 'clock'], likes: ['coffee', 'swing'], 'with': ['theo', 'caspian'],
                     night: 'I\'m only checking nobody\'s been left out. That\'s all the job is, really. I wish somebody had said.' }
         },
-        sound: { beds: { gale: 0.32, deep: 0.3 }, steps: { '.': 'dust', d: 'sand', ':': 'sand', c: 'stone', s: 'tile', '=': 'stone' }, near: [
+        sound: { beds: { gale: 0.32, deep: 0.3 }, steps: { '.': 'dust', d: 'sand', ':': 'sand', c: 'metal', s: 'stone', '=': 'stone' }, near: [
             { at: [25, 61], far: 7, calls: { drip: [16, 1] } }, { at: [47, 48], far: 8, calls: { blip: [12, 0.8], marsMorse: [4, 0.7] } }, { at: [26, 48], far: 7, beds: { vents: 0.3 } }, { at: [38, 48], far: 9, hours: [18, 23], calls: { talk: [30, 0.45], glass: [8, 0.4] } }, { at: [46, 54], far: 7, hours: [6, 17], beds: { vents: 0.25 }, calls: { glass: [6, 0.5] } }, { at: [48, 61], far: 9, hours: [7, 17], calls: { clunk: [14, 0.6] } }, { at: [34, 61], far: 6, calls: { blip: [8, 0.6] } }, { at: [121, 7], far: 12, calls: { drip: [20, 1] } }],
             make: { calls: { marsMorse: function (k, t, v, o) { for (var i = 0, at = t, n = 4 + Math.random() * 5 | 0; i < n; i++) { var L = Math.random() < 0.4 ? 0.2 : 0.07; k.ping('sine', 700, 700, at, 0.005, L, v * 0.03, o); at += L + 0.09; } } } } }
     });

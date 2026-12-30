@@ -8,7 +8,7 @@
 const { chromium } = require('playwright'), path = require('path'), args = process.argv.slice(2), pi = args.indexOf('--pics'), PICS = pi >= 0 ? args.splice(pi, 2)[1] : null;
 let failures = 0;
 (async () => {
-  const browser = await chromium.launch(), url = 'file://' + path.join(__dirname, '..', 'index.html') + '?weather=clear';
+  const browser = await chromium.launch(), url = 'file://' + path.join(__dirname, '..', 'index.html') + '?weather=clear&play';
   const open = async (id, errors) => {
     const page = await (await browser.newContext({ viewport: { width: 1200, height: 800 } })).newPage(); page.on('pageerror', e => errors.push(e.message)); await page.goto(url); await page.waitForTimeout(1300);
     if (id) await page.evaluate(id => { SC.dialogue.queue = []; SC.dialogue.onDone = null; while (SC.dialogue.open) SC.advanceDialogue(); const S = SC.S, m = SC.MAPS[id]; Object.assign(S.flags, { prologueDone: true, inBed: false, talked: true, woke: true, greeted: true }); S.prologue = SC.data.prologue.length; S.quest = 40; S.map = id; m.npcs.forEach(n => { if (n.intro) S.flags['met_' + n.id] = true; }); S.player.x = (m.spawn.x + 0.5) * 32; S.player.y = (m.spawn.y + 0.5) * 32; SC.update = () => { }; }, id);

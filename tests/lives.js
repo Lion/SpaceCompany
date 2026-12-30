@@ -9,7 +9,7 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
   const browser = await chromium.launch(), errors = [];
   const open = async () => {
     const page = await browser.newPage({ viewport: { width: 1200, height: 800 } }); page.on('pageerror', e => errors.push(e.message));
-    await page.goto('file://' + path.join(__dirname, '..', 'index.html')); await page.waitForTimeout(500);
+    await page.goto('file://' + path.join(__dirname, '..', 'index.html') + '?play'); await page.waitForTimeout(500);
     await page.evaluate(() => SC.skipPrologue()); await page.waitForTimeout(1200);      // (it fades)
     await page.evaluate(() => { for (let i = 0; SC.dialogue.open && i < 60; i++) SC.advanceDialogue(); SC.S.map = 'earth'; SC.S.flags.talked = true;
       // Live until a given hour, a tenth of a second at a time

@@ -5,7 +5,7 @@
  * at desktop and phone size. Exits non-zero on failure.
  */
 const path = require('path'), { chromium } = require('playwright');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?weather=clear';
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?play&weather=clear';
 let failures = 0;
 const check = (ok, msg, more) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg + (ok || !more ? '' : '\n     ' + more)); if (!ok) failures++; };
 

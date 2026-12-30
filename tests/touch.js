@@ -13,7 +13,7 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
   const run = async (name, viewport) => {
     const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport }), page = await ctx.newPage(), errors = [];
     page.setDefaultTimeout(5000); page.on('pageerror', e => errors.push(e.message));
-    await page.goto('file://' + path.resolve(__dirname, '../index.html') + '?weather=clear');
+    await page.goto('file://' + path.resolve(__dirname, '../index.html') + '?play&weather=clear');
     await page.waitForFunction(() => window.SC && document.documentElement.classList.contains('ready')); await page.waitForTimeout(1000);
     await page.evaluate(() => {
       const S = SC.S; SC.dialogue.queue = []; SC.dialogue.open = false; SC.dialogue.onDone = null; document.getElementById('dialogue').classList.remove('open');

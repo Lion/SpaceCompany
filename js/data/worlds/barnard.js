@@ -29,7 +29,7 @@
         art: {
             ground: ['#a3b2e2', '#b8c5ec', '#c9d4f3', '#f2f6ff'], cracks: '#93a4da',
             sand: ['#6b9bd2', '#86b7e4', '#97c6ec', '#dcf4fd'],                              // the ice
-            kind: 'splash', pave: ['#5560b0', '#6974c4', '#7480d0', '#7f8cda', '#98a6ea'], square: ['#716cbc', '#928edc', '#a19de6', '#afabef', '#cfcbfb'], dirt: ['#8293cb', '#95a5d8', '#a1b0e0', '#c3cff2'],
+            kind: 'splash', squareKind: 'splash', pave: ['#5560b0', '#6974c4', '#7480d0', '#7f8cda', '#98a6ea'], square: ['#716cbc', '#928edc', '#a19de6', '#afabef', '#cfcbfb'], dirt: ['#8293cb', '#95a5d8', '#a1b0e0', '#c3cff2'],
             boards: ['#43385f', '#7a6690', '#8f7aa6', '#b8a4cc'], green: ['#3f8f80', '#57ad8c', '#74c795', '#b4eaa8']
         },
         garden: { hedge: 'bp_rail', lone: 'bp_rail0', slabs: ['bp_slabA', 'bp_slabB', 'bp_slabH'], shrub: 'bp_bush', flowers: ['fl_bRose', 'fl_bBlue'] },

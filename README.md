@@ -82,6 +82,7 @@ Plain scripts sharing one `SC` namespace, so there is no build step and the game
 | `js/actions.js` | Harvesting, talking, using buildings, travel, building |
 | `js/sidequests.js` | Side quests (accepting, tracking, handing in, lost items) and trading |
 | `js/sim.js` | The simulation step and offline progress |
+| `js/ui/title.js`, `js/art/title.js`, `js/data/title.js` | The title screen, its picture, and its words |
 | `js/ui/*.js` | HUD, build menu, dialogue and panels |
 | `js/input.js` / `js/main.js` | Input, start-up and the main loop |
 
@@ -105,6 +106,16 @@ Most new content is data, not code:
 - **A Wonder (or a Beacon):** a unique building with a `bonus` (`{ resource: multiplier }`), applied to that resource's production everywhere. Bonuses stack.
 - **Another star:** mark the map `interstellar: true`. Flying back to the solar system from there costs what it took to get there; home is always free.
 
+### The title screen
+
+Hartley across the water at dusk. It has its own sprites (`tools/pixel/art/title.py`, about 20 KB; `python3 tools/pixel/build.py title` builds only those) and loads first, so it's up before the rest of the game. The game doesn't run or save until you leave it, and time spent there counts as time away.
+
+- **The name** is `name` in `js/data/title.js`, and nowhere else on the title: the logo is spelt from it, and the first A is the rocket.
+- **`index.html?play`** goes straight into the game. Every test and tool uses it. A page that has just reloaded for a new version does the same by itself.
+- **New game** asks first, and keeps the old save in the browser's storage under `spaceCompanyRpg.backup`.
+- **A new world** wants a line in `where`, for "Continue".
+- **More ways to start**, such as several saves: `menu()` in `js/ui/title.js` lists the choices, and `SC.titleReady` in `js/main.js` is told which one was picked.
+
 ### Saves
 
 Saves are versioned (`SC.SAVE_VERSION` in `js/state.js`). When the save format changes, bump the version and add a migration. Saves are also normalised against a fresh game on load, so adding maps or nodes doesn't break existing saves. Progress from the old spike carries over automatically.
@@ -125,6 +136,7 @@ Earth has day and night, lit windows and the odd passing shower (`?weather=rain`
 node tests/playthrough.js
 node tests/art.js               # draws everything there is, and lists what's missing
 node tools/stamp.js            # before going live: a new version number, so browsers fetch the new files
+node tests/title.js             # the title screen: starting, carrying on, starting again, every size of screen
 node tests/update.js           # an old copy of the page updates itself
 node tests/touch.js             # the phone controls, with real taps at three screen sizes
 node tests/talk.js              # every conversation, side quest and cat

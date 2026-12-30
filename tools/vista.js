@@ -9,7 +9,7 @@ const path = require('path'), { chromium } = require('playwright');
   const [out, id = 'earth', a, b, c, d, t = 0.02] = process.argv.slice(2), VW = 1536, VH = 1152;
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: VW, height: VH } });
   page.on('pageerror', e => console.log('ERR', e.message));
-  await page.goto('file://' + path.resolve(__dirname, '../index.html') + '?weather=clear'); await page.waitForFunction(() => window.SC && SC.render && document.documentElement.classList.contains('ready'));
+  await page.goto('file://' + path.resolve(__dirname, '../index.html') + '?play&weather=clear'); await page.waitForFunction(() => window.SC && SC.render && document.documentElement.classList.contains('ready'));
   await page.addStyleTag({ content: '.hud,#dialogue{display:none!important}' });
   const m = await page.evaluate(([id, t]) => { const S = SC.S; S.map = id; Object.assign(S.flags, { inBed: true, /* (hides you) */ prologueDone: true, greeted: true, talked: true, woke: true }); S.prologue = 99; S.time = 2400 + t * 240; SC.dialogue.queue = []; SC.dialogue.open = false; return { W: SC.map().W, H: SC.map().H }; }, [id, +t]);
   await page.waitForTimeout(700);

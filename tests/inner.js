@@ -10,7 +10,7 @@ const { chromium } = require('playwright'), path = require('path');
   const browser = await chromium.launch(), errors = []; let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) failures++; };
   const HOSTS = { moon: ['l7', ['lunarite'], 'excavator'], venus: ['vega', ['vent'], 'methanepump'], mars: ['mara', ['tiore', 'silica'], 'tidrill'], belt: ['sol', ['goldrock', 'silverrock'], 'astminer'] };
   const open = async id => {
-    const page = await (await browser.newContext({ viewport: { width: 1200, height: 800 } })).newPage(); page.on('pageerror', e => errors.push(id + ': ' + e.message)); await page.goto('file://' + path.join(__dirname, '..', 'index.html')); await page.waitForTimeout(1200);
+    const page = await (await browser.newContext({ viewport: { width: 1200, height: 800 } })).newPage(); page.on('pageerror', e => errors.push(id + ': ' + e.message)); await page.goto('file://' + path.join(__dirname, '..', 'index.html') + '?play'); await page.waitForTimeout(1200);
     await page.evaluate(id => { SC.dialogue.queue = []; SC.dialogue.onDone = null; while (SC.dialogue.open) SC.advanceDialogue(); const S = SC.S, m = SC.MAPS[id]; Object.assign(S.flags, { prologueDone: true, inBed: false, talked: true, woke: true, greeted: true }); S.flags['visited_' + id] = true; S.prologue = SC.data.prologue.length; S.quest = 30; S.map = id; S.player.x = (m.spawn.x + 0.5) * 32; S.player.y = (m.spawn.y + 0.5) * 32; SC.update = () => { };
       window.finish = () => { for (let i = 0; SC.dialogue.open && i < 80; i++) { if (SC.dialogue.asking) SC.choose(0); else SC.advanceDialogue(); } }; window.who = id => SC.folk().find(n => n.id === id); }, id); return page;
   };
@@ -49,7 +49,7 @@ const { chromium } = require('playwright'), path = require('path');
   };
   // Worlds go live one at a time: a save moves into each when it's ready, once, and the others are left alone
   const lay = async () => {
-    const ctx = await browser.newContext(), url = 'file://' + path.join(__dirname, '..', 'index.html'), go = async () => { const p = await ctx.newPage(); p.on('pageerror', e => errors.push('laid: ' + e.message)); await p.goto(url); await p.waitForTimeout(1200); return p; };
+    const ctx = await browser.newContext(), url = 'file://' + path.join(__dirname, '..', 'index.html') + '?play', go = async () => { const p = await ctx.newPage(); p.on('pageerror', e => errors.push('laid: ' + e.message)); await p.goto(url); await p.waitForTimeout(1200); return p; };
     let p = await go(); const from = await p.evaluate(() => {
       const S = SC.S, b = { type: 'solar', x: 5, y: 5, acc: 0, tier: 0 }; Object.assign(S.flags, { prologueDone: true, inBed: false, woke: true, greeted: true, talked: true }); S.map = 'earth'; S.quest = 30; S.player.x = 144 * 32; S.player.y = 95 * 32;
       S.buildings.moon = [Object.assign({}, b)]; S.buildings.mars = [{ type: 'solar', x: SC.MAPS.mars.spawn.x + 4, y: SC.MAPS.mars.spawn.y + 2, acc: 0, tier: 0 }]; const all = !!(S.laid.moon && S.laid.mars); delete S.laid.moon; const s = JSON.stringify(S); SC.save = () => {}; SC.moving = true; localStorage.setItem('spaceCompanyRpg', s); return { all, mars: S.buildings.mars[0].x, v: S.v }; });

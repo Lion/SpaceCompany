@@ -7,7 +7,7 @@
 const { chromium } = require('playwright'), path = require('path'), out = process.argv[2];
 let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAIL ') + text); if (!ok) failures++; };
 (async () => {
-  const browser = await chromium.launch(), url = 'file://' + path.resolve(__dirname, '../index.html') + '?weather=clear', errors = [];
+  const browser = await chromium.launch(), url = 'file://' + path.resolve(__dirname, '../index.html') + '?play&weather=clear', errors = [];
   if (out) require('fs').mkdirSync(out, { recursive: true });
   const open = async opts => {
     const page = await (await browser.newContext(opts)).newPage(); page.on('pageerror', e => errors.push(e.message)); await page.goto(url); await page.waitForTimeout(1200);
