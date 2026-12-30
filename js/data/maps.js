@@ -1,6 +1,6 @@
 /*
  * Map recipes. world/maps.js turns each into tiles and node positions.
- *   generator: 'island' (land surrounded by water) or 'planet' (ground floating in space)
+ *   generator: 'planet' (ground floating in space), 'room', or 'drawn' (it has a plan: see docs/WORLDS.md)
  *   seed:      fixed so the same map is generated every time
  *   nodes:     what to scatter, how many, and where (region(x, y, W, H) -> bool)
  *   clearing:  area around the base kept free of nodes, centred on base
@@ -145,7 +145,7 @@
         },
         // Drawn by hand: see data/valley.js. origin and shift are what this map used to be, for older saves (see state.js)
         earth: {
-            name: 'The Valley', generator: 'valley', W: 216, H: 138, seed: 1337,
+            name: 'The Valley', generator: 'drawn', W: 216, H: 138, seed: 1337,
             spawn: { x: 172, y: 98 },
             npc: { x: 169, y: 96, id: 'ada', name: 'Foreman Iris', look: 'foreman' },
             // Names for the map, each shown once you've been near it

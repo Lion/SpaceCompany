@@ -23,16 +23,17 @@
     // Now and then a light shower drifts over the valley (?weather=rain or ?weather=clear to force it)
     var S = SC.S, U = SC.util, FORCE_WEATHER = (/[?&]weather=(rain|clear)/.exec(location.search) || [])[1] || null;
     SC.raining = function () {
-        if (S.map !== 'earth' || SC.reducedMotion || FORCE_WEATHER === 'clear') return 0;
+        var often = S.map === 'earth' ? 0.25 : (SC.data.worlds[S.map] || {}).rain; if (!often || SC.reducedMotion || FORCE_WEATHER === 'clear') return 0;       // (rain: how much of the time it falls, 0 to 1)
         if (FORCE_WEATHER === 'rain') return 1;
         var period = Math.floor(S.time / 80), t = (S.time % 80) / 80;
-        if (U.hash(period, 3, 91) > 0.25) return 0;
+        if (U.hash(period, 3, 91) > often) return 0;
         return Math.min(1, Math.min(t, 1 - t) * 6);
     };
+    // How dark it is, 0 to 0.6. Other worlds only have a night if theirs says so (day: { dark: 0 to 1 })
     SC.darkness = function () {
-        if (S.map !== 'earth' || SC.reducedMotion) return 0;
-        var phase = (S.time % SC.DAY_LENGTH) / SC.DAY_LENGTH;
-        return U.clamp((0.42 - (0.5 + 0.5 * Math.cos(phase * Math.PI * 2))) / 0.42, 0, 1) * 0.6;
+        var D = SC.dayOf(S.map), much = S.map === 'earth' ? 1 : SC.data.worlds[S.map] && D.dark || 0; if (!much || SC.reducedMotion) return 0;
+        var phase = SC.hour() / 24 - 0.5;
+        return U.clamp((0.42 - (0.5 + 0.5 * Math.cos(phase * Math.PI * 2))) / 0.42, 0, 1) * 0.6 * much;
     };
     // The prologue happens in work clothes: Iris only wears the hard hat once she's quit
     SC.lookOf = function (look) {

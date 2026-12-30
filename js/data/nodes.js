@@ -5,6 +5,7 @@
  *   hp:     swings before it is used up
  *   regrow: seconds until it comes back
  *   sprite / spriteDone: sprite names
+ *   called: how a message puts it ("Goes on an oil seep")     rich: how a rich one looks, if it's a seep
  *   big:    { hp, sprite, spriteDone } for a full-size outcrop, the kind that stands on a deposit
  *   requires: research needed before it can be harvested; until then the
  *             player can only inspect it (lockedLabel / locked dialogue)
@@ -17,7 +18,7 @@
         rock:     { label: 'Mine rock',     gives: 'metal',    hp: 4, regrow: 30, sprite: 'rock',     spriteDone: 'rockDone', big: { hp: 8, sprite: 'oreRock', spriteDone: 'oreRockDone' } },
         crystal:  { label: 'Mine crystal',  gives: 'gem',      hp: 3, regrow: 40, sprite: 'crystal',  spriteDone: 'crystalDone',  sparkle: true, big: { hp: 6, sprite: 'gemRock', spriteDone: 'gemRockDone' } },
         oil:      { label: 'Collect oil',   gives: 'oil',      hp: 5, regrow: 30, sprite: 'oil',      spriteDone: 'oilDone',      sparkle: true,
-                    requires: 'oil', lockedLabel: 'Inspect',
+                    requires: 'oil', lockedLabel: 'Inspect', called: 'an oil seep', rich: { sprite: 'oilGusher', spriteDone: 'oilGusherDone' },
                     locked: function () {
                         return SC.buildingCount('lab') ? ['Black, sticky and smelly. That\'s crude oil!', 'Research Oil Processing at the Lab and we can put it to work.']
                             : ['Black, sticky and smelly. Some kind of oil?', 'We\'ll need a Lab to work out what it\'s good for.'];
@@ -34,12 +35,13 @@
         meteor:     { label: 'Break meteorite', gives: 'meteorite', hp: 3, regrow: 60, sprite: 'meteor', spriteDone: 'meteorDone', sparkle: true }
     };
     // How a particular one is: a full-size outcrop, or the ordinary kind
-    SC.nodeDef = function (n) { var d = SC.data.nodes[n.type]; return n.big && d.big ? Object.assign({}, d, d.big) : d; };
+    SC.nodeDef = function (n) { var d = SC.data.nodes[n.type]; return n.big && d.big ? Object.assign({}, d, d.big) : n.rich && d.rich ? Object.assign({}, d, d.rich) : d; };
 
     /*
      * Deposits: ground that's rich in something. A machine with `on` (data/buildings.js) has to stand
      * on its own kind, and nothing else may. They never run out. Rich ground gives RICH more
      *   name: where it is, for messages     keep: who it's for
+ * Other worlds have theirs in their own files (`deposits`), where they also say how the ground looks (`look`)
      */
     SC.data.RICH = 0.5;
     SC.data.deposits = {

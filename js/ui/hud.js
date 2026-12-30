@@ -169,7 +169,7 @@
                 '<div class="bm-desc">' + def.desc + '</div><div class="bm-cost">' + costHtml + '</div>' +
                 (SC.overCap(def.cost, mult).length ? '<div class="bm-note">Costs more than you can store: raise storage at the Warehouse</div>' : '');
             b.appendChild(info);
-            b.addEventListener('click', function () { SC.toggleBuildMenu(false); if (rt.touchUsed) { SC.startPlacing(type); return; } rt.buildMode = type; SC.toast('Click ' + (def.over ? 'an oil seep' : def.on && SC.map().ore ? SC.data.deposits[def.on].name : 'open ground') + ' to place a ' + def.name + ' (Esc to cancel)'); SC.renderLevel(); });
+            b.addEventListener('click', function () { SC.toggleBuildMenu(false); if (rt.touchUsed) { SC.startPlacing(type); return; } rt.buildMode = type; SC.toast('Click ' + (def.over ? SC.data.nodes[def.over].called || 'a ' + def.over : def.on && SC.placesFor(type) ? SC.depositOf(def.on, S.map).name : 'open ground') + ' to place a ' + def.name + ' (Esc to cancel)'); SC.renderLevel(); });
             menu.appendChild(b);
         });
         S.unseenUnlocks = S.unseenUnlocks.filter(function (type) { return here.indexOf(type) === -1; });

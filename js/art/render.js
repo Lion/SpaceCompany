@@ -51,8 +51,14 @@
         core: { air: [220, 204, 246], lamps: 0.9, sky: ['#070216', '#12062c', '#240c49', '#3f1468'], body: ['sky_blackhole', 0.5, 0.12] }
     };
     function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+    var airs = {};
+    function air(id) { return airs[id] || (airs[id] = Object.assign({}, AIR[id] || (AIR.moon), ((SC.data.worlds[id] || {}).air || (SC.data.maps[id] || {}).air))); }
     function mood(m) {
-        if (m.id !== 'earth') return AIR[m.id] || AIR.moon;
+        if (m.id !== 'earth') {
+            // A world's own `air` changes any of this. If it has nights (day.dark), it gets darker, and the lamps come up
+            var A = air(m.id), dark = SC.darkness() / 0.6; if (!dark) return A;
+            return { air: mix(A.air, A.night || [92, 100, 178], dark), lamps: Math.max(A.lamps, dark), dark: dark };
+        }
         if (SC.reducedMotion) return { air: [255, 255, 255], lamps: 0 };
         var ph = (S.time % SC.DAY_LENGTH) / SC.DAY_LENGTH, L = 0.5 + 0.5 * Math.cos(ph * Math.PI * 2), n = SC.darkness() / 0.6, dusk = U.clamp(1 - Math.abs(L - 0.46) / 0.26, 0, 1), rain = SC.raining();
         var a = mix(mix([255, 255, 255], ph < 0.5 ? [255, 198, 158] : [240, 206, 226], dusk * 0.8), [92, 100, 178], n);
@@ -84,7 +90,7 @@
     function footShadow(x, y, w) { x = Math.round(x) - CX; y = Math.round(y) - CY; ctx.fillStyle = 'rgba(30,22,66,.35)'; ctx.fillRect(x - w + 1, y - 2, w * 2 - 2, 4); ctx.fillRect(x - w, y - 1, w * 2, 2); }
     function anchor(p) { return { x: (p.x + (p.footprint || [1, 1])[0] / 2) * P, y: (p.y + 0.5) * P }; }
     function buildingAnchor(type, x, y) { var f = SC.data.buildings[type].footprint || [1, 1]; return { x: (x - Math.floor((f[0] - 1) / 2) + f[0] / 2) * P, y: (y + 0.5) * P }; }
-    function nodeName(n, st, i) { var def = SC.nodeDef(n); if (n.type === 'oil' && n.rich) return st.hp <= 0 ? 'oilGusherDone' : 'oilGusher'; return st.hp <= 0 ? def.spriteDone : Pixels.pick(def.sprite, i); }
+    function nodeName(n, st, i) { var def = SC.nodeDef(n); return st.hp <= 0 ? def.spriteDone : Pixels.pick(def.sprite, i); }
     function boxOf(e) {
         var m = SC.map(), x = (e.x + 0.5) * P, y = (e.y + 0.5) * P, name, a;
         if (e.kind === 'node') name = nodeName(m.nodes[e.i], S.nodes[S.map][e.i], e.i);
@@ -127,7 +133,8 @@
     var birds = [], nextBird = 8, step = 0, swing = null, shake = null, motes = [];
     function ambient(dt, m) {
         if (SC.reducedMotion) { birds = []; motes = []; return; }
-        if (m.id === 'earth' && SC.darkness() < 0.2 && !SC.raining() && (nextBird -= dt) <= 0) {
+        var flock = m.id === 'earth' ? 'bird' : (SC.data.worlds[m.id] || {}).flock;       // (a world's own: a sprite with eight frames)
+        if (flock && SC.darkness() < 0.2 && !SC.raining() && (nextBird -= dt) <= 0) {
             nextBird = 18 + Math.random() * 22; var y = CY + 20 + Math.random() * Math.max(20, H - 60), dir = Math.random() < 0.5 ? 1 : -1;
             var speed = dir * (52 + Math.random() * 7);
             for (var i = 0; i < 3; i++) birds.push({ x: dir > 0 ? CX - 20 - i * 25 : CX + W + 20 + i * 25, y: y + (i % 2) * 15 - i * 4, vx: speed, t: Math.random() });
@@ -145,7 +152,7 @@
 
     // Clouds of colour in four flat tones and a scatter of stars, painted once per place
     function makeSky(m) {
-        var A = AIR[m.id] || AIR.moon, C = A.sky || ['#0a0c26', '#11153a', '#1a1f50', '#262b68'], w = Math.ceil(W * 1.15), h = Math.ceil(H * 1.15), c = canvasOf(w, h), g = c.getContext('2d'), id = g.createImageData(w, h), d = id.data, cols = C.map(function (q) { return toRgb(q).split(','); }), n = PixelGround.noise, i;
+        var A = air(m.id), C = A.sky || ['#0a0c26', '#11153a', '#1a1f50', '#262b68'], w = Math.ceil(W * 1.15), h = Math.ceil(H * 1.15), c = canvasOf(w, h), g = c.getContext('2d'), id = g.createImageData(w, h), d = id.data, cols = C.map(function (q) { return toRgb(q).split(','); }), n = PixelGround.noise, i;
         for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var v = n(x / 130 + m.W, y / 90, 201) * 0.6 + n(x / 48, y / 34, 202) * 0.28 + n(x / 14, y / 10, 203) * 0.12, q = cols[v > 0.66 ? 3 : v > 0.555 ? 2 : v > 0.45 ? 1 : 0], o = (y * w + x) * 4; d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 255; }
         g.putImageData(id, 0, 0);
         if (A.stars !== false) for (i = 0; i < w * h / 900; i++) { var sx = Math.floor(hash(i, 4, m.W) * w), sy = Math.floor(hash(i, 5, m.W) * h), b = hash(i, 6, m.W); g.fillStyle = b > 0.9 ? '#ffffff' : b > 0.55 ? '#c9d2ff' : C[3]; g.fillRect(sx, sy, 1, 1); if (b > 0.965) { g.fillStyle = '#9fb0f5'; g.fillRect(sx - 1, sy, 3, 1); g.fillRect(sx, sy - 1, 1, 3); g.fillStyle = '#ffffff'; g.fillRect(sx, sy, 1, 1); } }
@@ -154,7 +161,7 @@
     function space(m, time) {
         if (!sky || sky.id !== m.id) sky = { id: m.id, c: makeSky(m) };
         var c = sky.c, mw = Math.max(1, m.W * P - W), mh = Math.max(1, m.H * P - H), fx = U.clamp(CX / mw, 0, 1), fy = U.clamp(CY / mh, 0, 1); ctx.drawImage(c, -Math.round(fx * (c.width - W)), -Math.round(fy * (c.height - H)));
-        var A = AIR[m.id] || {}, b = A.body; if (b) Pixels.draw(ctx, b[0], Math.round(W * b[1] - (fx - 0.5) * 60), Math.round(H * b[2] - (fy - 0.5) * 60));
+        var A = air(m.id), b = A.body; if (b) Pixels.draw(ctx, b[0], Math.round(W * b[1] - (fx - 0.5) * 60), Math.round(H * b[2] - (fy - 0.5) * 60));
         if (A.stars !== false && !SC.reducedMotion) for (var i = 0; i < 14; i++) { var t = time * 0.5 + i * 0.37, n = Math.floor(t), k = t - n; if (k > 0.5) continue; var x = Math.floor(hash(i, n, 210) * W), y = Math.floor(hash(i, n, 211) * H); box(x, y, 1, 1, '#ffffff'); if (k > 0.12 && k < 0.38) { box(x - 1, y, 3, 1, '#dfe6ff'); box(x, y - 1, 1, 3, '#dfe6ff'); } }
     }
 
@@ -178,7 +185,7 @@
         if (look.room) { ctx.fillStyle = '#1b1430'; ctx.fillRect(0, 0, W, H); } else if (m.id === 'earth') { ctx.fillStyle = '#2f7fc0'; ctx.fillRect(0, 0, W, H); } else space(m, time);
         var beat = SC.reducedMotion ? 1 : [0, 1, 2, 3, 3, 2, 1, 0][Math.floor(time * 2.6) % 8];
         PixelGround.draw(ctx, m, CX, CY, W, H, function (c, x, y) { if (c.foam) ctx.drawImage(c.foam[beat], x, y); });
-        if (m.id === 'earth') glints(m, time);
+        if (m.id === 'earth' || SC.data.worlds[m.id]) glints(m, time);
         ambient(dt, m); stepBits(dt);
 
         /* Everything standing on the ground, back to front: y to sort by, n: sprite (for its shadow, glow and lights), draw */
@@ -242,14 +249,14 @@
             d.draw(); d.first = first;
         });
         drawBits();
-        birds.forEach(function (b) { footShadow(b.x, b.y + 50, 3); Pixels.draw(ctx, 'bird', Math.round(b.x) - CX, Math.round(b.y) - CY, Math.floor(b.t * 8), b.vx < 0); });
+        birds.forEach(function (b) { footShadow(b.x, b.y + 50, 3); Pixels.draw(ctx, (SC.data.worlds[m.id] || {}).flock || 'bird', Math.round(b.x) - CX, Math.round(b.y) - CY, Math.floor(b.t * 8), b.vx < 0); });
 
         /* Light: the whole picture is multiplied by a picture of the light, then what shines is added */
         var md = mood(m), lamps = md.lamps, outer = m.id !== 'earth' && !look.room;   // out there, daylight is always on: lamps only tint it
         lctx.globalCompositeOperation = 'source-over'; lctx.globalAlpha = 1; lctx.fillStyle = 'rgb(' + md.air.map(Math.round) + ')'; lctx.fillRect(0, 0, W, H);
         clouds(m, time, lamps); lctx.globalCompositeOperation = 'lighter';
         if (lamps > 0.02) {
-            list.forEach(function (d) { var sp = d.n && !d.off && Pixels.sprite(d.n); if (sp && sp.pts) sp.pts.forEach(function (p) { if (p[0] === 'light') light(lctx, d.x + p[1] * P - CX, d.ay + p[2] * P - CY, p[4] * P * (p[5] === 'fire' && !SC.reducedMotion ? 1 + 0.06 * Math.round(Math.sin(time * 9 + d.x)) : 1), toRgb(p[5]), lamps * (p[5] === 'win' ? 0.42 : 0.7) * (outer ? 0.45 : 1)); }); });
+            list.forEach(function (d) { var sp = d.n && !d.off && Pixels.sprite(d.n); if (sp && sp.pts) sp.pts.forEach(function (p) { if (p[0] === 'light') light(lctx, d.x + p[1] * P - CX, d.ay + p[2] * P - CY, p[4] * P * (p[5] === 'fire' && !SC.reducedMotion ? 1 + 0.06 * Math.round(Math.sin(time * 9 + d.x)) : 1), toRgb(p[5]), lamps * (p[5] === 'win' ? 0.42 : 0.7) * (outer ? 0.45 + 0.55 * (md.dark || 0) : 1)); }); });
             if (m.id === 'earth') light(lctx, px - CX, py - 10 - CY, 46, '255,226,190', lamps * 0.35);
         }
         (look.lights || []).forEach(function (L) { if (L.flag && (L.off ? S.flags[L.flag] : !S.flags[L.flag])) return; light(lctx, L.x * P - CX, L.y * P - CY, L.r * P * 1.2, /rgba\((\d+,\d+,\d+)/.exec(L.color)[1], Math.min(1, L.a * 0.95 * (L.flicker && !SC.reducedMotion && Math.sin(time * 13 + Math.sin(time * 5)) > 0.8 ? 0.7 : 1))); });
@@ -264,7 +271,7 @@
                 if (d.n) Pixels.draw(gctx, d.n, x, y, 0); else if (f) Pixels.draw(gctx, f[0], Math.round(f[1]) - CX, Math.round(f[2]) - CY, f[3]);
                 if (d.n && !d.off) { gctx.globalCompositeOperation = 'source-over'; Pixels.glow(gctx, d.n, x, y); }
             });
-            gctx.globalAlpha = 1; var shine = Math.min(1, lamps * (m.id === 'earth' ? 0.85 : 0.5));
+            gctx.globalAlpha = 1; var shine = Math.min(1, lamps * (m.id === 'earth' ? 0.85 : 0.5 + 0.35 * (md.dark || 0)));
             ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = shine; ctx.drawImage(gm, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = shine * 0.2; ctx.drawImage(gm, 0, 0); ctx.globalAlpha = 1;
             list.forEach(function (d) { var sp = d.n && !d.off && Pixels.sprite(d.n); if (sp && sp.pts) sp.pts.forEach(function (p) { if (p[0] === 'beam') beam(d.x + p[1] * P - CX, d.ay + p[2] * P - CY, time, lamps); }); });
             fireflies(m, time, lamps);
@@ -285,10 +292,10 @@
     }
     // Glints that come and go on the water
     function glints(m, time) {
-        if (SC.reducedMotion) return;
+        if (SC.reducedMotion) return; var A = m.id === 'earth' ? null : PixelGround.ground(m.id).water, hi = A ? 'rgb(' + A[4].map(Math.round) + ')' : '#d9f7f2', lo = A ? 'rgb(' + A[3].map(Math.round) + ')' : '#b8ecec';
         for (var y = Math.max(0, Math.floor(CY / P)); y <= Math.min(m.H - 1, (CY + H) / P); y++) for (var x = Math.max(0, Math.floor(CX / P)); x <= Math.min(m.W - 1, (CX + W) / P); x++) {
             if (m.tiles[y][x] !== 1) continue; var h = hash(x, y, 4), s = Math.sin(time * (0.8 + h * 0.6) + h * 40); if (s < 0.6) continue;
-            var X = x * P + Math.floor(h * 14) - CX, Y = y * P + Math.floor(hash(x, y, 9) * 20) - CY, w = s > 0.85 ? 6 : 4; box(X, Y, w, 1, '#d9f7f2'); if (s > 0.85) { box(X - 1, Y + 1, 2, 1, '#b8ecec'); box(X + w - 1, Y + 1, 2, 1, '#b8ecec'); }
+            var X = x * P + Math.floor(h * 14) - CX, Y = y * P + Math.floor(hash(x, y, 9) * 20) - CY, w = s > 0.85 ? 6 : 4; box(X, Y, w, 1, hi); if (s > 0.85) { box(X - 1, Y + 1, 2, 1, lo); box(X + w - 1, Y + 1, 2, 1, lo); }
         }
     }
     function clouds(m, time, lamps) {
