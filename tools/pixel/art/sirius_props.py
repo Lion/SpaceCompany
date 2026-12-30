@@ -68,7 +68,7 @@ def lowwall(n):
         m = joined(n, 4, -6, 1); up = lambda k: np.roll(m, k, 0); front = np.zeros_like(m)
         for k in range(1, 8): front |= up(k)
         front &= ~m; a = m | front; c.fill(front, PEARL[3]); c.fill(front & ~np.roll(front, -2, 0), PEARL[1]); c.fill(front & up(1), PEARL[2]); c.fill(front & ((XX + 144) % 12 == 5) & ~np.roll(front, -2, 0) == False, PEARL[3]) if False else None
-        c.fill(m, LEAFG[4]); c.fill(m & ~np.roll(m, -1, 0), LEAFG[2]); c.fill(m & ~np.roll(m, -1, 1), LEAFG[2]); c.fill(m & ~up(1), LEAFG[5]); c.fill(m & ~np.roll(m, 1, 1), LEAFG[5]); out = np.zeros_like(a)
+        c.fill(m, PEARL[4]); c.fill(m & ~np.roll(m, -1, 0), LEAFG[3]); c.fill(m & ~np.roll(m, -1, 1), PEARL[2]); c.fill(m & ~up(1), PEARL[5]); c.fill(m & ~np.roll(m, 1, 1), PEARL[5]); out = np.zeros_like(a)
         for d in ((1, 0), (-1, 0), (0, 1), (0, -1)): out |= np.roll(np.roll(a, d[0], 0), d[1], 1)
         c.fill(out & ~a, (88, 52, 66)); c.a[(XX < -12) | (XX > 11) | (YY < -12) | ((YY > 11) if n & 4 else (YY > 14))] = 0
     return f
@@ -174,7 +174,7 @@ def lifering(c): c.r(-1, -14, 3, 23, WOOD[3]); c.r(-1, -14, 1, 23, WOOD[5]); m =
 @prop('snowbox', 5)
 def snowbox(c):                                    # a parcel from Barnard's World, a hat, a carrot and a note
     c.box(-13, -3, 22, 12, W_['brown'], 6, 3); c.r(-3, -9, 3, 18, CYANW[3]); c.poly([(-13, -9), (-18, -14), (-6, -14), (-4, -9)], W_['brown'][4]); c.fill(oval(2, 9, 17, 3) & (YY > 7), CYANW[4]); c.r(1, -19, 11, 9, IRON[1]); c.r(-2, -11, 17, 2, IRON[2]); c.r(1, -13, 11, 2, RED[3]); c.poly([(12, 3), (22, 7), (12, 8)], ORANGE[3]); c.r(-11, 0, 7, 5, CREAM[5]); c.r(-10, 2, 5, 1, SLATE[2])
-@prop('snowman', 4)
+@prop('snowfriend', 4)
 def realsnowman(c):                                # ...and, if you go and look, him
     c.ball(0, 2, 10, 8, WHITE, False); c.ball(0, -10, 7.4, 7, WHITE, False); c.r(-4, -12, 2, 2, INK); c.r(3, -12, 2, 2, INK); c.poly([(0, -10), (9, -8), (0, -7)], ORANGE[3]); [c.p(x, y, INK) for x, y in ((-3, -6), (-1, -5), (1, -5), (3, -6))]; c.r(-7, -18, 15, 2, IRON[1]); c.r(-5, -26, 11, 8, IRON[2]); c.r(-5, -26, 2, 8, IRON[4]); c.r(-5, -20, 11, 2, RED[3]); c.line(-9, 0, -17, -6, WOOD[2]); c.line(9, 0, 17, -7, WOOD[2]); c.line(-15, -5, -16, -9, WOOD[2]); c.line(15, -5, 17, -10, WOOD[2]); [c.r(0, y, 2, 2, INK) for y in (-1, 3)]
 @prop('crack', 6)
@@ -203,3 +203,21 @@ def giltfall(c, f):                                # the Gilt going over a drop,
     c.glow(c.a[..., 3] > 0, (255, 214, 120))
 @prop('coatcupboard', 6)
 def cupboard(c): c.box(-12, -28, 25, 36, W_['dark'], 5, 3); c.r(-10, -26, 10, 31, W_['dark'][2]); c.r(1, -26, 10, 31, W_['dark'][2]); [c.r(x, y, 6, 11, W_['dark'][1]) for x in (-8, 3) for y in (-23, -9)]; c.r(-2, -11, 2, 3, LEAFG[4]); c.r(2, -11, 2, 3, LEAFG[4]); c.r(4, 4, 6, 4, GLASS['R'][3])
+
+# ---------------------------------------------------------------- inside the Snuffer's Arms, where there's very little to see
+DARK = W_['dark']
+@prop('darkbar', 6)
+def darkbar(c):
+    c.box(-59, -12, 118, 22, DARK, 5, 2); c.r(-59, -17, 118, 1, DARK[4]); [c.r(x, -8, 18, 14, DARK[1]) or c.r(x, -8, 18, 1, DARK[3]) for x in range(-54, 50, 22)]
+    for x in (-30, -20, -10): c.r(x, -31, 3, 15, DARK[4]); c.r(x - 1, -34, 5, 5, LEAFG[1]); c.r(x - 1, -34, 5, 1, LEAFG[3])
+    for x in (20, 27, 40): c.r(x, -23, 5, 7, DARK[3]); c.r(x, -23, 1, 7, DARK[5])
+@prop('darktable', 5)
+def darktable(c): c.r(-14, 2, 3, 8, DARK[1]); c.r(12, 2, 3, 8, DARK[1]); c.el(0, 1, 21, 7, DARK[1]); c.el(0, -1, 21, 7, DARK[3]); c.fill(oval(0, -1, 21, 7) & (YY < -5), DARK[4]); c.r(-9, -8, 5, 6, DARK[4]); c.r(-9, -8, 1, 6, DARK[5]); c.r(6, -7, 5, 6, DARK[2]); c.r(6, -7, 1, 6, DARK[5])
+@prop('coat', 4)
+def coat(c): c.r(-1, -34, 3, 43, DARK[2]); c.r(-6, 8, 13, 2, DARK[2]); c.poly([(-7, -26), (7, -26), (10, 4), (-10, 4)], DARK[3]); c.poly([(-7, -26), (-2, -26), (-4, 4), (-10, 4)], DARK[4]); c.line(0, -24, 0, 3, DARK[1]); c.el(.5, -32, 9, 2.4, DARK[4]); c.r(-4, -40, 10, 8, DARK[3]); c.r(-4, -40, 2, 8, DARK[5])
+@prop('candle', 4, 6)
+def candle(c, f):                                  # a regular
+    c.el(0, 8, 9, 3, LEAFG[2]); c.el(0, 7, 9, 3, LEAFG[4]); c.r(-4, -12, 9, 19, CREAM[4]); c.r(-4, -12, 2, 19, CREAM[5]); c.r(3, -12, 2, 19, CREAM[2]); c.r(-6, -9, 2, 6, CREAM[4]); c.r(-2, -6, 1, 2, INK); c.r(2, -6, 1, 2, INK); c.r(-1, -3, 3, 1, RED[2]); flame(c, (f % 3) - 1 if f % 2 else 0, -11, 2)
+    if f == 0: c.light(0, -20, 3.4, 'fire')
+@prop('eyes', shadow=None, outline=False)
+def eyes_(c): [c.r(x, -3, 3, 3, GOLD[4]) or c.r(x + 1, -3, 1, 3, INK) or c.glowr(x, -3, 3, 3, GOLD[4]) for x in (-5, 2)]

@@ -51,10 +51,22 @@ var PixelGround = (function () {
         pub: { floor: pal(['#5a3434', '#7f4e3a', '#8d5a42', '#a87050']), wall: pal(['#c9a878', '#ecd3a0', '#5c3640']), band: pal(['#3d2338', '#5c3640', '#7f4e48']), trim: rgb('#2f1b30'), cut: rgb('#8a5a44'), kind: 'planks' },
         office: { floor: pal(['#66739c', '#7583ab', '#7f8db4', '#8b99bf']), wall: pal(['#c6cfe2', '#d8dfee', '#aab5cf']), band: pal(['#7f8cb0', '#98a5c6', '#b8c3dc']), trim: rgb('#55628c'), cut: rgb('#b6c0d6'), kind: 'carpet' }
     };
+    /*
+     * A world drawn by hand can change any of these, and add its own (`art` in js/data/worlds/<id>.js):
+     *   sand, dirt, field, square, boards: as on Earth    water: five tones, deep to foam (cold: the same, for the other kind)    green: planted ground, four tones
+     *   bank: { v, rock, n, lip, step }: the sprites for a bank. Without them it's drawn from `rock`
+     *   decor: what the bits lying about on the ground are called ('dc_' + decor + 0, 1 and 2), or false for none
+     */
+    // A room on another world brings its own (`art` on the room: the same things as here, as hex)
+    var painted = {};
+    function roomArt(id) {
+        var a = (SC.data.maps[id] || {}).art; if (!a) return null; if (painted[id]) return painted[id];
+        var o = painted[id] = {}; for (var k in a) o[k] = Array.isArray(a[k]) ? pal(a[k]) : /^#/.test(a[k]) ? rgb(a[k]) : a[k]; return o;
+    }
     var ready = {};
     function world(id) {
         if (id === 'earth') return EARTH; if (ready[id]) return ready[id];
-        var w = WORLDS[id] || WORLDS.moon, o = ready[id] = {};
+        var w = Object.assign({}, WORLDS[id] || WORLDS.moon, (SC.data.worlds[id] || {}).art), o = ready[id] = {};
         for (var k in w) o[k] = Array.isArray(w[k]) ? pal(w[k]) : /^#/.test(w[k]) ? rgb(w[k]) : w[k];
         return o;
     }
@@ -122,8 +134,16 @@ var PixelGround = (function () {
         wood: { show: -0.13, ground: pal(['#6b7a44', '#7a8650', '#8a925b', '#a5a86e']), bit: pal(['#5f6338', '#a87a42', '#cf9f58']), rich: pal(['#6b4a2c', '#d08a3f', '#f4bd62']), litter: true },
 oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit: pal(['#3c3a36', '#4a463e', '#8a866c']), rich: pal(['#2a2530', '#3a3440', '#8fa0c0']) }
     };
+    // The same for a deposit on another world, from its `look`
+    var lodes = {};
+    function lodeOf(kind, id) {
+        var key = kind + '|' + id, D = lodes[key], L; if (D) return D;
+        L = kind === 'oil' ? null : (SC.depositOf(kind, id) || {}).look; if (!L) return (lodes[key] = LODE[kind] || LODE.ore);
+        D = lodes[key] = Object.assign({}, L, { show: L.show === undefined ? -0.05 : L.show }); ['ground', 'bit', 'rich'].forEach(function (k) { D[k] = pal(L[k]); }); return D;
+    }
     // How far through the turf it shows at a pixel: above 0 it's bare. deep: tiles in from the edge
     function worn(x, y, D, deep) { return noise(x / 44, y / 30, 141) * 0.6 + noise(x / 15, y / 11, 142) * 0.28 + noise(x / 5, y / 4, 143) * 0.12 + Math.min(deep, 3) * 0.075 - 0.665 + D.show; }
+    function stainOf(type) { var k = 'stain|' + type; if (!lodes[k]) { var L = SC.data.nodes[type].stain, D = lodes[k] = { show: 0 }; ['ground', 'bit', 'rich'].forEach(function (q) { D[q] = pal(L[q]); }); } return lodes[k]; }
     function lode(x, y, D, rich, bare, G) {
         var C = rich ? D.rich : D.bit, S = D.ground, f = mark(x, y, rich ? 12 : 23, rich ? 10 : 17, 131, rich ? 0.8 : 0.5, function (dx, dy, h) {
             if (dx < 0 || dy < 0) return 0; var w = h > 0.5 ? 4 : 3;
@@ -149,7 +169,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
 
     /* ---------- One piece ---------- */
 
-    var VOID = 0, SAND = 1, DIRT = 2, FIELD = 3, PAVE = 4, SQUARE = 5, TOP = 6, BANK = 7;
+    var VOID = 0, SAND = 1, DIRT = 2, FIELD = 3, PAVE = 4, SQUARE = 5, TOP = 6, BANK = 7, POOL = 8, GREEN = 9;
     function groundChar(m, x, y) { var G = m.town; if (!G) return ' '; var r = G.rows[y - G.y0]; return (r && r[x - G.x0]) || ' '; }
 
     function bake(m, cx, cy) {
@@ -169,35 +189,39 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             } };
         }
         var wet = function (x, y) { return tileAt(x, y) === 1; };
-        var land = earth ? layer(function (t, x, y) { return t !== 1 && !(t === 14 && (wet(x, y - 1) || wet(x, y + 1) || wet(x - 1, y) || wet(x + 1, y) || wet(x, y - 2) || wet(x, y + 2) || wet(x - 2, y) || wet(x + 2, y))); }) : layer(function (t) { return t !== 11 && t !== 14; });
+        // On another world: boards with nothing under them, and boards over water
+        function off(x, y) { return tileAt(x, y - 1) === 11 || tileAt(x, y + 1) === 11 || tileAt(x - 1, y) === 11 || tileAt(x + 1, y) === 11 || tileAt(x, y - 2) === 11 || tileAt(x, y + 2) === 11 || tileAt(x - 2, y) === 11 || tileAt(x + 2, y) === 11; }
+        function over(x, y) { return wet(x, y - 1) || wet(x, y + 1) || wet(x - 1, y) || wet(x + 1, y) || wet(x, y - 2) || wet(x, y + 2) || wet(x - 2, y) || wet(x + 2, y); }
+        var land = earth ? layer(function (t, x, y) { return t !== 1 && !(t === 14 && (wet(x, y - 1) || wet(x, y + 1) || wet(x - 1, y) || wet(x + 1, y) || wet(x, y - 2) || wet(x, y + 2) || wet(x - 2, y) || wet(x + 2, y))); }) : layer(function (t, x, y) { return t !== 11 && !(t === 14 && (!m.kinds || off(x, y))); });
         var L = {
             dirt: layer(function (t, x, y) { return earth ? t === 3 && groundChar(m, x, y) !== 'f' : groundChar(m, x, y) === 'd' && t !== 11; }), field: layer(function (t, x, y) { return groundChar(m, x, y) === 'f' && t !== 11; }),
-            pave: layer(function (t) { return t === 12; }), square: layer(function (t, x, y) { return t === 12 && groundChar(m, x, y) === 's'; }), turf: layer(function (t) { return earth && (t === 0 || t === 13); }), bank: layer(function (t) { return t === 13; })
+            pave: layer(function (t) { return t === 12; }), square: layer(function (t, x, y) { return t === 12 && groundChar(m, x, y) === 's'; }), turf: layer(function (t) { return earth && (t === 0 || t === 13); }), bank: layer(function (t) { return t === 13; }),
+            pool: layer(function (t, x, y) { return !earth && (t === 1 || (t === 14 && over(x, y))); }), beach: layer(function (t) { return !earth && t === 2; }), green: layer(function (t, x, y) { return !earth && t === 10 && !!W.green && groundChar(m, x, y) === 'g'; })
         };
         // Deposits: the kind here, and how far in from its edge, blended between tiles
         var ore = m.ore, near = {};
         if (ore) for (var oy = -1; oy < th; oy++) for (var ox = -1; ox < tw; ox++) { var od = ore[(tx0 + ox) + ',' + (ty0 + oy)]; if (od) near[(tx0 + ox) + ',' + (ty0 + oy)] = od; }
         var someOre = Object.keys(near).length > 0;
         // Oil seeps stain the ground round them, gushers further
-        var seeps = earth ? m.nodes.filter(function (n) { return n.type === 'oil' && n.x > tx0 - 3 && n.x < tx0 + tw + 3 && n.y > ty0 - 3 && n.y < ty0 + th + 3; }) : [];
+        var seeps = earth || m.kinds ? m.nodes.filter(function (n) { return (n.type === 'oil' || SC.data.nodes[n.type].stain) && n.x > tx0 - 3 && n.x < tx0 + tw + 3 && n.y > ty0 - 3 && n.y < ty0 + th + 3; }) : [];
         function stained(x, y) {
-            var most = -9, rich = false; seeps.forEach(function (n) { var d = (n.rich ? 1.2 : 0.72) - Math.hypot(x - (n.x + 0.5) * P, (y - (n.y + 0.62) * P) * 1.35) / P; if (d > most) { most = d; rich = n.rich; } });
-            return most > -1 && { D: LODE.oil, rich: false, bare: (most + (noise(x / 11, y / 8, 145) - 0.5) * 1.1 + (noise(x / 4, y / 3, 146) - 0.5) * 0.3) * 0.105 };
+            var most = -9, rich = false, what = 'oil'; seeps.forEach(function (n) { var d = (n.rich ? 1.2 : 0.72) - Math.hypot(x - (n.x + 0.5) * P, (y - (n.y + 0.62) * P) * 1.35) / P; if (d > most) { most = d; rich = n.rich; what = n.type; } });
+            return most > -1 && { D: what === 'oil' ? LODE.oil : stainOf(what), rich: false, bare: (most + (noise(x / 11, y / 8, 145) - 0.5) * 1.1 + (noise(x / 4, y / 3, 146) - 0.5) * 0.3) * 0.105 };
         }
         function bared(x, y) {
             var u = (x + 0.5) / P - 0.5, v = (y + 0.5) / P - 0.5, a = Math.floor(u), b = Math.floor(v), fu = u - a, fv = v - b, deep = 0, rich = 0, kind = null, most = 0;
             for (var q = 0; q < 4; q++) { var o = near[(a + (q & 1)) + ',' + (b + (q >> 1))], w = (q & 1 ? fu : 1 - fu) * (q >> 1 ? fv : 1 - fv); if (!o) { deep -= w * 3; continue; } deep += w * o.deep; if (o.rich) rich += w; if (w > most) { most = w; kind = o.kind; } }
-            return kind && { D: LODE[kind], rich: rich > 0.5, bare: worn(x, y, LODE[kind], deep) };
+            if (!kind) return kind; var D = lodeOf(kind, m.id); return { D: D, rich: rich > 0.5, bare: worn(x, y, D, deep) };
         }
         // 1 for paving at the water's edge, 2 for water beside paving
-        var cuts = {};
+        var cuts = {}, chill = {};
         function quay(x, y) {
             var k = x + ',' + y; if (cuts[k] !== undefined) return cuts[k];
             var t = tileAt(x, y), r = 0; if (t === 12 || t === 1) for (var b = -1; b < 2 && !r; b++) for (var a = -1; a < 2; a++) if (tileAt(x + a, y + b) === (t === 12 ? 1 : 12)) { r = t === 12 ? 1 : 2; break; }
             return (cuts[k] = r);
         }
         // 1. What each pixel is
-        var mat = new Uint8Array(w * h), shore = new Float32Array(w * h);
+        var mat = new Uint8Array(w * h), shore = new Float32Array(w * h), deep = L.pool.any ? new Float32Array(w * h) : null;
         for (j = 0; j < h; j++) for (i = 0; i < w; i++) {
             var x = X0 + i, y = Y0 + j, k = j * w + i, v = land.at(x, y, W.deck ? 0 : 0.42), cut = earth ? quay(Math.floor(x / P), Math.floor(y / P)) : 0;
             // Quays, piers and bridges are cut stone: they meet the water in a straight line, and it's deep there
@@ -209,6 +233,9 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             if (L.pave.any && L.pave.at(x, y, earth ? 0.22 : 0.12) > (earth ? 0.36 : 0.5)) q = PAVE;
             if (L.square.any && L.square.at(x, y, 0) > 0.5) q = SQUARE;
             if (earth && L.turf.any && L.turf.at(x, y, 0.4) > 0.5) q = TOP;
+            if (L.beach.any && q === TOP && L.beach.at(x, y, 0.4) > 0.5) q = SAND;
+            if (L.green.any && q === TOP && L.green.at(x, y, 0.3) > 0.5) q = GREEN;
+            if (deep) { cut = quay(Math.floor(x / P), Math.floor(y / P)); v = L.pool.at(x, y, 0.42); if (cut === 1) v = 0; else if (cut === 2) v = Math.max(v, 0.92); if (v > 0.5) { q = POOL; deep[k] = v; } }
             if (L.bank.any && L.bank.at(x, y, 0.12) > 0.42) q = BANK;
             if (cut === 1 && q !== SQUARE) q = PAVE;
             mat[k] = q;
@@ -219,9 +246,11 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         for (j = UP; j < UP + SIZE; j++) for (i = M; i < M + SIZE; i++) {
             k = j * w + i; x = X0 + i; y = Y0 + j; q = mat[k]; var c = null, up = mat[k - w], dn = mat[k + w], lf = mat[k - 1], rt = mat[k + 1], o = ((j - UP) * SIZE + (i - M)) * 4;
             if (q === VOID) c = earth ? wharf(x, y) || sea(x, y, shore[k], W, k) : cliff(i, j, x, y);
-            else if (q === SAND) { c = sand(x, y, W.sand); if (shore[k] < 0.60) c = W.wet[shore[k] < 0.55 ? 1 : 0]; }
-            else if (q === DIRT) c = dirt(x, y, W.dirt);
-            else if (q === FIELD) c = furrow(x, y, W.field);
+            else if (q === POOL) c = wharf(x, y) || pond(x, y, 1 - deep[k], k);
+            else if (q === GREEN) { c = grass(x, y, W.green); if (dn !== GREEN || lf !== GREEN || rt !== GREEN) c = shaded(W.green[0], 0.22); else if (up !== GREEN) c = W.green[3]; }
+            else if (q === SAND) { c = sand(x, y, W.sand || EARTH.sand); if (earth && shore[k] < 0.60) c = W.wet[shore[k] < 0.55 ? 1 : 0]; }
+            else if (q === DIRT) c = dirt(x, y, W.dirt || W.ground);
+            else if (q === FIELD) c = furrow(x, y, W.field || EARTH.field);
             else if (q === PAVE) { c = stoneOf(W.kind, x, y, paveC); if (up !== PAVE && up !== SQUARE && up !== TOP + (earth ? 0 : 9)) c = paveC[0]; else if ((lf !== PAVE && lf !== SQUARE) || (rt !== PAVE && rt !== SQUARE) || (dn !== PAVE && dn !== SQUARE)) c = paveC[0]; }
             else if (q === SQUARE) { c = laid(x, y, W.square || paveC, 12, 16, 77, false); if (up !== SQUARE || lf !== SQUARE || rt !== SQUARE || dn !== SQUARE) c = (W.square || paveC)[0]; else if (mat[k - 2 * w] !== SQUARE || mat[k - 2] !== SQUARE || mat[k + 2] !== SQUARE || mat[k + 2 * w] !== SQUARE) c = (W.square || paveC)[4]; }
             else if (q === BANK) c = shaded(W.ground[0], 0.45);
@@ -230,6 +259,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
                 var seam = (someOre && bared(x, y)) || (seeps.length && stained(x, y)); if (seam) c = lode(x, y, seam.D, seam.rich, seam.bare, W.ground) || c;
                 for (var n = 0; n < craters.length; n++) c = crater(craters[n], x, y, c, W);
                 if (earth) { if (dn !== TOP && dn !== BANK) c = W.drop[0]; else if (up !== TOP && up !== BANK) c = W.rim; else if (lf !== TOP || rt !== TOP) c = lf !== BANK && rt !== BANK ? W.ground[0] : c; }
+                else if (dn === POOL) c = W.ground[0]; else if (up === POOL || lf === POOL || rt === POOL) c = W.ground[3];
                 else if (dn === VOID) c = W.ground[3]; else if (up === VOID || lf === VOID || rt === VOID) c = W.ground[3]; else if (up === PAVE || lf === PAVE || rt === PAVE) c = W.ground[0];
             }
             // Turf stands a little proud: its side, then the shadow it drops
@@ -239,6 +269,8 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             }
             // A coping of pale stone along the edge of a quay
             if (earth && (q === PAVE || q === SQUARE)) { if (!dn || !up || !lf || !rt) c = paveC[0]; else if (!mat[k + 5 * w] || !mat[k - 5 * w] || !mat[k - 5] || !mat[k + 5]) c = !mat[k + 5 * w] !== !mat[k - 5 * w] ? ((x % 12) + 12) % 12 === 0 ? paveC[0] : paveC[4] : ((y % 12) + 12) % 12 === 0 ? paveC[0] : paveC[4]; else if (!mat[k + 6 * w] || !mat[k - 6 * w] || !mat[k - 6] || !mat[k + 6]) c = paveC[0]; }
+            // (and round a pool on another world)
+            if (deep && (q === PAVE || q === SQUARE)) { if (dn === POOL || up === POOL || lf === POOL || rt === POOL) c = paveC[0]; else if (mat[k + 4 * w] === POOL || mat[k - 4 * w] === POOL || mat[k - 4] === POOL || mat[k + 4] === POOL) c = paveC[4]; else if (mat[k + 5 * w] === POOL || mat[k - 5 * w] === POOL || mat[k - 5] === POOL || mat[k + 5] === POOL) c = paveC[0]; }
             // A bank's shadow on the ground at its foot
             if (q !== BANK && q !== VOID && (mat[k - 5 * w] === BANK || mat[k - 9 * w] === BANK || mat[k - 4] === BANK)) c = shaded(c, 0.34);
             if (!c) continue;
@@ -271,9 +303,9 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         function wharf(x, y) {
             var tx = Math.floor(x / P), ty = Math.floor(y / P), fy = y - ty * P; if (fy > 15 || tileAt(tx, ty) !== 1 || tileAt(tx, ty - 1) !== 12) return null;
             var a = tx, b = tx, n = ty - 1; while (tileAt(a - 1, ty) === 1 && tx - a < 7) a--; while (tileAt(b + 1, ty) === 1 && b - tx < 7) b++; while (tileAt(tx, n) === 12 && ty - n < 7) n--;
-            if (tileAt(tx, n) === 1 && b - a < 6) { var hw = (b - a + 1) * P / 2 - 5, dx = (x + 0.5 - (a + b + 1) * P / 2) / hw, r = dx * dx + Math.pow((fy - 14) / 11, 2); if (r < 1) return fy > 10 ? shaded(W.water[0], 0.55) : [38, 28, 66]; if (r < 1.35 && fy < 13) return paveC[3]; }
-            if (fy > 12) return shaded(W.water[1], 0.45);
-            if (fy === 12) return shaded(W.water[0], 0.6);
+            if (tileAt(tx, n) === 1 && b - a < 6) { var hw = (b - a + 1) * P / 2 - 5, dx = (x + 0.5 - (a + b + 1) * P / 2) / hw, r = dx * dx + Math.pow((fy - 14) / 11, 2); if (r < 1) return fy > 10 ? shaded((W.water || EARTH.water)[0], 0.55) : [38, 28, 66]; if (r < 1.35 && fy < 13) return paveC[3]; }
+            var A = W.water || EARTH.water; if (fy > 12) return shaded(A[1], 0.45);
+            if (fy === 12) return shaded(A[0], 0.6);
             var c = laid(x, y, paveC, 6, 13, 79, false); return shaded(c, fy < 2 ? 0.55 : fy > 9 ? 0.52 : 0.3);
         }
         function sea(x, y, v, W, k) {
@@ -282,6 +314,13 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             if (mat[k - w]) return shaded(A[3], 0.4);
             // Little waves
             var wv = mark(x, y, 23, 11, 61, 0.42, function (dx, dy, h) { var L = 4 + h * 6; return dy === 0 && dx >= 1 && dx < L ? 1 : dy === 1 && (dx === 0 || dx === Math.floor(L)) ? 1 : 0; }) || 0;
+            return A[Math.min(4, t + wv)];
+        }
+        // Water on another world, in its own colours. Some have two kinds (`q` on the plan: painted with `cold`)
+        function cold(tx, ty) { var k = tx + ',' + ty; if (chill[k] === undefined) { chill[k] = false; for (var b = -1; b < 2; b++) for (var a = -1; a < 2; a++) if (groundChar(m, tx + a, ty + b) === 'q') chill[k] = true; } return chill[k]; }
+        function pond(x, y, v, k) {
+            var A = W.cold && cold(Math.floor(x / P), Math.floor(y / P)) ? W.cold : W.water || EARTH.water, n = v + (noise(x / 7, y / 5, 151) - 0.5) * 0.12; if (v > 0.44) return A[4]; if (mat[k - w] !== POOL || mat[k - 2 * w] !== POOL) return shaded(A[1], 0.35);
+            var t = n > 0.30 ? 3 : n > 0.10 ? 2 : patch(x, y, 155) > 0.5 ? 1 : 0, wv = mark(x, y, 23, 11, 61, 0.42, function (dx, dy, h) { var L = 4 + h * 6; return dy === 0 && dx >= 1 && dx < L ? 1 : dy === 1 && (dx === 0 || dx === Math.floor(L)) ? 1 : 0; }) || 0;
             return A[Math.min(4, t + wv)];
         }
         // Foam in four steps, running up the beach and back
@@ -305,7 +344,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
     var LUMPS = [[' 11 ', '1432', '1321', ' 11 '], [' 111 ', '14431', '13321', '12211', ' 000 '], ['  111 ', ' 14431', '143321', '133211', '122110', ' 0000 '], [' 1111  ', '1444311', '1433321', '1333211', '1221110', ' 00000 ']];
     var SHARDS = [[' 4 ', '131', '121', ' 1 '], ['  4 ', ' 131', '1321', '1321', ' 11 '], ['  41  ', ' 1431 ', ' 14321', '143321', '133211', ' 0110 '], ['   41  ', '  1431 ', ' 14321 ', ' 143211', '1433211', '1332110', ' 01100 ']];
     function lumps(g, m, x, y) {
-        var o = m.ore[x + ',' + y], D = LODE[o.kind], N = 3, S = P / N; if (!D.lumps) return;
+        var o = m.ore[x + ',' + y], D = lodeOf(o.kind, m.id), N = 3, S = P / N; if (!D.lumps) return;
         var C = o.rich ? D.best : D.lumps, art = D.shards ? SHARDS : LUMPS;
         for (var b = 0; b < N; b++) for (var a = 0; a < N; a++) {
             var u = x * N + a, v = y * N + b, h = hash(u, v, 161), thick = 0.16 + Math.min(o.deep, 4) * 0.15 + (o.rich ? 0.22 : 0) + (noise(u / 5, v / 5, 162) - 0.5) * 0.7;
@@ -324,7 +363,8 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         for (var y = B.y0; y < B.y1; y++) for (var x = B.x0; x < B.x1; x++) {
             if (B.tile(x, y) !== (B.earth ? 0 : 10) || (m.look || {}).room) continue;
             if (m.ore && m.ore[x + ',' + y]) { lumps(g, m, x, y); continue; }
-            if (!B.earth) { if (!B.W.deck && hash(x, y, 72) < 0.04) { var n = Math.floor(hash(x, y, 95) * 3); Pixels.draw(g, 'dc_' + (m.id === 'proxima' ? 'ooli' : m.id) + n, Math.floor((x + 0.5) * P), Math.floor((y + 0.6) * P)); } continue; }
+            if (!B.earth && B.W.green && groundChar(m, x, y) === 'g') { if (hash(x, y, 72) < 0.22) tuft(g, x * P + 3 + Math.floor(hash(x, y, 80) * 14), y * P + 4 + Math.floor(hash(x, y, 90) * 14), B.W.green); continue; }
+            if (!B.earth) { if (!B.W.deck && B.W.decor !== false && hash(x, y, 72) < 0.04) { var n = Math.floor(hash(x, y, 95) * 3); Pixels.draw(g, 'dc_' + (B.W.decor || (m.id === 'proxima' ? 'ooli' : m.id)) + n, Math.floor((x + 0.5) * P), Math.floor((y + 0.6) * P)); } continue; }
             var patch2 = noise(x / 4.5, y / 4.5, 71); if (hash(x, y, 72) > 0.05 + patch2 * 0.32) continue;
             var X = x * P + 3 + Math.floor(hash(x, y, 80) * 14), Y = y * P + 4 + Math.floor(hash(x, y, 90) * 14), col = PETALS[Math.floor(noise(x / 7, y / 7, 77) * 4.99)];
             if (patch2 < 0.48) { tuft(g, X, Y, B.W.ground); continue; }
@@ -337,14 +377,31 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
 
     // Banks between terraces, from the sheets: stones, tumbled rocks where they run away from you, turf over the top, steps
     function banks(B) {
-        var g = B.g, m = B.m, o = m.id === 'proxima' ? 'O' : '', is = function (x, y) { return B.tile(x, y) === 13; }, x, y;
+        var K = B.W.bank || (B.earth ? { v: 'bank', rock: 'cliff', n: 4, lip: 'lip', step: 'step' } : m0(B) ? { v: 'bankO', rock: 'rk_ooli', n: 3, lip: 'lipO', step: 'stepO' } : null); if (!K) return crags(B);
+        var g = B.g, m = B.m, is = function (x, y) { return B.tile(x, y) === 13; }, x, y;
         for (y = B.y0 - 1; y < B.y1; y++) for (x = B.x0 - 1; x < B.x1; x++) {
             if (!is(x, y)) continue; var thin = !is(x - 1, y) && !is(x + 1, y);
-            if (thin && (is(x, y - 1) || is(x, y + 1))) { var bv = 'bank' + o + ((y * 5 + Math.floor(hash(x, y >> 2, 48) * 4)) % 4); Pixels.shadow(g, bv, (x + 0.5) * P, (y + 0.5) * P); Pixels.draw(g, bv, (x + 0.5) * P, (y + 0.5) * P, 0, hash(x, y, 50) > 0.5); continue; }
-            Pixels.draw(g, o ? 'rk_ooli' + Math.floor(hash(x, y, 44) * 3) : 'cliff' + Math.floor(hash(x, y, 44) * 4), (x + 0.5) * P, Math.round((y + 0.92) * P), 0, hash(x, y, 46) > 0.5);
+            if (thin && (is(x, y - 1) || is(x, y + 1))) { var bv = K.v + ((y * 5 + Math.floor(hash(x, y >> 2, 48) * 4)) % 4); Pixels.shadow(g, bv, (x + 0.5) * P, (y + 0.5) * P); Pixels.draw(g, bv, (x + 0.5) * P, (y + 0.5) * P, 0, hash(x, y, 50) > 0.5); continue; }
+            Pixels.draw(g, K.rock + Math.floor(hash(x, y, 44) * K.n), (x + 0.5) * P, Math.round((y + 0.92) * P), 0, hash(x, y, 46) > 0.5);
         }
-        for (y = B.y0 - 1; y < B.y1; y++) for (x = B.x0 - 1; x < B.x1; x++) if (is(x, y) && !is(x, y - 1) && (is(x - 1, y) || is(x + 1, y))) { var h = hash(x, y, 43); Pixels.draw(g, 'lip' + o + Math.floor(h * 3), (x + 0.5) * P, y * P, 0, h > 0.5); }
-        for (y = B.y0 - 1; y < B.y1; y++) for (x = B.x0 - 1; x < B.x1; x++) if (groundChar(m, x, y) === '=') Pixels.draw(g, 'step' + o, (x + 0.5) * P, (y + 0.5) * P);
+        for (y = B.y0 - 1; y < B.y1; y++) for (x = B.x0 - 1; x < B.x1; x++) if (is(x, y) && !is(x, y - 1) && (is(x - 1, y) || is(x + 1, y))) { var h = hash(x, y, 43); Pixels.draw(g, K.lip + Math.floor(h * 3), (x + 0.5) * P, y * P, 0, h > 0.5); }
+        for (y = B.y0 - 1; y < B.y1; y++) for (x = B.x0 - 1; x < B.x1; x++) if (groundChar(m, x, y) === '=') Pixels.draw(g, K.step, (x + 0.5) * P, (y + 0.5) * P);
+    }
+    function m0(B) { return B.m.id === 'proxima'; }
+    // ...and where a world has no sprites for them, cut straight out of its own rock: a lit top, a rough face, steps
+    function crags(B) {
+        var g = B.g, m = B.m, R = B.W.rock, G = B.W.ground, C = B.W.pave || G, is = function (x, y) { return B.tile(x, y) === 13; }, x, y, i, j;
+        for (y = B.y0 - 1; y < B.y1; y++) for (x = B.x0 - 1; x < B.x1; x++) {
+            var X = x * P, Y = y * P;
+            if (groundChar(m, x, y) === '=') { for (i = 0; i < 4; i++) { dot(g, X, Y + i * 6, C[Math.min(4, 4 - (i >> 1))] || C[3], P, 4); dot(g, X, Y + i * 6 + 4, C[0], P, 2); } continue; }
+            if (!is(x, y)) continue; var face = !is(x, y + 1), top = 10, tall = face ? P - 2 : P;
+            for (j = 0; j < tall; j++) for (i = 0; i < P; i++) {
+                var u = X + i, v = Y + j, wob = Math.floor(noise(u / 5, v / 5, 171) * 5), edgeL = !is(x - 1, y) && i < 2 + wob * 0.6, edgeR = !is(x + 1, y) && i > P - 3 - wob * 0.6; if (edgeL || edgeR) continue;
+                var c, e = j - (P - 14) + wob; if (face && e > 0) c = R[Math.max(0, Math.min(3, (e < 2 ? 0 : 1) + (hash(Math.floor((u + (v >> 2) * 3) / 7), v >> 2, 172) > 0.6 ? 1 : 0) + (e > 11 ? 1 : 0)))];
+                else c = !is(x, y - 1) && j < 2 + (wob >> 1) ? G[3] : mix(G[noise(u / 9, v / 9, 173) > 0.5 ? 1 : 0], R[0], 0.45);
+                dot(g, u, v, c);
+            }
+        }
     }
 
     // Jetties, bridges and boardwalks
@@ -365,7 +422,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
     /* ---------- Indoors: a doll's house with the front taken off ---------- */
 
     function room(m, cx, cy) {
-        var cv = document.createElement('canvas'); cv.width = cv.height = SIZE; var g = cv.getContext('2d'), R = ROOMS[m.id] || ROOMS.office, W = m.W * P, H = m.H * P, tr = null, x, y, i; g.translate(-cx * SIZE, -cy * SIZE); g.imageSmoothingEnabled = false;
+        var cv = document.createElement('canvas'); cv.width = cv.height = SIZE; var g = cv.getContext('2d'), R = ROOMS[m.id] || roomArt(m.id) || ROOMS.office, W = m.W * P, H = m.H * P, tr = null, x, y, i; g.translate(-cx * SIZE, -cy * SIZE); g.imageSmoothingEnabled = false;
         for (i = 0; i < m.H; i++) if (m.tiles[i][m.W >> 1] === 22 && tr === null) tr = i;
         var F = R.floor, x0 = P, x1 = W - P, y1 = H - P, dark = 'rgb(' + shaded(R.cut, 0.45).map(Math.round) + ')';
         dot(g, 10, -8, dark, W - 20, H + 2); dot(g, 11, -7, R.cut, W - 22, H); dot(g, 11, -7, mix(R.cut, [255, 255, 255], 0.5), W - 22, 1); dot(g, x0 - 1, 0, dark, x1 - x0 + 2, y1 + 1);
@@ -408,5 +465,5 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         if (!fresh && !(m.look || {}).room) for (y = Math.max(0, y0 - 1); y <= Math.min(my, y1 + 1); y++) for (x = Math.max(0, x0 - 1); x <= Math.min(mx, x1 + 1); x++) if (!pieces.has(x + ',' + y)) { get(m, x, y); return; }
     }
 
-    return { lode: function (k) { return mix(LODE[k].ground[1], EARTH.ground[1], 0.4); }, P: P, draw: draw, still: still, clear: function () { pieces.clear(); lastMap = null; }, ground: function (id) { return world(id); }, noise: noise };
+    return { lode: function (k, id) { return mix(lodeOf(k, id).ground[1], world(id || 'earth').ground[1], 0.4); }, P: P, draw: draw, still: still, clear: function () { pieces.clear(); lastMap = null; }, ground: function (id) { return world(id); }, noise: noise };
 }());

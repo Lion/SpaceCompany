@@ -169,7 +169,7 @@
         var to = p.to, sp = to.x === undefined ? SC.MAPS[to.map].spawn : to, fade = SC.$('fade'), key = 'been_' + to.map;
         fade.classList.add('on');
         setTimeout(function () {
-            var out = to.map === 'earth'; S.map = to.map; sp = SC.safeSpot(sp.x, sp.y);
+            var out = !(SC.MAPS[to.map].look || {}).room; S.map = to.map; sp = SC.safeSpot(sp.x, sp.y);
             S.player.x = (sp.x + 0.5) * TILE; S.player.y = (sp.y + 0.5) * TILE; S.player.dir = out ? 'down' : 'up';
             rt.path = null; rt.action = null; rt.buildMode = null; SC.ui.dirtyBuild = true;
             fade.classList.remove('on');
@@ -188,12 +188,13 @@
         S.flags.shanty = (S.flags.shanty || 0) + 1;
         SC.conversation(v.map(function (line, i) { var n = crew[(i * 2) % crew.length]; return i < 3 ? [n.name, line, n.look] : ['Everyone', line, 'fisher1']; }), function () { if (first) SC.addXp(10); SC.toast('The whole pub cheers'); });
     }
-    // The bus runs between the stops you've been to
+    // The bus runs between the stops you've been to. Another world's can be something else entirely (its `ride`)
+    var BUS = { wait: ['A bus stop. The timetable says "EVERY SO OFTEN".', 'You\'d better find out where the other stop is before getting on.'], go: 'The bus rattles up almost at once. "{to}?" says the driver.', names: { village: 'Hartley, top of the village', site: 'Launch site gate' } };
     function catchBus(p) {
         S.flags['bus_' + p.id] = true;
-        var stops = SC.map().stops, to = Object.keys(stops).filter(function (id) { return id !== p.id && S.flags['bus_' + id]; })[0];
-        if (!to) return SC.say('You', ['A bus stop. The timetable says "EVERY SO OFTEN".', 'You\'d better find out where the other stop is before getting on.'], null, 'player');
-        SC.say('You', ['The bus rattles up almost at once. "' + { village: 'Hartley, top of the village', site: 'Launch site gate' }[to] + '?" says the driver.'], function () { hop(stops[to][0], stops[to][1]); }, 'player');
+        var m = SC.map(), W = SC.data.worlds[m.id] || {}, stops = m.stops, ride = W.ride || BUS, to = Object.keys(stops).filter(function (id) { return id !== p.id && S.flags['bus_' + id]; })[0];
+        if (!to) return SC.say('You', ride.wait, null, 'player');
+        SC.say('You', [ride.go.replace('{to}', ride.names[to])], function () { hop(stops[to][0], stops[to][1]); }, 'player');
     }
     SC.useProp = function (p, i) {
         if (p.kind === 'task') return SC.prologueTask(p);
@@ -601,25 +602,27 @@
     SC.placesFor = function (type) {
         var def = SC.data.buildings[type], m = SC.map();
         if (def.over) return m.nodes.filter(function (n) { return n.type === def.over && SC.wellAt(def.over, n.x, n.y); });
-        if (!def.on || !m.ore) return null;
+        if (!def.on || !m.ore || !m.kinds[def.on]) return null;
         return Object.keys(m.ore).filter(function (k) { return m.ore[k].kind === def.on; }).map(function (k) { var c = k.split(','); return { x: +c[0], y: +c[1], rich: m.ore[k].rich }; }).filter(function (t) { return !SC.blocked(t.x, t.y); });
     };
     SC.placeProblem = function (type, x, y) {
         var p = SC.playerTile(), def = SC.data.buildings[type], tiles = SC.footprint(type, x, y);
         if (!SC.data.buildableOn(type, S.map)) return 'Can\'t be built here';
         // On Earth, machines stay inside the launch site's fence
-        var site = SC.map().site;
+        var site = SC.map().site, keep = SC.map().keep;
         if (site && !tiles.every(function (t) { return t.x >= site[0] && t.x <= site[2] && t.y >= site[1] && t.y <= site[3]; })) return SC.OFF_SITE;
-        if (def.over && !SC.wellAt(def.over, x, y)) return 'Goes on ' + ({ oil: 'an oil seep' }[def.over] || 'a ' + def.over);
+        // ...and on the other worlds, out of whatever the plan says to keep clear of (the city)
+        if (keep && tiles.some(function (t) { return keep.some(function (k) { return t.x >= k[0] && t.x <= k[2] && t.y >= k[1] && t.y <= k[3]; }); })) return SC.map().keepText || 'Not in the middle of town';
+        if (def.over && !SC.wellAt(def.over, x, y)) return 'Goes on ' + (SC.data.nodes[def.over].called || 'a ' + def.over);
         var clear = tiles.every(function (t) { var e = SC.entityAt(t.x, t.y);      // (Iris gets out of the way)
             return (def.over || !SC.blocked(t.x, t.y) || (e && e.npc && e.npc.life && SC.walkableTile(SC.tileAt(t.x, t.y)))) && SC.tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y); });
         if (!clear) return 'Needs open ground';
         // Deposits: machines that dig stand on their own kind, and everything else keeps off
-        var ore = SC.map().ore, D = SC.data.deposits;
+        var ore = SC.map().ore, on = ore && SC.map().kinds[def.on] && def.on;
         if (ore) {
             var under = tiles.map(function (t) { return ore[t.x + ',' + t.y]; });
-            if (def.on && !under.every(function (o) { return o && o.kind === def.on; })) return 'Goes on ' + D[def.on].name;
-            var other = !def.on && under.filter(Boolean)[0]; if (other) return 'Keep this for ' + D[other.kind].keep;
+            if (on && !under.every(function (o) { return o && o.kind === on; })) return 'Goes on ' + SC.depositOf(on, S.map).name;
+            var other = !on && under.filter(Boolean)[0]; if (other) return 'Keep this for ' + SC.depositOf(other.kind, S.map).keep;
         }
         if (def.placeNear) {
             var m = SC.map();
@@ -635,7 +638,7 @@
     SC.placeBuilding = function (type, x, y) {
         var def = SC.data.buildings[type];
         var problem = SC.placeProblem(type, x, y);
-        if (problem) { if (def.placeNear || def.on || def.over || problem === SC.OFF_SITE) SC.toast(problem); return false; }
+        if (problem) { if (def.placeNear || def.on || def.over || problem === SC.OFF_SITE || SC.map().keep) SC.toast(problem); return false; }
         var mult = SC.buildCostMult(type);
         if (!SC.canAfford(def.cost, mult)) return false;
         SC.spend(def.cost, mult);
