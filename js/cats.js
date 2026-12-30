@@ -1,11 +1,12 @@
 /*
  * The cats (what they're like and what happens when you stroke them is in data/cats.js).
  * They live in the valley and mind their own business, each in their own way:
- *   friend   comes to say hello, and follows you about near home
+ *   friend   comes to say hello if you pass near home
  *   rascal   wanders, and bolts after causing trouble
  *   mother   wanders, and comes over if you're close
  *   shy      runs from anyone walking near. Stand still for a bit, and she'll come to you
  *   lump     does not move
+ * A hello is short: after a few seconds, or a stroke, they go home and leave you alone for a couple of minutes.
  */
 (function (SC) {
     'use strict';
@@ -45,18 +46,27 @@
             n.bolt = Math.max(0, (n.bolt || 0) - dt);
             n.fx += Math.max(-v, Math.min(v, n.x - n.fx)); n.fy += Math.max(-v, Math.min(v, n.y - n.fy));
             n.moving = Math.abs(n.x - n.fx) > 0.02 || Math.abs(n.y - n.fy) > 0.02;
-            if (n.moving || SC.dialogue.open || d > 40) return;
+            if (SC.dialogue.open) return;
+            n.bored = Math.max(0, (n.bored || 0) - dt);
+            // Saying hello: up to 4 seconds beside you, or 8 trying to catch you up
+            if (n.hello) { n.hello += d < 1.7 ? dt * 2 : dt; if (n.hello > 8) enough(n); }
+            if (n.moving || d > 40) return;
             if (n.bolt > 0 || scared) { step(n, px, py, true, 16); return; }
-            var comes = n.way === 'friend' ? 7 : n.way === 'mother' ? 4 : n.way === 'shy' && still > 1.5 ? 8 : 0;
-            if (d < comes && Math.hypot(px - n.hx, py - n.hy) < 16) {
-                if (d > 1.6) { if (step(n, px, py, false, 18) || step(n, n.x + Math.random() * 6 - 3, n.y + Math.random() * 6 - 3, false, 18)) return; }      // something in the way: try round it else { look(n, dx, dy); if (n.way === 'friend' && Math.random() < dt * 0.25) heart(n); return; }
+            var comes = n.bored > 0 ? 0 : n.way === 'friend' ? 5 : n.way === 'mother' ? 3 : n.way === 'shy' && still > 1.5 ? 8 : 0;
+            if (d < comes && Math.hypot(px - n.hx, py - n.hy) < (n.way === 'shy' ? 16 : 7)) {
+                n.hello = n.hello || 0.01;
+                // (towards you, or round whatever's in the way)
+                if (d > 1.6) { if (step(n, px, py, false, 18) || step(n, n.x + Math.random() * 6 - 3, n.y + Math.random() * 6 - 3, false, 18)) return; } else { look(n, dx, dy); if (n.way === 'friend' && Math.random() < dt * 0.25) heart(n); return; }
             }
+            n.hello = 0;
+            if (Math.hypot(n.x - n.hx, n.y - n.hy) > 5 && (step(n, n.hx, n.hy) || step(n, n.x + Math.random() * 6 - 3, n.y + Math.random() * 6 - 3))) return;      // off home
             n.wait -= dt; if (n.wait > 0) return; n.wait = 1 + Math.random() * 4;
             if (n.way === 'lump') { n.dir = Math.random() < 0.5 ? 'left' : 'right'; return; }
             if (Math.random() < 0.35) { n.dir = 'down'; return; }                    // a little sit down
             var a = Math.random() * 6.3; step(n, n.hx + Math.cos(a) * 5, n.hy + Math.sin(a) * 5, false, 7);
         });
     };
+    function enough(n) { n.hello = 0; n.bored = n.way === 'shy' ? 30 : 120 + Math.random() * 60; }
     function heart(n) { rt.floaters.push({ x: (n.fx + 0.5) * T, y: (n.fy + 0.1) * T, t: 0, heart: 1 + Math.random() * 6 }); }
 
     SC.petCat = function (n) {
@@ -67,6 +77,7 @@
         S.flags[key] = times + 1;
         SC.say(c.name, times ? c.again[(times - 1) % c.again.length] : c.first, function () {
             for (var i = 0; i < 3; i++) heart(n);
+            enough(n);
             if (n.way === 'rascal') n.bolt = 2.5;
             if (!times) { SC.addXp(5); SC.toast('You\'ve met ' + c.name); SC.ui.dirtyQuest = true; }
         }, c.look);
