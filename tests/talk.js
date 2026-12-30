@@ -6,7 +6,7 @@
 const { chromium } = require('playwright'), path = require('path'), out = process.argv[2];
 let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAIL ') + text); if (!ok) failures++; };
 (async () => {
-  const browser = await chromium.launch(), url = 'file://' + path.resolve(__dirname, '../index.html');
+  const browser = await chromium.launch(), url = 'file://' + path.resolve(__dirname, '../index.html') + '?play';
   const open = async (viewport, touch) => {
     const ctx = await browser.newContext({ viewport, hasTouch: !!touch, isMobile: !!touch }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(url); await page.waitForTimeout(1200);
     await page.evaluate(() => { SC.dialogue.queue = []; SC.dialogue.onDone = null; while (SC.dialogue.open) SC.advanceDialogue(); SC.S.flags.prologueDone = true; SC.S.flags.inBed = false; SC.S.map = 'earth'; SC.S.quest = 40; SC.S.flags.talked = true; SC.rt.action = null; SC.rt.path = null; const m = SC.map(); SC.S.player.x = (m.spawn.x + .5) * 32; SC.S.player.y = (m.spawn.y + .5) * 32; });

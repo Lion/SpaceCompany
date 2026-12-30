@@ -5,6 +5,7 @@ the house rules are in px.py, the drawings in art/.
 
     pip install numpy pillow
     python3 tools/pixel/build.py                     draw and pack everything
+    python3 tools/pixel/build.py title               only the title screen, which has a manifest of its own (OWN)
     python3 tools/pixel/build.py --show out.png bench tree0 ...     look at a few, four times the size
 
 Ground isn't made here: js/art/ground.js draws it.
@@ -17,6 +18,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); OUT = os.path.join(ROOT, 'assets/pixel')
 sys.path[:0] = [HERE, os.path.join(HERE, 'art')]
 import px
+OWN = {'title': 'TITLE_DATA'}       # pages kept out of the big manifest, so they can be shown before it has loaded
 for f in sorted(glob.glob(os.path.join(HERE, 'art/*.py'))):
     try: importlib.import_module(os.path.basename(f)[:-3])
     except Exception:
@@ -74,14 +76,15 @@ def save(job): Image.fromarray(job[0]).save(job[1], lossless=True, quality=100, 
 def main():
     if sys.argv[1:2] == ['--show']: return show(sys.argv[2], [n for q in sys.argv[3:] for n in (px.ART if q == 'all' else [q] if q in px.ART else [m for m in px.ART if px.ART[m]['page'] == q])])
     path = os.path.join(OUT, 'manifest.js'); old = json.loads(re.search(r'\{.*\}', open(path, encoding='utf8').read(), re.S).group(0)); done, bad = {}, []
+    only = [p for p in sys.argv[1:] if p in OWN]; names = [n for n in px.ART if not only or px.ART[n]['page'] in only]
     with Pool(os.cpu_count() or 2) as pool:
-        for n, res, pts in pool.imap_unordered(safe, px.ART, 4):
+        for n, res, pts in pool.imap_unordered(safe, names, 4):
             if res is None: bad.append(n); print('FAILED', n, pts)
             else: done[n] = (res, pts, px.ART[n]['page'])
     sheets = {}
     def cut(pg, f): 
         k = old['pages'][pg][f[0]]; sheets.setdefault(k, np.array(Image.open(os.path.join(OUT, k)).convert('RGBA'))); return sheets[k][f[2]:f[2] + f[4], f[1]:f[1] + f[3]].copy(), f[5], f[6]
-    kept = [n for n in old['sprites'] if n not in done]
+    kept = [n for n in old['sprites'] if n not in done and not only]
     for n in kept: s = old['sprites'][n]; done[n] = ({k: [cut(s['p'], f) for f in s[k]] for k in ('f', 's', 'g') if k in s}, s.get('pts') or [], s['p'])
     out = {'pages': {}, 'sprites': {}, 'sheetW': {}}; files_all, saves = set(), []
     for page in dict.fromkeys(p for _, _, p in done.values()):
@@ -96,6 +99,10 @@ def main():
             if pts: s['pts'] = pts
             out['sprites'][n] = s
     with Pool(os.cpu_count() or 2) as pool: pool.map(save, sorted(saves, key=lambda j: -j[0].size), 1)
+    for page in [p for p in OWN if p in out['pages']]:
+        mine = {'pages': {page: out['pages'].pop(page)}, 'sheetW': {page: out['sheetW'].pop(page)}, 'sprites': {n: out['sprites'].pop(n) for n in sorted(n for n in out['sprites'] if out['sprites'][n]['p'] == page)}}
+        with open(os.path.join(OUT, page + '.js'), 'w', encoding='utf8') as fh: fh.write('// Made by tools/pixel/build.py: where each sprite is\nvar ' + OWN[page] + ' = ' + json.dumps(mine, separators=(',', ':')) + ';\n')
+    if only: print(len(done), 'drawn'); sys.exit('failed: ' + ' '.join(bad) if bad else 0)
     for f in glob.glob(os.path.join(OUT, '*.webp')):
         if os.path.basename(f) not in files_all: os.remove(f)
     with open(path, 'w', encoding='utf8') as fh: fh.write('// Made by tools/pixel/build.py: where each sprite is\nvar PIXEL_DATA = ' + json.dumps(out, separators=(',', ':')) + ';\n')
