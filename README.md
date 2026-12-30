@@ -139,3 +139,5 @@ It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx
 ## Debugging
 
 `window.game` exposes `state()`, `nodes()`, `gain(resource, n)`, `travel(map)`, `checkQuest()` and `placeBuilding(type, x, y)`. Everything else is on `window.SC`.
+
+**Where it lives**: https://spacedude.app, from the `spacedude` repository (just the files the browser needs: `index.html`, `version.json`, `js`, `css`, `assets`, `classic` and the licence, plus its own `CNAME`). The old address, https://lion.github.io/SpaceCompany/, is this repository's `gh-pages` branch: `js/moving.js` there packs up a player's game and sends it on. Keep it running, and keep both on the same version.

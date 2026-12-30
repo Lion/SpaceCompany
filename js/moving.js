@@ -5,12 +5,12 @@
  * game into the link ("#game=...", never sent to a server) and the new one unpacks it, once,
  * and only from a link followed on the old site. Nothing is deleted at either end.
  *
- * OPEN switches on the old address's half: until it's true, the old site just plays the game.
+ * The old address sends everybody on. (Add ?stay=1 there to play on it anyway: for tests, and emergencies.)
  */
 (function (SC) {
     'use strict';
 
-    var OPEN = false, OLD = 'lion.github.io', NEW = 'spacedude.app', KEY = 'spaceCompanyRpg', GONE = 'spaceCompanyMoved', BACKUP = KEY + '.beforeMove';
+    var OLD = 'lion.github.io', NEW = 'spacedude.app', KEY = 'spaceCompanyRpg', GONE = 'spaceCompanyMoved', BACKUP = KEY + '.beforeMove';
     var host = location.hostname, packed = (location.hash.match(/^#game=([zp][\w-]+)$/) || [])[1];
     function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function write(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -77,5 +77,5 @@
     if (host === NEW && packed) {
         if (document.referrer.indexOf('https://' + OLD + '/') === 0) arrive();
         else history.replaceState(null, '', location.pathname + location.search); // not from us
-    } else if (host === OLD && (OPEN || /[?&]moving=1\b/.test(location.search))) leave();
+    } else if (host === OLD && !/[?&]stay=1\b/.test(location.search)) leave();
 }(window.SC = window.SC || {}));
