@@ -4,42 +4,54 @@ The plan, and why it's like that, for `js/data/worlds/barnard.js` and `tools/pix
 
 ## What happened here
 
-A round city with a warm spring in the middle of it, on a cold world. The spring filled a fountain, the fountain filled a ring of canal, and the canal ran east to the sea, where the ships came in. At **five to four** one afternoon the spring froze, halfway through a splash, and so did everything else.
+They were a tall, light, quiet people who built upwards out of the ice and hung their homes from it. The city is round, with a warm spring in the middle of it, on a cold world. The spring filled a fountain, the fountain filled a ring of canal, and the canal ran east to the sea, where the ships came in. At **five to four** one afternoon the spring froze, halfway through a splash, and so did everything else.
 
 Everybody stayed, because they were in the middle of something. They still are. Nobody thinks they're a ghost: they think it's nearly four. That's the whole joke, and underneath it, the kindness: the clockmaker mended the clock eight hundred years ago, and hasn't told anyone, in case they go home.
+
+## How they build
+
+**Nothing here is an Earth building.** No pitched roofs, chimneys, windows with frames, square doors, columns, bricks or awnings. If a shape in solid black could be on Earth, it's wrong.
+
+- A dark, curling **spine** grows out of the ice, and **pods** hang from it like seed cases. Six shapes, eleven cold colours, with snow on top.
+- **Light shows through the thin places** in a pod: spots, rings, slits, a string of beads.
+- **You go in through a tall slit of light** with a pool of light at its foot. A pod hung too high has a string of light to go up by. That's how a player tells where a way in is.
+- **Homes** are pods in a row on a shared spine (`bh_t0` to `t29`), or one pod on a crook with a garden (`bh_l0` to `l15`). No two neighbours match.
+- **Shops** have burst open, with what they sell on the folds (`bh_s0` to `s6`, the bakery, the tea room).
+- **Public places** are each one big odd shape: bells in the air for the Town Hall, a horn for the Opera House, ribs inside ribs for the Hall of Echoes, a drop that never lands for the clock.
+- **What they wear and carry is from Earth**: bowler hats, umbrellas, scones, cross-stitch. That's the joke, and it only works if the buildings aren't.
+- The ground in town is splashes, each frozen before the next came down on it (`kind: 'splash'`). They run over the edge of the canal in a lip.
 
 ## The map: 212 by 160, an island of ice (not to scale)
 
     +------------------------------------------------------------+
     |      THE ORGAN     weather house   orrery   (the warm      |
-    |                 __ North Gate __              place)        |
-    |  the       _.-'  Lamp Row, school '-._      THE SEA        |
-    |  well    .'    .-- RING CANAL --.     '.    ship           |
-    |  End    West  /   EMPTY SQUARE   \   East == jetty ===     |
-    |  House  Gate  \  opera, dance    /   Long Water     whale  |
-    |  the     '.    '-- market ----'     .'      wreck          |
-    |  door      '-._   the tram     _.-'                        |
-    |  ___________   '-- South Gate --'                          |
+    |              __ North Gate, Top Lane __        place)      |
+    |  the       .'  Lamp Row: school, Mother '.   THE SEA       |
+    |  well      |  terraces on North Quay     |   ship          |
+    |  End     West .-- RING CANAL --.    East |                 |
+    |  House   Bank |  EMPTY SQUARE  |    Bank == jetty ===      |
+    |  the       |  '-- shops -------'~~Long Water~~   whale     |
+    |  door      |  Back Lane, the tram        |   wreck         |
+    |  ___________'. Tram Lane, South Gate  .'                   |
     | | LANDING   |===== the causeway    wedding      the light- |
     | | SITE      |  snowmen  Long Rest  meadow       house      |
     +------------------------------------------------------------+
 
-**Keep it dense.** The square is framed on every side, terraces have no gaps, side streets are narrow and humbler than the avenues, and gardens are closed, with a gate at the path. Check it at the scale of the whole centre: `node tools/vista.js out.png barnard 58 24 152 122`.
+**It's a canal town, and it's tight.** Homes stand shoulder to shoulder right round the canal, with a narrow quay in front. The square is small and framed on every side. Side lanes are two tiles of trodden snow. Gardens are fenced all round, with a gate at the path. Denser beats bigger. Check it at the scale of the whole centre: `node tools/vista.js out.png barnard 60 30 150 118 .214` for noon and `.944` for ten at night.
 
-Everything in the city goes round. Hartley climbs a hill and faces the sea; this faces its own middle.
-
-- **The Empty Square** (104, 72): the fountain, the Founder, the Hall of Echoes to the north, the Town Hall, the Clock Tower and the Counting House beside it, the Assembly Rooms and the Opera House across from each other. This is where people are.
-- **The Ring**: a frozen canal round the square, four tiles wide. You can walk on it, and people do; it's the quickest way about. Four bridges, one to a compass point. The Patience, a barge, is moored at the south-east.
-- **The south bank**, busy: the market, the bakery, the Five To Four (tea room), the studio, the Counting House, and the number 9 tram, which is about to leave.
-- **Back Lane**: behind the terrace that stands all along the south of the canal: workshops, and small odd shops. **The Round** is the outer street, two tiles of trodden snow, with homes in railed gardens on both sides.
-- **Lamp Row and the north bank**, quiet: the schoolhouse and playground, Mother's house, Aldous's, the broom cupboard, homes with railings and frost flowers.
-- **The west side**, working: the Mason's Yard, the gate to the Glass Wood.
-- **The wall**: more gaps than wall. Gates north, south and west, and a water gate where the canal goes out to the harbour.
+- **The Empty Square** (104, 72) is on an island: the fountain and the Founder in the middle; the Town Hall, the Slow Drop, the Hall of Echoes and the Counting House along the north; the Opera House and the Assembly Rooms facing each other; stalls, then a row of shops with their fronts to the canal, along the south.
+- **The Slow Drop** is the clock. One drop, on its way down. When it lands, it's four o'clock.
+- **The Ring**: the frozen canal, about four tiles wide. You can walk on it anywhere. Four bridges. Boats, buoys, sledges, landing stages, and the Patience, a barge, by the south bridge.
+- **The north bank**: North Quay's terraces, then Lamp Row (the schoolhouse, the Guest House, Mother's, the broom cupboard, Aldous's), then Top Lane, with a garden each.
+- **The west bank**, working: terraces, the Mason's Yard, Rope Lane, the way out to the Glass Wood.
+- **The east bank**: terraces, Harbour Lane, and the Long Water, which goes out to the sea.
+- **The south bank**: the number 9 tram, which is about to leave, in with the terraces on Back Lane; then Tram Lane; then a row of gardens inside the South Gate.
+- **The fence**: ribs of old spines, with more gaps than fence.
 
 Outside:
 
 - **The landing site** is in the far south-west, about seventy tiles from the South Gate. The Watcher's Seat is beside the lander, so the Watcher is the first thing you see, even on a phone, and they never leave it. The causeway runs from there to the city, with signs and lamps all the way. Machines go here and nowhere else. The glowing ground (exotic matter) is in its north-west and along the south; the ice is north-east.
-- **The snowmen**, by the causeway: one a year, a thousand of them (forty or so still standing). The child's snow house is by the school, in plain sight, with a flag on it.
+- **The snowmen**, by the causeway: one a year, a thousand of them (forty or so still standing). They look like the people who made them. The child's snow house is by the school, in plain sight, with a flag on it.
 - **The Long Rest**: a graveyard that's now a hotel, just outside the South Gate.
 - **The wedding meadow**, south-east: the top table, the cake, the arch, the goat, and Honeymoon Cottage, never lived in.
 - **The frozen sea**, east: the Persevere, twenty minutes away; the whale, a long way down; a hole somebody was fishing through; the wreck; the groom, walking back with a bucket. The lighthouse is on the point.
@@ -69,8 +81,10 @@ They don't sleep: they go home and *settle*. In the evening there's the dance at
 ## Pictures
 
 - People: `barnard_people.py`, `b_<name>`; the cat is `b_cat`.
-- Buildings: `barnard_town.py`, `bn_<name>`, one each. Twelve town houses, `bn_h0` to `bn_h11`, three tiles wide, stand shoulder to shoulder in the terraces. Footprints in tiles: 5x3 townhall, assembly, opera, row; 4x3 school, guest; 4x2 hotel, barge; 4x1 tram; 3x3 counting, mother, end; 3x2 bakery, tea, studio, honey, mason, weather, ruin; 2x3 light; 2x2 clock, critic, aldous, watch, lookout, broom; 1x1 door.
-- Small things: `barnard_props.py`, `bp_<name>`: railings `bp_rail0` to `15` join up like Hartley's hedges, stepping stones are `bp_slabA/B/H`, and frost flowers are `fl_bRose`, `fl_bBlue` and `fl_bLilac` (names that start `fl_` can be walked through).
+- What it's all made of: `barnard_grown.py` (`limb`, `pod`, `slit`, `bead`, `drop`, `root`).
+- Buildings: `barnard_city.py`, `bh_<name>`. A terrace's width in tiles is in its list, and in `row` in the world's own file.
+- Street things: `barnard_things.py`, `bp_<name>`. Fences `bp_rail0` to `15` join up like Hartley's hedges; stepping stones are `bp_slabA/B/H`.
+- What grows, and what nobody there made: `barnard_props.py`. Frost flowers are `fl_bRose`, `fl_bBlue` and `fl_bLilac` (names that start `fl_` can be walked through).
 
 ## Sound
 

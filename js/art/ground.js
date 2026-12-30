@@ -455,6 +455,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         for (y = 2 * P; y < y1; y++) for (x = Math.max(x0, cx * SIZE); x < Math.min(x1, (cx + 1) * SIZE); x++) {
             if (y < cy * SIZE || y >= (cy + 1) * SIZE) continue; var c;
             if (R.kind === 'planks') { var r = Math.floor(y / 8), fy = y % 8, off = Math.floor(hash(r, 1, 191) * 48), b = Math.floor((x + off) / 48), h = hash(b, r, 192); c = fy === 7 || (x + off) % 48 === 0 ? F[0] : fy === 0 ? F[3] : hash(Math.floor((x + off) / 9), y, 193) > 0.93 ? F[1] : h > 0.5 ? F[2] : F[1]; }
+            else if (R.kind === 'splash') c = splash(x, y, F);
             else if (R.kind === 'tiles') { var a = x % P, e = y % P, t = (Math.floor(x / P) + Math.floor(y / P)) % 2; c = a === 23 || e === 23 ? F[0] : a === 0 || e === 0 ? F[3] : F[1 + t]; }
             else { var s = (Math.floor(x / 48) + Math.floor(y / 48)) % 2; c = hash(x >> 1, y >> 1, 195) > 0.88 ? F[3] : hash(x >> 1, y >> 1, 196) > 0.88 ? F[0] : F[1 + s]; if (x % 48 === 0 || y % 48 === 0) c = F[0]; }
             if (y < 2 * P + 7) c = shaded(c, 0.42); else if (x < x0 + 5 || x > x1 - 6) c = shaded(c, 0.28);

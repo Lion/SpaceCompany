@@ -1,6 +1,6 @@
-# Space Company
+# SpaceDude
 
-A top-down 2D RPG take on Space Company, the science-fiction incremental game. You walk a big valley as an engineer, harvest by hand, take quests from Foreman Iris and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
+A top-down 2D RPG take on [Space Company](classic/), the science-fiction incremental game. You walk a big valley as an engineer, harvest by hand, take quests from Foreman Iris and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
 
 **The prologue**: an ordinary Monday. Wake up in a dingy city apartment, turn off the alarm, do the chores, and find a letter: Great-Uncle Gus has left you his old farm, "of no commercial value". Catch the 8:15 to work, check your email, make a coffee, fight the printer, file the quarterly report... until 7:42 PM, when you look out of the window, decide to give it all up and start a space company, and talk your coworker Iris into coming with you. (There's a "Skip the intro" link. After ascending you wake up back at your office desk.)
 
@@ -14,7 +14,7 @@ A top-down 2D RPG take on Space Company, the science-fiction incremental game. Y
 
 **Side quests**: people with a gold **?** over them have jobs for you, for while your machines tick away: deliveries, lost things to find out in the world (Pip's cat Biscuit, a rover gear on Mars, a frozen music box...), landmarks to track down and messages to carry between worlds. A green tick shows where to hand them in; rewards are resources, XP and the odd lasting perk (Bram the blacksmith's gem-tipped pickaxe). Traders in the markets swap resources. Hartley, the village up the hill from Gus's farm, has six people with jobs or wares from the very start, and six cats with neither. Luna, a grey one with folded ears, lives at Moon Cottage with Tallie: she sleeps, misses sparrows and goes indoors when it's noisy (`js/cats.js`).
 
-**Camps and alien cities**: the solar system's worlds have little camps around their residents (L-7's survey outpost on the Moon, Dr. Vega's tents on Venus, Mars Colony One with its domes, greenhouse and colonists, Sol's camp in the Belt, Juno's igloos on Europa, Professor Hale's field lab on Titan). The worlds around other stars are twice the size, with a whole alien city around the landing site to explore: Ool-Kanar on Proxima b, the Silent City on Barnard's World and Brightspire on Sirius Prime, each with its own look, streets of houses, plazas, markets and parks, and citizens wandering about who stop to chat.
+**Camps and alien cities**: the solar system's worlds have little camps, each on a map with a shape of its own: a Moon cut in two by a crack, with L-7 on one side and four neighbours it has never met on the other; Venus, with a camp up on a plateau out of the lava and a garden of glass; Mars Colony One, eleven people, a robot and a canyon; and the Belt, rocks joined up by Tansy's bridges. Their people have homes, jobs and friends, like Hartley's (`js/data/worlds`; the plans are in `docs/plans/inner-worlds.md`). Further out: Juno's igloos on Europa, Professor Hale's field lab on Titan). The worlds around other stars are twice the size, with a whole alien city around the landing site to explore: Ool-Kanar on Proxima b, the Silent City on Barnard's World and Brightspire on Sirius Prime, each with its own look, streets of houses, plazas, markets and parks, and citizens wandering about who stop to chat.
 
 **The Earth chapter** (about an hour of play):
 - Metal, Wood and Gems by hand and by machine; Charcoal, Oil, Energy, Science and Rocket Fuel as you discover them
@@ -129,9 +129,11 @@ node tests/update.js           # an old copy of the page updates itself
 node tests/touch.js             # the phone controls, with real taps at three screen sizes
 node tests/talk.js              # every conversation, side quest and cat
 node tests/music.js             # every tune: in key, in time, not too loud, and played in the right place
+node tests/recorded.js          # the field recordings: they load, take over, and follow the world
 node tests/sound.js             # every sound, what's underfoot, and what each place sounds like
 node tests/lives.js             # Hartley's people: two days of work, chat, pub and bed; Iris's rounds
 node tests/worlds.js            # worlds drawn by hand: homes, paths, two days of life, room for machines, older saves
+node tests/inner.js             # the Moon, Venus, Mars and the Belt: first visits, side quests and hidden places
 node tests/deposits.js          # what can be built where, rich ground, and alliances
 ```
 
@@ -140,3 +142,5 @@ It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx
 ## Debugging
 
 `window.game` exposes `state()`, `nodes()`, `gain(resource, n)`, `travel(map)`, `checkQuest()` and `placeBuilding(type, x, y)`. Everything else is on `window.SC`.
+
+**Where it lives**: https://spacedude.app, from the `spacedude` repository (just the files the browser needs: `index.html`, `version.json`, `js`, `css`, `assets`, `classic` and the licence, plus its own `CNAME`). The old address, https://lion.github.io/SpaceCompany/, is this repository's `gh-pages` branch: `js/moving.js` there packs up a player's game and sends it on. Keep it running, and keep both on the same version.

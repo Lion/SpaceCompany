@@ -236,7 +236,7 @@
 
         /* ---------- Inside the Assembly Rooms ---------- */
         rooms: { ballroom: { name: 'The Assembly Rooms', W: 19, H: 13, seed: 9, spawn: { x: 9, y: 11 }, sheets: ['barnard', 'rooms'],
-            art: { floor: ['#4a3f86', '#6a60a8', '#776db6', '#8f86cc'], wall: ['#7f8fd0', '#97a6e2', '#5f6db4'], band: ['#4a3a80', '#6b55a2', '#9880c8'], trim: '#e6b458', cut: '#b4c0ec', kind: 'tiles', tiles: true },
+            art: { floor: ['#5a4f98', '#6a60a8', '#776db6', '#8278c0', '#978ed2'], wall: ['#7f8fd0', '#97a6e2', '#5f6db4'], band: ['#4a3a80', '#6b55a2', '#9880c8'], trim: '#e6b458', cut: '#b4c0ec', kind: 'splash' },
             look: { room: true, floor: 'platform', wall: 'pub', sky: '#0d0f2c', dust: 'none', dim: 0.2, lights: [{ x: 9.5, y: 6.5, r: 6, color: 'rgba(255,226,150,A)', a: 0.45 }, { x: 2, y: 4, r: 3, color: 'rgba(255,226,150,A)', a: 0.5 }, { x: 17, y: 4, r: 3, color: 'rgba(255,226,150,A)', a: 0.5 }] },
             props: [
                 { x: 2, y: 1, footprint: [2, 1], kind: 'deco', sprite: 'bp_ballwindow' }, { x: 6, y: 1, footprint: [2, 1], kind: 'deco', sprite: 'bp_ballwindow' }, { x: 11, y: 1, footprint: [2, 1], kind: 'deco', sprite: 'bp_ballwindow' }, { x: 15, y: 1, footprint: [2, 1], kind: 'deco', sprite: 'bp_ballwindow' },
