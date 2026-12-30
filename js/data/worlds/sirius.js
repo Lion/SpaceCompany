@@ -34,7 +34,7 @@
         sheets: ['stars', 'sirius', 'brightspire', 'sparks'],
         art: {
             ground: ['#c2cbee', '#d2daf6', '#dfe5fa', '#ffffff'], pave: ['#c69a52', '#f0dcb0', '#f6e6c2', '#e8d09e', '#fff7e0'], square: ['#cbb4b8', '#f7efec', '#fffaf5', '#ece2e2', '#ffffff'], rock: ['#b2bfe8', '#8797d0', '#6070ae', '#434f88'],
-            dirt: ['#e4cfb0', '#efdcbd', '#f7e8cc', '#fff6e2'], green: ['#7cc0a6', '#90d2b2', '#a6e0bf', '#d0f5da'], sand: ['#3b3a72', '#474682', '#525192', '#6b6aae'], boards: ['#7a4a2c', '#b87a40', '#d49a58', '#f0c684'],
+            dirt: ['#e4cfb0', '#efdcbd', '#f7e8cc', '#fff6e2'], green: ['#7cc0a6', '#90d2b2', '#a6e0bf', '#d0f5da'], sand: ['#3b3a72', '#474682', '#525192', '#6b6aae'], field: ['#b98896', '#cf9ea2', '#dfb3ae', '#f2d0c2'], boards: ['#7a4a2c', '#b87a40', '#d49a58', '#f0c684'],
             water: ['#f2a22c', '#ffbf45', '#ffd86a', '#ffeca0', '#fffce4'], cold: ['#2c5cae', '#3f7cc8', '#5ba4de', '#8cccf0', '#dcf6ff'], kind: 'flags'
         },
         air: { lamps: 0.45 },
@@ -75,6 +75,7 @@
             pen.rect('c', 125, 59, 173, 61, '.#g'); pen.rect('c', 51, 59, 99, 61, '.#g');
             [40, 140, 220, 320].forEach(function (a) { pen.line('c', ray(a, 14, 50), 2, '.#g'); });
             pen.rect('c', 104, 100, 119, 103, '.#r'); pen.rect('c', 114, 72, 119, 75, '.gr');
+            pen.rect('c', 140, 38, 147, 43, '.g');
             // The glass beds, and the kiln yard
             [86, 89, 92].forEach(function (y, i) { pen.rect('f', 72 + i * 4, y, 84 + i * 2, y + 1, '.g'); });
             pen.rect('c', 143, 88, 152, 91, '.g'); pen.rect('c', 146, 83, 148, 88, '.g');
@@ -129,7 +130,7 @@
             on('s_lastember', 90, shade(90), 3, { name: 'The Last Ember', lines: ['A small old house with a great deal of chimney. A note on the door: "NOT OUT. RESTING. NO BELLOWS, PLEASE."'] });
             on('s_snuffers', 94, shade(94), 5, { name: 'The Snuffer\'s Arms', kind: 'way', id: 'snuffers', label: 'Go in', to: { map: 'snuffers' }, lines: [] });
             on('s_blackout', 102, shade(102), 3, { name: 'The Blackout', lines: ['Every shutter is shut. Light is coming out round the edges anyway, and under the door, and up the chimney.'] });
-            each([[84, 41], [91, 40], [99, 39]], 's_sailV', { fp: [4, 1], pass: true }); each([[88, 40], [96, 39], [105, 38]], 's_glasstreeB');
+            each([[91, 40], [99, 39]], 's_sailV', { fp: [4, 1], pass: true }); each([[90, 41], [96, 39], [105, 38]], 's_glasstreeB');
             sign(107, 36, ['"THE DIMMINGS. Please keep your voice down, and yourself." Both words are underlined.']);
             /* ===== ...and Dazzle Row, east of them ===== */
             on('s_theatre', 119, shade(119), 5, { name: 'The Grand Finale', lines: ['The Grand Finale. Tonight: "GOODBYE FOR EVER". Tomorrow: "GOODBYE FOR EVER (MATINEE)". There\'s a loyalty card.'] });
@@ -175,7 +176,7 @@
 
             /* ===== The glass beds ===== */
             [86, 89, 92].forEach(function (y, i) { for (var x = 72 + i * 4; x <= 84 + i * 2; x++) if (pen.at(x, y) === 'f') put(['s_tulipR', 's_tulipB', 's_tulipY', 's_tulipV', 's_tulipP'][(i * 2 + Math.floor((x - 72) / 5)) % 5], x, y + 1, { pass: true }); });
-            sign(70, 88, ['"THE GLASS BEDS. Plant sand. Wait." Someone has added: "NO WATERING CANS. SERIOUSLY."']); put('s_jars', 86, 90, { fp: [2, 1] });
+            sign(70, 88, ['"THE GLASS BEDS. Plant sand. Wait." Someone has added: "NO WATERING CANS. SERIOUSLY."']); put('s_jars', 88, 91, { fp: [2, 1] });
 
             /* ===== Trees, wherever there's room for them ===== */
             function grove(what, n, at) { at.forEach(function (c) { pen.scatter(what, n, [[c[0] - 5, c[1]], [c[0] - 2, c[1] - 3], [c[0] + 3, c[1] - 3], [c[0] + 6, c[1]], [c[0] + 3, c[1] + 4], [c[0] - 3, c[1] + 3]], { gap: 0 }); }); }
