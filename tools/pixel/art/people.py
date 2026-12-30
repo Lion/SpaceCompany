@@ -308,6 +308,11 @@ LOOKS = dict(
   villager6=dict(skin=SKIN[0], hair=STRAW, style='long', crown=1, top=PINK, skirt=PINK, bare=1, shoes=DARKWOOD),
   elder=dict(skin=SKIN[0], hair=HAIRS['white'], style='bald', beard=('long', WHITE), glasses=IRON[2], top=GREEN, legs=DARKWOOD, shoes=DARKWOOD, extras=dict(scarf=RED)),
   child=dict(skin=SKIN[1], hair=HAIRS['dark'], style='buns', top=GOLD, legs=BLUE, shoes=RED, child=1, extras=dict(pack=RED)),
+  fisher1=dict(skin=SKIN[1], hair=HAIRS['white'], style='short', beard=('long', WHITE), hat=('brim', GOLD, GOLD), top=GOLD, legs=GOLD, shoes=IRON, wide=1, extras=dict(buttons=CREAM)),
+  fisher2=dict(skin=SKIN[3], hair=HAIRS['black'], style='short', beard=('short', HAIRS['black']), hat=('flat', INDIGO, INDIGO), top=INDIGO, legs=IRON, shoes=DARKWOOD, wide=1, extras=dict(collar=CREAM)),
+  fisher3=dict(skin=SKIN[0], hair=RED, style='pony', tie=GOLD, hat=('brim', GOLD, GOLD), top=BLUE, legs=GOLD, shoes=IRON, extras=dict(strap=CREAM)),
+  fiddler=dict(skin=SKIN[1], hair=HAIRS['dark'], style='long', hat=('bowler', GREEN, RED), top=RED, legs=WOOD, shoes=DARKWOOD, extras=dict(scarf=GOLD)),
+  landlady=dict(skin=SKIN[2], hair=HAIRS['auburn'], style='bun', top=RED, skirt=GREEN, legs=DARKWOOD, shoes=DARKWOOD, wide=1, extras=dict(apron=CREAM)),
   busker=dict(skin=SKIN[2], hair=HAIRS['black'], style='long', hat=('bowler', PURPLE[:3] + [PURPLE[1]] + PURPLE[2:4], GOLD), top=ramp('3c1a3c', '5e2748', '8a3f58', 'b05a68', 'd48a80', 'f0bc9c'), legs=SLATE, shoes=DARKWOOD, extras=dict(scarf=GOLD)),
   robot=dict(kind='robot', skin=WHITE, top=WHITE, legs=METAL, shoes=IRON, gloves=ORANGE, extras=dict(panel=BLUE, belt=METAL)),
   scientist=dict(skin=SKIN[2], hair=HAIRS['black'], style='buns', goggles=1, top=GOLD, legs=SLATE, shoes=IRON, gloves=TEAL, extras=dict(coat=WHITE)),
@@ -333,7 +338,7 @@ def flesh(h): return tint(h, (255, 252, 236), (120, 60, 90))
 for i, (sk, a, b, tp, ex) in enumerate([('ffd9a8', ORANGE, GOLD, WHITE, dict(scarf=ORANGE)), ('ffc8a0', RED, ORANGE, CREAM, {}), ('fbe6b4', GOLD, STRAW, PURPLE[1:] + [PURPLE[5]], dict(medal=GOLD)), ('cfeaf8', BLUE, BLUE, WHITE, dict(apron=GOLD)), ('ffd2cc', PINK, PINK, CREAM, dict(scarf=PINK)), ('e2f6c4', LEAF, LEAF, WHITE, dict(medal=LEAF))]): LOOKS[f'siriusCitizen{i}'] = dict(kind='flame', skin=flesh(sk), f1=a, f2=b, top=tp, robe=1, trim=a, shoes=a, extras=ex)
 
 PAGE = dict(player='common', foreman='common', playerCasual='rooms', busker='rooms', irisOffice='rooms', robot='camps', scientist='camps', commander='mars', prospector='belt', diver='europa', professor='titan', keeper='sol', envoy='ooli', watcher='barnard', ember='sirius', overlord='core')
-def page(n): return PAGE.get(n) or ('hartley' if n.startswith('villager') or n in ('elder', 'child') else 'ooli' if n.startswith('ooli') else 'barnard' if n.startswith('barnard') else 'sirius' if n.startswith('sirius') else 'hub')
+def page(n): return PAGE.get(n) or ('hartley' if n.startswith('villager') or n in ('elder', 'child', 'landlady', 'fiddler') or n.startswith('fisher') else 'ooli' if n.startswith('ooli') else 'barnard' if n.startswith('barnard') else 'sirius' if n.startswith('sirius') else 'hub')
 def squash(fn):
     """A child: the same head on a shorter body."""
     def g(c, fr):

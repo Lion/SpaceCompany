@@ -129,9 +129,6 @@ def shop(name, roof, d, aw, awc, sgn, top=-44, eave=-17, extra=None, wallR=CREAM
         if extra: extra(c)
     return f
 LOAF, POT, BOX_ = [' ab ', 'abbc', 'bccd'], [' a ', 'bcb', 'cdc', ' d '], ['aaaa', 'bccd', 'bccd']
-shop('h_bakery', ORANGE, RED, 7, ORANGE, lambda c: (sign(c, -11, -30, 22, 11, WOOD, [' aabaabaa ', 'abbabbabbc', 'bccbccbccd', ' ddcddcdd '], {'a': STRAW[5], 'b': STRAW[4], 'c': STRAW[2], 'd': WOOD[2]}, CREAM[4])), chim=(-25, -53, 14, RED, True, 9), goods=[(STRAW, LOAF), (WOOD, LOAF), (STRAW, LOAF), (WOOD, LOAF), (STRAW, LOAF)], seed=3)
-shop('h_post', RED, RED, 7, RED, lambda c: (sign(c, -9, -30, 18, 11, INDIGO, ['aaaaaaaaaa', 'abaaaaaaba', 'aabaaaabaa', 'aaabbbbaaa', 'aaaaaaaaaa'], {'a': WHITE[5], 'b': INDIGO[2]})), goods=[(WOOD, BOX_), (BLUE, BOX_), (WOOD, BOX_), (PINK, BOX_)], seed=5,
-     extra=lambda c: (c.tube(29, -1, 6, 12, RED), c.dome(32, -1, 4, 4, RED), c.r(30, 2, 4, 1, INK), c.r(30, 5, 3, 3, WHITE[4]), c.r(28, 10, 8, 2, RED[1])))
 
 def gabled(name, roof, front, top=-54, eave=-22, trim_=CREAM, seed=2, half=35):
     """front(c, m): paint the front wall inside mask m, then its details."""
@@ -141,20 +138,6 @@ def gabled(name, roof, front, top=-54, eave=-22, trim_=CREAM, seed=2, half=35):
             t = C(); front(t, 'wall'); t.a[~m & (YY < eave + 4)] = 0; c.put(t)
         t = C(); front(t, 'wall'); t.a[YY < eave + 4] = 0; c.put(t); gable(c, roof, top, eave, half, wallfn, trim_, seed=seed); front(c, 'more')
     return f
-def store(c, w):
-    if w == 'wall': return wall(c, -31, -54, 62, 64, 'boards', SLATE)
-    sign(c, -20, -31, 40, 10, RED, ['a   a  aa  a  aaa', 'aa aa a  a a a   ', 'a a a a  a   aaa ', 'a   a a  a     a ', 'a   a  aa    aaa '], {'a': CREAM[5]}); c.pane(-4, -45, 9, 7)
-    for x in (-28, 10): c.r(x, -9, 18, 14, DARKWOOD[2]); c.r(x + 1, -8, 16, 12, BLUE[2]); c.r(x + 1, -8, 16, 1, BLUE[1]); c.glowr(x + 1, -8, 16, 12)
-    for x, R in ((-26, RED), (-21, GOLD), (-16, GREEN), (12, BLUE), (17, ORANGE), (22, PINK)): c.m(x, -1, [' a ', 'bcc', 'bcd', 'ccd'], {'a': R[5], 'b': R[4], 'c': R[3], 'd': R[2]})
-    door(c, 0, RED, arch=False); awning(c, -30, -19, 60, 7, GREEN)
-    for x, R in ((-34, ORANGE), (22, LEAF)): c.box(x, 6, 12, 6, WOOD, 3); [c.ball(x + 2.5 + i * 3.4, 3.5, 2, 2.2, R, False) for i in range(3)]
-gabled('h_store', BLUE, store)
-def tearoom(c, w):
-    if w == 'wall': return wall(c, -31, -56, 62, 66, 'plaster', PINK)
-    timber(c, -31, -22, 62, 32, (), (-19,), ((-18, -20, -6, -40), (17, -20, 5, -40)), WOOD); c.pane(-5, -36, 11, 11, CREAM); c.flowers(-7, -24, 15, 4, (WHITE, PINK))
-    for x in (-27, 15): window(c, x, -9, 11, 10, box=(PINK, WHITE, GOLD), seed=x)
-    door(c, 0, PURPLE, 13, 22); sign(c, 14, -30, 14, 11, CREAM, ['  a a   ', ' bbbbb  ', ' bccccbb', ' bcccc b', '  dddbb '], {'a': BLUE[4], 'b': TEAL[4], 'c': TEAL[3], 'd': TEAL[2]}, CREAM[5]); awning(c, -9, -16, 18, 4, PINK); lantern(c, -12, -6)
-gabled('h_tearoom', PURPLE, tearoom, -56, -22)
 def cot6(c, w):
     if w == 'wall': return wall(c, -31, -52, 62, 62, 'plaster', CREAM, 5)
     timber(c, -31, -20, 62, 30, (-31, 28), (-20,), ((-19, -21, -4, -40), (18, -21, 3, -40), (-29, -5, -22, -17), (28, -5, 21, -17)), DARKWOOD); c.pane(-4, -35, 9, 10); [window(c, x, -7, box=(PURPLE, WHITE), seed=x) for x in (-24, 15)]; door(c, 0, PURPLE); lantern(c, 9, -6)
@@ -201,13 +184,6 @@ def forge(c):
     wall(c, -33, -16, 66, 26, 'stone', SLATE, 4); c.fill(rect(-27, -9, 28, 19) & (oval(-13, 3, 14, 13) | (YY > 2)), IRON[0]); m = rect(-25, -7, 24, 17) & (oval(-13, 4, 12, 11) | (YY > 3)); c.fill(m, RED[0]); c.fill(m & oval(-13, 11, 11, 11), RED[2]); c.fill(m & oval(-13, 11, 9, 7), ORANGE[3]); c.fill(m & oval(-13, 11, 6, 4), GOLD[4]); c.glow(m, GLOW['fire'])
     c.m(-18, 3, ['aaaaaaab ', ' abbbbb  ', '  bbb    ', ' bbbbb   ', 'bbbbbbb  '], {'a': IRON[4], 'b': IRON[1]}); window(c, 12, -7, 10, 9, frame=WOOD); c.r(26, 0, 7, 10, WOOD[2]); c.r(26, 0, 1, 10, WOOD[4]); c.r(26, 2, 7, 1, IRON[3]); c.r(26, 7, 7, 1, IRON[3]); c.r(27, 0, 5, 1, BLUE[4])
     chimney(c, 12, -58, 24, STONE, False, 13, 1); eaves(c, -33, -16, 66); slope(c, SLATE, -44, -14, 37, 6, seed=3); sign(c, 3, -25, 17, 10, WOOD, ['aaaaaabb', ' abbbb  ', '  bb    ', ' bbbb   '], {'a': IRON[4], 'b': IRON[2]}, CREAM[4])
-@art('h_pub', 'hartley', depth=22)
-def pub(c):
-    wall(c, -33, -36, 66, 46, 'plaster', CREAM, 6); timber(c, -33, -36, 66, 46, (-33, -13, 10, 30), (-18,), ((-30, -21, -24, -33), (29, -21, 23, -33))); chimney(c, 18, -64, 14)
-    for x in (-25, -4, 17): window(c, x, -32, 9, 10, box=(RED, GOLD), seed=x)
-    for x in (-27, 15): window(c, x, -8, 11, 10)
-    door(c, 0, GREEN, 14, 22); eaves(c, -33, -36, 66, 3); c.dim(rect(-33, -15, 66, 2), .7); slope(c, PURPLE, -58, -33, 37, 7, seed=8)
-    c.r(-37, -17, 9, 1, IRON[2]); sign(c, -44, -15, 13, 14, INDIGO, ['  a  ', ' aba ', ' aaa ', ' aaa ', 'caaac', 'c d c', 'ccccc', ' ccc '], {'a': WHITE[5], 'b': RED[3], 'c': GOLD[3], 'd': ORANGE[4]}); lantern(c, -10, -7); lantern(c, 9, -7); c.tube(25, 2, 9, 11, WOOD, 2); c.r(25, 5, 9, 1, IRON[3]); c.r(25, 10, 9, 1, IRON[3]); c.light(-20, 13, 1.6)
 @art('h_hall', 'hartley', depth=26)
 def hall(c):
     wall(c, -47, -28, 94, 40, 'plaster', CREAM, 3); c.stones(-48, 2, 96, 10, STONE, 10, 5)

@@ -43,6 +43,8 @@
         if (npc.id === 'ada') return talkToForeman();
         if (npc.id === 'adaOffice') return talkToAdaAtWork();
         var key = 'met_' + npc.id, q = SC.currentQuest();
+        // Someone with a stock of gossip: the next piece each time
+        if (npc.rumours) { var heard = S.flags['rumour_' + npc.id] || 0; S.flags['rumour_' + npc.id] = heard + 1; return SC.say(npc.name, [npc.rumours[heard % npc.rumours.length]], null, npc.look); }
         if (!npc.intro) return SC.say(npc.name, [npc.idle], null, npc.look);
         if (!S.flags[key]) {
             S.flags[key] = true;
@@ -150,6 +152,30 @@
         S.flags[key] = true; SC.addXp(5);
         SC.say('You', p.lines, function () { hop(p.to.x, p.to.y); }, 'player');
     }
+    // A door: into a building, or back out of it
+    function goThrough(p) {
+        var to = p.to, sp = to.x === undefined ? SC.MAPS[to.map].spawn : to, fade = SC.$('fade'), key = 'been_' + to.map;
+        fade.classList.add('on');
+        setTimeout(function () {
+            var out = to.map === 'earth'; S.map = to.map; sp = SC.safeSpot(sp.x, sp.y);
+            S.player.x = (sp.x + 0.5) * TILE; S.player.y = (sp.y + 0.5) * TILE; S.player.dir = out ? 'down' : 'up';
+            rt.path = null; rt.action = null; rt.buildMode = null; SC.ui.dirtyBuild = true;
+            fade.classList.remove('on');
+            if (!out && !S.flags[key]) { S.flags[key] = true; SC.addXp(5); SC.toast(SC.MAPS[to.map].name); }
+            SC.save();
+        }, SC.reducedMotion ? 50 : 700);
+    }
+    // A shanty, with everyone in the room joining in: a different verse each time
+    var SHANTY = [
+        ['Oh, she sailed from the Strand when the tide was low,', 'With a hold full of kippers and nowhere to go,', 'So the skipper looked up and he said, "I know!"', 'And it\'s up, me lads, to the Moon-oh!'],
+        ['Now the cook packed a pie and the bosun a chair,', 'And the cat came along for the change of air,', 'But there\'s never a fish to be had up there,', 'And it\'s up, me lads, to the Moon-oh!'],
+        ['Old Gus had a rocket he drew on a slate,', 'And he said, "I\'ll be off," and they told him to wait,', 'Now there\'s smoke on the hill and it\'s never too late,', 'And it\'s up, me lads, to the Moon-oh!']
+    ];
+    function singAlong() {
+        var v = SHANTY[(S.flags.shanty || 0) % SHANTY.length], first = !S.flags.shanty, crew = SC.map().npcs.filter(function (n) { return !n.rumours; });
+        S.flags.shanty = (S.flags.shanty || 0) + 1;
+        SC.conversation(v.map(function (line, i) { var n = crew[(i * 2) % crew.length]; return i < 3 ? [n.name, line, n.look] : ['Everyone', line, 'fisher1']; }), function () { if (first) SC.addXp(10); SC.toast('The whole pub cheers'); });
+    }
     // The bus runs between the stops you've been to
     function catchBus(p) {
         S.flags['bus_' + p.id] = true;
@@ -162,6 +188,9 @@
         if (p.kind === 'questItem') return SC.pickQuestItem(p);
         if (p.kind === 'flavour') return SC.say('You', p.lines, null, 'player');
         if (p.kind === 'passage') return usePassage(p);
+        if (p.kind === 'way') return goThrough(p);
+        if (p.kind === 'song') return singAlong();
+        if (p.kind === 'counter') return talkTo(SC.map().npcs.filter(function (n) { return n.id === p.npc; })[0]);
         if (p.kind === 'bus') return catchBus(p);
         if (p.kind === 'cache') {
             if (SC.found(S.map, i)) return;

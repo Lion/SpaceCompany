@@ -167,6 +167,15 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const back = await ev(() => { const p = SC.map().props.find(p => p.sprite === 'caveMouth'); SC.useProp(p, 0); });
   await page.waitForTimeout(1300); const quay = await at();
   check(cove.x < 25 && Math.abs(quay.x - 37) < 3 && Math.abs(quay.y - 63) < 3, 'a hidden tunnel leads from the west quay to a secret cove, and back');
+  // The pub on the harbour front: in, a word with the landlady, a song, and out again
+  await ev(() => { SC.S.player.x = 61.5 * 32; SC.S.player.y = 48.5 * 32; });
+  await useProp('pub'); await page.waitForTimeout(900);
+  const inside = await ev(() => ({ map: SC.S.map, build: document.getElementById('buildBtn').style.display, worlds: Object.keys(SC.S.flags).filter(k => k === 'visited_pub').length }));
+  await useProp('bar'); await useProp('piano');
+  const pub = await ev(() => { SC.save(); return { sang: SC.S.flags.shanty, gossip: SC.S.flags.rumour_peg, saved: JSON.parse(JSON.stringify(SC.S)).map, reach: SC.map().npcs.every(n => SC.findPath(9, 9, (x, y) => Math.abs(x - n.x) + Math.abs(y - n.y) === 1)) }; });
+  await useProp('pubDoor'); await page.waitForTimeout(900);
+  const street = await at();
+  check(inside.map === 'pub' && inside.build === 'none' && !inside.worlds && pub.sang === 1 && pub.gossip === 1 && pub.saved === 'pub' && pub.reach && await ev(() => SC.S.map) === 'earth' && street.x === 60 && street.y === 48, 'the pub: walking in, a word at the bar, a sea shanty round the piano, and out to the harbour again (' + JSON.stringify([inside, pub, street]) + ')');
   const pace = await ev(() => { const m = SC.map(), k = JSON.stringify(SC.S.player), sp = (t) => { for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if (m.tiles[y][x] === t) { SC.S.player.x = (x + 0.5) * 32; SC.S.player.y = (y + 0.5) * 32; return SC.pace(); } }; const r = [sp(12), sp(3), sp(0)]; Object.assign(SC.S.player, JSON.parse(k)); return r; });
   check(pace[0] > pace[2] && pace[1] > pace[2], 'streets and roads are quicker to walk than grass');
   await ev(() => { const sp = SC.MAPS.earth.spawn; SC.S.player.x = (sp.x + 0.5) * 32; SC.S.player.y = (sp.y + 0.5) * 32; });

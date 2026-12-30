@@ -5,14 +5,14 @@
  * HARTLEY, in the west, is a fishing village in a steep little valley at the head of a cove.
  * Everything in it faces the harbour:
  *   The harbour: a basin with a stone quay on three sides, and two piers with a gap to the sea.
- *   The Platt: the open square at the harbour head, where boats are hauled up and the
- *     market is held. The pub and the shops stand round it.
+ *   The Strand: the harbour front. Two terraces of shops face the water across a broad pavement,
+ *     with the pub (you can go in) in the middle, stalls, and boats hauled up on the sand.
  *   Middle Street: follows the hillside round the harbour like a horseshoe. Its houses are on
  *     the uphill side only, so there's a view over the roofs. Its ends are cliff walks:
  *     west to the lookout, east to Hartley Light on the headland.
  *   The top: Hall Square, the school, the green, and the lane to Farmer Tom's.
- *   Fore Street winds down from the top to the Platt. Steps and alleys cut
- *     the corners, so there's always another way round. The Hart, a stream, falls through the middle.
+ *   Fore Street winds down from the top to the Strand. Steps and alleys cut the corners, so
+ *     there's always another way round. The Hart, a stream, falls through the middle.
  *
  * THE LAUNCH SITE (Gus's old farm) is a good walk away in the south-east: over the hill,
  * across the river Wend, and past the crossroads. It's fenced and signposted, and it's the
@@ -48,18 +48,15 @@
             // The harbour: a basin with a quay round it, a long pier curling across the mouth and a short one opposite
             pen.line('c', [[46, 54], [41.5, 58], [39.5, 64], [40, 72], [42, 77]], 5); pen.line('c', [[74, 54], [77, 59], [78, 66], [77, 74], [75, 79]], 5);
             pen.area('c', [[40, 54], [78, 54], [80, 60], [80, 74], [75, 78], [42, 78], [38, 72], [39, 60]], 0);
-            pen.area('r', [[47, 55], [71, 55], [74, 58], [75.5, 66], [74, 74], [72, 81], [45, 81], [43, 73], [42, 64], [44, 58]], 0);
-            pen.area(':', [[46, 54], [56, 54], [55, 57.5], [52, 59], [46, 60], [43, 59]], 0.4, 'r');
+            pen.area('r', [[46, 53], [73, 53], [75, 57], [75.5, 66], [74, 74], [72, 81], [45, 81], [43, 73], [42, 64], [44, 58]], 0);
+            pen.area(':', [[44, 53], [54, 53], [53, 56], [50, 58], [45, 59], [42, 58]], 0.4, 'r');
             pen.line('c', [[42, 76], [43, 80], [46, 82]], 3); pen.line('c', [[76, 77], [73.5, 82], [67, 85.5], [59, 86], [54, 84.5]], 3);
             pen.area('c', [[38, 44], [42, 42], [79, 42], [84, 47], [83, 53], [78, 56], [40, 56], [37, 50]], 0, '.:');
-            pen.area('s', [[47, 46], [74, 46], [74, 55], [47, 55]], 0);
-            // Little gardens and courts, off the Platt
-            pen.rect('.', 39, 44, 43, 54, 'c'); pen.rect('.', 81, 48, 85, 53, 'c'); pen.rect('c', 51, 41, 55, 43, '.'); pen.rect('c', 58, 41, 76, 43, '.');
-            pen.rect('.', 34, 72, 38, 77, ':');
-            // Working yards on the west quay
-            pen.rect('c', 35, 54, 38, 56, '.'); pen.rect('c', 37, 61, 38, 65, '.'); pen.rect('c', 34, 65, 38, 65, '.'); pen.rect('c', 35, 77, 41, 77, '.:'); pen.rect('c', 38, 74, 39, 77, '.:');
-            pen.rect('r', 56, 41, 57, 56); pen.rect('c', 55, 48, 58, 50);
-            pen.rect('w', 66, 55, 67, 65); pen.rect('w', 64, 65, 69, 66);
+            // The Strand: one long, broad pavement between the shops and the water, with the Hart running out under it
+            pen.rect('.', 81, 48, 85, 54, 'c');
+            pen.rect('r', 56, 41, 57, 47); pen.rect('s', 38, 48, 80, 52, 'cr.'); pen.rect('c', 58, 41, 76, 44, '.'); pen.rect('c', 50, 41, 55, 44, '.');
+            pen.rect('c', 35, 54, 38, 56, '.'); pen.rect('c', 37, 61, 38, 65, '.'); pen.rect('c', 34, 65, 38, 65, '.'); pen.rect('.', 34, 72, 38, 77, ':'); pen.rect('c', 35, 77, 41, 77, '.:'); pen.rect('c', 38, 74, 39, 77, '.:');
+            pen.rect('w', 66, 53, 67, 65); pen.rect('w', 64, 65, 69, 66);
             // The top of the village
             pen.area('s', [[62, 18], [77, 18], [77, 27], [62, 27]], 0);
             pen.line('c', [[110, 34], [102, 28], [92, 25], [78, 23]], 3, '.d');
@@ -68,9 +65,9 @@
             // Middle Street and the cliff walks
             pen.line('c', [[31, 52], [36, 41], [43, 37], [57, 37], [71, 37], [81, 38], [88, 44]], 3, '.r');
             pen.line('d', [[88, 44], [91, 52], [89, 60], [92, 68], [91, 76], [95, 82], [96, 87]], 2, '.:'); pen.line('d', [[31, 52], [28, 60], [29, 68], [27, 76], [27, 83]], 2, '.:');
-            // Fore Street: down from the square, along Middle Street, and down again to the Platt
+            // Fore Street: down from the square, along Middle Street, and down again to the Strand
             pen.line('c', [[75, 26], [79, 29], [80, 33], [79, 37]], 3, '.#s'); pen.line('c', [[48.5, 37], [48.5, 41], [48.5, 46]], 3, '.#');
-            // Steps: from the square to Middle Street, from there to the Platt, and up from each quay
+            // Steps: from the square to Middle Street, from there to the Strand, and up from each quay
             pen.rect('c', 63, 27, 64, 36, '.'); pen.rect('=', 63, 27, 64, 29, '#c.');
             pen.rect('c', 69, 38, 70, 45, '.'); pen.rect('=', 69, 39, 70, 41, '#c.');
             pen.rect('c', 28, 66, 39, 67, '.#d'); pen.rect('c', 78, 65, 90, 66, '.#d');
@@ -93,7 +90,7 @@
         },
         /* ---------- What stands on it ---------- */
         things: function (pen) {
-            var put = pen.put, house = pen.house, home = pen.home, TREES = ['tree0', 'tree1', 'tree3', 'tree4'], POSY = ['flowersA', 'flowersB', 'flowersC'];
+            var put = pen.put, hedgerow = pen.hedgerow, house = pen.house, home = pen.home, TREES = ['tree0', 'tree1', 'tree3', 'tree4'], POSY = ['flowersA', 'flowersB', 'flowersC'];
             function each(list, sprite, o) { list.forEach(function (p) { put(sprite, p[0], p[1], o); }); }
             function row(sprite, x0, x1, y, o) { for (var x = x0; x <= x1; x++) put(sprite, x, y, o); }
             function col(sprite, x, y0, y1, o) { for (var y = y0; y <= y1; y++) put(sprite, x, y, o); }
@@ -102,20 +99,26 @@
             function lore(sprite, x, y, id, name, lines, o) { o = o || {}; put(sprite, x, y, { fp: o.fp, kind: 'lore', id: id, name: name, lines: lines, reward: o.reward }); }
             function sign(x, y, lines) { put('fingerpost', x, y, { label: 'Read', lines: lines }); }
 
-            /* ===== The Platt and the quays ===== */
-            home('h_c1', 40, 46, { front: 3, sides: 'lr', gate: 'e', grow: ['border0', 'birdbath', '-', 'lettuces'], name: 'Pilchard Cottage', lines: ['Pilchard Cottage. There\'s a brass fish for a door knocker, and a real one hanging up to dry.'] });
-            home('h_c9', 40, 52, { front: 2, sides: 'lr', door: 2, edge: 'fence', grow: ['border2', 'border3'], name: 'Net Court', lines: ['A little court of cottages behind the net loft. Washing hangs across it like flags. One of the flags is a spacesuit costume.'] });
-            home('h_c13', 82, 50, { front: 3, sides: 'l', edge: 'fence', grow: ['border3', 'border1', 'gnome', '-', 'lettuces', 'beans'], name: 'Lifeboat Cottage', lines: ['Lifeboat Cottage. Six yellow oilskins on six yellow pegs.'] });
-            home('h_harbour', 34, 58, { front: 2, left: 0, sides: 'r', gate: 'e', grow: ['border3', 'border0'], name: 'The harbourmaster\'s house', lines: ['The harbourmaster\'s house. A tide table is pinned to the door. Somebody has added the launch times underneath.'] });
-            home('h_c2', 34, 71, { front: 2, left: 0, sides: 'r', gate: 'e', edge: 'fence', grow: ['border2'], name: 'Gull Cottage', lines: ['Gull Cottage. A gull on the roof looks at you as if you owe it money.'] });
-            home('h_no4', 82, 57, { front: 2, sides: 'l', gate: 'w', grow: ['border1', 'border0'], name: 'Number 4, East Quay', lines: ['A dog barks at you from inside, then wags its tail.'] });
-            home('h_c3', 82, 62, { front: 2, sides: 'l', gate: 'w', grow: ['border3', 'border2'], name: 'Number 3, East Quay', lines: ['A row of shells along the windowsill, smallest to biggest. The last one is a space helmet.'] });
-            home('h_c4', 82, 77, { front: 2, sides: 'l', gate: 'w', edge: 'fence', grow: ['border0', 'gnome'], name: 'Pier Cottage', lines: ['The last house before the pier. The windows are white with salt.'] });
-            house('h_bakery', 52, 45, { name: 'The bakery', lines: ['Hartley Bakery. "ROCKET ROLLS: NEW! (They are ordinary rolls. Shaped like rockets.)"'] });
-            house('h_pub', 60, 45, { name: 'The Rocket & Anchor', lines: ['The Rocket & Anchor, on the corner of the Platt since 1542. It used to be just The Anchor. They repainted the sign the week you moved in.'] });
-            house('h_tearoom', 65, 44, { name: 'The tea room', lines: ['The tea room. A sign says "PIES - TEA - GOSSIP".', 'Somebody is baking. It smells wonderful.'] });
-            house('h_store', 72, 45, { name: 'Mo\'s General Store', lines: ['Mo\'s General Store. Hammers, string, tea, nails, more tea, and a whole shelf of "SPACE SNACKS" that appeared last week.'] });
-            house('h_post', 78, 47, { name: 'The post office', lines: ['Hartley Post Office. A notice: "PARCELS FOR THE MOON: PLEASE ASK".'] });
+            /* ===== The Strand: two terraces of shops along the harbour, and the pub between them ===== */
+            function shop(sprite, x, y, o) { o.fp = [3, 2]; house(sprite, x, y, o); }
+            shop('t_nets', 38, 47, { name: 'Nets & Rope', lines: ['Nets, rope, tar, and one very small anchor "FOR DOGHOUSES".', 'A card in the window: "WE NOW STOCK TETHERS (SPACE)".'] });
+            shop('t_fish', 41, 47, { name: 'The fishmonger', lines: ['Everything in the window was swimming this morning. The crab at the end still looks hopeful.'] });
+            shop('t_sweets', 44, 47, { name: 'The sweet shop', lines: ['Humbugs, sherbet, and sticks of rock with "HARTLEY" all the way through. The new ones say "MOON".'] });
+            shop('h_bakery', 50, 47, { name: 'The bakery', lines: ['Hartley Bakery. "ROCKET ROLLS: NEW! (They are ordinary rolls. Shaped like rockets.)"'] });
+            shop('h_post', 53, 47, { name: 'The post office', lines: ['Hartley Post Office. A notice: "PARCELS FOR THE MOON: PLEASE ASK".'] });
+            put('h_pub', 58, 47, { fp: [5, 2], tall: true, kind: 'way', id: 'pub', label: 'Go in', to: { map: 'pub' }, name: 'The Rocket & Anchor' });
+            shop('h_tearoom', 63, 47, { name: 'The tea room', lines: ['The tea room. A sign says "PIES - TEA - GOSSIP".', 'Somebody is baking. It smells wonderful.'] });
+            shop('t_books', 66, 47, { name: 'The bookshop', lines: ['Sea stories, star charts, and a cat asleep on the bestsellers. "Rocketry for Beginners" has sold out.'] });
+            shop('h_store', 71, 47, { name: 'Mo\'s General Store', lines: ['Mo\'s General Store. Hammers, string, tea, nails, more tea, and a whole shelf of "SPACE SNACKS" that appeared last week.'] });
+            shop('t_chips', 74, 47, { name: 'Fish & chips', lines: ['Fish and chips, wrapped in yesterday\'s paper. The headline: "LOCAL HEIR BUILDS ROCKET (FAR AWAY, THANK GOODNESS)".'] });
+            shop('t_ices', 77, 47, { name: 'The ice cream parlour', lines: ['Fourteen flavours. The gulls know all of them.'] });
+            shop('t_hotel', 80, 47, { name: 'The Harbour Hotel', lines: ['The Harbour Hotel. "SEA VIEWS. ROCKET VIEWS. HOT WATER (MORNINGS)."'] });
+            home('h_c13', 82, 51, { front: 3, sides: 'l', flowers: ['fl_tulipY', 'fl_hyaB'], shrub: 'hydraP', mail: 'mailB', name: 'Lifeboat Cottage', lines: ['Lifeboat Cottage. Six yellow oilskins on six yellow pegs.'] });
+            home('h_harbour', 34, 58, { front: 2, left: 0, sides: 'r', gate: 'e', flowers: ['fl_cosmosP', 'fl_tulipP'], shrub: 'topiary', edge: 'flowers', name: 'The harbourmaster\'s house', lines: ['The harbourmaster\'s house. A tide table is pinned to the door. Somebody has added the launch times underneath.'] });
+            home('h_c2', 34, 71, { front: 2, left: 0, sides: 'r', gate: 'e', flowers: ['fl_roseR', 'fl_cosmosW'], shrub: 'hydraV', name: 'Gull Cottage', lines: ['Gull Cottage. A gull on the roof looks at you as if you owe it money.'] });
+            home('h_no4', 82, 57, { front: 2, sides: 'l', gate: 'w', flowers: ['fl_hyaP', 'fl_pansyY'], shrub: 'topiary', grow: ['-', 'birdbath'], name: 'Number 4, East Quay', lines: ['A dog barks at you from inside, then wags its tail.'] });
+            home('h_c3', 82, 62, { front: 2, sides: 'l', gate: 'w', flowers: ['fl_roseO', 'fl_cosmosW'], shrub: 'hydraB', name: 'Number 3, East Quay', lines: ['A row of shells along the windowsill, smallest to biggest. The last one is a space helmet.'] });
+            home('h_c4', 82, 77, { front: 2, sides: 'l', gate: 'w', flowers: ['fl_pansyV', 'fl_tulipY'], shrub: 'hydraP', edge: 'flowers', name: 'Pier Cottage', lines: ['The last house before the pier. The windows are white with salt.'] });
             // West quay: the working side
             house('h_netloft', 35, 53, { name: 'The net loft', lines: ['A thatched hut full of nets, floats and a very old, very smelly pair of waders.'] });
             house('h_cellars', 34, 64, { name: 'The fish cellars', lines: ['The old pilchard cellars, cool and dark. They still smell of the sea. The double doors are never locked.'] });
@@ -124,58 +127,66 @@
             // East quay
             house('h_lifeboat', 81, 71, { name: 'The lifeboat house', lines: ['The lifeboat house. Painted on a board by the door: every rescue since 1869.', 'The newest line is still wet: "ASTRONAUTS (IF NEEDED)".'] });
 
-            // The market
-            look('stall_fish', 49, 48, [4, 1], ['This morning\'s catch on ice. A mackerel stares at you reproachfully.'], 'Browse');
-            look('stall_veg', 60, 49, [4, 1], ['Tomatoes, cabbages, carrots and something purple that the sign calls "space aubergine". It is an aubergine.'], 'Browse');
-            look('stall_bread', 69, 48, [4, 1], ['Loaves, buns and a cheese the size of a cartwheel. A card says "ROCKET ROLLS - NEW!"'], 'Browse');
-            look('stall_flowers', 60, 53, [4, 1], ['Buckets of flowers. A bunch of sunflowers is labelled "for the launch".'], 'Browse');
-            look('stall_chips', 70, 53, [4, 1], ['Fish and chips, wrapped in yesterday\'s paper. The headline: "LOCAL HEIR BUILDS ROCKET (FAR AWAY, THANK GOODNESS)".'], 'Browse');
-            look('dinghyA', 47, 56, [2, 1], ['A little red dinghy, hauled up out of the way of the tide.']); look('dinghyB', 51, 57, [2, 1], ['A blue dinghy, upside down. Somebody small has made a den underneath it.']);
-            look('pots', 47, 53, [2, 1], ['Lobster pots, stacked and mended and stacked again.']); look('anchor', 53, 53, [1, 1], ['An anchor from a ship called the Persistence. She sank. Twice.']);
-            sign(59, 47, ['"HALL SQUARE and SCHOOL: up Fore Street." "WEST QUAY." "EAST QUAY and HARTLEY LIGHT."', 'At the bottom, in new paint: "LAUNCH SITE: a long way. Good."']);
-            each([[47, 50], [59, 51], [69, 51], [73, 50], [54, 52]], 'lampPost');
-            each([[46, 44], [51, 42]], 'lampPost'); each([[45, 43], [76, 43], [59, 43]], 'tree1');
-            [[51, 45], [55, 45], [64, 44], [68, 44], [71, 45], [75, 45], [77, 47], [81, 47]].forEach(function (p, i) { put('border' + i % 4, p[0], p[1]); });
-            each([[64, 46], [68, 46]], 'potPlant'); put('crate', 63, 45); put('bench', 64, 50, { fp: [2, 1] }); put('bench', 73, 51, { fp: [2, 1] });
+            pen.rect('.', 38, 43, 39, 45, 'c'); put('bush', 39, 45);
+            // The row behind, up against the cliff: roofs over roofs
+            [40, 43, 50, 53, 59, 62, 65, 72, 75, 78].forEach(function (x, i) { house('t_back' + i % 8, x, 45, { fp: [3, 2] }); });
+            // Tables outside the pub, stalls, and lamps strung along the waterfront
+            each([[58, 50], [61, 50]], 'pubTable', { fp: [2, 1] }); put('casks', 57, 48, { lines: ['Two empty casks, and a full glass on top of one. Somebody will be back for that.'] }); put('chalkboard', 63, 48, { lines: ['"TODAY: STARGAZY PIE. TONIGHT: SINGING. TOMORROW: SORRY ABOUT THE SINGING."'] });
+            look('stall_fish', 42, 50, [4, 1], ['This morning\'s catch on ice. A mackerel stares at you reproachfully.'], 'Browse');
+            look('stall_veg', 51, 50, [4, 1], ['Tomatoes, cabbages, carrots and something purple that the sign calls "space aubergine". It is an aubergine.'], 'Browse');
+            look('stall_flowers', 72, 50, [4, 1], ['Buckets of flowers. A bunch of sunflowers is labelled "for the launch".'], 'Browse');
+            for (var fx = 38; fx < 78; fx += 4) if (fx !== 66 && fx !== 46) put('festoon', fx, 52, { fp: [4, 1], pass: true });
+            each([[68, 50], [76, 50], [47, 51]], 'bench', { fp: [2, 1] }); each([[67, 48], [79, 49], [40, 49], [49, 49]], 'potPlant');
+            look('dinghyA', 46, 56, [2, 1], ['A little red dinghy, hauled up out of the way of the tide.']); look('dinghyB', 48, 57, [2, 1], ['A blue dinghy, upside down. Somebody small has made a den underneath it.']);
+            look('pots', 39, 50, [2, 1], ['Lobster pots, stacked and mended and stacked again.']); look('anchor', 55, 51, [1, 1], ['An anchor from a ship called the Persistence. She sank. Twice.']);
+            sign(70, 49, ['"HALL SQUARE and SCHOOL: up Fore Street." "WEST QUAY." "EAST QUAY and HARTLEY LIGHT."', 'At the bottom, in new paint: "LAUNCH SITE: a long way. Good."']);
+            each([[48, 43], [48, 47], [70, 43]], 'lampPost'); each([[64, 52], [79, 52], [40, 54]], 'gullPost');
+            pen.folk('fisher2', 'Jory', 60, 50, 'Forty years at sea and I\'ve never seen anything as daft as a rocket. When\'s the next one? I\'ll bring a chair.');
+            pen.folk('fisher1', 'Captain Tamsin Pell', 60, 51, 'Red sky at night, sailor\'s delight. Orange streak going straight up at night... that\'s you, that is.');
+            pen.folk('fisher3', 'Merryn', 63, 51, 'We land the catch at six, sell it by nine, and we\'re in the Rocket & Anchor by ten past.');
+            pen.folk('fiddler', 'The Strand fiddler', 65, 49, '"Oh, the wind was in the west and the Moon was in the sky..." The fiddler nods at the pub. "The rest of the band\'s inside."');
+            pen.folk('hartleyCitizen4', 'Lowena', 53, 51, 'Two pounds of carrots and all the gossip. That\'s how I do my shopping.');
+            pen.folk('hartleyCitizen2', 'Perran', 43, 51, 'Is that fresh? It just winked at me.');
             // Along the water's edge
             function edge(y, dir) { var x = 60; while ('cs'.indexOf(pen.at(x, y)) < 0) x += dir; return x; }
             [61, 66, 71, 76].forEach(function (y) { put('moorPost', edge(y, -1), y); }); [59, 62, 67, 72].forEach(function (y) { put('moorPost', edge(y, 1), y); });
-            each([[59, 54], [71, 54], [46, 82], [57, 85], [64, 85]], 'moorPost');
-            each([[38, 57], [38, 68], [39, 75], [80, 60], [80, 69], [79, 75], [44, 81], [74, 81], [65, 86], [54, 84]], 'lampPost');
+            each([[46, 82], [57, 85], [64, 85]], 'moorPost');
+            each([[38, 57], [38, 68], [39, 75], [80, 69], [79, 75], [44, 81], [74, 81], [65, 86], [54, 84]], 'lampPost');
             each([[40, 60], [38, 73], [79, 73]], 'pots', { fp: [2, 1] }); each([[39, 65], [79, 70]], 'fishCrates', { fp: [2, 1] }); put('nets', 38, 70, { fp: [2, 1] }); put('nets', 78, 57, { fp: [2, 1] });
             each([[37, 55], [84, 73]], 'crate'); put('buoys', 80, 62); put('buoys', 38, 72);
             lore('bench', 60, 85, 'pierBench', 'The end of the pier', ['The bench at the end of the Long Pier. From here you can see the whole village, stacked up the hill round its harbour.', 'Every window is looking at you.'], { fp: [2, 1] });
             // Afloat
             function boat(s, x, y, fp, lines) { put(s, x, y, { fp: fp, floats: true, lines: lines, label: 'Look' }); }
             boat('boatMabel', 61, 61, [3, 1], ['The Mabel, a fishing boat tied up at the jetty. Her nets smell of the sea and, faintly, of chips.']);
+            boat('trawlerR', 61, 55, [4, 1], ['The Merryn, back with the morning\'s catch.']); boat('trawlerB', 69, 55, [4, 1], ['The Tamsin. Captain Pell\'s boat, and she never lets you forget it.']); boat('trawlerG', 53, 60, [4, 1], ['The Old Gus. Named after your great-uncle, who was sick over the side of her in 1961.']);
             boat('sailboat', 70, 62, [3, 1], ['The Kittiwake. Her sails are the red of old roof tiles.']); boat('dinghyA', 48, 65, [2, 1]); boat('dinghyB', 52, 70, [2, 1]); boat('sailboat', 45, 74, [3, 1], ['The Second Thoughts. For sale, says a card, and under it: "or not".']);
             boat('dinghyB', 71, 69, [2, 1]); boat('dinghyA', 62, 76, [2, 1]);
 
             /* ===== Middle Street, on the hillside ===== */
-            home('h_rose', 40, 33, { front: 2, right: 0, sides: 'l', arch: 'roseArch', grow: ['bush', 'border0', 'border2'], name: 'Rose Cottage', lines: ['A cottage with roses round the door.', 'Through the window: a cat asleep on a pile of knitting.'] });
-            home('h_no6', 44, 31, { front: 3, sides: 'l', edge: 'fence', grow: ['bush', 'border1', 'border3', '-', 'beans', 'lettuces', 'birdbath', '-', 'lettuces', 'lettuces', '-', 'flowersB'], name: 'Number 6, Middle Street', lines: ['Wind chimes made of old spoons tinkle by the door.'] });
-            home('h_c5', 49, 31, { front: 3, sides: 'l', right: 0, grow: ['border3', 'border1', ['washing', 2], 'gnome', 'flowersA', 'border0', 'border2'], name: 'Number 8, Middle Street', lines: ['Somebody is practising the trumpet. Badly. Bravely.'] });
-            home('h_c6', 53, 31, { front: 3, sides: 'l', right: 0, edge: 'fence', arch: 'roseArchW', grow: ['border2', 'border0', 'coldframe', 'lettuces', '-', 'barrow', 'flowersC', 'flowersA'], name: 'Mill Cottage', lines: ['Mill Cottage, right beside the waterfall. The front door has a towel hanging on it.'] });
-            home('h_no7', 59, 31, { front: 3, sides: 'r', grow: ['border0', 'border1', 'bush', 'birdbath', '-', 'flowersB', '-', 'border3', 'border2'], name: 'Number 12, Middle Street', lines: ['Through the window: a kitchen table covered in jigsaw pieces. The jigsaw is of a rocket.'] });
-            home('h_no9', 66, 31, { front: 3, sides: 'l', right: 0, edge: 'fence', grow: ['border3', 'border0', '-', 'beans', '-', 'lettuces', '-', 'coldframe'], name: 'Number 14, Middle Street', lines: ['The gate squeaks. So does the owner, when you look over it.'] });
-            home('h_c7', 70, 31, { front: 3, sides: 'l', right: 0, door: 1, grow: ['border1', 'border2', 'beehive', 'flowersC', 'flowersA', 'border3'], name: 'Number 16, Middle Street', lines: ['Six pairs of wellington boots by the door, in order of size.'] });
-            home('h_c8', 74, 31, { front: 3, sides: 'lr', edge: 'hedge', arch: 'roseArch', right: 1, grow: ['border0', 'border3', ['washing', 2], 'gnome', '-', 'flowersB', 'barrow'], name: 'Number 18, Middle Street', lines: ['A model boat in every window. One of them has fins and a nose cone.'] });
-            home('h_no8', 85, 36, { front: 2, sides: 'lr', grow: ['border2', 'border1'], name: 'Number 22, Middle Street', lines: ['The curtains twitch. Middle Street has seen you, and so has everyone else by now.'] });
-            home('h_seaview', 92, 43, { front: 3, sides: 'lr', edge: 'fence', gate: 'w', grow: ['border3', 'bush', '-', 'beans', 'lettuces', 'lettuces'], name: 'Sea View', lines: ['Sea View. For once, it\'s true: the whole bay, all the way to the edge of the world.'] });
-            home('h_c10', 94, 59, { front: 3, right: 2, sides: 'lr', gate: 'w', edge: 'fence', path: 'd', grow: ['border1', 'bushBerry', 'coldframe', '-', 'hay', '-', 'stump'], name: 'Cliff Cottage', lines: ['Three goats in the garden. They all look at you. They all keep chewing.'] });
-            home('h_c2', 94, 52, { front: 3, sides: 'lr', gate: 'w', path: 'd', grow: ['border0', 'bush', 'lettuces', 'beans', '-', 'telescope'], name: 'Lookout Cottage', lines: ['A telescope in the upstairs window. It isn\'t pointing at the sea.'] });
-            home('h_c12', 28, 45, { front: 2, sides: 'lr', path: 'd', grow: ['border1', 'border3'], name: 'Number 1, West Hill', lines: ['A parrot in the window says "SHIVER ME ROCKETS". Somebody has been teaching it.'] });
-            home('h_c3', 26, 50, { front: 2, sides: 'lr', gate: 'e', path: 'd', edge: 'fence', grow: ['border2', 'gnome'], name: 'Tern Cottage', lines: ['Tern Cottage. Next door is Tern Again.'] });
-            home('h_ned', 24, 57, { front: 3, sides: 'lr', gate: 'e', path: 'd', edge: 'fence', grow: ['border0', 'border2', 'beans', 'lettuces', 'barrow'], name: 'Old Ned\'s cottage', lines: ['Old Ned\'s cottage. The roses round the door are older than Ned. Nearly.'] });
+            home('h_rose', 40, 33, { front: 2, right: 0, sides: 'l', flowers: ['fl_hyaB', 'fl_cosmosP'], shrub: 'topiary', mail: 'mailB', name: 'Rose Cottage', lines: ['A cottage with roses round the door.', 'Through the window: a cat asleep on a pile of knitting.'] });
+            home('h_no6', 44, 31, { front: 3, sides: 'l', flowers: ['fl_tulipR', 'fl_cosmosW'], shrub: 'hydraV', mail: 'mailR', grow: ['gnome'], name: 'Number 6, Middle Street', lines: ['Wind chimes made of old spoons tinkle by the door.'] });
+            home('h_c5', 49, 31, { front: 3, sides: 'l', right: 0, flowers: ['fl_pansyB', 'fl_roseW'], shrub: 'topiary', mail: 'mailB', name: 'Number 8, Middle Street', lines: ['Somebody is practising the trumpet. Badly. Bravely.'] });
+            home('h_c6', 53, 31, { front: 3, sides: 'l', right: 0, flowers: ['fl_tulipY', 'fl_hyaB'], shrub: 'hydraB', mail: 'mailR', edge: 'flowers', name: 'Mill Cottage', lines: ['Mill Cottage, right beside the waterfall. The front door has a towel hanging on it.'] });
+            home('h_no7', 59, 31, { front: 3, sides: 'r', flowers: ['fl_cosmosP', 'fl_tulipP'], shrub: 'hydraP', mail: 'mailB', grow: ['-', 'gnome'], name: 'Number 12, Middle Street', lines: ['Through the window: a kitchen table covered in jigsaw pieces. The jigsaw is of a rocket.'] });
+            home('h_no9', 66, 31, { front: 3, sides: 'l', right: 0, flowers: ['fl_roseR', 'fl_cosmosW'], shrub: 'topiary', mail: 'mailR', name: 'Number 14, Middle Street', lines: ['The gate squeaks. So does the owner, when you look over it.'] });
+            home('h_c7', 70, 31, { front: 3, sides: 'l', right: 0, door: 1, flowers: ['fl_hyaP', 'fl_pansyY'], shrub: 'hydraV', mail: 'mailB', name: 'Number 16, Middle Street', lines: ['Six pairs of wellington boots by the door, in order of size.'] });
+            home('h_c8', 74, 31, { front: 3, sides: 'lr', right: 1, flowers: ['fl_roseO', 'fl_cosmosW'], shrub: 'topiary', mail: 'mailR', edge: 'flowers', name: 'Number 18, Middle Street', lines: ['A model boat in every window. One of them has fins and a nose cone.'] });
+            home('h_no8', 85, 36, { front: 2, sides: 'lr', flowers: ['fl_pansyV', 'fl_tulipY'], shrub: 'hydraB', mail: 'mailB', grow: ['birdbath'], name: 'Number 22, Middle Street', lines: ['The curtains twitch. Middle Street has seen you, and so has everyone else by now.'] });
+            home('h_seaview', 92, 43, { front: 3, sides: 'lr', gate: 'w', flowers: ['fl_hyaB', 'fl_cosmosP'], shrub: 'hydraP', name: 'Sea View', lines: ['Sea View. For once, it\'s true: the whole bay, all the way to the edge of the world.'] });
+            home('h_c10', 94, 59, { front: 3, right: 2, sides: 'lr', gate: 'w', path: 'd', flowers: ['fl_tulipR', 'fl_cosmosW'], shrub: 'topiary', name: 'Cliff Cottage', lines: ['Three goats in the garden. They all look at you. They all keep chewing.'] });
+            home('h_c2', 94, 52, { front: 3, sides: 'lr', gate: 'w', path: 'd', flowers: ['fl_pansyB', 'fl_roseW'], shrub: 'hydraV', edge: 'flowers', name: 'Lookout Cottage', lines: ['A telescope in the upstairs window. It isn\'t pointing at the sea.'] });
+            home('h_c12', 28, 45, { front: 2, sides: 'lr', path: 'd', flowers: ['fl_tulipY', 'fl_hyaB'], shrub: 'topiary', mail: 'mailB', grow: ['gnome'], name: 'Number 1, West Hill', lines: ['A parrot in the window says "SHIVER ME ROCKETS". Somebody has been teaching it.'] });
+            home('h_c3', 26, 50, { front: 2, sides: 'lr', gate: 'e', path: 'd', flowers: ['fl_cosmosP', 'fl_tulipP'], shrub: 'hydraB', name: 'Tern Cottage', lines: ['Tern Cottage. Next door is Tern Again.'] });
+            home('h_ned', 24, 57, { front: 3, sides: 'lr', gate: 'e', path: 'd', flowers: ['fl_roseR', 'fl_cosmosW'], shrub: 'hydraP', name: 'Old Ned\'s cottage', lines: ['Old Ned\'s cottage. The roses round the door are older than Ned. Nearly.'] });
             each([[37, 35], [58, 30]], 'bush');
             each([[45, 39], [54, 39], [62, 39], [74, 39], [84, 42], [33, 46], [92, 48], [30, 58]], 'lampPost');
             each([[50, 39], [60, 39], [76, 39]], 'bench', { fp: [2, 1] });
             lore('bench', 65, 39, 'gusBench', 'A bench with a view', ['A bench above the harbour, looking out over the roofs. A brass plate: "FOR GUS, WHO ALWAYS LOOKED UP".', 'Boats, chimneys, the pier, and the whole wide sky.'], { fp: [2, 1] });
-            sign(82, 40, ['"FORE STREET: up to Hall Square, down to the Platt." "CLIFF WALK to HARTLEY LIGHT."']); sign(35, 44, ['"WEST CLIFF and THE LOOKOUT." Underneath, in chalk: "MIND THE GULLS".']);
+            sign(82, 40, ['"FORE STREET: up to Hall Square, down to the Strand." "CLIFF WALK to HARTLEY LIGHT."']); sign(35, 44, ['"WEST CLIFF and THE LOOKOUT." Underneath, in chalk: "MIND THE GULLS".']);
             put('fall', 56, 40, { fp: [2, 1], floats: true }); put('fall', 56, 28, { fp: [2, 1], floats: true });
 
             /* ===== The headland and the lookout ===== */
-            home('h_keeper', 90, 88, { front: 2, right: 0, sides: 'l', edge: 'fence', path: 'd', grow: ['border3', 'border0'], name: 'The keeper\'s cottage', lines: ['The lighthouse keeper\'s cottage. A pair of boots by the door, a kettle on the stove, and nobody home. The keeper is up the lighthouse, as usual.'] });
+            home('h_keeper', 90, 88, { front: 2, right: 0, sides: 'l', path: 'd', flowers: ['fl_hyaP', 'fl_pansyY'], shrub: 'topiary', mail: 'mailR', edge: 'flowers', name: 'The keeper\'s cottage', lines: ['The lighthouse keeper\'s cottage. A pair of boots by the door, a kettle on the stove, and nobody home. The keeper is up the lighthouse, as usual.'] });
             house('h_lighthouse', 94, 90, { fp: [2, 3], name: 'Hartley Light', lines: ['Hartley Light. It hasn\'t warned a ship in years, but the keeper still lights it every night.', 'Gus used to say it was the only thing in Hartley that looked up.'] });
             lore('logbook', 96, 90, 'lightKeeper', 'The keeper\'s logbook', ['A logbook left on the step of the lighthouse. The last page: "Light lit. Sea calm. Rocket went up from the farm. Rattled one teacup. Acceptable."']);
             look('telescope', 98, 88, [1, 1], ['A coin-operated telescope pointed out to sea. Somebody has turned it to point straight up.']); cache(101, 87);
@@ -183,14 +194,14 @@
             put('flag', 29, 84); each([[25, 78], [30, 77], [92, 74], [95, 82]], 'stones'); each([[88, 60], [92, 66], [30, 70], [27, 66]], 'bush');
 
             /* ===== The top of the village ===== */
-            home('h_school', 50, 18, { front: 3, left: 3, right: 3, sides: 'lr', edge: 'fence', grow: ['bush', '-', 'border1', 'border2', '-', 'sunflowers', '-', ['bench', 2], '-', '-', 'sunflowers', 'lettuces', 'lettuces'], name: 'Hartley Primary', lines: ['Hartley Primary School. Every window has a painting of a rocket in it.', 'One of them is labelled "MRS. OKAFOR GOING TO MARS". She is smiling in it.'] });
-            home('h_c1', 63, 15, { front: 2, right: 0, sides: 'lr', arch: 'roseArchW', edge: 'hedge', grow: ['birdbath', 'border3', 'border1'], name: 'The old rectory', lines: ['Ivy, wisteria, and a sign: "BEWARE OF THE TORTOISE".'] });
-            home('h_c4', 42, 25, { front: 2, sides: 'lr', gate: 'e', grow: ['cabbage', 'cabbage', 'cabbage'], name: 'Pound Cottage', lines: ['A row of cabbages stands to attention along the garden wall.'] });
-            home('h_c11', 41, 17, { front: 2, sides: 'lr', grow: ['border2', 'border3'], name: 'School House', lines: ['Mrs. Okafor\'s house. A model of the solar system hangs in the window. Pluto is included. There\'s a note about it.'] });
-            home('h_c14', 59, 19, { front: 2, right: 0, sides: 'l', edge: 'fence', grow: ['border1', 'border0'], name: 'Bridge House', lines: ['Bridge House. You can fish from the kitchen window, says a sign. Another sign says "PLEASE DON\'T".'] });
-            home('h_c13', 90, 20, { front: 2, sides: 'lr', edge: 'hedge', grow: ['border3', 'border2'], name: 'Forge Cottage', lines: ['Horseshoes over the door, over the window, and over the cat flap.'] });
-            home('h_c5', 97, 22, { front: 2, sides: 'lr', arch: 'roseArch', grow: ['border0', 'border1', ['washing', 2], 'flowersB', 'birdbath'], name: 'Number 1, Top Road', lines: ['The curtains are open and the telly is on. It\'s the news. It\'s about you.'] });
-            home('h_c7', 89, 29, { front: 2, sides: 'lr', gate: 'e', edge: 'fence', grow: ['border2', 'border3'], name: 'Hill Cottage', lines: ['The first house you come to, over the hill. "WELCOME TO HARTLEY", says the doormat. "WIPE YOUR FEET".'] });
+            home('h_school', 50, 18, { front: 3, left: 3, right: 3, sides: 'lr', flowers: ['fl_roseO', 'fl_cosmosW'], shrub: 'hydraV', mail: 'mailB', name: 'Hartley Primary', lines: ['Hartley Primary School. Every window has a painting of a rocket in it.', 'One of them is labelled "MRS. OKAFOR GOING TO MARS". She is smiling in it.'] });
+            home('h_c1', 63, 15, { front: 2, right: 0, sides: 'lr', flowers: ['fl_pansyV', 'fl_tulipY'], shrub: 'topiary', mail: 'mailR', name: 'The old rectory', lines: ['Ivy, wisteria, and a sign: "BEWARE OF THE TORTOISE".'] });
+            home('h_c4', 42, 25, { front: 2, sides: 'lr', gate: 'e', flowers: ['fl_hyaB', 'fl_cosmosP'], shrub: 'hydraB', name: 'Pound Cottage', lines: ['A row of cabbages stands to attention along the garden wall.'] });
+            home('h_c11', 41, 17, { front: 2, sides: 'lr', flowers: ['fl_tulipR', 'fl_cosmosW'], shrub: 'hydraP', mail: 'mailR', edge: 'flowers', name: 'School House', lines: ['Mrs. Okafor\'s house. A model of the solar system hangs in the window. Pluto is included. There\'s a note about it.'] });
+            home('h_c14', 59, 19, { front: 2, right: 0, sides: 'l', flowers: ['fl_pansyB', 'fl_roseW'], shrub: 'topiary', mail: 'mailB', name: 'Bridge House', lines: ['Bridge House. You can fish from the kitchen window, says a sign. Another sign says "PLEASE DON\'T".'] });
+            home('h_c13', 90, 20, { front: 2, sides: 'lr', flowers: ['fl_tulipY', 'fl_hyaB'], shrub: 'hydraV', mail: 'mailR', name: 'Forge Cottage', lines: ['Horseshoes over the door, over the window, and over the cat flap.'] });
+            home('h_c5', 97, 22, { front: 2, sides: 'lr', flowers: ['fl_cosmosP', 'fl_tulipP'], shrub: 'topiary', mail: 'mailB', name: 'Number 1, Top Road', lines: ['The curtains are open and the telly is on. It\'s the news. It\'s about you.'] });
+            home('h_c7', 89, 29, { front: 2, sides: 'lr', gate: 'e', flowers: ['fl_roseR', 'fl_cosmosW'], shrub: 'hydraB', edge: 'flowers', name: 'Hill Cottage', lines: ['The first house you come to, over the hill. "WELCOME TO HARTLEY", says the doormat. "WIPE YOUR FEET".'] });
             house('h_hall', 67, 17, { fp: [4, 3], kind: 'lore', id: 'palace', name: 'Hartley Hall', lines: ['Hartley Hall: the village hall, the library and the polling station, all in one creaky old building.', 'A notice on the door: "COUNCIL DECISION: ROCKETS ARE WELCOME, PROVIDED THEY STAY AT THE LAUNCH SITE, ON THE FAR SIDE OF THE RIVER. CARRIED, 41 VOTES TO 1 (PIP)."'] });
             house('h_club', 73, 17, { name: 'The Space Club', lines: ['A round old house with a satellite dish next to it. A sign: "HARTLEY SPACE CLUB - THURSDAYS - ALL WELCOME".', 'Pinned to the door: a child\'s drawing of you, in a spacesuit, waving.'] });
             house('h_forge', 83, 21, { name: 'Bram\'s forge', lines: ['Bram\'s forge, kept well away from the thatch. The heat hits you from the doorway. So does the noise.'] });
@@ -206,7 +217,7 @@
             house('h_barn', 29, 14, { name: 'Farmer Tom\'s barn', lines: ['Farmer Tom\'s barn. A cow looks out at you, chewing thoughtfully.'] });
             each([[35, 13], [36, 14], [28, 15]], 'hay'); put('scarecrow', 25, 8, { lines: ['A scarecrow in a flying helmet. Farmer Tom says it\'s "a tribute". The crows don\'t seem to mind.'] });
             [[21, 29, 7, 'cabbage'], [21, 29, 9, 'cabbage'], [39, 46, 6, 'carrots'], [39, 46, 8, 'carrots'], [40, 46, 12, 'cabbage'], [85, 95, 7, 'wheat'], [85, 95, 8, 'wheat'], [85, 95, 10, 'wheat'], [103, 113, 9, 'wheat'], [103, 113, 10, 'wheat'], [103, 113, 12, 'wheat'], [104, 114, 20, 'carrots'], [104, 114, 22, 'cabbage'], [85, 94, 16, 'cabbage']].forEach(function (c) { for (var x = c[0]; x <= c[1]; x++) if ((x * 7 + c[2]) % 9 && pen.free(x, c[2]) && !(c[2] === 8 && x === 25)) put(c[3], x, c[2]); });
-            [[20, 30, 11], [38, 47, 10], [39, 47, 14], [84, 95, 12], [84, 88, 18], [94, 95, 18], [102, 107, 15], [111, 114, 15]].forEach(function (f) { row('hedge', f[0], f[1], f[2]); });
+            [[20, 30, 11], [38, 47, 10], [39, 47, 14], [84, 95, 12], [84, 88, 18], [94, 95, 18], [102, 107, 15], [111, 114, 15]].forEach(function (f) { hedgerow(f[0], f[2], f[1], f[2]); });
             lore('gmStone', 60, 13, 'initials', 'A carved stone', ['An old stone by the mill pond, carved with a heart: "G + M".', 'Gus and Mabel. Someone has left a little bunch of wild flowers on it.'], { reward: { wood: 15 } });
             each([[52, 5], [66, 5], [55, 13]], 'tree2'); put('bench', 61, 11, { fp: [2, 1] }); cache(51, 10);
 
@@ -216,8 +227,8 @@
             put('caveMouth', 20, 67, { fp: [2, 1], kind: 'passage', label: 'Back through the tunnel', to: { x: 37, y: 63 } }); cache(22, 71); put('campfire', 19, 70, { fp: [2, 1] });
 
             /* ===== The people with jobs for you ===== */
-            pen.person('mo', 73, 46); pen.person('ned', 41, 69); pen.person('pip', 55, 54); pen.person('okafor', 52, 22); pen.person('bram', 84, 22); pen.person('tom', 33, 15);
-            pen.citizens(16, 34, 18, 90, 82);
+            pen.person('mo', 72, 48); pen.person('ned', 41, 69); pen.person('pip', 52, 54); pen.person('okafor', 52, 22); pen.person('bram', 84, 22); pen.person('tom', 33, 15);
+            pen.citizens(12, 38, 48, 80, 53); pen.citizens(14, 34, 18, 90, 82);
 
             /* ===== Along the road ===== */
             sign(106, 33, ['"HARTLEY. Please drive carefully." Someone has added: "and launch carefully".', 'Pointing the other way: "LAUNCH SITE, over the bridge".']);

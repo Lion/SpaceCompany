@@ -18,7 +18,7 @@
         for (y = 0; y < H; y++) { g.push([]); for (x = 0; x < W; x++) g[y].push('~'); }
         var map = { id: id, name: def.name, W: W, H: H, tiles: null, nodes: [], props: [], npcs: (def.npcs || [def.npc]).slice(), spawn: def.spawn, look: def.look || {}, reserved: [], problems: [] };
         map.npc = map.npcs[0];
-        var r = U.rng(def.seed), occ = {}, civ = SC.data.civs.hartley, plan = SC.data.valley;
+        var r = U.rng(def.seed), occ = {}, hedges = {}, people = 0, civ = SC.data.civs.hartley, plan = SC.data.valley;
         map.npcs.concat([def.spawn]).forEach(function (n) { occ[n.x + ',' + n.y] = 'person'; });
 
         function inside(x, y) { return x >= 0 && y >= 0 && x < W && y < H; }
@@ -110,24 +110,25 @@
                 return pen.put(sprite, x, y, o);
             },
             /*
-             * A house with a garden: walls or a fence round it, a gate, and a path from the gate to the
-             * front door and on to the nearest street. x, y: the house's left-hand front tile. o also takes:
-             *   front: rows between the door and the street, the last being the wall    left, right: tiles either side
-             *   sides: which side walls to build ('l', 'r', 'lr')    edge: gwall, fence or hedge
-             *   gate: 's' (at the front, under the path), 'e' or 'w' (at the side)      arch: a sprite over the gate
-             *   door: which of the house's tiles the door is on       path: the kind of ground
-             *   grow: what's in it, filling the free tiles from the back; '-' leaves a gap, a list is [sprite, tiles wide, ground]
+             * A house with a garden: a low hedge round it, stepping stones from the front door to the gap in
+             * the hedge, and on from there to the nearest street. x, y: the house's left-hand front tile. o also takes:
+             *   front: rows between the door and the street, the last being the hedge    left, right: tiles either side
+             *   sides: which side hedges to grow ('l', 'r', 'lr')     edge: 'hedge', or 'flowers' for a row of them instead
+             *   gate: 's' (at the front), 'e' or 'w' (at the side)    door: which of the house's tiles the door is on
+             *   path: the kind of ground the way to the street is     flowers: [by the door, along the front]
+             *   shrub: what stands in the corners by the house        grow: things for the lawn, left to right
              */
             home: function (sprite, x, y, o) {
                 var f = o.front || 3, L = x - (o.left === undefined ? 1 : o.left), R = x + 2 + (o.right === undefined ? 1 : o.right), B = y + f, door = x + (o.door === undefined ? 1 : o.door);
-                var sides = o.sides || '', edge = o.edge || 'gwall', gate = o.gate || 's', walk = o.path || 'c', xx, yy, mine = {};
+                var sides = o.sides || '', gate = o.gate || 's', walk = o.path || 'c', xx, yy, mine = {}, stones = {}, fl = o.flowers || ['fl_tulipR', 'fl_cosmosW'], grow = (o.grow || []).slice();
                 var made = pen.house(sprite, x, y, { name: o.name, lines: o.lines });
-                function fence(s, fx, fy) { if (at(fx, fy) === '.' && !occ[fx + ',' + fy]) pen.put(s, fx, fy); }
-                var upright = { gwall: 'gwallV', fence: 'fenceVs', hedge: 'hedge' }[edge], gx = gate === 's' ? door : gate === 'e' ? R : L, gy = gate === 's' ? B : y + 1;
+                var gx = gate === 's' ? door : gate === 'e' ? R : L, gy = gate === 's' ? B : y + 1;
                 for (yy = y - 2; yy <= B; yy++) for (xx = L; xx <= R; xx++) mine[xx + ',' + yy] = true;
-                // The path: from the door to the gate, then the shortest way to a street
-                for (yy = y + 1; yy <= gy; yy++) set(walk, door, yy, '.');
-                for (xx = Math.min(door, gx); xx <= Math.max(door, gx); xx++) set(walk, xx, gy, '.');
+                for (yy = y + 1; yy <= gy; yy++) stones[door + ',' + yy] = gate === 's' ? (yy % 2 ? 'slabA' : 'slabB') : 'slabH';
+                for (xx = Math.min(door, gx); xx <= Math.max(door, gx); xx++) if (gate !== 's') stones[xx + ',' + gy] = 'slabH';
+                function lawn(x, y) { return at(x, y) === '.' && !occ[x + ',' + y] && !stones[x + ',' + y]; }
+                function hedge(x, y) { if (lawn(x, y)) { pen.put('hedge', x, y); hedges[x + ',' + y] = map.props[map.props.length - 1]; } }
+                // From the gate, the shortest way to a street
                 var from = [gx + (gate === 'e' ? 1 : gate === 'w' ? -1 : 0), gy + (gate === 's' ? 1 : 0)], q = [from], came = {}, end = null; came[from] = from;
                 while (q.length && !end) {
                     var p = q.shift(); if ('cds='.indexOf(at(p[0], p[1])) >= 0) { end = p; break; }
@@ -138,22 +139,23 @@
                 }
                 if (!end) map.problems.push('no way to ' + (o.name || sprite));
                 while (end && end !== from) { end = came[end]; set(walk, end[0], end[1], '.:'); }
-                if (gate === 's') pen.put(o.arch || 'ggate', gx, gy, { pass: true });
-                for (xx = L; xx <= R; xx++) if (xx !== gx || gate !== 's') fence(edge, xx, B);
-                for (yy = y - 1; yy < B; yy++) { if (sides.indexOf('l') >= 0 && !(gate === 'w' && yy === gy)) fence(upright, L, yy); if (sides.indexOf('r') >= 0 && !(gate === 'e' && yy === gy)) fence(upright, R, yy); }
-                // What's in the garden, back to front
-                var grow = (o.grow || []).slice(), cells = [];
-                for (yy = y + 1; yy < B; yy++) for (xx = L; xx <= R; xx++) cells.push([xx, yy]);
-                cells.forEach(function (c) {
-                    if (!grow.length || at(c[0], c[1]) !== '.' || occ[c]) return;
-                    var g0 = grow[0], s = Array.isArray(g0) ? g0[0] : g0, wide = Array.isArray(g0) ? g0[1] : 1, k;
-                    for (k = 0; k < wide; k++) if (at(c[0] + k, c[1]) !== '.' || occ[(c[0] + k) + ',' + c[1]] || c[0] + k > R) return;
-                    grow.shift(); if (s === '-') return;
-                    if (Array.isArray(g0) && g0[2]) for (k = 0; k < wide; k++) set(g0[2], c[0] + k, c[1]);
-                    pen.put(s, c[0], c[1], { fp: [wide, 1], pass: /^(tuft|flowers)/.test(s) });
-                });
+                Object.keys(stones).forEach(function (k) { var c = k.split(',').map(Number); if (at(c[0], c[1]) === '.') { pen.put(stones[k], c[0], c[1], { pass: true, kind: 'rug' }); occ[k] = 'path'; } });
+                for (xx = L; xx <= R; xx++) if (o.edge === 'flowers') { if (lawn(xx, B)) pen.put(fl[1], xx, B, { pass: true }); } else hedge(xx, B);
+                for (yy = y; yy < B; yy++) { if (sides.indexOf('l') >= 0) hedge(L, yy); if (sides.indexOf('r') >= 0) hedge(R, yy); }
+                // By the wall: flowers each side of the door, shrubs at the corners. Then flowers along the path, and lawn
+                for (yy = y + 1; yy < B; yy++) for (xx = L; xx <= R; xx++) {
+                    if (!lawn(xx, yy)) continue;
+                    var d = Math.abs(xx - door);
+                    if (yy === y + 1) { if (d === 1) pen.put(fl[0], xx, yy, { pass: true }); else if (d === 2) pen.put(o.shrub || 'topiary', xx, yy); }
+                    else if (yy === B - 1 && d === 1 && gate === 's') pen.put(xx > door && o.mail ? o.mail : fl[1], xx, yy, { pass: !(xx > door && o.mail) });
+                    else if (grow.length) { var s = grow.shift(); if (s !== '-') pen.put(s, xx, yy, { pass: /^fl_/.test(s) }); }
+                }
                 return made;
             },
+            // A row of hedge that joins up with any other
+            hedgerow: function (x0, y0, x1, y1) { for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) if (!occ[x + ',' + y] && at(x, y) !== '~') { pen.put('hedge', x, y); hedges[x + ',' + y] = map.props[map.props.length - 1]; } },
+            // Someone with something to say, and nowhere to go
+            folk: function (look, name, x, y, idle) { if (occ[x + ',' + y]) map.problems.push(name + ' at ' + x + ',' + y); map.npcs.push({ x: x, y: y, id: 'folk' + x + '_' + y, name: name, look: look, idle: idle }); occ[x + ',' + y] = name; },
             person: function (id, x, y) {
                 var g0 = civ.givers.filter(function (q) { return q.id === id; })[0];
                 if (occ[x + ',' + y]) map.problems.push(id + ' at ' + x + ',' + y);
@@ -174,17 +176,21 @@
             },
             // People out and about: they wander the paving
             citizens: function (count, x0, y0, x1, y1) {
-                for (var n = 0, tries = 0; n < count && tries < 6000; tries++) {
+                var looks = [0, 1, 2, 3, 4, 5].map(function (i) { return 'hartleyCitizen' + i; }).concat(['fisher3', 'fisher1', 'fisher2']);
+                for (var n = people, tries = 0; n < people + count && tries < 6000; tries++) {
                     var x = x0 + Math.floor(r() * (x1 - x0)), y = y0 + Math.floor(r() * (y1 - y0));
                     if ('cs'.indexOf(at(x, y)) < 0 || occ[x + ',' + y]) continue;
                     occ[x + ',' + y] = 'citizen';
-                    map.npcs.push({ x: x, y: y, id: 'citizen' + n, name: civ.names[n % civ.names.length], look: 'hartleyCitizen' + (n % 6), idle: civ.chatter[n % civ.chatter.length], wander: true }); n++;
+                    map.npcs.push({ x: x, y: y, id: 'citizen' + n, name: civ.names[n % civ.names.length], look: looks[n % looks.length], idle: civ.chatter[n % civ.chatter.length], wander: true }); n++;
                 }
+                people = n;
             }
         };
 
         plan.ground(pen);
         plan.things(pen);
+        // Each piece of hedge takes the shape that joins its neighbours
+        Object.keys(hedges).forEach(function (k) { var c = k.split(',').map(Number); var n = ((hedges[c[0] + ',' + (c[1] - 1)] ? 1 : 0) + (hedges[(c[0] + 1) + ',' + c[1]] ? 2 : 0) + (hedges[c[0] + ',' + (c[1] + 1)] ? 4 : 0) + (hedges[(c[0] - 1) + ',' + c[1]] ? 8 : 0)); hedges[k].sprite = n ? 'hd' + n : 'topiary'; });
 
         map.tiles = g.map(function (row) { return row.map(function (c) { return TILE_OF[c]; }); });
         map.town = { x0: 0, y0: 0, W: W, H: H, civ: 'hartley', palette: {}, rows: g.map(function (row) { return row.join(''); }) };

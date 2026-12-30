@@ -48,6 +48,7 @@ var PixelGround = (function () {
     var ROOMS = {
         apartment: { floor: pal(['#7b4a38', '#a4694a', '#b27653', '#c48a61']), wall: pal(['#6f8f86', '#7fa094', '#5a7873']), band: pal(['#d8c29c', '#f0dfba', '#fff3d6']), trim: rgb('#7a4a3a'), cut: rgb('#e8d6b4'), kind: 'planks' },
         station: { floor: pal(['#8f8598', '#b5abb8', '#c2b9c4', '#d2cad2']), wall: pal(['#e0cba6', '#f0dfbe', '#c9b08c']), band: pal(['#2f7f7c', '#46a39a', '#74c8b8']), trim: rgb('#28605f'), cut: rgb('#a49cab'), kind: 'tiles', tiles: true },
+        pub: { floor: pal(['#5a3434', '#7f4e3a', '#8d5a42', '#a87050']), wall: pal(['#c9a878', '#ecd3a0', '#5c3640']), band: pal(['#3d2338', '#5c3640', '#7f4e48']), trim: rgb('#2f1b30'), cut: rgb('#8a5a44'), kind: 'planks' },
         office: { floor: pal(['#66739c', '#7583ab', '#7f8db4', '#8b99bf']), wall: pal(['#c6cfe2', '#d8dfee', '#aab5cf']), band: pal(['#7f8cb0', '#98a5c6', '#b8c3dc']), trim: rgb('#55628c'), cut: rgb('#b6c0d6'), kind: 'carpet' }
     };
     var ready = {};

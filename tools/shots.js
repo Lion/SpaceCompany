@@ -12,6 +12,7 @@ const URL = 'file://' + (process.env.GAME || ROOT + '/index.html') + '?weather='
 const SHOTS = {
   apartment: { map: 'apartment', x: 6, y: 5 }, station: { map: 'station', x: 11, y: 7 }, office: { map: 'office', x: 8, y: 7 },
   market: { map: 'earth', x: 59, y: 50 }, night: { map: 'earth', x: 59, y: 50, t: 0.5 }, dusk: { map: 'earth', x: 59, y: 50, t: 0.33 },
+  pub: { map: 'pub', x: 9, y: 8 },
   hall: { map: 'earth', x: 69, y: 21 }, harbour: { map: 'earth', x: 40, y: 66 }, green: { map: 'earth', x: 46, y: 25 }, middle: { map: 'earth', x: 62, y: 37 }, pier: { map: 'earth', x: 62, y: 84 }, gate: { map: 'earth', x: 143, y: 92 }, crossroads: { map: 'earth', x: 136, y: 61 },
   light: { map: 'earth', x: 92, y: 86 }, farm: { map: 'earth', machines: ['miner', 'lumber', 'gemdrill', 'woodburner', 'engine', 'solar', 'battery', 'lab', 'warehouse', 'chemplant', 'pad'] },
   farmnight: { map: 'earth', t: 0.5, machines: ['miner', 'lumber', 'gemdrill', 'woodburner', 'engine', 'solar', 'battery', 'lab', 'warehouse', 'chemplant', 'pad'] },

@@ -120,8 +120,8 @@ def neck(c, L):
         for s in (-1, 1): o = C(); o.ball(s * (w - 1), -11, 6.5, 4.4, X['pads'], s < 0); [o.line(s * (w - 1) + d, -7, s * (w - 1) + d, -5, X['pads'][2 if d % 2 else 4]) for d in range(-5, 6)]; over(c, o)
 
 # ---------------------------------------------------------------- people
-MOOD = dict(foreman=('up', 'grin'), irisOffice=('kind', 'smile'), playerCasual=('up', 'smile'), busker=('calm', 'smirk'), villager1=('kind', None), villager2=('stern', None), villager3=('up', 'open'), villager4=('calm', 'smile'), villager5=('up', 'open'), villager6=('kind', 'smile'), elder=('kind', None), child=('up', 'grin'), scientist=('up', 'grin'), commander=('stern', 'firm'), prospector=('kind', None), diver=('up', 'grin'), professor=('kind', 'small'), keeper=('kind', None))
-IRIS = dict(foreman=ORANGE, irisOffice=ORANGE, playerCasual=TEAL, busker=PURPLE, villager1=BLUE, villager2=WOOD, villager3=GREEN, villager4=WOOD, villager5=GREEN, villager6=BLUE, elder=SLATE, child=WOOD, scientist=TEAL, commander=WOOD, prospector=BLUE, diver=BLUE, professor=PURPLE, keeper=ORANGE)
+MOOD = dict(fiddler=('up', 'grin'), fisher1=('kind', None), fisher2=('stern', None), fisher3=('up', 'grin'), landlady=('up', 'grin'), foreman=('up', 'grin'), irisOffice=('kind', 'smile'), playerCasual=('up', 'smile'), busker=('calm', 'smirk'), villager1=('kind', None), villager2=('stern', None), villager3=('up', 'open'), villager4=('calm', 'smile'), villager5=('up', 'open'), villager6=('kind', 'smile'), elder=('kind', None), child=('up', 'grin'), scientist=('up', 'grin'), commander=('stern', 'firm'), prospector=('kind', None), diver=('up', 'grin'), professor=('kind', 'small'), keeper=('kind', None))
+IRIS = dict(fiddler=GREEN, fisher1=BLUE, fisher2=WOOD, fisher3=GREEN, landlady=WOOD, foreman=ORANGE, irisOffice=ORANGE, playerCasual=TEAL, busker=PURPLE, villager1=BLUE, villager2=WOOD, villager3=GREEN, villager4=WOOD, villager5=GREEN, villager6=BLUE, elder=SLATE, child=WOOD, scientist=TEAL, commander=WOOD, prospector=BLUE, diver=BLUE, professor=PURPLE, keeper=ORANGE)
 def human(c, n):
     L = LOOKS[n]; S = L['skin']; H = L.get('hair', WOOD); st = L.get('style', 'short'); b, mo = MOOD[n]; big = L.get('hat')
     # behind the head
@@ -136,7 +136,7 @@ def human(c, n):
     if big: c.fill(f & (YY < -34), S[3])
     c.r(0, -25, 2, 1, S[2]); c.p(1, -26, S[3]); blush(c, S)
     ey = -33; eyes(c, ey, S, IRIS[n]); 
-    if n in ('villager4', 'villager5', 'villager6', 'foreman', 'irisOffice', 'busker', 'diver'): [c.p(x, ey + 1, INK) or c.p(x + (-1 if x < 0 else 1), ey, INK) for x in (-12, 11)]
+    if n in ('fisher3', 'landlady', 'villager4', 'villager5', 'villager6', 'foreman', 'irisOffice', 'busker', 'diver'): [c.p(x, ey + 1, INK) or c.p(x + (-1 if x < 0 else 1), ey, INK) for x in (-12, 11)]
     brows(c, -37, tuple(H[1]) if H[3][0] < 235 else H[1], b)
     if mo: mouth(c, -23 if mo in ('grin', 'open') else -22, S, mo)
     if st == 'bald':

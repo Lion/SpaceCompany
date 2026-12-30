@@ -105,6 +105,45 @@
             ],
             npc: { x: 14, y: 7, id: 'adaOffice', name: 'Iris', look: 'irisOffice' }
         },
+        // The Rocket & Anchor, on the harbour front in Hartley
+        pub: {
+            name: 'The Rocket & Anchor', generator: 'room', W: 18, H: 11, seed: 4,
+            spawn: { x: 9, y: 9 },
+            look: { room: true, floor: 'wood', wall: 'pub', sky: '#14141e', dust: 'none', dim: 0.24,
+                lights: [{ x: 4.5, y: 3.5, r: 4.6, color: 'rgba(255,150,70,A)', a: 0.6, flicker: true }, { x: 13, y: 3, r: 4.4, color: 'rgba(255,214,130,A)', a: 0.45 }, { x: 5, y: 7.5, r: 2.6, color: 'rgba(255,200,110,A)', a: 0.45 },
+                    { x: 10, y: 7, r: 2.6, color: 'rgba(255,200,110,A)', a: 0.45 }, { x: 14.5, y: 8, r: 2.8, color: 'rgba(255,200,110,A)', a: 0.45 }] },
+            nodes: [],
+            props: [
+                { x: 11, y: 1, footprint: [6, 1], kind: 'deco', sprite: 'barShelf' },
+                { x: 10, y: 4, footprint: [7, 1], kind: 'counter', id: 'bar', npc: 'peg', sprite: 'bar', label: 'Order a ginger beer' },
+                { x: 3, y: 2, footprint: [3, 1], kind: 'flavour', sprite: 'hearth', label: 'Warm up', lines: ['The fire crackles. Your spacesuit steams gently. It smells of kippers.'] },
+                { x: 7, y: 1, kind: 'flavour', sprite: 'dartboard', label: 'Play darts', lines: ['You throw three darts. One hits the board, one hits the wall, and one is never seen again.', '"That\'s the club record," says somebody.'] },
+                { x: 1, y: 1, kind: 'flavour', sprite: 'shipWheel', label: 'Look', lines: ['The wheel of the Persistence. "SHE SANK TWICE," says the brass plate. "WE WERE VERY PROUD."'] },
+                { x: 4, y: 7, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' }, { x: 9, y: 7, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' }, { x: 14, y: 8, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' },
+                { x: 6, y: 7, kind: 'deco', sprite: 'stool' }, { x: 11, y: 8, kind: 'deco', sprite: 'stool' }, { x: 11, y: 5, kind: 'deco', sprite: 'stool' }, { x: 13, y: 5, kind: 'deco', sprite: 'stool' }, { x: 13, y: 8, kind: 'deco', sprite: 'stool' },
+                { x: 1, y: 6, footprint: [2, 1], kind: 'song', id: 'piano', sprite: 'piano', label: 'Start a song' },
+                { x: 8, y: 1, footprint: [2, 1], kind: 'flavour', sprite: 'trophyFish', label: 'Look', lines: ['A very large, very surprised fish. The plaque says "HE STARTED IT".'] },
+                { x: 6, y: 5, footprint: [3, 3], kind: 'rug', sprite: 'pubRug' },
+                { x: 5, y: 9, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' }, { x: 7, y: 9, kind: 'deco', sprite: 'stool' }, { x: 14, y: 9, kind: 'deco', sprite: 'stool' },
+                { x: 1, y: 9, kind: 'deco', sprite: 'casks' }, { x: 16, y: 9, kind: 'deco', sprite: 'casks' },
+                { x: 9, y: 10, kind: 'way', id: 'pubDoor', sprite: 'nDoor', label: 'Go out', to: { map: 'earth', x: 60, y: 48 } }
+            ],
+            npcs: [
+                { x: 13, y: 3, id: 'peg', name: 'Peg, the landlady', look: 'landlady', rumours: [
+                    'You\'re the one with the rockets! Sit down. First ginger beer\'s on the house. So is the second, if you don\'t rattle my glasses.',
+                    'They say there\'s a trapdoor by the old fish cellars. My gran used to go very quiet when you asked where the brandy came from.',
+                    'Your Great-Uncle Gus sat in that corner every Thursday. Always the seat by the window. Always looking up.',
+                    'If you\'re walking out to the lake, look for the old telescope on the hill. Gus carried it up there himself.',
+                    'Count the stones on the moor for me. I always get seven. My sister gets six. We don\'t talk about it.'] },
+                { x: 3, y: 6, id: 'pubPianist', name: 'Loveday', look: 'villager4', idle: 'I know four songs. Three of them are the same song.' },
+                { x: 5, y: 6, id: 'pubBo', name: 'Bosun Hicks', look: 'fisher1', idle: 'There I was, forty miles out, waves like houses... and this seagull lands on me and eats my sandwich. True story.' },
+                { x: 8, y: 7, id: 'pubSal', name: 'Sal', look: 'fisher3', idle: 'I voted for the rockets. The harbour lights look lovely in the smoke.' },
+                { x: 11, y: 6, id: 'pubTom', name: 'Big Tom', look: 'fisher2', idle: 'Bet you a pasty you can\'t get a lobster to the Moon.' },
+                { x: 4, y: 9, id: 'pubFlo', name: 'Flo', look: 'hartleyCitizen0', idle: 'Shh. I\'m listening to that lot over there. It\'s better than the telly.' },
+                { x: 3, y: 7, id: 'pubFiddle', name: 'The fiddler\'s cousin', look: 'fiddler', idle: 'Go on, start one off at the piano. Everyone joins in on the second line.' },
+                { x: 15, y: 7, id: 'pubJen', name: 'Jenna', look: 'hartleyCitizen4', idle: 'The stargazy pie is looking at me.' }
+            ]
+        },
         // Drawn by hand: see data/valley.js. origin and shift are what this map used to be, for older saves (see state.js)
         earth: {
             name: 'The Valley', generator: 'valley', W: 216, H: 138, seed: 1337,

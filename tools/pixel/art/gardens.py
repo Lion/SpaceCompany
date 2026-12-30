@@ -1,77 +1,69 @@
-"""Cottage gardens: walls, gates, flower borders, and what people keep in front of their houses."""
+"""Cottage gardens: low clipped hedges that join up, flowers one plant to a tile, round shrubs and stepping stones."""
 from px import *
 from nature import stone, foliage
-from village import pal
 
-@art('gwall', 'hartley', depth=3)
-def gwall(c):
-    c.stones(-12, -4, 24, 11, STONE, 7, 4, 3); c.r(-13, -7, 26, 4, STONE[4]); c.r(-13, -7, 26, 1, STONE[5]); c.r(-13, -4, 26, 1, STONE[1]); [c.r(x, -6, 1, 2, STONE[2]) for x in (-5, 4)]
-    c.m(-10, 3, ['ab ', 'bbb'], {'a': LEAF[4], 'b': LEAF[3]})
-@art('gwallV', 'hartley', depth=2)
-def gwallv(c):
-    c.r(-3, -19, 7, 24, STONE[4]); c.r(-3, -19, 1, 24, STONE[5]); c.r(3, -19, 1, 24, STONE[2]); [c.r(-2, y, 5, 1, STONE[2]) for y in (-13, -7, -1)]; c.r(-3, 5, 7, 3, STONE[2])
-def post(c, x, y, h, R): c.r(x, y - h, 4, h, R[3]); c.r(x, y - h, 1, h, R[5]); c.r(x + 3, y - h, 1, h, R[1]); c.r(x - 1, y - h - 2, 6, 2, R[4]); c.r(x - 1, y - h - 2, 6, 1, R[5])
-@art('ggate', 'hartley', depth=2)
-def ggate(c):
-    # Standing open, swung back against the left-hand post
-    for x in (-12, 8): post(c, x, 6, 13, WHITE)
-    for i in range(3): c.r(-8 + i * 2, -6 - i, 1, 11, WHITE[4 - i % 2])
-    c.r(-8, -4, 6, 1, WHITE[2]); c.r(-8, 1, 6, 1, WHITE[2])
-def arch(bloom, seed):
+# Hedges come in sixteen shapes, one for each set of neighbours they join (north 1, east 2, south 4, west 8)
+def joined(n, half, top, bot):
+    # Arms run past the edge of the tile, so the shading carries on; hedge() trims them
+    m = rect(-half, top, 2 * half + 1, bot - top)
+    if n & 1: m |= rect(-half, -30, 2 * half + 1, 30 + bot - 1)
+    if n & 2: m |= rect(0, top, 30, bot - top)
+    if n & 4: m |= rect(-half, top, 2 * half + 1, 40)
+    if n & 8: m |= rect(-30, top, 31, bot - top)
+    return m
+def hedge(n):
     def f(c):
-        for x in (-13, 10):
-            c.r(x, -30, 3, 37, WOOD[3]); c.r(x, -30, 1, 37, WOOD[5]); [c.line(x, y, x + 2, y + 3, WOOD[1]) for y in range(-28, 5, 6)]
-        o = oval(0, -29, 14, 12) & ~oval(0, -28, 10, 8) & (YY < -28); c.fill(o, WOOD[3])
-        r = random.Random(seed); pts = [(13 * math.cos(a), -29 - 11 * math.sin(a)) for a in np.arange(0, 3.2, .3)] + [(x, y) for x in (-12, 12) for y in (-24, -18, -12, -5, 1)]
-        foliage(c, [(x + r.random() * 2 - 1, y, 4.2, 4) for x, y in pts], LEAF, seed, .8)
-        for x, y in pts: x, y = round(x) + r.randint(-3, 1), round(y) + r.randint(-3, 1); c.m(x, y, [' a ', 'aba', ' b '], {'a': bloom[4], 'b': bloom[3]})
+        m = joined(n, 6, -7, 3); up = lambda k: np.roll(m, k, 0)
+        for x, y, a in ((-6, -7, 9), (6, -7, 3), (-6, 2, 12), (6, 2, 6)):       # round the free corners
+            if not n & a: m[OY + y, OX + x] = False
+        front = np.zeros_like(m)
+        for k in range(1, 8): front |= up(k)
+        front &= ~m; a = m | front; low = ~np.roll(front, -3, 0) & front
+        c.fill(front, LEAF[2]); c.fill(low, LEAF[1]); c.fill(front & up(1), LEAF[3]); c.fill(front & ~low & ((XX * 5 + YY * 3) % 12 < 2), LEAF[3])
+        c.fill(m, LEAF[4]); c.fill(m & ~(np.roll(m, -2, 0) & np.roll(m, -2, 1)), LEAF[3]); c.fill(m & ((XX % 8 == 2) & (YY % 12 == 1) | (XX % 8 == 3) & (YY % 12 == 2) | (XX % 8 == 6) & (YY % 12 == 7) | (XX % 8 == 7) & (YY % 12 == 8)), LEAF[3]); c.fill(m & ~up(1), LEAF[5]); c.fill(m & ~np.roll(m, 1, 1), LEAF[5])
+        out = np.zeros_like(a)
+        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)): out |= np.roll(np.roll(a, d[0], 0), d[1], 1)
+        c.fill(out & ~a, (30, 58, 62)); c.a[(XX < -12) | (XX > 11) | (YY < -12) | ((YY > 11) if n & 4 else (YY > 14))] = 0
     return f
-art('roseArch', 'hartley', depth=2)(arch(PINK, 4)); art('roseArchW', 'hartley', depth=2)(arch(WHITE, 7))
+for n in range(16): art(f'hd{n}', 'hartley', outline=False, depth=2)(hedge(n))
+# ---- Flowers: one plump plant to a tile, three heads, so a row of them reads as a row
+def plant(head, leaf=LEAF, spots=((-6, -4), (6, -5), (0, 1)), stem=7):
+    def f(c):
+        for x, y in spots: c.r(x, y, 1, stem, leaf[2])
+        for x, y in spots: c.m(x - 5, y + stem - 5, ['ab     ba ', 'abb   bba ', ' abb bba  ', '  bbcbb   ', '   ccc    '], {'a': leaf[4], 'b': leaf[3], 'c': leaf[2]})
+        for x, y in spots: head(c, x, y)
+    return f
+def tulip(R): return lambda c, x, y: c.m(x - 2, y - 5, ['a b a', 'aabbc', 'aabbc', 'aabbc', ' bcc '], {'a': R[4], 'b': R[3], 'c': R[2]})
+def cosmos(R): return lambda c, x, y: c.m(x - 3, y - 4, ['  aa   ', ' aaab  ', 'aayybb ', 'aayybb ', ' bbbb  ', '  bb   '], {'a': R[5] if R is WHITE else R[4], 'b': R[4] if R is WHITE else R[3], 'y': GOLD[3]})
+def rose(R): return lambda c, x, y: c.m(x - 3, y - 5, [' aaab ', 'aabbab', 'abccbb', 'abbccb', 'bbbbbc', ' bccc '], {'a': R[4], 'b': R[3], 'c': R[2]})
+def pansy(R): return lambda c, x, y: c.m(x - 3, y - 4, [' aa aa ', 'aaaaaab', 'abkkkba', ' bkykb ', ' abbba ', '  aba  '], {'a': R[4], 'b': R[3], 'k': R[1], 'y': GOLD[4]})
+def hyacinth(R): return lambda c, x, y: c.m(x - 2, y - 8, [' aa ', 'aaba', 'abab', 'babc', 'abab', 'babc', 'abbc', ' bc '], {'a': R[4], 'b': R[3], 'c': R[2]})
+for name, head in dict(tulipR=tulip(RED), tulipY=tulip(GOLD), tulipP=tulip(PINK), cosmosW=cosmos(WHITE), cosmosP=cosmos(PINK), roseR=rose(ramp('5a1434', '8a1f3c', 'b82a42', 'dc4a50', 'f47c6c', 'ffc0a0')), roseW=rose(WHITE), roseO=rose(ORANGE), pansyB=pansy(INDIGO), pansyY=pansy(GOLD), pansyV=pansy(PURPLE), hyaB=hyacinth(BLUE), hyaP=hyacinth(PURPLE)).items(): art('fl_' + name, 'hartley', depth=2)(plant(head))
 
-# A deep, crowded border: tall spires at the back, mounds and little faces in front
-def border(cols, seed):
+# ---- Shrubs: a clipped ball, and hydrangeas
+@art('topiary', 'hartley', depth=4)
+def topiary(c): c.ball(0, 0, 9, 9, LEAF, False); c.fill(oval(-2, -3, 5, 4.5), LEAF[4]); c.fill(oval(-3, -5, 2.5, 1.6), LEAF[5]); [c.m(x, y, ['ab', ' b'], {'a': LEAF[2], 'b': LEAF[2]}) for x, y in ((3, 1), (-6, 2), (0, 5), (5, -4))]
+def hydrangea(R, seed):
     def f(c):
-        r = random.Random(seed); c.el(0, 5, 12.5, 5, DARKWOOD[3]); c.el(0, 4.5, 11.5, 4, DARKWOOD[4])
-        for i, x in enumerate((-9, -4, 2, 8)):
-            q = cols[(i + seed) % len(cols)]; h = r.randint(13, 17); c.r(x, 3 - h, 1, h, LEAF[2]); [c.r(x - (1 if k > 2 else 0), 3 - h + k, 3 if k > 2 else 1, 1, q[4 if k % 3 == 0 else 3]) for k in range(9)]; c.r(x + 1, 6 - h, 1, 6, q[2])
-        foliage(c, [(-8, 3, 5, 4), (0, 3, 6, 4), (8, 3, 5, 4)], GREEN if seed % 2 else LEAF, seed, .8)
-        for i, x in enumerate((-10, -5, 0, 5, 9)):
-            q = cols[(i * 2 + seed + 1) % len(cols)]; c.m(x - 1, 1 + (i % 2) * 3, [' a ', 'aya', ' b '], {'a': q[4], 'b': q[2], 'y': GOLD[4]})
+        c.ball(0, 0, 11, 9, LEAF, False); c.fill(oval(-2, -2, 8, 6), LEAF[3])
+        for x, y in ((-6, -4), (1, -7), (7, -3), (-3, 2), (5, 3)): c.el(x + .5, y + .5, 4.2, 3.7, R[2]); c.el(x, y, 3.7, 3.2, R[3]); c.m(x - 2, y - 2, [' a a', 'a a ', ' a a'], {'a': R[4]}); c.p(x - 1, y - 2, R[5])
     return f
-art('border0', 'hartley')(border([PINK, INDIGO, WHITE], 1)); art('border1', 'hartley')(border([PURPLE, GOLD, WHITE], 2)); art('border2', 'hartley')(border([RED, GOLD, PINK], 3)); art('border3', 'hartley')(border([BLUE, WHITE, PURPLE], 4))
-@art('beans', 'hartley')
-def beans(c):
-    c.el(0, 6, 11, 4, DARKWOOD[3])
-    for x0, x1 in ((-9, 1), (9, -1), (-3, 0), (4, 1)): c.line(x0, 6, x1, -23, WOOD[4], 2)
-    foliage(c, [(-7, 1, 4, 4), (6, 2, 4, 4), (-5, -6, 4, 4), (4, -4, 4, 4), (0, 0, 4, 5), (-1, -11, 4, 4), (1, -17, 3, 4)], LEAF, 3, .8)
-    [c.m(x, y, ['a', 'a', 'b'], {'a': RED[3], 'b': RED[2]}) for x, y in ((-7, 1), (-3, -6), (3, -9), (5, -2), (1, 2), (0, -15))]
-@art('lettuces', 'hartley')
-def lettuces(c):
-    for x, R in ((-6, LEAF), (6, PURPLE)):
-        c.ball(x, 1, 5, 4, R, False); c.m(x - 4, -3, [' a aa a ', 'abaabbab', ' ba  ab '], {'a': R[4], 'b': R[3]})
-@art('washing', 'hartley', depth=2)
-def washing(c):
-    for x in (-23, 20): post(c, x, 7, 30, WOOD)
-    c.curve([(-20, -23), (0, -19), (21, -23)], WHITE[4])
-    def cloth(x, y, w, h, R): c.r(x, y, w, h, R[4]); c.r(x, y, w, 1, R[5]); c.r(x + w - 2, y + 1, 2, h - 1, R[3]); c.r(x + w // 2 - 1, y + 3, 1, h - 3, R[3]); c.r(x + 1, y - 1, 1, 2, WOOD[4]); c.r(x + w - 2, y - 1, 1, 2, WOOD[4])
-    cloth(-18, -22, 11, 15, WHITE); cloth(-5, -20, 6, 9, RED); c.r(-8, -20, 12, 4, RED[4]); c.r(-8, -20, 12, 1, RED[5]); cloth(6, -20, 4, 8, GOLD); cloth(11, -21, 8, 12, BLUE); [c.p(x, y, WHITE[5]) for x, y in ((13, -18), (16, -15), (13, -12))]
-@art('birdbath', 'hartley')
+art('hydraB', 'hartley', depth=4)(hydrangea(BLUE, 1)); art('hydraP', 'hartley', depth=4)(hydrangea(PINK, 2)); art('hydraV', 'hartley', depth=4)(hydrangea(PURPLE, 3))
+
+def slabs(sp):
+    def f(c):
+        for x, y, w, h in sp: c.fill(oval(x + .5, y + 1.5, w, h), STONE[1]); c.fill(oval(x + .5, y + .5, w, h), STONE[3]); c.fill(oval(x, y, w - 1, h - 1), STONE[4]); c.r(x - w // 2, y - h + 1, w - 1, 1, STONE[5])
+    return f
+art('slabA', 'hartley', outline=False, shadow=None)(slabs([(-3, -6, 6, 4), (3, 5, 6, 4)])); art('slabB', 'hartley', outline=False, shadow=None)(slabs([(4, -6, 6, 4), (-3, 5, 6, 4)])); art('slabH', 'hartley', outline=False, shadow=None)(slabs([(-6, -1, 5, 4), (6, 2, 5, 4)]))
+def mailbox(R):
+    def f(c): c.r(-1, -4, 3, 13, WOOD[2]); c.r(-1, -4, 1, 13, WOOD[4]); c.box(-6, -12, 13, 9, R, 3); c.r(-6, -13, 13, 2, R[4]); c.r(-5, -14, 11, 1, R[5]); c.r(-4, -9, 9, 1, R[1]); c.r(7, -14, 2, 7, GOLD[3]); c.r(9, -14, 2, 3, GOLD[4])
+    return f
+art('mailR', 'hartley', depth=3)(mailbox(RED)); art('mailB', 'hartley', depth=3)(mailbox(BLUE))
+@art('birdbath', 'hartley', depth=4)
 def birdbath(c):
-    c.ball(0, 7, 7, 3, STONE, False); c.r(-2, -5, 5, 12, STONE[3]); c.r(-2, -5, 1, 12, STONE[5]); c.r(2, -5, 1, 12, STONE[1]); c.ball(0, -6, 10, 5, STONE, False); c.el(0, -7.5, 8, 3, BLUE[2]); c.el(0, -7, 7, 2, BLUE[4]); c.r(-4, -8, 4, 1, WHITE[5])
-    c.ball(5, -12, 3, 3, RED, False); c.r(8, -12, 2, 1, GOLD[3]); c.p(6, -13, INK); c.r(1, -11, 3, 1, WOOD[2])
-@art('beehive', 'hartley')
-def beehive(c):
-    for x in (-7, 5): c.r(x, 5, 2, 5, WOOD[2])
-    for i, y in enumerate((0, -6, -12)): w = 18 - i * 2; c.box(-w // 2, y, w, 6, WHITE, 3)
-    c.poly([(-10, -12), (-6, -17), (6, -17), (10, -12)], SLATE[3]); c.r(-6, -17, 12, 1, SLATE[5]); c.r(-3, 3, 6, 2, DARKWOOD[0]); [c.m(x, y, ['ab'], {'a': GOLD[4], 'b': INK}) for x, y in ((9, -4), (-12, -8), (11, -14))]
-@art('barrow', 'hartley')
-def barrow(c):
-    c.line(-12, -3, 0, 2, WOOD[3], 2); c.r(-6, 3, 2, 6, WOOD[2]); c.ball(8, 6, 4, 4, IRON, False); c.p(8, 6, METAL[4]); c.poly([(-8, -6), (12, -6), (7, 4), (-4, 4)], TEAL[3]); c.r(-8, -6, 20, 1, TEAL[5]); c.poly([(5, -5), (11, -5), (7, 4), (4, 4)], TEAL[2]); c.ball(1, -7, 7, 3, DARKWOOD, False); [c.m(x, -13, BL, {'a': q[4], 'b': LEAF[3], 'y': GOLD[4]}) for x, q in ((-4, PINK), (1, WHITE), (5, PURPLE))]
-BL = [' a ', 'aya', ' a ', ' b ', ' b ']
-@art('coldframe', 'hartley')
-def coldframe(c):
-    c.planks(-11, -4, 22, 12, WOOD, 6); c.poly([(-11, -4), (-9, -13), (9, -13), (11, -4)], BLUE[3]); c.poly([(-9, -5), (-7, -12), (-1, -12), (-1, -5)], BLUE[4]); c.line(-6, -6, -3, -11, WHITE[5]); [c.ball(x, -7, 2, 2, LEAF, False) for x in (3, 7)]; c.r(-1, -13, 2, 9, WHITE[4]); c.r(-11, -4, 22, 1, WHITE[5])
-@art('gnome', 'hartley')
+    c.ball(0, 7, 6, 3, STONE, False); c.r(-2, -2, 5, 9, STONE[3]); c.r(-2, -2, 1, 9, STONE[5]); c.r(2, -2, 1, 9, STONE[1]); c.ball(0, -3, 10, 5, STONE, False); c.el(0, -4.5, 8, 3, BLUE[2]); c.el(0, -4, 7, 2, BLUE[4]); c.r(-4, -5, 4, 1, WHITE[5])
+    c.ball(5, -9, 3, 3, RED, False); c.r(8, -9, 2, 1, GOLD[3]); c.p(6, -10, INK); c.r(1, -8, 3, 1, WOOD[2])
+@art('gnome', 'hartley', depth=4)
 def gnome(c):
     # Hartley has got the bug: a garden gnome in a space helmet
     c.box(-5, -2, 11, 9, INDIGO, 3); c.r(-5, 3, 11, 1, GOLD[3]); c.r(-5, 7, 4, 2, IRON[2]); c.r(2, 7, 4, 2, IRON[2]); c.ball(.5, -8, 7, 7, WHITE, False); c.el(.5, -8, 5, 5, SKIN[0][3]); c.poly([(-3, -7), (4, -7), (1, 1)], WHITE[5]); c.r(-2, -9, 1, 1, INK); c.r(3, -9, 1, 1, INK); c.poly([(-4, -11), (5, -11), (1, -21)], RED[3]); c.line(-3, -11, 1, -20, RED[4]); c.r(-4, -5, 1, 1, PINK[4])

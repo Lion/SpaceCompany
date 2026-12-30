@@ -6,7 +6,7 @@ A top-down 2D RPG take on Space Company, the science-fiction incremental game. Y
 
 **Exploring**: every world is big enough to wander, with landmarks to find (an old well, a crashed satellite, a flag on the Moon, a probe crushed on Venus, a monolith on Titan...), each with a story and sometimes a reward, plus supply caches to open. Everything you find counts as a Discovery.
 
-**The valley**: Gus's farm is the launch site, and the village of Hartley is a good walk away over the river (or a bus ride, once you've found both stops). It has a harbour, a market, a lighthouse and a secret or two.
+**The valley**: Gus's farm is the launch site, and the village of Hartley is a good walk away over the river (or a bus ride, once you've found both stops). It has a harbour, a seafront of shops, a pub you can go into, a lighthouse and a secret or two.
 
 **Side quests**: people with a gold **?** over them have jobs for you, for while your machines tick away: deliveries, lost things to find out in the world (Pip's cat Biscuit, a rover gear on Mars, a frozen music box...), landmarks to track down and messages to carry between worlds. A green tick shows where to hand them in; rewards are resources, XP and the odd lasting perk (Bram the blacksmith's gem-tipped pickaxe). Traders in the markets swap resources. Hartley, the village up the hill from Gus's farm, has six people with jobs or wares from the very start.
 
@@ -90,7 +90,7 @@ Most new content is data, not code:
 - **A building:** add it to `js/data/buildings.js` with its cost, footprint and tiers (what each tier makes, uses, needs in power, and costs to upgrade). If it has a special panel section, give it a `use` and add that to `USES` in `actions.js`.
 - **Research:** add it to `js/data/research.js` with its cost, prerequisites and what it unlocks.
 - **A quest:** add it to `js/data/quests.js` in order, with its objective, completion check, what it unlocks and the Foreman's hint.
-- **The valley (Earth):** a plan of the whole map, drawn with a small pen (areas, roads, banks, houses, woods) in `js/data/valley.js`; `js/world/valley.js` turns it into the map. Hartley is a fishing village round a harbour in the west; the fenced launch site is in the south-east, and `site` there is the only part of Earth where machines can go. `node tools/plan.js out.png` draws the plan, one square to a tile, and lists anything that doesn't fit or can't be reached; `node tools/vista.js out.png earth 17 2 102 92` draws that part of the map in the game's art.
+- **The valley (Earth):** a plan of the whole map, drawn with a small pen (areas, roads, banks, houses, woods) in `js/data/valley.js`; `js/world/valley.js` turns it into the map. Hartley is a fishing village round a harbour in the west, with terraces of shops along the front; `home()` in the pen makes a cottage with a garden and a path to the nearest street; the fenced launch site is in the south-east, and `site` there is the only part of Earth where machines can go. `node tools/plan.js out.png` draws the plan, one square to a tile, and lists anything that doesn't fit or can't be reached; `node tools/vista.js out.png earth 17 2 102 92` draws that part of the map in the game's art.
 - **A town (Ool-Kanar):** drawn by hand in `js/data/towns.js` as two layers of text the same size: `ground` (grass, sand, water, street and square paving, dirt paths, farmland, banks between terraces, steps, boardwalks, and a letter for each building's lot) and `things` (lamps, benches, stalls, trees, fences, crops, caches, landmarks, plus 1-9 for the people with jobs). Each lot names its building's sprite. A town replaces the generated city for its civilisation; the playthrough test checks every paved tile, everyone with a job and every cache and landmark can be walked to.
 - **A camp or an alien city:** camps are listed in `js/data/maps.js` (props placed relative to the landing site, and paths); a city is `city: { civ, w, h, ... }` on a map, with the civilisation (names, chatter, plaza, loot) in `js/data/civs.js` and its buildings in `tools/pixel/art`.
 - **A side quest:** add it to `js/data/sidequests.js` (deliver, fetch, find or talk), then give it to someone: a `givers` entry on a civilisation in `js/data/civs.js`, or a camp's `citizens` in `js/data/maps.js`. Traders are givers with `trades`.
@@ -119,6 +119,7 @@ Earth has day and night, lit windows and the odd passing shower (`?weather=rain`
 ```bash
 node tests/playthrough.js
 node tests/art.js               # draws everything there is, and lists what's missing
+node tests/touch.js             # the phone controls, with real taps at three screen sizes
 ```
 
 It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx playwright install chromium`).

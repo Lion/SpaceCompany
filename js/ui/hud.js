@@ -141,7 +141,7 @@
 
     SC.renderBuild = function () {
         var btn = $('buildBtn');
-        btn.style.display = S.unlocked.length || SC.buildingCount('miner') ? 'inline-flex' : 'none';
+        btn.style.display = (S.unlocked.length || SC.buildingCount('miner')) && !(SC.map().look || {}).room ? 'inline-flex' : 'none';
         var menu = $('buildMenu');
         if (!menu.classList.contains('open')) return;
         menu.innerHTML = '';
