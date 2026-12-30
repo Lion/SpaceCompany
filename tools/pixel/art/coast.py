@@ -111,9 +111,9 @@ def sitesign(c):
     for x in (-33, 29): c.r(x, -34, 5, 40, WOOD[2]); c.r(x, -34, 1, 40, WOOD[4]); c.r(x + 4, -34, 1, 40, WOOD[0])
     c.r(-37, -40, 74, 32, INDIGO[0]); c.r(-36, -39, 72, 30, INDIGO[2]); c.r(-36, -39, 72, 1, INDIGO[4])
     for x in range(-36, 36): c.r(x, -13, 1, 4, GOLD[4] if (x // 5) % 2 else INK)
-    L = {'S': ['aaa', 'a  ', 'aaa', '  a', 'aaa'], 'P': ['aaa', 'a a', 'aaa', 'a  ', 'a  '], 'A': ['aaa', 'a a', 'aaa', 'a a', 'a a'], 'C': ['aaa', 'a  ', 'a  ', 'a  ', 'aaa'], 'E': ['aaa', 'a  ', 'aa ', 'a  ', 'aaa'], 'O': ['aaa', 'a a', 'a a', 'a a', 'aaa'], 'M': ['a a', 'aaa', 'aaa', 'a a', 'a a'], 'N': ['aa ', 'a a', 'a a', 'a a', 'a a'], 'Y': ['a a', 'a a', ' a ', ' a ', ' a '], 'L': ['a  ', 'a  ', 'a  ', 'a  ', 'aaa'], 'U': ['a a', 'a a', 'a a', 'a a', 'aaa'], 'H': ['a a', 'a a', 'aaa', 'a a', 'a a'], 'I': ['aaa', ' a ', ' a ', ' a ', 'aaa'], 'T': ['aaa', ' a ', ' a ', ' a ', ' a ']}
+    L = {'S': ['aaa', 'a  ', 'aaa', '  a', 'aaa'], 'P': ['aaa', 'a a', 'aaa', 'a  ', 'a  '], 'A': ['aaa', 'a a', 'aaa', 'a a', 'a a'], 'C': ['aaa', 'a  ', 'a  ', 'a  ', 'aaa'], 'D': ['aa ', 'a a', 'a a', 'a a', 'aa '], 'E': ['aaa', 'a  ', 'aa ', 'a  ', 'aaa'], 'O': ['aaa', 'a a', 'a a', 'a a', 'aaa'], 'M': ['a a', 'aaa', 'aaa', 'a a', 'a a'], 'N': ['aa ', 'a a', 'a a', 'a a', 'a a'], 'Y': ['a a', 'a a', ' a ', ' a ', ' a '], 'L': ['a  ', 'a  ', 'a  ', 'a  ', 'aaa'], 'U': ['a a', 'a a', 'a a', 'a a', 'aaa'], 'H': ['a a', 'a a', 'aaa', 'a a', 'a a'], 'I': ['aaa', ' a ', ' a ', ' a ', 'aaa'], 'T': ['aaa', ' a ', ' a ', ' a ', ' a ']}
     def word(w, x, y, col): [c.m(x + i * 4, y, L[ch], {'a': col}) for i, ch in enumerate(w) if ch != ' ']
-    word('SPACE COMPANY', -17, -35, CREAM[5]); word('LAUNCH SITE', -17, -23, GOLD[4])
+    word('SPACEDUDE', -12, -34, CREAM[5]); word('LAUNCH SITE', -16, -24, GOLD[4])
     c.m(-32, -36, ['   a   ', '  aaa  ', '  aba  ', '  aaa  ', '  aaa  ', ' raaar ', 'rraaarr', 'rr f rr', '   f   ', '  f f  '], {'a': WHITE[5], 'b': BLUE[3], 'r': RED[3], 'f': GOLD[4]})
     [(c.r(x, -45, 6, 5, IRON[2]), c.r(x + 1, -42, 4, 2, GOLD[5]), c.glowr(x + 1, -42, 4, 2, GLOW['lamp'])) for x in (-22, 16)]; c.light(0, 0, 2.6, 'lamp')
 def post(c, x, y=4, h=17):

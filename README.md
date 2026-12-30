@@ -1,6 +1,6 @@
-# Space Company
+# SpaceDude
 
-A top-down 2D RPG take on Space Company, the science-fiction incremental game. You walk a big valley as an engineer, harvest by hand, take quests from Foreman Iris and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
+A top-down 2D RPG take on [Space Company](classic/), the science-fiction incremental game. You walk a big valley as an engineer, harvest by hand, take quests from Foreman Iris and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
 
 **The prologue**: an ordinary Monday. Wake up in a dingy city apartment, turn off the alarm, do the chores, and find a letter: Great-Uncle Gus has left you his old farm, "of no commercial value". Catch the 8:15 to work, check your email, make a coffee, fight the printer, file the quarterly report... until 7:42 PM, when you look out of the window, decide to give it all up and start a space company, and talk your coworker Iris into coming with you. (There's a "Skip the intro" link. After ascending you wake up back at your office desk.)
 

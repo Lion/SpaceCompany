@@ -1,4 +1,6 @@
-# Space Company
+# SpaceDude
+
+The game was called Space Company until December 2026. That name now means the original game in `classic/`; the save keys (`spaceCompany...`) keep it too, so nobody loses a save.
 
 A cosy pixel-art RPG: plain JavaScript, no build step. `README.md` explains the code.
 
