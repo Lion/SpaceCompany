@@ -98,3 +98,7 @@ node tests/talk.js                                 # nobody says anybody else's 
 ```
 
 Merging: `index.html`, `version.json` and `assets/pixel` are made by tools, so if they clash, take either side and run `python3 tools/pixel/build.py` and `node tools/stamp.js` again.
+
+## The first flight there
+
+The first time you fly to a world there's a short scene on the way (`js/data/flights.js`): Iris on the radio, something drifting past, and the world's name with a few words under it. A new world needs an entry there, and a globe (`gl_<id>`) in `tools/pixel/art/space.py`. The lander is about 3 tiles tall now, so leave it some sky.

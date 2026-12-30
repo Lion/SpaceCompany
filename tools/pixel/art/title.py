@@ -212,10 +212,23 @@ def head(c):
     for x in (-79, -31): c.r(x, -45, 1, 6, IRON[2]); c.r(x - 1, -47, 3, 2, LIT); c.pts.append(['lamp', x, -46])
     c.pts.append(['red', -74, -93]); c.pts.append(['pad', -54, -41]); c.pts.append(['street', -70, 60, -20]); dusk(c, keep=(LIT, LIT2))
 
+def far_rocket(c):
+    """The rocket from a long way off (the real one is in ships.py)."""
+    with machines.part(c) as t: t.poly([(-4, -3), (4, -3), (6, 4), (-6, 4)], IRON[2]); t.poly([(-4, -3), (-1, -3), (-2, 4), (-6, 4)], IRON[4]); t.r(-6, 3, 12, 1, IRON[1])
+    for s in (-1, 1):
+        with machines.part(c) as t: t.poly([(s * 6, -16), (s * 13, -6), (s * 13, 3), (s * 6, -3)], ORANGE[3 if s < 0 else 2]); t.line(s * 7, -15, s * 12, -7, ORANGE[5 if s < 0 else 3]); t.r(12 if s > 0 else -13, -6, 1, 8, ORANGE[4 if s < 0 else 1])
+    with machines.part(c) as t:
+        w = lambda y: 9.6 * math.sqrt(max(0, 1 - ((y + 14) / 32) ** 2)) if y < -14 else 9.6 - (y + 14) * .22
+        for y in range(-46, -2):
+            q = max(1, round(w(y + .5)))
+            for x in range(-q, q): u = (x + .5) / q; R = ORANGE if y < -34 else TEAL if y in (-33, -32, -10, -9, -8) else CREAM; t.p(x, y, R[3 if u < -.82 else 5 if -.62 < u < -.36 else 4 if u < .1 else 3 if u < .5 else 2 if u < .82 else 1])
+    with machines.part(c) as t: t.el(0, -23, 5.2, 5.2, TEAL[3]); t.el(-.5, -23.5, 4.4, 4.4, TEAL[4]); t.el(0, -23, 3.6, 3.6, GOLD[4]); t.r(-2, -25, 2, 1, WHITE[5]); t.r(-3, -24, 1, 2, WHITE[5]); t.glow(oval(0, -23, 3.6, 3.6))
+    with machines.part(c) as t: t.poly([(-1, -14), (1, -14), (2, 2), (-2, 2)], ORANGE[4]); t.r(0, -12, 1, 13, ORANGE[2])
+    [c.p(x, -17, CREAM[1]) for x in (-6, -3, 2, 5)]
 @ground('tt_rocket')
 def rocket(c):
     """The game's own rocket, with the last of the sun down one side."""
-    o = C(); machines.rocket(o); o.pts = []; dusk(o, (.92, .82, .88), (14, 4, 20), keep=(GOLD[4], WHITE[5])); c.put(o, 0, -4)
+    o = C(); far_rocket(o); o.pts = []; dusk(o, (.92, .82, .88), (14, 4, 20), keep=(GOLD[4], WHITE[5])); c.put(o, 0, -4)
     m = c.a[..., 3] > 0; edge(c); m2 = c.a[..., 3] > 0; rim = m & ~np.roll(np.roll(m, 1, 1), 0, 0); c.fill(rim & (XX < -2), (255, 190, 120))
 @ground('tt_boat')
 def boat(c):

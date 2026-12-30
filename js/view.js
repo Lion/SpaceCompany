@@ -35,10 +35,11 @@
         var phase = SC.hour() / 24 - 0.5;
         return U.clamp((0.42 - (0.5 + 0.5 * Math.cos(phase * Math.PI * 2))) / 0.42, 0, 1) * 0.6 * much;
     };
-    // The prologue happens in work clothes: Iris only wears the hard hat once she's quit
+    // The prologue happens in work clothes: Iris only wears the hard hat once she's quit, and you only wear the
+    // space suit in space
     SC.lookOf = function (look) {
-        var room = SC.inPrologue();
-        return look === 'foreman' && room ? 'irisOffice' : look === 'player' && room ? 'playerCasual' : look;
+        var room = SC.inPrologue(); if (look === 'foreman') return room ? 'irisOffice' : look; if (look !== 'player') return look;
+        return room ? 'playerCasual' : (S.map === 'earth' || SC.data.maps[S.map].room || S.map === 'pub') && !(SC.flight && SC.flight.phase === 'scene') ? 'playerEarth' : look;
     };
 
     SC.setArt = function (a) { art = a; SC.view = a.view; };

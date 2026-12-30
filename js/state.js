@@ -208,6 +208,13 @@
         core: { 0: 'throne' }
     };
 
+    // (the same footprint as SC.footprint; saves load before world/query.js)
+    function tilesUnder(b, x, y) {
+        var d = SC.data.buildings[b.type], f = (d && d.footprint) || [1, 1], x0 = x - Math.floor((f[0] - 1) / 2), out = [];
+        if (d) for (var yy = y - f[1] + 1; yy <= y; yy++) for (var xx = x0; xx < x0 + f[0]; xx++) out.push({ x: xx, y: yy });
+        return out;
+    }
+
     // Move machines off anything a rebuilt world put where they stood, to the nearest open ground
     // (inside the launch site, on Earth; clear of the town, or whatever a world's plan says to keep clear of, elsewhere)
     function moveOutOfTown(m, bs) {
@@ -218,12 +225,7 @@
             for (var yy = p.y - p.footprint[1] + 1; yy <= p.y; yy++) for (var xx = p.x; xx < p.x + p.footprint[0]; xx++) taken[xx + ',' + yy] = true;
         });
         people.forEach(function (n) { taken[n.x + ',' + n.y] = true; });
-        // (the same footprint as SC.footprint; saves load before world/query.js)
-        function tiles(b, x, y) {
-            var d = SC.data.buildings[b.type], f = (d && d.footprint) || [1, 1], x0 = x - Math.floor((f[0] - 1) / 2), out = [];
-            if (d) for (var yy = y - f[1] + 1; yy <= y; yy++) for (var xx = x0; xx < x0 + f[0]; xx++) out.push({ x: xx, y: yy });
-            return out;
-        }
+        var tiles = tilesUnder;
         function open(t) { var row = m.tiles[t.y]; return !!row && [0, 3, 10, 12].indexOf(row[t.x]) >= 0 && !taken[t.x + ',' + t.y]; }
         function fits(t) { return m.site ? t.x >= m.site[0] && t.x <= m.site[2] && t.y >= m.site[1] && t.y <= m.site[3] : m.kinds ? !(m.keep || []).some(function (k) { return t.x >= k[0] && t.x <= k[2] && t.y >= k[1] && t.y <= k[3]; }) : !inTown(m.town, t.x, t.y); }
         var stuck = bs.filter(function (b) { return !tiles(b, b.x, b.y).every(function (t) { return open(t) && (!(m.site || m.kinds) || fits(t)); }); });
@@ -241,6 +243,17 @@
         });
     }
     function inTown(T, x, y) { var row = T.rows[y - T.y0]; return !!row && x >= T.x0 && x < T.x0 + T.W && (row[x - T.x0] || ' ') !== ' '; }
+
+    // The launch pad has grown since it was built: if it doesn't fit where it is, it goes to the nearest place it does
+    function roomForPad(s) {
+        var m = SC.MAPS.earth, bs = s.buildings.earth, pad = bs.filter(function (b) { return b.type === 'pad'; })[0]; if (!pad) return;
+        var full = {}, S0 = m.site; function key(t) { return t.x + ',' + t.y; }
+        (m.props || []).forEach(function (p) { if (p.kind !== 'rug' && !p.pass) for (var y = p.y - p.footprint[1] + 1; y <= p.y; y++) for (var x = p.x; x < p.x + p.footprint[0]; x++) full[x + ',' + y] = true; });
+        bs.forEach(function (b) { if (b !== pad) tilesUnder(b, b.x, b.y).forEach(function (t) { full[key(t)] = true; }); });
+        function fits(x, y, ore) { return tilesUnder(pad, x, y).every(function (t) { return !full[key(t)] && [0, 3, 10, 12].indexOf((m.tiles[t.y] || [])[t.x]) >= 0 && t.x >= S0[0] && t.x <= S0[2] && t.y >= S0[1] && t.y <= S0[3] && !(ore && m.ore && m.ore[key(t)]); }); }
+        if (fits(pad.x, pad.y)) return;
+        for (var r = 1; r < 60; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && fits(pad.x + dx, pad.y + dy, true)) { pad.x += dx; pad.y += dy; return; }
+    }
 
     // Fill anything missing (new maps, nodes added to a map) from a fresh state
     function normalise(s) {
@@ -266,6 +279,7 @@
             });
         });
         for (var m in s.buildings) s.buildings[m] = s.buildings[m].filter(function (b) { return SC.data.buildings[b.type]; });
+        roomForPad(s);
         return s;
     }
 
@@ -317,6 +331,7 @@
 
     SC.save = function () {
         if (SC.moving) return; // (js/moving.js)
+        if (SC.flight && !SC.flight.landed) return;     // (js/flight.js)
         if (SC.onTitle) return;     // not playing yet: nothing has changed, and time here is time away
         SC.S.savedAt = Date.now();
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(SC.S)); } catch (e) { /* private mode: play without saving */ }

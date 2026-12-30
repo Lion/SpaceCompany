@@ -12,7 +12,10 @@ var SC = window.SC = window.SC || {};
     'use strict';
 
     SC.TILE = 32;   // world units per tile (art is rendered at 96px per tile)
-    SC.reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // Less movement on the screen: whatever your device asks for, until you say otherwise in the menu
+    var calm = null; try { calm = localStorage.getItem('spaceCompanyCalm'); } catch (e) { /* private browsing */ }
+    SC.reducedMotion = calm ? calm === 'on' : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    SC.toggleCalm = function () { SC.reducedMotion = !SC.reducedMotion; try { localStorage.setItem('spaceCompanyCalm', SC.reducedMotion ? 'on' : 'off'); } catch (e) { /* private browsing */ } };
     SC.data = {};
     SC.$ = function (id) { return document.getElementById(id); };
 

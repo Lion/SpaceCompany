@@ -1,6 +1,6 @@
 # SpaceDude
 
-The game was called Space Company until December 2026. That name now means the original game in `classic/`; the save keys (`spaceCompany...`) keep it too, so nobody loses a save.
+The game was called Space Company until December 2026. The original game used to be here too, in `classic/` (removed in December 2026; it's in the history before that). The save keys (`spaceCompany...`) keep the old name, so nobody loses a save.
 
 A cosy pixel-art RPG: plain JavaScript, no build step. `README.md` explains the code.
 
@@ -8,7 +8,9 @@ A cosy pixel-art RPG: plain JavaScript, no build step. `README.md` explains the 
 - Hartley's people have homes, jobs, needs and a look each: `js/data/lives.js`, acted out by `js/lives.js`.
 - The other worlds drawn by hand have one file each, `js/data/worlds/<map id>.js`: land, people, voices, deposits and sound. Read `docs/WORLDS.md`.
 - Sound is made in code in `js/sound.js`; where there's a public domain recording (`assets/sound`, cut by `tools/sound/cut.py`, credited in `assets/CREDITS.md`) `js/recorded.js` plays that instead, and the made sound is the fallback. The music is all code: a small band in `js/music.js`, our own tunes in `js/data/tunes.js`. A new kind of ground needs a footstep there.
+- Take-offs, landings and the first flight to each world: `js/flight.js`, `js/art/flight.js`, the words in `js/data/flights.js` (a new world needs an entry). The menu is `js/ui/menu.js`.
+- On Earth and indoors you wear your own clothes, not the space suit: `SC.lookOf` in `js/view.js`.
 - After changing js, css, assets or `index.html`: `node tools/stamp.js`.
 - Sprites are drawn in Python in `tools/pixel/art`; rebuild with `python3 tools/pixel/build.py`.
 - The title screen is `js/ui/title.js` (scene: `js/art/title.js`; the name and the words: `js/data/title.js`). It opens first: tests and tools go straight into the game with `index.html?play`.
-- Tests: `node tests/title.js`, `tests/talk.js`, `tests/touch.js`, `tests/art.js`, `tests/update.js`, `tests/moving.js`, `tests/deposits.js`, `tests/lives.js`, `tests/sound.js`, `tests/music.js`, `tests/recorded.js`, `tests/worlds.js [map id]`, `tests/inner.js` (quick, can run together) and `tests/playthrough.js` (15 minutes or more).
+- Tests: `node tests/title.js`, `tests/talk.js`, `tests/touch.js`, `tests/art.js`, `tests/update.js`, `tests/moving.js`, `tests/deposits.js`, `tests/lives.js`, `tests/sound.js`, `tests/music.js`, `tests/recorded.js`, `tests/worlds.js [map id]`, `tests/inner.js`, `tests/flight.js`, `tests/menu.js` (quick, can run together) and `tests/playthrough.js` (15 minutes or more).

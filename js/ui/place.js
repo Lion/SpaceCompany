@@ -41,7 +41,7 @@
     SC.tickPlacing = function (dt) {
         if (type && rt.buildMode !== type) stop();
         if (!type) {
-            if (!rt.look) return;
+            if (!rt.look || SC.flight) return;
             var k = Math.min(1, dt * 9), dx = S.player.x - rt.look.x, dy = S.player.y - rt.look.y;
             setLook(rt.look.x + dx * k, rt.look.y + dy * k); if (Math.hypot(rt.look.x - rt.lastX, rt.look.y - rt.lastY) < 0.5 || SC.reducedMotion) rt.look = null; else { rt.lastX = rt.look.x; rt.lastY = rt.look.y; }
             return;

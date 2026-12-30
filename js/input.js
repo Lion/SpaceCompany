@@ -9,6 +9,7 @@
     window.addEventListener('keydown', function (e) {
         if (SC.onTitle) return;     // the title screen has its own keys
         if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+        if (SC.flight && !e.repeat && (!SC.dialogue.open || e.code === 'Escape')) { e.preventDefault(); SC.skipFlight(e.code === 'Escape'); return; }
         rt.keys[e.code] = true;
         if (SC.dialogue.open && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) { e.preventDefault(); SC.advanceDialogue(); return; }
         if (SC.dialogue.asking) {
@@ -17,9 +18,12 @@
             var no = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (no) SC.choose(no[1] - 1);
             return;
         }
-        if (e.code === 'Escape') { rt.buildMode = null; SC.toggleBuildMenu(false); SC.toggleMenu(false); SC.toggleMap(false); SC.closePanel(); return; }
+        if (e.code === 'Escape') {
+            // Put away whatever's open. If nothing is, it's the menu you want
+            if (!rt.buildMode && !rt.panelOpen && !document.querySelector('#buildMenu.open, #level.open, #mapSheet.open, #gameMenu.open')) { SC.toggleGameMenu(true); return; }
+            rt.buildMode = null; SC.toggleBuildMenu(false); SC.toggleMenu(false); SC.toggleMap(false); SC.closePanel(); return; }
         if (e.code === 'KeyM') { SC.toggleMap(); return; }
-        if (rt.panelOpen) return;
+        if (rt.panelOpen || $('gameMenu').classList.contains('open')) return;
         if (e.code === 'KeyB' && $('buildBtn').style.display !== 'none') { SC.toggleBuildMenu(); return; }
         if ((e.code === 'KeyE' || e.code === 'Space') && !rt.buildMode) { e.preventDefault(); SC.interact(SC.nearbyTarget()); }
         if (/^Arrow/.test(e.code)) e.preventDefault();
@@ -37,10 +41,11 @@
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); rt.buildMode = null; });
     canvas.addEventListener('pointerdown', function (e) {
         if (SC.dialogue.open) { SC.tapDialogue(); return; }
+        if (SC.flight) { SC.skipFlight(); return; }
         if (rt.panelOpen) return;
         if (rt.byHand) return;       // see ui/place.js
         // With a menu open, tapping the world just puts it away
-        var menus = $('buildMenu').classList.contains('open') || $('level').classList.contains('open');
+        var menus = $('buildMenu').classList.contains('open') || $('level').classList.contains('open') || $('gameMenu').classList.contains('open');
         SC.toggleBuildMenu(false); SC.toggleMenu(false);
         if (menus) return;
         var t = SC.toTile(e.clientX, e.clientY); SC.mouse.tx = t.x; SC.mouse.ty = t.y;

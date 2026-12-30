@@ -369,26 +369,6 @@ def warehouse(c):
         with part(c) as t: t.r(x + 1, -15, 2, 2, IRON[2]); t.r(x, -13, 4, 5, GOLD[5]); t.r(x, -13, 4, 1, IRON[2]); t.glowr(x, -12, 4, 4)
     hazard(c, -17, 8, 34, 2); crate(c, 20, 10, 12); crate(c, 22, -4, 9, STRAW); barrel(c, -31, 10, TEAL); barrel(c, -24, 10, RED); c.light(-7, 17, 2.4)
 
-# ---------------------------------------------------------------- the launch pad: the rocket stands at (0, -22)
-@art('pad', 'earth', shadow=('oval', 5, -17, 35, 18))
-def pad(c):
-    with part(c) as t:
-        t.el(0, -18, 35, 18, STONE[1]); t.r(-35, -22, 70, 4, STONE[1]); [t.fill(oval(0, -18, 35, 18) & (XX >= x) & (XX < x + 5), STONE[2]) for x in range(-35, 35, 10)]; t.el(0, -22, 35, 18, STONE[5]); t.el(0, -21.4, 34, 17.4, STONE[4])
-        for k in range(8): a = TAU * (k + .5) / 8; t.line(math.cos(a) * 26, -22 + math.sin(a) * 13, math.cos(a) * 33, -22 + math.sin(a) * 16.6, STONE[3])
-        t.el(0, -22, 25, 12.8, ORANGE[2]); t.el(0, -21.6, 25, 12.6, ORANGE[3]); t.el(0, -22, 21, 10.6, STONE[4]); t.el(0, -22, 16, 8.2, IRON[2]); t.el(0, -21.4, 15, 7.4, SLATE[1]); t.el(0, -21, 11, 5.4, IRON[1])
-        [t.fill(oval(0, -21, 11, 5.4) & (XX == x), IRON[3]) for x in range(-10, 11, 4)]
-        for k in range(8): a = TAU * k / 8; x, y = round(math.cos(a) * 18.5), round(-22 + math.sin(a) * 9.4); t.r(x - 2, y, 4, 1, WHITE[5])
-        for k in range(10): a = TAU * (k + .5) / 10; bulb(t, round(math.cos(a) * 31) - 1, round(-22 + math.sin(a) * 15.6) - 1, GOLD)
-    with part(c) as t: t.r(-34, -30, 16, 5, SLATE[3]); t.r(-34, -30, 16, 1, SLATE[5]); t.r(-34, -26, 16, 1, SLATE[1])
-    with part(c) as t:
-        for i in range(5): y = -70 + i * 8; t.line(-31, y, -21, y + 8, ORANGE[2]); t.line(-21, y, -31, y + 8, ORANGE[3]); t.r(-31, y, 11, 1, CREAM[4])
-        t.r(-32, -70, 2, 41, ORANGE[4]); t.r(-22, -70, 2, 41, ORANGE[2]); t.r(-31, -70, 1, 41, ORANGE[3])
-    body(c, -34, -73, 16, 4, CREAM, 3); 
-    with part(c) as t: t.r(-28, -78, 4, 3, RED[3]); bulb(t, -27, -79, RED); t.r(-28, -76, 4, 1, IRON[2])
-    for y in (-58, -42): 
-        with part(c) as t: t.r(-20, y, 9, 3, CREAM[4]); t.r(-20, y + 2, 9, 1, CREAM[2]); t.r(-12, y - 1, 2, 5, TEAL[3])
-    c.curve([(-20, -50), (-15, -44), (-12, -50)], IRON[1], 1); tank(c, 27, -27, 6, 17, WHITE, TEAL); body(c, 19, -6, 11, 8, CREAM, 3, ORANGE); bulb(c, 21, -4, GREEN); bulb(c, 25, -4, GOLD); c.light(0, -19, 2.8, 'lamp')
-
 # ---------------------------------------------------------------- the three Wonders
 def temple(c, T, f):
     for i, (r, q, y) in enumerate(((45, 13, -4), (38, 10.5, -10), (31, 8.5, -16))):
@@ -490,31 +470,6 @@ def terminal(c, f):
     bulb(c, 5, 3, GREEN, f < 3); bulb(c, 1, 3, ORANGE, f >= 3)
     with part(c) as t: t.r(5, -27, 1, 3, METAL[3]); t.r(5, -28, 2, 1, RED[4])
     c.light(0, 7, 1.5, '130,255,190')
-@art('lander', 'common')
-def lander(c):
-    for s in (-1, 1):
-        with part(c) as t: t.line(s * 6, -2, s * 11, 7, METAL[3 if s < 0 else 2], 2); t.line(s * 5, 2, s * 11, 6, METAL[2]); t.r(s * 11 - 3 + (s < 0), 7, 6, 2, METAL[4]); t.r(s * 11 - 3 + (s < 0), 8, 6, 1, METAL[1])
-    with part(c) as t: t.poly([(-3, 2), (3, 2), (5, 7), (-5, 7)], IRON[2]); t.poly([(-3, 2), (-1, 2), (-2, 7), (-5, 7)], IRON[4])
-    with part(c) as t:
-        t.poly([(-10, -7), (10, -7), (9, 3), (-9, 3)], GOLD[3]); t.r(-10, -7, 20, 2, GOLD[5]); t.poly([(4, -5), (10, -5), (9, 3), (5, 3)], GOLD[2]); [t.line(x, -4, x - 1, 2, GOLD[2]) for x in (-6, -1, 3)]; t.poly([(-9, -4), (-6, -4), (-8, 0)], GOLD[5]); t.r(-9, 2, 18, 1, GOLD[1])
-    with part(c) as t:
-        t.dome(0, -10, 9.5, 14, CREAM); t.r(-9, -10, 19, 3, CREAM[3]); t.r(-9, -10, 6, 3, CREAM[4]); t.r(6, -10, 4, 3, CREAM[2]); t.fill(oval(0, -10, 9.5, 14) & (YY < -19), ORANGE[3]); t.fill(oval(0, -10, 9.5, 14) & (YY < -19) & (XX < -1), ORANGE[4]); t.r(-10, -11, 20, 2, TEAL[3]); t.r(-10, -11, 20, 1, TEAL[4])
-    with part(c) as t: t.el(-1, -14, 4, 4, TEAL[3]); t.el(-1, -14, 2.8, 2.8, GOLD[4]); t.r(-3, -16, 2, 1, WHITE[5]); t.glow(oval(-1, -14, 2.8, 2.8))
-    with part(c) as t: t.r(4, -28, 1, 7, METAL[3]); t.r(3, -28, 3, 2, RED[4])
-    c.m(3, -4, ['aaa', 'aaa'], {'a': WHITE[5]}); c.light(0, 10, 1.8, 'lamp')
-@art('rocket', 'common')
-def rocket(c):
-    with part(c) as t: t.poly([(-4, -3), (4, -3), (6, 4), (-6, 4)], IRON[2]); t.poly([(-4, -3), (-1, -3), (-2, 4), (-6, 4)], IRON[4]); t.r(-6, 3, 12, 1, IRON[1])
-    for s in (-1, 1):
-        with part(c) as t: t.poly([(s * 6, -16), (s * 13, -6), (s * 13, 3), (s * 6, -3)], ORANGE[3 if s < 0 else 2]); t.line(s * 7, -15, s * 12, -7, ORANGE[5 if s < 0 else 3]); t.r(12 if s > 0 else -13, -6, 1, 8, ORANGE[4 if s < 0 else 1])
-    with part(c) as t:
-        w = lambda y: 9.6 * math.sqrt(max(0, 1 - ((y + 14) / 32) ** 2)) if y < -14 else 9.6 - (y + 14) * .22
-        for y in range(-46, -2):
-            q = max(1, round(w(y + .5)))
-            for x in range(-q, q): u = (x + .5) / q; R = ORANGE if y < -34 else TEAL if y in (-33, -32, -10, -9, -8) else CREAM; t.p(x, y, R[3 if u < -.82 else 5 if -.62 < u < -.36 else 4 if u < .1 else 3 if u < .5 else 2 if u < .82 else 1])
-    with part(c) as t: t.el(0, -23, 5.2, 5.2, TEAL[3]); t.el(-.5, -23.5, 4.4, 4.4, TEAL[4]); t.el(0, -23, 3.6, 3.6, GOLD[4]); t.r(-2, -25, 2, 1, WHITE[5]); t.r(-3, -24, 1, 2, WHITE[5]); t.glow(oval(0, -23, 3.6, 3.6))
-    with part(c) as t: t.poly([(-1, -14), (1, -14), (2, 2), (-2, 2)], ORANGE[4]); t.r(0, -12, 1, 13, ORANGE[2])
-    [c.p(x, -17, CREAM[1]) for x in (-6, -3, 2, 5)]
 @art('landingPad', 'common', shadow=None)
 def landingPad(c):
     def oct(k): a, b, q, s = 33 - k, 23 - k * .8, 11, 8; return polygon([(-a + q, -b), (a - q, -b), (a, -b + s), (a, b - s), (a - q, b), (-a + q, b), (-a, b - s), (-a, -b + s)])

@@ -151,11 +151,12 @@
     /* ---------- Space ---------- */
 
     // Clouds of colour in four flat tones and a scatter of stars, painted once per place
-    function makeSky(m) {
-        var A = air(m.id), C = A.sky || ['#0a0c26', '#11153a', '#1a1f50', '#262b68'], w = Math.ceil(W * 1.15), h = Math.ceil(H * 1.15), c = canvasOf(w, h), g = c.getContext('2d'), id = g.createImageData(w, h), d = id.data, cols = C.map(function (q) { return toRgb(q).split(','); }), n = PixelGround.noise, i;
-        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var v = n(x / 130 + m.W, y / 90, 201) * 0.6 + n(x / 48, y / 34, 202) * 0.28 + n(x / 14, y / 10, 203) * 0.12, q = cols[v > 0.66 ? 3 : v > 0.555 ? 2 : v > 0.45 ? 1 : 0], o = (y * w + x) * 4; d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 255; }
+    function makeSky(m) { var A = air(m.id); return paintSky(A.sky || ['#0a0c26', '#11153a', '#1a1f50', '#262b68'], Math.ceil(W * 1.15), Math.ceil(H * 1.15), m.W, A.stars === false); }
+    function paintSky(C, w, h, seed, noStars) {
+        var c = canvasOf(w, h), g = c.getContext('2d'), id = g.createImageData(w, h), d = id.data, cols = C.map(function (q) { return toRgb(q).split(','); }), n = PixelGround.noise, i;
+        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var v = n(x / 130 + seed, y / 90, 201) * 0.6 + n(x / 48, y / 34, 202) * 0.28 + n(x / 14, y / 10, 203) * 0.12, q = cols[v > 0.66 ? 3 : v > 0.555 ? 2 : v > 0.45 ? 1 : 0], o = (y * w + x) * 4; d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 255; }
         g.putImageData(id, 0, 0);
-        if (A.stars !== false) for (i = 0; i < w * h / 900; i++) { var sx = Math.floor(hash(i, 4, m.W) * w), sy = Math.floor(hash(i, 5, m.W) * h), b = hash(i, 6, m.W); g.fillStyle = b > 0.9 ? '#ffffff' : b > 0.55 ? '#c9d2ff' : C[3]; g.fillRect(sx, sy, 1, 1); if (b > 0.965) { g.fillStyle = '#9fb0f5'; g.fillRect(sx - 1, sy, 3, 1); g.fillRect(sx, sy - 1, 1, 3); g.fillStyle = '#ffffff'; g.fillRect(sx, sy, 1, 1); } }
+        if (!noStars) for (i = 0; i < w * h / 900; i++) { var sx = Math.floor(hash(i, 4, seed) * w), sy = Math.floor(hash(i, 5, seed) * h), b = hash(i, 6, seed); g.fillStyle = b > 0.9 ? '#ffffff' : b > 0.55 ? '#c9d2ff' : C[3]; g.fillRect(sx, sy, 1, 1); if (b > 0.965) { g.fillStyle = '#9fb0f5'; g.fillRect(sx - 1, sy, 3, 1); g.fillRect(sx, sy - 1, 1, 3); g.fillStyle = '#ffffff'; g.fillRect(sx, sy, 1, 1); } }
         return c;
     }
     function space(m, time) {
@@ -164,6 +165,35 @@
         var A = air(m.id), b = A.body; if (b) Pixels.draw(ctx, b[0], Math.round(W * b[1] - (fx - 0.5) * 60), Math.round(H * b[2] - (fy - 0.5) * 60));
         if (A.stars !== false && !SC.reducedMotion) for (var i = 0; i < 14; i++) { var t = time * 0.5 + i * 0.37, n = Math.floor(t), k = t - n; if (k > 0.5) continue; var x = Math.floor(hash(i, n, 210) * W), y = Math.floor(hash(i, n, 211) * H); box(x, y, 1, 1, '#ffffff'); if (k > 0.12 && k < 0.38) { box(x - 1, y, 3, 1, '#dfe6ff'); box(x, y - 1, 1, 3, '#dfe6ff'); } }
     }
+
+    /* ---------- Taking off and landing (js/flight.js) ---------- */
+
+    // On Earth it's smoke. Anywhere else it's whatever the ground's made of
+    function dustOf(m) {
+        if (m.id === 'earth') return ['#8f86a8', '#d9d3e2', '#fbf8ff'];
+        var c = toRgb(DUST[m.id] || '#d6d9e8').split(',').map(Number); function q(t, to) { return 'rgb(' + mix(c, to, t).map(Math.round) + ')'; } return [q(0.45, [70, 50, 110]), q(0.12, [90, 70, 120]), q(0.4, [255, 255, 255])];
+    }
+    var due = 0;
+    function rocket(F, m, dt, time) {
+        var s = SC.ships[F.on], C = dustOf(m), low = Math.max(0, 1 - F.h / 130), x = Math.round(F.x), y = Math.round(F.y - F.h), big = F.on === 'lander' ? 0.62 : 1;
+        F.smoke.step(dt); due += dt * (F.phase === 'up' && F.power < 0.05 ? 14 : F.power * (30 + 50 * low));
+        while (due > 1) {
+            due--; var side = Math.random() < 0.5 ? -1 : 1;
+            if (F.power < 0.05) F.smoke.add({ x: x + side * (12 + Math.random() * 14), y: F.y + 6, vx: side * (14 + Math.random() * 20), vy: -4, rise: -9, r: 4 + Math.random() * 3, life: 1.1, c: ['#b9b6d0', '#e9e7f4', '#ffffff'] });      // steam, while it thinks about it
+            else if (Math.random() < low) F.smoke.add({ x: F.x + side * (8 + Math.random() * 16) * big, y: F.y + 10 + Math.random() * 10, vx: side * (60 + Math.random() * 210) * F.power * big, vy: (Math.random() - 0.62) * 50, slow: 2.1, rise: -11 - Math.random() * 12, r: (8 + Math.random() * 11) * big, life: 1.6 + Math.random() * 1.9, hot: m.id === 'earth' ? 0.32 : 0.16, c: C });
+            else if (F.h > 120 && (m.id === 'earth' || Math.random() < 0.4)) F.smoke.add({ x: x + (Math.random() - 0.5) * 12, y: y + 56 + Math.random() * 20, vx: (Math.random() - 0.5) * 26, vy: 46 + Math.random() * 40, slow: 1.4, rise: -5, r: (6 + Math.random() * 7) * big, life: 1.3 + Math.random() * 1.3, hot: 0.3, c: C });
+        }
+        // Its shadow stays behind
+        if (F.h < 400) { var k = 1 - F.h / 400, w = Math.round((F.on === 'lander' ? 20 : 30) * (0.4 + 0.6 * k)); ctx.globalAlpha = 0.35 * k; ctx.fillStyle = '#1e1642'; for (var i = -3; i <= 3; i++) { var hw = Math.round(w * Math.sqrt(1 - i * i / 16)); ctx.fillRect(x - hw - CX, Math.round(F.y) + i + 6 - CY, hw * 2, 1); } ctx.globalAlpha = 1; }
+        // Smoke in front of the ship, once there's enough of it to hide in
+        Pixels.draw(ctx, F.on, x - CX, y - CY, 0); F.smoke.draw(ctx, CX, CY);
+    }
+    // The fire's drawn after the light, so it's as bright at midnight as at noon
+    function burn(F, time) {
+        if (F.power <= 0.03) return; var x = Math.round(F.x) - CX, y = Math.round(F.y - F.h) - CY; SC.jets(ctx, F.on, x, y, F.power, F.h + 16, time);
+        ctx.globalCompositeOperation = 'lighter'; light(ctx, x, y + 26, 84, '255,150,70', F.power * 0.3 * (0.85 + 0.15 * Math.sin(time * 37))); ctx.globalCompositeOperation = 'source-over';
+    }
+    SC.paintSky = paintSky;
 
     /* ---------- A frame ---------- */
 
@@ -179,6 +209,7 @@
         var eye = rt.look || S.player;
         view.camX = mw < vw ? (mw - vw) / 2 : U.clamp(eye.x - vw / 2, 0, mw - vw);
         view.camY = mh < vh ? (mh - vh) / 2 - (look.room ? 5 : 0) : U.clamp(eye.y - 10 - vh / 2, 0, mh - vh);
+        var fly = SC.flight && SC.flight.there && SC.flight.phase !== 'scene' ? SC.flight : null, jolt = fly && fly.shake ? fly.shake : 0; if (jolt) { view.camX += Math.round((Math.random() - 0.5) * 5 * jolt) / K; view.camY += Math.round((Math.random() - 0.5) * 5 * jolt) / K; }
         var sx = Math.round(view.camX * K * Z), sy = Math.round(view.camY * K * Z); view.camX = sx / Z / K; view.camY = sy / Z / K;
         CX = Math.floor(sx / Z); CY = Math.floor(sy / Z);
         ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
@@ -201,7 +232,9 @@
         });
         S.buildings[S.map].forEach(function (b) {
             var a = buildingAnchor(b.type, b.x, b.y), name = SC.tier(b).sprite, st = rt.status.get(b), on = !st || st === 'ok' || st === 'idle'; if (b.x < cx0 || b.x > cx1 || b.y < cy0 || b.y > cy1) return;
-            list.push({ y: b.y * P + 21 - (b.type === 'pad' ? 30 : 0), n: name, x: a.x, ay: a.y, off: !on, tall: true, draw: function () { building(b, time); if (on) smokeFrom(Pixels.sprite(name), a.x, a.y, dt); } });
+            list.push({ y: b.y * P + 21 - (b.type === 'pad' ? 60 : 0), n: name, x: a.x, ay: a.y, off: !on, tall: true, draw: function () { building(b, time); if (on) smokeFrom(Pixels.sprite(name), a.x, a.y, dt); } });
+            // Your ship, standing on its pad
+            if (b.type === 'pad' && S.rocket && !(fly && fly.pad)) { var sh = SC.padShip(b), sn = SC.shipNow(); list.push({ y: b.y * P + 21 - 59, n: sn, x: sh.x, ay: sh.y, tall: true, draw: function () { put(sn, sh.x, sh.y); } }); }
         });
         (m.props || []).forEach(function (p, i) {
             if (p.hideFlag && S.flags[p.hideFlag]) return; var fp = p.footprint || [1, 1]; if (p.x + fp[0] < cx0 || p.x > cx1 || p.y < cy0 || p.y > cy1) return;
@@ -227,11 +260,12 @@
             } });
         });
         if (m.sparrow) (function (b) { var x = Math.round((b.x + 0.5) * P), y = Math.round((b.y + 0.5) * P) + 6; list.push({ y: b.y * P + 20, foot: [x, y, 3], draw: function () { Pixels.draw(ctx, 'sparrow', x - CX, y - Math.round(b.z * P) - CY, b.z > 0 ? 2 + Math.floor(b.t * 14) % 4 : Math.floor(b.t * 1.6) % 3 === 1 ? 1 : 0, b.away); } }); }(m.sparrow));
-        if (m.lander) { var lx = (m.lander.x + 0.5) * P, ly = (m.lander.y + 0.5) * P; list.push({ y: m.lander.y * P + 21, n: 'lander', x: lx, ay: ly, draw: function () { put('lander', lx, ly); } }); }
+        if (m.lander && !(fly && !fly.pad)) { var lx = (m.lander.x + 0.5) * P, ly = (m.lander.y + 0.5) * P; list.push({ y: m.lander.y * P + 21, n: 'lander', x: lx, ay: ly, draw: function () { put('lander', lx, ly); } }); }
         var px = Math.round(S.player.x * K), py = Math.round(S.player.y * K) + 7;
-        if (!S.flags.inBed) list.push({ y: S.player.y * K + 9, foot: [px, py, 7], draw: function () {
-            if (rt.action) { var nd = m.nodes[rt.action.i], q = (rt.action.t / rt.action.dur * 2) % 1; put('c_player_' + (nd && nd.type === 'tree' ? 'axe' : 'pick'), px, py, { down: 0, up: 6, left: 12, right: 18 }[S.player.dir] + [0, 0, 1, 2, 2, 3, 4, 4, 5, 5][Math.floor(q * 10)]); }
-            else put(SC.inPrologue() ? 'c_playerCasual' : 'c_player', px, py, Pixels.charFrame(S.player.dir, S.player.moving && !SC.reducedMotion, anim, 0));
+        if (fly && fly.aboard) { /* you're in it */ }
+        else if (!S.flags.inBed) list.push({ y: S.player.y * K + 9, foot: [px, py, 7], draw: function () {
+            if (rt.action) { var nd = m.nodes[rt.action.i], q = (rt.action.t / rt.action.dur * 2) % 1; put('c_' + SC.lookOf('player') + '_' + (nd && nd.type === 'tree' ? 'axe' : 'pick'), px, py, { down: 0, up: 6, left: 12, right: 18 }[S.player.dir] + [0, 0, 1, 2, 2, 3, 4, 4, 5, 5][Math.floor(q * 10)]); }
+            else put('c_' + SC.lookOf('player'), px, py, Pixels.charFrame(S.player.dir, S.player.moving && !SC.reducedMotion, anim, 0));
         } });
         else if (!SC.reducedMotion) { var bed = (m.props || []).filter(function (p) { return p.id === 'bed'; })[0]; if (bed) for (var z = 0; z < 3; z++) { var bq = (time * 0.4 + z / 3) % 1; texts.push({ t: 'z', x: bed.x * P + 18 + bq * 10, y: bed.y * P - 26 - bq * 20, a: Math.sin(bq * Math.PI), s: 7 + bq * 6 }); } }
         list.sort(function (a, b) { return a.y - b.y; });
@@ -248,7 +282,7 @@
             }
             d.draw(); d.first = first;
         });
-        drawBits();
+        drawBits(); if (fly) rocket(fly, m, dt, time);
         birds.forEach(function (b) { footShadow(b.x, b.y + 50, 3); Pixels.draw(ctx, (SC.data.worlds[m.id] || {}).flock || 'bird', Math.round(b.x) - CX, Math.round(b.y) - CY, Math.floor(b.t * 8), b.vx < 0); });
 
         /* Light: the whole picture is multiplied by a picture of the light, then what shines is added */
@@ -259,6 +293,7 @@
             list.forEach(function (d) { var sp = d.n && !d.off && Pixels.sprite(d.n); if (sp && sp.pts) sp.pts.forEach(function (p) { if (p[0] === 'light') light(lctx, d.x + p[1] * P - CX, d.ay + p[2] * P - CY, p[4] * P * (p[5] === 'fire' && !SC.reducedMotion ? 1 + 0.06 * Math.round(Math.sin(time * 9 + d.x)) : 1), toRgb(p[5]), lamps * (p[5] === 'win' ? 0.42 : 0.7) * (outer ? 0.45 + 0.55 * (md.dark || 0) : 1)); }); });
             if (m.id === 'earth') light(lctx, px - CX, py - 10 - CY, 46, '255,226,190', lamps * 0.35);
         }
+        if (fly && fly.power > 0) { var fl = 0.85 + 0.15 * Math.sin(time * 31) * Math.sin(time * 17); light(lctx, fly.x - CX, fly.y - fly.h + 24 - CY, 190, '255,176,96', fly.power * fl); light(lctx, fly.x - CX, fly.y - CY, 150, '255,190,120', fly.power * fl * Math.max(0, 1 - fly.h / 260)); }
         (look.lights || []).forEach(function (L) { if (L.flag && (L.off ? S.flags[L.flag] : !S.flags[L.flag])) return; light(lctx, L.x * P - CX, L.y * P - CY, L.r * P * 1.2, /rgba\((\d+,\d+,\d+)/.exec(L.color)[1], Math.min(1, L.a * 0.95 * (L.flicker && !SC.reducedMotion && Math.sin(time * 13 + Math.sin(time * 5)) > 0.8 ? 0.7 : 1))); });
         // Indoors, light stops at the walls
         if (look.room) { lctx.globalCompositeOperation = 'source-over'; lctx.fillStyle = 'rgb(' + md.air.map(function (v) { return Math.round(v * 0.9); }) + ')'; var rl = P - CX, rt2 = -CY, rr = (m.W - 1) * P - CX, rb = (m.H - 1) * P - CY; lctx.fillRect(0, 0, W, rt2); lctx.fillRect(0, 0, rl, H); lctx.fillRect(rr, 0, W, H); lctx.fillRect(0, rb, W, H); }
@@ -277,6 +312,7 @@
             fireflies(m, time, lamps);
         }
         ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        if (fly) burn(fly, time);
         weather(m, time, look, lamps); marks(m, time); goal(time);
         // Up to full size, then the lettering
         screen.setTransform(1, 0, 0, 1, 0, 0); screen.globalAlpha = 1; screen.imageSmoothingEnabled = false; screen.drawImage(buf, 0, 0, W, H, CX * Z - sx, CY * Z - sy, W * Z, H * Z);
@@ -287,7 +323,6 @@
         var a = buildingAnchor(b.type, b.x, b.y), T = SC.tier(b), st = !ghost && rt.status.get(b), run = !ghost && !SC.reducedMotion && (!st || st === 'ok' || st === 'idle');
         put(T.sprite, a.x, a.y, run ? Math.floor(time * Math.max(5, (T.animSpeed || 0) * 1.6) + b.x * 1.7) : 0); if (ghost) return;
         var parts = b.type === 'starforge' ? Object.keys(S.forge || {}).length : 0; if (parts) put('starship' + parts, a.x, a.y - 22, Math.floor(time * 4));
-        if (b.type === 'pad' && S.rocket) put('rocket', a.x, a.y - 22, SC.reducedMotion ? 0 : Math.floor(time * 8));
         if (st === 'noPower' || st === 'noInput' || st === 'full') put('alert', a.x, a.y - Pixels.height(T.sprite) - 3 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 4) * 1.4)), 0);
     }
     // Glints that come and go on the water
@@ -351,12 +386,12 @@
             if (more) texts.push({ t: (SC.data.buildings[rt.buildMode].over ? 'Gusher: +' : 'Rich ground: +') + more + '%', x: (mouse.tx + 0.5) * P, y: (mouse.ty + 1) * P + 10, tag: '#2f7f5c', ink: '#fff' });
             if (!ok) texts.push({ t: SC.placeProblem(rt.buildMode, mouse.tx, mouse.ty), x: (mouse.tx + 0.5) * P, y: (mouse.ty + 1) * P + 10, tag: '#c23b52', ink: '#fff' });
         }
-        var tgt = !SC.dialogue.open && !rt.panelOpen && !rt.buildMode && !rt.action ? SC.nearbyTarget() : null;
+        var tgt = !SC.dialogue.open && !rt.panelOpen && !rt.buildMode && !rt.action && !SC.flight ? SC.nearbyTarget() : null;
         rt.prompt = null; rt.promptFor = tgt && tgt.npc;
         if (tgt) {
             var x = (tgt.x + 0.5) * P, top = 33, base = (tgt.y + 0.5) * P;
             if (tgt.kind === 'node') { var tn = m.nodes[tgt.i]; x = (tn.x + 0.5) * P; base = (tn.y + 0.5) * P; top = Pixels.height(nodeName(tn, S.nodes[S.map][tgt.i], tgt.i)); }
-            else if (tgt.kind === 'building') { var ba = buildingAnchor(tgt.b.type, tgt.b.x, tgt.b.y); x = ba.x; base = ba.y; top = Pixels.height(SC.tier(tgt.b).sprite) + (tgt.b.type === 'pad' && S.rocket ? 30 : 0); }
+            else if (tgt.kind === 'building') { var ba = buildingAnchor(tgt.b.type, tgt.b.x, tgt.b.y); x = ba.x; base = ba.y; top = Pixels.height(SC.tier(tgt.b).sprite) + 0; }
             else if (tgt.kind === 'prop' && tgt.prop) { var pa = anchor(tgt.prop); x = pa.x; base = pa.y; top = Pixels.height(tgt.prop.sprite); }
             else if (tgt.kind === 'npc') { top = tgt.npc.cat ? 24 : 46; if (tgt.npc.fx !== undefined) { x = (tgt.npc.fx + 0.5) * P; base = (tgt.npc.fy + 0.5) * P; } }
             var py = Math.max(CY + 24, base - Math.min(top, 72) - 1), bob = SC.reducedMotion ? 0 : Math.round(Math.sin(time * 4));

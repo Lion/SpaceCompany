@@ -34,7 +34,7 @@
             return;
         }
         var l = dialogue.queue.shift(); if (typeof l === 'string') l = { who: dialogue.who, look: dialogue.look, say: l }; else if (l.me) l = { who: 'You', look: 'player', say: l.me };
-        dialogue.line = l.say; dialogue.face = l.look; dialogue.shown = SC.reducedMotion ? dialogue.line.length : 0;
+        dialogue.now = l; dialogue.line = l.say; dialogue.face = l.look; dialogue.shown = SC.reducedMotion ? dialogue.line.length : 0;
         $('dlgWho').textContent = l.who; if (dialogue.doing && l.who === dialogue.who) { var small = document.createElement('small'); small.textContent = dialogue.doing; $('dlgWho').appendChild(small); } drawPortrait(0);
         var ask = dialogue.queue[0] && dialogue.queue[0].ask;
         $('dlgMore').textContent = ask ? '' : (dialogue.queue.length ? 'Continue: ' : 'Close: ') + (rt.touchUsed || window.matchMedia('(hover: none)').matches ? 'tap' : 'Space, Enter or tap');
@@ -168,14 +168,5 @@
             built + ' buildings across ' + worlds + ' worlds.<br><br>You can keep building, or ascend: begin a new life in the valley with ' +
             SC.darkMatterPreview() + ' Dark Matter and the Overlord\'s gifts to make it faster and stronger.',
             [{ label: 'Talk to the Overlord', primary: true, run: function () { SC.closePanel(); SC.openOverlord(); } }]);
-    };
-
-    SC.restart = function (skipConfirm) {
-        if (!skipConfirm && !confirm('Start over? Your progress will be lost.')) return;
-        SC.resetState();
-        rt.action = null; rt.path = null; rt.buildMode = null; SC.closePanel();
-        dialogue.open = false; dialogue.asking = null; $('dialogue').classList.remove('open');
-        SC.ui.dirtyResources = SC.ui.dirtyQuest = SC.ui.dirtyBuild = true;
-        $('buildMenu').classList.remove('open');
     };
 }(SC));

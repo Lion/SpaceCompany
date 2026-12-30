@@ -29,7 +29,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const dialogueOpen = () => ev(() => document.getElementById('dialogue').classList.contains('open'));
   const closeDialogue = async () => { for (let i = 0; i < 40 && await dialogueOpen(); i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(80); } };
   const settle = async () => { await page.waitForTimeout(350); await closeDialogue(); };
-  const closePanel = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(150); };
+  const closePanel = async () => { if (!(await ev(() => SC.rt.panelOpen || SC.rt.buildMode || document.querySelector('#buildMenu.open, #level.open, #mapSheet.open, #gameMenu.open')))) return; await page.keyboard.press('Escape'); await page.waitForTimeout(150); };
 
   // Tap a tile, or the first tile of a building's footprint that isn't under the HUD
   const tap = async (tx, ty, type, again) => {
@@ -402,7 +402,9 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     if (l) { await tap(l.x, l.y); for (let i = 0; i < 120 && !(await ev(() => SC.rt.panelOpen)); i++) { await page.waitForTimeout(100); if (await dialogueOpen()) { await closeDialogue(); await tap(l.x, l.y); } } }      // (somebody walked in front of it)
     else await open(pad);
     await clickRow(rowText, (await ev(() => SC.S.map)) !== 'earth' && rowText === 'The Valley' ? 'Fly home' : 'Launch');
-    await page.waitForTimeout(1500); await closeDialogue();
+    // Up, the scene if it's somewhere new, and down again. (tests/flight.js watches the whole thing)
+    for (let i = 0; i < 100 && await ev(() => !!SC.flight); i++) { await page.waitForTimeout(200); await page.keyboard.press('Escape'); }
+    await ev(() => SC.toggleGameMenu(false)); await page.waitForTimeout(500); await closeDialogue();
   };
 
   // Moonbase: meet L-7, who hands over the Excavator

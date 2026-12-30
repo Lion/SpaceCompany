@@ -93,7 +93,9 @@ button { font: inherit; }
 #level .bar span { display: block; height: 100%; background: var(--accent); transition: none; }
 
 /* The level card is tucked behind a button in the corner (menuBtn) */
-#menuBtn { display: block; top: 12px; right: 12px; margin: var(--u); padding: 0 12px; min-width: 44px; height: 44px; border: 0; background: var(--panel); color: var(--ink); font: inherit; box-shadow: var(--shadow); cursor: pointer; }
+#menuBtn, #gameBtn { display: block; top: 12px; right: 12px; margin: var(--u); padding: 0 12px; min-width: 44px; height: 44px; border: 0; background: var(--panel); color: var(--ink); font: inherit; box-shadow: var(--shadow); cursor: pointer; }
+#menuBtn { right: 68px; }
+#gameBtn { display: grid; place-items: center; width: 44px; padding: 0; }
 #menuBtn .xp { position: absolute; left: 6px; right: 6px; bottom: 7px; height: 3px; background: var(--panel-2); }
 #menuBtn .xp span { display: block; height: 100%; background: var(--accent); }
 
@@ -146,8 +148,6 @@ button { font: inherit; }
 	box-shadow: var(--shadow); animation: toast 3.2s cubic-bezier(.16,1,.3,1) forwards; }
 @keyframes toast { 0% { opacity: 0; transform: translateY(-8px); } 10% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
 
-#level .restart { margin-top: 6px; padding: 0; border: none; background: none; color: var(--ink-3); font-size: var(--text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-#level .restart:hover { color: var(--ink); }
 
 /* Fade for travel */
 #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .9s ease; z-index: 20; }
@@ -200,7 +200,6 @@ button { font: inherit; }
 .dm { color: #7a46c0; }
 .dm-row { margin-top: 4px; font-size: var(--text); color: var(--ink-2); }
 .strong { }
-.level-links { justify-content: space-between; }
 #quest .skip-intro { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: var(--text); text-decoration: underline; cursor: pointer; }
 #quest .skip-intro:hover { color: var(--ink); }
 #quest .side-h { margin-top: 10px; color: var(--ink-3); }
@@ -240,10 +239,10 @@ canvas, .res-icon > span { image-rendering: pixelated; image-rendering: crisp-ed
 /* Until the art is ready, there's nothing to show but the background */
 html:not(.ready) .hud { display: none !important; }
 
-#quest { right: 96px; }
+#quest { right: 152px; }
 #level { display: none; left: auto; bottom: auto; top: 70px; right: 12px; min-width: 220px; z-index: 8; }
 #level.open { display: block; }
-#menuBtn:hover { filter: brightness(1.04); }
+#menuBtn:hover, #gameBtn:hover { filter: brightness(1.04); }
 
 /* ---------- Phones: the world gets the screen, and everything else folds away ---------- */
 @media (max-width: 640px), (max-height: 500px) {
@@ -251,18 +250,26 @@ html:not(.ready) .hud { display: none !important; }
 	#resources { left: max(8px, env(safe-area-inset-left)); }
 	#resources.collapsed { padding: 0 10px; }
 	#resources.collapsed .res-head { height: 44px; }
-	#menuBtn { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }
-	#quest { right: calc(max(8px, env(safe-area-inset-right)) + 80px); width: min(300px, calc(100vw - 100px)); max-height: 60vh; max-height: 60dvh; overflow-y: auto; }
-	#quest.collapsed { max-width: calc(100vw - 240px); padding: 0 12px; }
+	#menuBtn, #gameBtn { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }
+	#menuBtn { right: calc(max(8px, env(safe-area-inset-right)) + 54px); }
+	#quest { right: calc(max(8px, env(safe-area-inset-right)) + 134px); width: min(300px, calc(100vw - 154px)); max-height: 60vh; max-height: 60dvh; overflow-y: auto; }
+	#quest.collapsed { max-width: calc(100vw - 294px); padding: 0 12px; }
 	#quest.collapsed .q-head { height: 44px; }
 	#quest:not(.collapsed) { z-index: 7; }
-	#quest .skip-intro, #level .restart { min-height: 36px; }
+	#quest .skip-intro { min-height: 36px; }
 	#level { top: calc(max(8px, env(safe-area-inset-top)) + 58px); right: max(8px, env(safe-area-inset-right)); }
 	#buildBtn { right: max(8px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); min-height: 48px; padding: 10px 18px; }
 	#buildBtn kbd { display: none; }
 	#buildMenu { right: 8px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 62px); width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); z-index: 7; }
 	#toasts { top: calc(max(8px, env(safe-area-inset-top)) + 58px); }
-	body:has(#resources:not(.collapsed)) #menuBtn { display: none; }
+	body:has(#resources:not(.collapsed)) #menuBtn, body:has(#resources:not(.collapsed)) #gameBtn { display: none; }
+}
+
+/* A narrow phone: the quest's name gets a row to itself, so you can read it */
+@media (max-width: 430px) {
+	#quest { top: calc(max(8px, env(safe-area-inset-top)) + 54px); right: max(8px, env(safe-area-inset-right)); width: min(300px, calc(100vw - 16px)); }
+	#quest.collapsed { max-width: calc(100vw - 16px); }
+	#toasts { top: calc(max(8px, env(safe-area-inset-top)) + 110px); }
 }
 
 /* ---------- The map: small in the corner, and the whole of it when opened ---------- */
@@ -307,3 +314,30 @@ body:has(#dialogue.open) #placeBar { visibility: hidden; }
 #moving p { margin: 0 0 12px; overflow-wrap: anywhere; }
 #moving a, #moving button { display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 12px; padding: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font: inherit; text-decoration: none; cursor: pointer; }
 #moving .quiet { background: var(--panel-2); color: var(--ink); }
+
+/* Flying: see js/flight.js. Everything but the talking gets out of the way */
+#flightView, #flightCard, #flightSkip { display: none; position: fixed; }
+#flightView { inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 3; pointer-events: none; image-rendering: pixelated; }
+html.scene #flightView { display: block; }
+html.flying .hud:not(#dialogue), html.flying .toast { display: none !important; }
+#flightCard { z-index: 4; top: calc(7vh + env(safe-area-inset-top)); left: 16px; right: 16px; text-align: center; pointer-events: none; color: #fff3d9; opacity: 0; transition: opacity .8s ease .5s; }
+#flightCard h2, #flightCard p { margin: 0; text-shadow: 0 3px 0 #1a1430, 3px 0 0 #1a1430, -3px 0 0 #1a1430, 0 -3px 0 #1a1430; }
+#flightCard h2 { font-size: clamp(32px, 8vw, 56px); line-height: 1.1; color: #ffd670; }
+#flightCard p { margin-top: 8px; font-size: 16px; }
+html.scene #flightCard { display: block; }
+html.scene.arriving #flightCard { opacity: 1; }
+html.scene #flightSkip { display: block; z-index: 6; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); min-width: 64px; min-height: 44px; padding: 8px 14px; border: 0; background: #2a1c40; color: #fff3d9; box-shadow: inset 0 0 0 3px #6b5a8c; font: inherit; cursor: pointer; }
+@media (max-height: 480px) { #flightCard { top: 10px; } #flightCard h2 { font-size: 30px; } }
+
+/* ---------- The menu (js/ui/menu.js) ---------- */
+#gameMenu { display: none; top: 70px; right: 12px; width: min(280px, calc(100vw - 24px)); max-height: calc(100vh - 86px); max-height: calc(100dvh - 86px); overflow-y: auto; padding: 14px; z-index: 9; }
+#gameMenu.open { display: grid; gap: 4px; }
+#gameMenu h3 { margin: 0 0 4px; font-family: var(--display); font-size: var(--big); line-height: 1.2; font-weight: normal; }
+#gameMenu p { margin: 2px 4px 6px; line-height: calc(12 * var(--px)); }
+#gameMenu .note { margin: 6px 4px 0; color: var(--ink-3); }
+#gameMenu hr { width: 100%; margin: 6px 0; border: 0; border-top: 3px solid var(--panel-2); }
+#gameMenu .btn { min-height: 44px; font: inherit; justify-content: center; }
+#gameMenu .switch { justify-content: space-between; }
+#gameMenu .switch b { color: var(--ink-3); font-weight: normal; }
+#gameMenu .switch[aria-pressed=true] b { color: var(--gain); }
+@media (max-width: 640px), (max-height: 500px) { #gameMenu { top: calc(max(8px, env(safe-area-inset-top)) + 58px); right: max(8px, env(safe-area-inset-right)); max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); } }

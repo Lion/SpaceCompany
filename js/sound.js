@@ -55,6 +55,8 @@
             room: function (o) { hiss('brown', filter('lowpass', 190, 0.4, gain(0.5, o))); },
             vents: function (o) { hiss('pink', filter('lowpass', 520, 0.4, gain(0.16, o))); tone('sine', 100, gain(0.05, o)); tone('sine', 200.6, gain(0.016, o)); },
             hearth: function (o) { var g = gain(0.3, o); hiss('brown', filter('bandpass', 170, 0.7, g)); sway(g.gain, 0.8, 0.08); },
+            // A rocket: a roar you feel in your chair, and a crackle on top of it
+            rocket: function (o) { var g = gain(1.1, o); hiss('brown', filter('lowpass', 150, 0.6, g)); sway(g.gain, 7.3, 0.18); var h = gain(0.5, o); hiss('brown', filter('bandpass', 330, 0.6, h)); sway(h.gain, 11, 0.2); var c = gain(0.12, o); hiss('pink', filter('bandpass', 1250, 0.7, c)); sway(c.gain, 17, 0.09); },
             // Far from home: a slow chord, more felt than heard
             deep: function (o) { var f = filter('lowpass', 420, 0.5, gain(0.16, o)); [55, 82.4, 110.6, 164.2].forEach(function (h, i) { var g = gain(0.3 / (i + 1), f); tone('triangle', h, g); sway(g.gain, 0.03 + i * 0.017, 0.2 / (i + 1)); }); }
         };
@@ -92,6 +94,8 @@
             glass: function (t, v, o) { var h = rnd(2300, 3400); for (var i = 0; i < (Math.random() < 0.3 ? 2 : 1); i++) { ping('sine', h, h, t + i * 0.09, 0.002, 0.22, v * 0.05, o); ping('sine', h * 1.52, h * 1.52, t + i * 0.09, 0.002, 0.12, v * 0.03, o); } },
             crackle: function (t, v, o) { for (var i = 0, n = rnd(1, 5) | 0; i < n; i++) puff('white', 'bandpass', rnd(1500, 4200), 2, t + rnd(0, 0.4), 0.002, rnd(0.01, 0.04), v * rnd(0.1, 0.35), o); },
             clunk: function (t, v, o) { ping('triangle', rnd(100, 130), 62, t, 0.004, 0.16, v * 0.24, o); puff('pink', 'bandpass', 900, 1.6, t, 0.003, 0.07, v * 0.18, o); if (Math.random() < 0.5) puff('white', 'highpass', 2600, 0.5, t + 0.22, 0.02, 0.3, v * 0.06, o); },
+            // The engines catching
+            ignite: function (t, v, o) { var f = filter('lowpass', 200, 0.8, shape(t, 0.12, 1.5, v * 0.9, o)); f.frequency.setValueAtTime(120, t); f.frequency.linearRampToValueAtTime(900, t + 0.18); f.frequency.linearRampToValueAtTime(140, t + 1.5); hiss('brown', f, t, 1.8); ping('sine', 70, 34, t, 0.02, 0.8, v * 0.5, o); },
             tick: function (t, v, o) { puff('white', 'bandpass', 2600, 5, t, 0.001, 0.02, v * 0.2, o); puff('white', 'bandpass', 2000, 5, t + 0.5, 0.001, 0.02, v * 0.16, o); },
             car: function (t, v, o) { var f = filter('lowpass', 260, 0.6, shape(t, 1.8, 2.4, v * 0.5, o)); f.frequency.linearRampToValueAtTime(420, t + 1.8); f.frequency.linearRampToValueAtTime(180, t + 4); hiss('brown', f, t, 4.4); },
             keys: function (t, v, o) { for (var i = 0, at = t, n = rnd(4, 12) | 0; i < n; i++) { puff('white', 'bandpass', rnd(1500, 2600), 3, at, 0.001, 0.018, v * rnd(0.06, 0.13), o); at += rnd(0.07, 0.19); } },
@@ -163,6 +167,7 @@
     function near(v) { return U.clamp(v, 0, 1); }
     // { beds: { name: [how loud, which side] }, calls: { name: [how many a minute, how loud, which side, how far to either side] }, talkers: [...] }
     SC.soundMix = function () {
+        if (SC.flight && SC.flight.phase === 'scene') return { beds: { rocket: [SC.flight.shot === 'arrive' ? 0.1 : 0.2, 0], deep: [0.7, 0] }, calls: {}, talkers: [], trees: 0 };       // (from inside)
         if (SC.onTitle) return { beds: { sea: [0.4, 0], water: [0.3, 0.2] }, calls: { gull: [5, 0.35, 0, 0.8] }, talkers: [], trees: 0 };
         var m = SC.map(), look = m.look || {}, h = SC.hour(), px = S.player.x / T, py = S.player.y / T, beds = {}, calls = {}, talkers = [], trees = 0, day = h >= 6 && h < 20.5, night = h >= 21.5 || h < 4.5;
         (m.npcs || []).forEach(function (n) {
@@ -213,6 +218,7 @@
         // Your own machines, wherever they are
         var hum = 0, hx = 0; (S.buildings[S.map] || []).forEach(function (b) { var st = rt.status && rt.status.get(b), dx = b.x + 0.5 - px, d = Math.hypot(dx, b.y - py); if (d < 14 && st === 'ok') { var w = Math.pow(1 - d / 14, 2); hum += w; hx += dx * w; } });
         if (hum > 0.01) { var hp = U.clamp(hx / hum / 10, -0.7, 0.7); beds.machines = [near(hum * 0.5) * 0.7, hp]; calls.clunk = [Math.min(50, 14 + hum * 12), near(hum * 0.5 + 0.1), hp, 0.4]; }
+        if (SC.flight && SC.flight.power > 0.02) beds.rocket = [SC.flight.power * Math.max(0.12, 1 - SC.flight.h / 900), 0];
         return { beds: beds, calls: calls, talkers: talkers, trees: trees };
     };
 
@@ -260,6 +266,7 @@
     }
     // Something that happens once, like a cat being stroked, if there's a recording of it
     SC.soundShot = function (n, v, side, clear) { return !!(ctx && on && ctx.state === 'running' && tape.shot(n, v, side || 0, clear === undefined ? 1 : clear)); };
+    SC.soundCall = function (n, v) { if (ctx && on && ctx.state === 'running') K.call(n, v, 0); };
     SC.tickSound = function (dt) {
         SC.tickCalm(dt);
         var x = S.player.x, y = S.player.y, went = Math.hypot(x - lastX, y - lastY), same = lastMap === S.map; lastX = x; lastY = y; lastMap = S.map;
@@ -270,7 +277,7 @@
         wet = SC.raining() > 0.2 ? 40 : Math.max(0, wet - dt); others(dt, x, y);
         // The town hall clock, at breakfast, noon and six
         var h = Math.floor(SC.hour()); if (h !== struck) { if (struck >= 0 && mix && mix.calls.bell && (h === 8 || h === 12 || h === 18)) for (var i = 0; i < 3; i++) K.call('bell', mix.calls.bell[1], mix.calls.bell[2], ctx.currentTime + 0.1 + i * 1.6); struck = h; }
-        wait -= dt; if (wait > 0 && same) return; wait = 0.25; mix = SC.soundMix(); had = tape.play(SC.scene(mix), 0.25, ctx.currentTime, same ? 0.7 : 0.25); play(K, SC.without(mix, had), 0.25, ctx.currentTime, 0.5);
+        wait -= dt; if (wait > 0 && same) return; wait = SC.flight ? 0.1 : 0.25; mix = SC.soundMix(); had = tape.play(SC.scene(mix), 0.25, ctx.currentTime, same ? 0.7 : 0.25); play(K, SC.without(mix, had), 0.25, ctx.currentTime, 0.5);
         master.gain.setTargetAtTime(LOUD * (SC.dialogue.open ? 0.6 : 1), ctx.currentTime, 0.4);      // (so you can hear yourself read)
     };
     // For the tests: a few seconds of where you're standing, or of one sound, as samples

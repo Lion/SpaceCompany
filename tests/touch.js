@@ -23,25 +23,25 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
     });
     await page.waitForTimeout(500);
     const pos = () => page.evaluate(() => [SC.S.player.x, SC.S.player.y, !!SC.rt.path].join()), start = await pos();
-    const isOpen = id => page.evaluate(id => { const e = document.getElementById(id); return /buildMenu|level/.test(id) ? e.classList.contains('open') : !e.classList.contains('collapsed'); }, id);
+    const isOpen = id => page.evaluate(id => { const e = document.getElementById(id); return /buildMenu|level|gameMenu/.test(id) ? e.classList.contains('open') : !e.classList.contains('collapsed'); }, id);
     const pic = async n => { if (pics) await page.screenshot({ path: path.join(pics, 'touch-' + name + '-' + n + '.png') }); };
     await pic('start');
     const cover = await page.evaluate(() => { let n = 0; for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) if (document.elementFromPoint((i + .5) * innerWidth / 40, (j + .5) * innerHeight / 40).id !== 'world') n++; return n / 16; });
     check(cover < 20, name + ': the world keeps the screen (controls cover ' + cover.toFixed(1) + '%)');
-    for (const [id, opens] of [['buildBtn', 'buildMenu'], ['menuBtn', 'level'], ['quest', 'quest'], ['resources', 'resources']]) {
+    for (const [id, opens] of [['buildBtn', 'buildMenu'], ['menuBtn', 'level'], ['gameBtn', 'gameMenu'], ['quest', 'quest'], ['resources', 'resources']]) {
       const b = await page.locator('#' + id).boundingBox(); let through = 0, shut = 0;
       for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) if (await page.evaluate(([x, y]) => document.elementFromPoint(x, y).id === 'world', [b.x + 1 + (b.width - 2) * i / 4, b.y + 1 + (b.height - 2) * j / 2])) through++;
       // Near a corner, well away from the lettering
       await page.touchscreen.tap(b.x + b.width - 3, b.y + 4); for (let t = 0; t < 20 && !await isOpen(opens); t++) await page.waitForTimeout(50); if (!await isOpen(opens)) shut++;
       await pic(opens);
-      if (id === 'buildBtn' || id === 'menuBtn') await page.touchscreen.tap(viewport.width * 0.4, viewport.height - 12);
+      if (/Btn$/.test(id)) await page.touchscreen.tap(viewport.width * 0.4, viewport.height - 12);
       else await page.locator('#' + id + ' button').first().tap();
       for (let t = 0; t < 20 && await isOpen(opens); t++) await page.waitForTimeout(50);
       check(!through && !shut && b.height >= 44 && !await isOpen(opens) && await pos() === start, name + ': ' + id + ' takes taps edge to edge, opens, folds away, and you stay put (' + [through, shut, Math.round(b.height), await pos() === start] + ')');
     }
     // The map: a tap anywhere on the small one opens it, fog hides where you haven't been, and dragging moves the map and not you
     const mb = await page.locator('#miniMapBtn').boundingBox(), sheetOpen = () => page.evaluate(() => document.getElementById('mapSheet').classList.contains('open'));
-    const clear = await page.evaluate(() => ['quest', 'menuBtn', 'buildBtn', 'resources'].every(id => { const a = document.getElementById(id).getBoundingClientRect(), b = document.getElementById('miniMapBtn').getBoundingClientRect(); return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom; }));
+    const clear = await page.evaluate(() => ['quest', 'menuBtn', 'gameBtn', 'buildBtn', 'resources'].every(id => { const a = document.getElementById(id).getBoundingClientRect(), b = document.getElementById('miniMapBtn').getBoundingClientRect(); return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom; }));
     await page.touchscreen.tap(mb.x + 4, mb.y + 4); await page.waitForTimeout(400); const mapUp = await sheetOpen(); await pic('map');
     const fog = await page.evaluate(() => { const c = document.getElementById('bigMap'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, t = 0; for (let i = 0; i < d.length; i += 400) { t++; if ((d[i] === 10 && d[i + 1] === 8) || (d[i] === 18 && d[i + 1] === 14)) n++; } return n / t; });
     const shot = () => page.evaluate(() => document.getElementById('bigMap').toDataURL().length), z0 = await shot();
@@ -70,7 +70,7 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
         const v = SC.view, b = SC.boxOf(e), w = b.x1 - b.x0, q = SC.rt.prompt, to = (x, y) => [(x - v.camX) * v.scale, (y - v.camY) * v.scale], same = q && SC.nearbyTarget().prop === p;
         return where === 'top' ? to((b.x0 + b.x1) / 2, b.y0 + 4) : where === 'icon' ? (same ? to(q.x, q.y) : null) : w < 30 && !SC.interactable(SC.entityAt(Math.floor((b.x1 + 5) / 32), Math.floor((b.y0 + b.y1) / 64))) ? to(b.x1 + 5, (b.y0 + b.y1) / 2) : null;   // (unless that's something else's spot)
       }, [i, where]);
-      if (!at || at[1] < 60 || at[1] > viewport.height - 130 || at[0] < 20 || at[0] > viewport.width - 20) return;
+      if (!at || at[1] < 60 || at[1] > viewport.height - 130 || at[0] < 20 || at[0] > viewport.width - 20 || !await page.evaluate(([x, y]) => [-14, 0, 14].every(d => document.elementFromPoint(x, y + d).id === 'world'), at)) return;       // (a browser gives a tap that close to a button to the button)
       const want = await page.evaluate(i => SC.map().props[i].lines[0], i); await page.touchscreen.tap(at[0], at[1]); let got = null; for (let t = 0; t < 30 && !got; t++) { await page.waitForTimeout(40); got = await page.evaluate(() => SC.dialogue.open ? SC.dialogue.line : null); }
       tries++; if (got !== want) missed.push([await page.evaluate(i => SC.map().props[i].sprite, i), where, got]);
       await page.evaluate(() => { SC.dialogue.queue = []; SC.dialogue.onDone = null; SC.dialogue.open = false; document.getElementById('dialogue').classList.remove('open'); });

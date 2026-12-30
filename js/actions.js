@@ -537,7 +537,7 @@
                 button: { label: free ? 'Fly home' : 'Launch', primary: true, enabled: function () { return free || SC.canAfford(fuel); }, run: function () {
                     if (!free) SC.spend(fuel);
                     SC.closePanel(); S.flags.launched = true;
-                    SC.travel(id, function () { SC.checkQuest(); });
+                    SC.fly(id, function () { SC.checkQuest(); });
                 } }
             });
         });
@@ -571,26 +571,31 @@
         S.player.x = (sp.x + 0.5) * TILE; S.player.y = (sp.y + 0.5) * TILE;
     };
 
+    // A quick fade there. (With a rocket: SC.fly, in js/flight.js)
     SC.travel = function (to, after) {
         var fade = SC.$('fade');
         fade.classList.add('on');
         setTimeout(function () {
-            S.map = to;
-            S.flags['visited_' + to] = true;
-            var sp = SC.MAPS[to].spawn;
-            // Coming home, land beside the launch pad (just in front of it)
-            var pad = (S.buildings[to] || []).filter(function (b) { return b.type === 'pad'; })[0];
-            if (pad) sp = { x: pad.x, y: pad.y + 1 };
-            // The first time, you and Iris are by the gate, looking at the sign
-            var first = SC.MAPS[to].start; if (first && S.quest === 0 && !S.flags.talked) sp = { x: first.you[0], y: first.you[1] };
-            sp = SC.safeSpot(sp.x, sp.y);
-            S.player.x = (sp.x + 0.5) * TILE; S.player.y = (sp.y + 0.5) * TILE; S.player.dir = 'down';
-            rt.path = null; rt.action = null; rt.buildMode = null;
+            SC.arrive(to);
             SC.toast(SC.MAPS[to].name);
             fade.classList.remove('on');
-            SC.save();
             if (after) after();
         }, SC.reducedMotion ? 50 : 950);
+    };
+    // Be there, standing somewhere sensible
+    SC.arrive = function (to) {
+        S.map = to;
+        S.flags['visited_' + to] = true;
+        var sp = SC.MAPS[to].spawn;
+        // Coming home, land beside the launch pad (just in front of it)
+        var pad = (S.buildings[to] || []).filter(function (b) { return b.type === 'pad'; })[0];
+        if (pad) sp = { x: pad.x, y: pad.y + 1 };
+        // The first time, you and Iris are by the gate, looking at the sign
+        var first = SC.MAPS[to].start; if (first && S.quest === 0 && !S.flags.talked) sp = { x: first.you[0], y: first.you[1] };
+        sp = SC.safeSpot(sp.x, sp.y);
+        S.player.x = (sp.x + 0.5) * TILE; S.player.y = (sp.y + 0.5) * TILE; S.player.dir = 'down';
+        rt.path = null; rt.action = null; rt.buildMode = null;
+        SC.save();
     };
 
     /* ---------- Building ---------- */

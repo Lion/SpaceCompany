@@ -1,6 +1,6 @@
 # SpaceDude
 
-A top-down 2D RPG take on [Space Company](classic/), the science-fiction incremental game. You walk a big valley as an engineer, harvest by hand, take quests from Foreman Iris and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
+A top-down 2D RPG that grew out of Space Company, the science-fiction incremental game. You walk a big valley as an engineer, harvest by hand, take quests from Foreman Iris and build up an industry until you can fly to the Moon, then out across the solar system until you've wrapped the Sun in a Dyson Sphere and crossed to other stars.
 
 **The prologue**: an ordinary Monday. Wake up in a dingy city apartment, turn off the alarm, do the chores, and find a letter: Great-Uncle Gus has left you his old farm, "of no commercial value". Catch the 8:15 to work, check your email, make a coffee, fight the printer, file the quarterly report... until 7:42 PM, when you look out of the window, decide to give it all up and start a space company, and talk your coworker Iris into coming with you. (There's a "Skip the intro" link. After ascending you wake up back at your office desk.)
 
@@ -51,10 +51,6 @@ A top-down 2D RPG take on [Space Company](classic/), the science-fiction increme
 - Reputation earned with tribute. Each faction rewards Friendly and Allied players differently: faster hands, more Energy or Science, doubled storage, cheaper flights
 - The Galactic Core, where the Overlord offers rebirth: start a new life for Dark Matter, which boosts production and buys permanent gifts (more production, stronger hands, cheaper buildings, a head start)
 
-## The classic game
-
-The original Space Company (the incremental game with tabs and buttons) is in `classic/` and is still playable at `/classic/`. Its saves live in the browser under the same site, so they carry over untouched. Old links to `/rpg/` redirect to the new game.
-
 ## Play
 
 Open `index.html` in a browser (double-click it), or serve the repo with `python3 -m http.server` and go to `http://localhost:8000/`.
@@ -62,7 +58,7 @@ Open `index.html` in a browser (double-click it), or serve the repo with `python
 - Move: WASD / arrow keys, or click/tap where you want to go. On a touch screen you can also drag: you follow your finger until you lift it
 - Interact (harvest, talk, use a building): E or Space, or click/tap the thing
 - Build menu: B, or the Build button once it appears
-- Esc cancels building and closes panels; Restart is in the level panel
+- Esc cancels building and closes panels, or opens the menu (sound, music, less movement, a new game, back to the title)
 - On a phone the quest folds down to its title, the level panel is behind the "Lv" button, and Build turns into Cancel while you're placing something
 
 ## How the code is organised
@@ -146,6 +142,8 @@ node tests/sound.js             # every sound, what's underfoot, and what each p
 node tests/lives.js             # Hartley's people: two days of work, chat, pub and bed; Iris's rounds
 node tests/worlds.js            # worlds drawn by hand: homes, paths, two days of life, room for machines, older saves
 node tests/inner.js             # the Moon, Venus, Mars and the Belt: first visits, side quests and hidden places
+node tests/flight.js            # take-offs, landings and the scenes on the way to somewhere new
+node tests/menu.js              # the menu in the corner: settings, a new game, back to the title
 node tests/deposits.js          # what can be built where, rich ground, and alliances
 ```
 
@@ -155,4 +153,4 @@ It needs [Playwright](https://playwright.dev/) (`npm i -D playwright`, then `npx
 
 `window.game` exposes `state()`, `nodes()`, `gain(resource, n)`, `travel(map)`, `checkQuest()` and `placeBuilding(type, x, y)`. Everything else is on `window.SC`.
 
-**Where it lives**: https://spacedude.app, from the `spacedude` repository (just the files the browser needs: `index.html`, `version.json`, `js`, `css`, `assets`, `classic` and the licence, plus its own `CNAME`). The old address, https://lion.github.io/SpaceCompany/, is this repository's `gh-pages` branch: `js/moving.js` there packs up a player's game and sends it on. Keep it running, and keep both on the same version.
+**Where it lives**: https://spacedude.app, from the `spacedude` repository (just the files the browser needs: `index.html`, `version.json`, `js`, `css`, `assets` and the licence, plus its own `CNAME`). The old address, https://lion.github.io/SpaceCompany/, is this repository's `gh-pages` branch: `js/moving.js` there packs up a player's game and sends it on. Keep it running, and keep both on the same version.

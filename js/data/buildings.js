@@ -108,7 +108,7 @@
             ]
         },
         pad: {
-            desc: 'Somewhere to build a rocket.', cost: { metal: 40, wood: 20, gem: 15 }, footprint: [3, 3], unique: true, use: 'pad',
+            desc: 'Somewhere to build a rocket.', cost: { metal: 40, wood: 20, gem: 15 }, footprint: [7, 5], unique: true, use: 'pad',
             glow: WARM, glowRadius: 52,
             tiers: [ { name: 'Launch Pad', sprite: 'pad', animSpeed: 0 } ]
         },

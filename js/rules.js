@@ -264,6 +264,7 @@
     SC.currentQuest = function () { return SC.inPrologue() ? SC.data.prologue[S.prologue || 0] : SC.data.quests[S.quest]; };
 
     SC.checkQuest = function () {
+        if (SC.flight) return;      // it'll keep until you've landed
         var q = SC.currentQuest();
         if (!q || !q.done()) return;
         if (SC.inPrologue()) {

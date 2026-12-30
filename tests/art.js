@@ -39,7 +39,7 @@ const check = (ok, msg, more) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg + 
       }
       for (const id in D.resources) if (!SC.resourceIcon(id)) out.bad.push('no icon for ' + id);
       for (const id in D.buildings) if (!SC.buildingIcon(id).width) out.bad.push('no picture of ' + id);
-      const looks = new Set(['player', 'playerCasual', 'irisOffice', 'foreman']); for (const id in SC.MAPS) SC.MAPS[id].npcs.forEach(n => looks.add(n.look || 'foreman'));
+      const looks = new Set(['player', 'playerCasual', 'playerEarth', 'irisOffice', 'foreman']); for (const id in SC.MAPS) SC.MAPS[id].npcs.forEach(n => looks.add(n.look || 'foreman'));
       looks.forEach(l => { if (!Pixels.has('p_' + l)) out.bad.push('no portrait of ' + l); [0, 1, 2].forEach(f => SC.portrait(document.createElement('canvas'), l, f)); });
       out.looks = looks.size; out.machines = machines.size; out.all = Object.values(D.buildings).reduce((n, b) => n + b.tiers.length, 0); return out;
     });

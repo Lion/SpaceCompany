@@ -9,7 +9,7 @@
     if (!SC.VERSION || !/^http/.test(location.protocol) || !window.fetch) return;
     var last = 0;
     function check() {
-        if (SC.moving || Date.now() - last < 60000) return; last = Date.now();
+        if (SC.moving || SC.flight || Date.now() - last < 60000) return; last = Date.now();
         fetch('version.json?t=' + last, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
             var url = new URL(location.href);
             // (if that version has been asked for already and this still isn't it, don't go round in circles)

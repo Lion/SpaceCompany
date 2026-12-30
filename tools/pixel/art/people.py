@@ -319,6 +319,7 @@ W5 = WHITE; HAIRS = dict(brown=WOOD, dark=ramp('1c1230', '2a1c38', '3d2838', '57
 DENIM = ramp('1d2248', '2a3560', '3d4f7c', '56709c', '7e9abc', 'b4cad8')
 LOOKS = dict(
   player=dict(kind='helmet', skin=SKIN[0], top=WHITE, legs=WHITE, shoes=ORANGE, gloves=TEAL, extras=dict(collar=TEAL, panel=TEAL, belt=ORANGE, pack=CREAM)),
+  playerEarth=dict(skin=SKIN[0], hair=WOOD, style='messy', top=CREAM, legs=INDIGO, shoes=DARKWOOD, extras=dict(coat=TEAL, pack=ORANGE)),
   playerCasual=dict(skin=SKIN[0], hair=WOOD, style='messy', top=WHITE, legs=SLATE, shoes=DARKWOOD, extras=dict(tie=RED, belt=DARKWOOD)),
   foreman=dict(skin=SKIN[2], hair=HAIRS['dark'], style='pony', tie=ORANGE, top=ORANGE, legs=DENIM, shoes=WOOD, gloves=GOLD, hat=('hardhat', GOLD, GOLD), extras=dict(scarf=TEAL, buttons=CREAM, belt=WOOD)),
   irisOffice=dict(skin=SKIN[2], hair=HAIRS['dark'], style='pony', tie=ORANGE, top=GOLD, legs=DENIM, shoes=WOOD, extras=dict(scarf=TEAL, belt=WOOD)),
@@ -400,7 +401,7 @@ folk('jenna', 0, H_['dark'], 'bob', CREAM, DENIM, ('kind', 'smile'), GREEN, 1, e
 LILAC = ramp('3c4478', '5a68a4', '7c8ecb', 'a3b4e6', 'c6d2f4', 'eaf0ff')
 folk('tallie', 0, ramp('4e2f22', '7d5232', 'a67646', 'c99a60', 'e4bd80', 'f8deac'), 'long', LILAC, DARKWOOD, ('kind', 'smile'), SLATE, 1, skirt=LILAC, bare=1, child=1, shoes=METAL, parasol=CREAM, extras=dict(lace=WHITE))
 
-PAGE = dict(player='common', foreman='common', playerCasual='rooms', busker='rooms', irisOffice='rooms', robot='camps', scientist='camps', commander='mars', prospector='belt', diver='europa', professor='titan', keeper='sol', envoy='ooli', watcher='barnard', ember='sirius', overlord='core')
+PAGE = dict(player='common', foreman='common', playerCasual='rooms', playerEarth='folk', busker='rooms', irisOffice='rooms', robot='camps', scientist='camps', commander='mars', prospector='belt', diver='europa', professor='titan', keeper='sol', envoy='ooli', watcher='barnard', ember='sirius', overlord='core')
 def page(n): return PAGE.get(n) or 'folk' if n.startswith('h_') else PAGE.get(n) or ('hartley' if n.startswith('villager') or n in ('elder', 'child', 'landlady', 'fiddler') or n.startswith('fisher') else 'ooli' if n.startswith('ooli') else 'barnard' if n.startswith('barnard') else 'sirius' if n.startswith('sirius') else 'hub')
 def squash(fn):
     """A child: the same head on a shorter body."""
@@ -428,9 +429,9 @@ def overlord(c, fr):
     c.put(mirror(o) if row == 2 else o)
 
 # ---- swinging a pick and an axe
-def swing(kind):
+def swing(kind, who='player'):
     def fn(c, fr):
-        row, i = divmod(fr, 6); d = 'durr'[row]; L = dict(LOOKS['player'], noarms=1); dy = [0, -1, -1, 0, 1, 0][i]; T = L['top']; G = L['gloves']
+        row, i = divmod(fr, 6); d = 'durr'[row]; L = dict(LOOKS[who], noarms=1); dy = [0, -1, -1, 0, 1, 0][i]; T = L.get('extras', {}).get('coat') or L['top']; G = L.get('gloves') or L['skin']; head = HEADS[L.get('kind', 'human')]
         def tool(t, x, y, a, n=9):
             r = math.radians(a); ux, uy = math.cos(r), math.sin(r); hx, hy = x + ux * n, y + uy * n; vx, vy = -uy, ux
             t.line(x - ux * 3, y - uy * 3, hx, hy, WOOD[3], 2); t.line(x - ux * 3, y - uy * 3, hx, hy, WOOD[4])
@@ -441,19 +442,19 @@ def swing(kind):
             t.r(round(hx) - 1, round(hy) - 1, 3, 3, RED[3]); t.r(round(hx) - 1, round(hy) - 1, 2, 1, RED[4])
         o = C(); body(o, d, None, L, dy, 0); t = C(); a = C(); sh = -11 + dy
         if d == 'r':
-            h, A = [((6, -9), -48), ((2, -26), -105), ((-3, -27), -140), ((9, -12), -22), ((9, -8), 28), ((8, -8), 22)][i]; helmet_head(o, 'r', False, L, dy); tool(t, *h, A); over(o, t); sleeve(a, ((0, sh), h), T, G); over(o, a)
+            h, A = [((6, -9), -48), ((2, -26), -105), ((-3, -27), -140), ((9, -12), -22), ((9, -8), 28), ((8, -8), 22)][i]; head(o, 'r', False, L, dy); tool(t, *h, A); over(o, t); sleeve(a, ((0, sh), h), T, G); over(o, a)
         else:
             up = i in (1, 2); h, A, n = [((2, -8), -38, 9), ((0, -30), -90, 9), ((1, -31), -84, 9), ((0, -10), 88, 5), ((0, -8), 88, 7), ((0, -8), 88, 6)][i]
             tool(t, *h, A, n); arms = [((x, sh), (h[0] + (5 if x > 0 else -5), h[1]) if up else (h[0] + (2 if x > 0 else -2), h[1])) for x in (-7, 6)]
             if up or d == 'u': b = C(); b.put(t); over(b, o); o = b
-            if up: [sleeve(a, q, T, G) for q in arms]; over(o, a); helmet_head(o, d, False, L, dy); g = C(); [(g.r(x, -32 + dy, 3, 3, G[3]), g.r(x, -32 + dy, 3, 1, G[4])) for x in (-3, 1)]; over(o, g)
+            if up: [sleeve(a, q, T, G) for q in arms]; over(o, a); head(o, d, False, L, dy); g = C(); [(g.r(x, -32 + dy, 3, 3, G[3]), g.r(x, -32 + dy, 3, 1, G[4])) for x in (-3, 1)]; over(o, g)
             else:
-                helmet_head(o, d, False, L, dy)
+                head(o, d, False, L, dy)
                 if d == 'd': over(o, t); [sleeve(a, q, T, G) for q in arms]
                 else: [sleeve(a, ((x, sh), (x, -8 + dy)), T, G) for x in (-7, 6)]
                 over(o, a)
         c.put(mirror(o) if row == 2 else o)
     return fn
-for k in ('pick', 'axe'): art('c_player_' + k, 'common', frames=24, shadow=None)(swing(k))
+for k in ('pick', 'axe'): art('c_player_' + k, 'common', frames=24, shadow=None)(swing(k)); art('c_playerEarth_' + k, 'folk', frames=24, shadow=None)(swing(k, 'playerEarth'))
 for _n, _r in [(n, r) for n, h in HAIR.items() for r in h.values()] + [(n, r) for n, h in {**BEARD, **HATS}.items() for r in h.values()] + [('face', r) for r in FACE.values()]:
     for q in _r[1]: assert len(q) == 20, (_n, q, len(q))

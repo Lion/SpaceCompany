@@ -20,7 +20,7 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
 
     // Which sheets each place needs, besides 'common'
     var PLACES = {
-        apartment: ['rooms'], station: ['rooms'], office: ['rooms'], earth: ['hartley', 'folk', 'earth'], pub: ['rooms', 'hartley', 'folk'],
+        apartment: ['rooms'], station: ['rooms'], office: ['rooms'], earth: ['hartley', 'folk', 'earth', 'ships'], pub: ['rooms', 'hartley', 'folk'],
         moon: ['camps', 'moon'], venus: ['camps', 'venus'], mars: ['camps', 'mars'], belt: ['camps', 'belt'], europa: ['camps', 'europa'], titan: ['camps', 'titan'],
         sol: ['sol'], proxima: ['stars', 'ooli'], barnard: ['stars', 'barnard'], sirius: ['stars', 'sirius'], hub: ['hub'], core: ['stars', 'core']
     };
@@ -117,7 +117,7 @@ function SpriteSheets(DATA, DIR, T, half, crisp) {
     }
 
     return {
-        enter: enter, loaded: function (map) { return placePages(map).every(function (p) { return pages[p] && pages[p].ready; }); },
+        enter: enter, pages: placePages, loaded: function (map) { return placePages(map).every(function (p) { return pages[p] && pages[p].ready; }); },
         has: function (name) { return !!DATA.sprites[name]; },
         sprite: sprite, draw: draw, shadow: shadow, glow: glow, fit: fit, css: css, height: height, pick: pick, charFrame: charFrame, blit: blit,
         page: function (name) { return (DATA.sprites[name] || {}).p; }, image: function (s, f) { return pages[s.p].imgs[f[0]]; }, whenLoaded: whenLoaded, names: function () { return Object.keys(DATA.sprites); }
