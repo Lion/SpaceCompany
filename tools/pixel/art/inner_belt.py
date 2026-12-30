@@ -60,3 +60,12 @@ def trough(c): c.poly([(-15, -2), (15, -2), (12, 7), (-12, 7)], WOOD[3]); c.r(-1
 def boot(c): stone(c, ASH, 0, 10, 13, 8); c.r(-6, -9, 7, 10, WOOD[3]); c.r(-6, -9, 2, 10, WOOD[4]); c.poly([(-6, 0), (1, -3), (8, -1), (9, 3), (-6, 3)], WOOD[3]); c.r(-7, 2, 16, 2, DARKWOOD[1]); c.r(-7, -10, 9, 2, WOOD[5]); [c.r(1, y, 2, 1, CREAM[5]) for y in (-6, -3)]
 @art('b_giftbridge', 'belt', depth=2)                       # a notice where Tansy's lost bridge sets off
 def notice(c): c.r(-1, -10, 3, 19, WOOD[3]); c.r(-1, -10, 1, 19, WOOD[5]); c.box(-13, -24, 27, 15, CREAM, 0, 4); [c.r(-10, y, w, 1, INDIGO[1]) for y, w in ((-21, 20), (-18, 16))]; c.poly([(-10, -14), (4, -14), (4, -16), (10, -13), (4, -10), (4, -12), (-10, -12)], RED[3]); c.ball(0, 9, 6, 2.6, ASH, False)
+from nature import outcrop, dugout, rubble
+for n_, V in (('goldrock', GOLD), ('silverrock', WHITE)): R_ = DARKWOOD if n_ == 'goldrock' else SLATE; art(n_ + 'Big', 'belt')(outcrop(R_, V)); art(n_ + 'BigDone', 'belt')(dugout(R_, V))
+def adrift(i):                                              # a rock nobody has joined up yet, with nothing under it
+    def f(c):
+        w, h = ((20, 13), (13, 10), (24, 11))[i]; c.ball(0, -4, w, h, ASH, False); c.fill(oval(-w * .2, -4 - h * .35, w * .6, h * .4), ASH[4]); [(c.el(x, y, r, r * .7, ASH[1]), c.el(x, y + 1, r - .6, r * .6 - .6, ASH[2])) for x, y, r in ((-w * .3, -6, 3.4), (w * .35, -2, 2.6), (w * .05, 2, 2))]; c.r(round(-w * .5), round(-4 - h * .5), 5, 1, ASH[5])
+        [c.p(round(x * w), round(-4 + y * h), GOLD[4]) for x, y in ((.2, -.4), (-.6, .1), (.5, .3))]
+        for x, y, r in ((-w - 4, 4, 2.6), (w + 3, -h, 2.2)): c.ball(x, y, r, r, ASH, False)
+    return f
+for i in range(3): art(f'b_float{i}', 'belt', shadow=None)(adrift(i))

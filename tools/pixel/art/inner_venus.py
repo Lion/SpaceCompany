@@ -94,3 +94,20 @@ def chair(c): c.box(-11, -17, 22, 15, RED, 3); c.box(-14, -6, 6, 14, RED, 2); c.
 def mouth(c): stone(c, ASH, -17, 9, 10, 26); stone(c, ASH, 17, 9, 10, 22); stone(c, ASH, -2, -9, 18, 15); m = (oval(0, -1, 11, 11) | rect(-11, -1, 22, 11)) & (YY < 10); c.fill(m, INK); c.fill(m & (YY > 5), ASH[1]); c.r(-14, -14, 3, 9, LAVA[3]); c.r(-13, -14, 1, 7, LAVA[5]); c.glow(rect(-14, -14, 3, 9), GLOW['fire'])
 @art('questSock', 'venus', depth=2)
 def sock(c): c.poly([(-5, -11), (2, -11), (2, 0), (8, 1), (9, 5), (6, 7), (-3, 6), (-5, 2)], TEAL[3]); [c.r(-5, y, 7, 2, GOLD[4]) for y in (-8, -4)]; c.r(-6, -13, 9, 3, CREAM[4]); c.r(-6, -13, 9, 1, CREAM[5]); c.poly([(6, 1), (9, 2), (9, 5), (6, 7)], ORANGE[3]); c.r(-5, -10, 1, 10, TEAL[5]); c.p(0, 3, TEAL[1])
+@art('v_fall', 'venus', frames=6, shadow=None, outline=False)   # lava coming down off the high ground, three tiles wide
+def fall(c, f):
+    for x in range(-36, 36):
+        a = abs(x) / 36; edge = 1 if a > .9 else 0; s = (x * 7) % 5
+        for y in range(-26, 13):
+            k = 1 if edge else 2 + ((y * 1 - f * 3 + s * 5 + (x // 5) * 7) % 18 < 7) + ((y - f * 3 + (x // 4) * 11) % 18 < 2)
+            if y < -22: k = 4
+            c.p(x, y, LAVA[min(5, k)])
+    for i, x in enumerate(range(-32, 34, 8)): c.ball(x + (f + i) % 2, 11 + (i + f) % 2, 5, 3, [LAVA[2], LAVA[3], LAVA[3], LAVA[4], LAVA[5], LAVA[5]], False)
+    c.glow(rect(-36, -26, 72, 40), GLOW['fire']); c.light(0, 6, 3.4, 'fire')
+def pop(R, seed):                                               # a slab of crust, cracked, with the light coming through
+    def f(c):
+        r = random.Random(seed)
+        for x, y, w, h in ((-7, 0, 9, 5), (6, 3, 8, 4), (3, -5, 6, 3)): c.el(x, y + 2, w, h, R[0]); c.el(x, y, w, h, R[2]); c.el(x - 1, y - 1, w - 2, h - 1.6, R[3])
+        c.line(-13, 1, -4, 4, LAVA[3]); c.line(-4, 4, 1, 0, LAVA[4]); c.line(1, 0, 11, 0, LAVA[3]); c.glow(rect(-14, -1, 28, 6) & (c.a[..., 0] > 240), GLOW['fire'])
+    return f
+art('v_crust0', 'venus', shadow=None)(pop(ASH, 1)); art('v_crust1', 'venus', shadow=None)(pop([PLUM[0], PLUM[1], PLUM[2], PLUM[3], PLUM[4], PLUM[5]], 2))

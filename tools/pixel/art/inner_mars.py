@@ -148,3 +148,16 @@ def ice(c):
 def dune(c):
     for k, (y, w) in enumerate(((-6, 20), (0, 26), (6, 21))):
         for x in range(-w, w): q = y + round(2 * math.sin(x * .12 + k)); t = abs(x) / w; c.p(x, q, (240, 171, 120)) if t < .92 else None; c.p(x, q + 1, (176, 80, 60)) if t < .8 else None; c.p(x, q + 2, (194, 95, 66)) if t < .6 else None
+from nature import outcrop, dugout, geode
+art('tioreBig', 'mars')(outcrop(RUST, PURPLE)); art('tioreBigDone', 'mars')(dugout(RUST, PURPLE)); art('silicaBig', 'mars')(geode(RED, SAND)); art('silicaBigDone', 'mars')(dugout(SAND, RED))
+@art('a_archA', 'mars', depth=3)                            # the two feet of the arch, either side of the road; the sign hangs from the far one
+def archa(c):
+    c.tube(-4, -44, 8, 53, WHITE, 0); [c.r(-4, y, 8, 5, RED[3]) or c.r(-4, y, 3, 5, RED[4]) for y in (-22, -6)]; c.r(-7, 7, 14, 3, IRON[2]); c.r(-38, -58, 76, 25, RED[3]); c.r(-38, -58, 76, 2, RED[5]); c.r(-38, -35, 76, 2, RED[1]); c.r(-40, -60, 80, 3, IRON[3])
+    F = dict(C=['www', 'w..', 'w..', 'w..', 'www'], O=['www', 'w.w', 'w.w', 'w.w', 'www'], L=['w..', 'w..', 'w..', 'w..', 'www'], N=['w..w', 'ww.w', 'w.ww', 'w..w', 'w..w'], Y=['w.w', 'w.w', 'www', '.w.', '.w.'], E=['www', 'w..', 'ww.', 'w..', 'www'])
+    for word, y in (('COLONY', -55), ('ONE', -44)):
+        x = -sum(len(F[ch][0]) * 2 + 2 for ch in word) // 2 + 1
+        for ch in word: [[c.r(x + i * 2, y + j * 2, 2, 2, CREAM[5]) for i, q in enumerate(r) if q == 'w'] for j, r in enumerate(F[ch])]; x += len(F[ch][0]) * 2 + 2
+@art('a_archB', 'mars', depth=3)
+def archb(c): c.tube(-4, -30, 8, 39, WHITE, 0); [c.r(-4, y, 8, 5, RED[3]) or c.r(-4, y, 3, 5, RED[4]) for y in (-22, -6)]; c.r(-7, 7, 14, 3, IRON[2]); c.ball(0, -33, 4, 4, ORANGE); c.glow(oval(0, -33, 3, 3), GLOW['lamp']); c.light(0, -24, 2, 'lamp')
+@art('a_planter', 'mars', depth=3)
+def planter(c): c.box(-10, 0, 20, 8, WHITE, 2); foliage(c, [(-5, -4, 6, 5), (4, -5, 6, 6), (0, -2, 8, 4)], LEAF, 3); [c.m(x, y, [' a ', 'aba', ' a '], dict(a=PINK[4], b=GOLD[4])) for x, y in ((-6, -7), (2, -9), (5, -3))]

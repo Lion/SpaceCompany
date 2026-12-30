@@ -95,3 +95,9 @@ def lamp(c): c.r(-1, -20, 3, 28, METAL[3]); c.r(-1, -20, 1, 28, METAL[5]); c.r(-
 def crawl(c):
     from nature import stone
     stone(c, SLATE, -15, 8, 10, 22); stone(c, SLATE, 15, 8, 10, 24); stone(c, SLATE, 0, -8, 17, 14); m = (oval(0, -2, 9, 9) | rect(-9, -2, 18, 11)) & (YY < 9); c.fill(m, INK); c.fill(m & (YY > 4), INDIGO[0]); [c.p(x, y, WHITE[5]) for x, y in ((-3, -5), (3, -2), (0, 1), (-5, 1))]; c.glow(oval(0, -2, 1.5, 1.5), BLUE[4])
+from nature import geode, dugout
+art('lunariteBig', 'moon')(geode(INDIGO, SLATE)); art('lunariteBigDone', 'moon')(dugout(SLATE, INDIGO))
+import machines, machines_space
+from px import ART
+@art('landingPadUp', 'camps', shadow=None)                  # the landing pad, for the tiles in front of the lander
+def padup(c): t = C(); ART['landingPad']['fn'](t); c.put(t, 0, -24)
