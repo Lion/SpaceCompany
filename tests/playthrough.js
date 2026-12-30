@@ -622,7 +622,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   /* ---------- The galaxy ---------- */
   await caps({ exotic: 2000, antimatter: 2000, metal: 20000, science: 99999, fuel: 2000, gold: 2000, silver: 2000, plasma: 2000, silicon: 2000, titanium: 3000, meteorite: 2000, hydrogen: 2000, helium: 2000 });
   await fill({ exotic: 30 }); await flyFromHere('The Galactic Hub');
-  check(await ev(() => SC.S.map) === 'hub' && await ev(() => SC.map().npcs.length) === 6, 'flying through the Stargate to the Galactic Hub, home to six people');
+  check(await ev(() => SC.S.map) === 'hub' && await ev(() => SC.map().npcs.filter(n => n.faction).length === 5 && SC.map().npcs.length > 35), 'flying through the Stargate to the Galactic Hub, home to five envoys and a crowd');
   const talkTo = async (id) => {
     const n = await ev((id) => SC.map().npcs.find(n => n.id === id), id); await tap(n.x, n.y);
     for (let i = 0; i < 250 && !(await dialogueOpen()) && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100);

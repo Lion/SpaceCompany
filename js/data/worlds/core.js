@@ -61,6 +61,8 @@
                 honk: function (k, t, v, out) { k.ping('sawtooth', 340, 420, t, 0.02, 0.16, v * 0.05, out); k.ping('square', 170, 215, t, 0.02, 0.18, v * 0.03, out); } } } },
 
 /*PLAN*/        people: {
+            // (first in the list is whoever you came to see)
+            overlord: { post: [44, 19] },
             co_usher: { post: [41, 56], name: 'The Usher', look: 'co_usher', home: 'The Cloakroom', up: 6, to: 23, work: [7, 22], job: 'announcing you', at: ['carpetFoot', 'The Cloakroom'], likes: ['arches', 'biscuits', 'pond'], pub: 0, shy: 0.1, with: ['co_goose'],
                 wants: 'To announce somebody with a really long title. Everybody who gets this far has worn theirs out.',
                 says: ['Whom shall I say is calling? Is that all of it? No "Breaker of", nothing "of the Nine"? ...I shall do what I can with my eyebrows.', 'The last visitor was announced as "The Undying". It was a very short stay.', 'One comes such a long way down the galaxy to stand at the end of a carpet. I always think someone should take your coat.',
@@ -70,8 +72,7 @@
                 wants: 'Nothing. It is a goose. It has all of this. (Described, never quoted.)',
                 says: ['It\'s a goose. According to the plaque, it is also a civilisation.', 'The goose looks at you for some time. You feel that you\'ve been assessed, and that the assessment is on file.', 'You offer it a crumb. It accepts, in the manner of one signing a treaty.', 'It walks to the edge of the pond, looks out at the black hole, and honks once. The black hole does not come any closer.',
                     'The goose has moved over, slightly. There\'s now room on the bank for two.', 'It hisses at the Overlord\'s tower, on principle, then tucks its head under its wing.'],
-                night: 'The goose is asleep, standing on one leg. The other leg is on watch.' },
-            overlord: { post: [44, 19] }
+                night: 'The goose is asleep, standing on one leg. The other leg is on watch.' }
         }
     });
 }(SC));
