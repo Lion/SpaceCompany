@@ -448,7 +448,8 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await fill({ fuel: 60 }); await flyFromHere('Mars');
   check(await ev(() => SC.S.map) === 'mars' && await quest() === 18, 'flying from Venus to Mars');
   await talk();
-  await fill({ metal: 400, lunarite: 200, methane: 200 }); await place('tidrill'); await place('smelter');
+  await fill({ metal: 400, lunarite: 200, methane: 200 }); await nearNode('silica'); await place('smelter');      // (over the river)
+  await ev(() => { const s = SC.map().spawn; SC.S.player.x = (s.x + 0.5) * 32; SC.S.player.y = (s.y + 0.5) * 32; }); await place('tidrill');
   await fill({ titanium: 20, silicon: 20 }); await ev(() => game.checkQuest()); await settle();
   check(await quest() === 19, 'meeting Commander Mara, building a Titanium Drill and a Silicon Extractor');
 

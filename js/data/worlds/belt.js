@@ -22,11 +22,14 @@
         ground: function (pen) {
             function rock(x, y, rx, ry, wob) { var p = []; for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8, k = 0.9 + pen.noise(i * 1.7, x + y, 11) * 0.24; p.push([x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]); } pen.area('.', p, wob === undefined ? 1.6 : wob); }
             rock(30, 48, 17, 12); rock(10, 46, 8, 9); rock(37, 18, 12, 9); rock(66, 13, 12, 9); rock(69, 46, 19, 13); rock(105, 29, 17, 11); rock(122, 60, 12, 10); rock(96, 74, 6, 5, 0.8);
+            pen.line('~', [[49, 34], [48, 47], [49, 60]], 4, '.');
+            // A bridge starts and ends square: any ragged edge is levelled off first
+            function bridge(x0, y0, x1, y1) { var up = y1 - y0 > x1 - x0; for (var t = up ? y0 : x0; t <= (up ? y1 : x1); t++) { var c = up ? [[x0, t], [x1, t]] : [[t, y0], [t, y1]], k = c.map(function (p) { return pen.at(p[0], p[1]); }).join(''); c.forEach(function (p) { pen.rect(/[.d]/.test(k) ? '.' : 'w', p[0], p[1], p[0], p[1], '~'); }); } }
             // The bridges: straight, as Tansy likes them, with a corner where the other rock had moved
-            pen.rect('w', 15, 46, 22, 47, '~'); pen.rect('w', 33, 22, 34, 42, '~'); pen.rect('w', 45, 16, 58, 17, '~'); pen.rect('w', 43, 47, 56, 48, '~'); pen.rect('w', 66, 18, 67, 38, '~');
-            pen.rect('w', 84, 45, 101, 46, '~'); pen.rect('w', 100, 34, 101, 46, '~'); pen.rect('w', 116, 33, 117, 57, '~');
-            pen.rect('w', 118, 25, 129, 26, '~');                                                     // (it used to go somewhere)
-            pen.line('w', [[72, 54], [72, 74]], 1, '~'); pen.rect('w', 72, 74, 93, 74, '~');              // to number eleven
+            bridge(15, 46, 22, 47); bridge(33, 22, 34, 42); bridge(45, 16, 58, 17); bridge(42, 47, 56, 48); bridge(66, 18, 67, 38);
+            bridge(84, 45, 101, 46); bridge(100, 34, 101, 46); bridge(116, 33, 117, 57);
+            bridge(118, 25, 129, 26);                                                     // (it used to go somewhere)
+            pen.line('w', [[72, 54], [72, 74]], 1, '~'); bridge(72, 74, 93, 74);              // to number eleven
             // Paths
             pen.line('d', [[22, 47], [30, 50], [43, 48]], 2, '.'); pen.line('d', [[33, 41], [32, 49]], 2, '.'); pen.line('d', [[34, 24], [36, 21], [45, 17]], 2, '.'); pen.line('d', [[56, 17], [63, 16], [67, 20]], 2, '.');
             pen.line('d', [[54, 48], [61, 46], [67, 45], [76, 45], [86, 46]], 2, '.'); pen.line('d', [[67, 36], [67, 45]], 2, '.'); pen.line('d', [[68, 46], [72, 56]], 2, '.'); pen.line('d', [[101, 36], [104, 32], [112, 31], [117, 36]], 2, '.'); pen.line('d', [[117, 53], [119, 58]], 2, '.');

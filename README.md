@@ -14,7 +14,7 @@ A top-down 2D RPG take on Space Company, the science-fiction incremental game. Y
 
 **Side quests**: people with a gold **?** over them have jobs for you, for while your machines tick away: deliveries, lost things to find out in the world (Pip's cat Biscuit, a rover gear on Mars, a frozen music box...), landmarks to track down and messages to carry between worlds. A green tick shows where to hand them in; rewards are resources, XP and the odd lasting perk (Bram the blacksmith's gem-tipped pickaxe). Traders in the markets swap resources. Hartley, the village up the hill from Gus's farm, has six people with jobs or wares from the very start, and six cats with neither. Luna, a grey one with folded ears, lives at Moon Cottage with Tallie: she sleeps, misses sparrows and goes indoors when it's noisy (`js/cats.js`).
 
-**Camps and alien cities**: the solar system's worlds have little camps around their residents (L-7's survey outpost on the Moon, Dr. Vega's tents on Venus, Mars Colony One with its domes, greenhouse and colonists, Sol's camp in the Belt, Juno's igloos on Europa, Professor Hale's field lab on Titan). The worlds around other stars are twice the size, with a whole alien city around the landing site to explore: Ool-Kanar on Proxima b, the Silent City on Barnard's World and Brightspire on Sirius Prime, each with its own look, streets of houses, plazas, markets and parks, and citizens wandering about who stop to chat.
+**Camps and alien cities**: the solar system's worlds have little camps, each on a map with a shape of its own: a Moon cut in two by a crack, with L-7 on one side and four neighbours it has never met on the other; Venus, with a camp up on a plateau out of the lava and a garden of glass; Mars Colony One, eleven people, a robot and a canyon; and the Belt, rocks joined up by Tansy's bridges. Their people have homes, jobs and friends, like Hartley's (`js/data/worlds`; the plans are in `docs/plans/inner-worlds.md`). Further out: Juno's igloos on Europa, Professor Hale's field lab on Titan). The worlds around other stars are twice the size, with a whole alien city around the landing site to explore: Ool-Kanar on Proxima b, the Silent City on Barnard's World and Brightspire on Sirius Prime, each with its own look, streets of houses, plazas, markets and parks, and citizens wandering about who stop to chat.
 
 **The Earth chapter** (about an hour of play):
 - Metal, Wood and Gems by hand and by machine; Charcoal, Oil, Energy, Science and Rocket Fuel as you discover them
@@ -132,6 +132,7 @@ node tests/music.js             # every tune: in key, in time, not too loud, and
 node tests/sound.js             # every sound, what's underfoot, and what each place sounds like
 node tests/lives.js             # Hartley's people: two days of work, chat, pub and bed; Iris's rounds
 node tests/worlds.js            # worlds drawn by hand: homes, paths, two days of life, room for machines, older saves
+node tests/inner.js             # the Moon, Venus, Mars and the Belt: first visits, side quests and hidden places
 node tests/deposits.js          # what can be built where, rich ground, and alliances
 ```
 

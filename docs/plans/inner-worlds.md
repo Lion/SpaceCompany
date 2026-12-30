@@ -33,7 +33,7 @@ Rust, long views, and somewhere people have stayed. The biggest and most lived-i
 
 - **The Long Gash**, a canyon (y = 10 to 24) right across the north, with a floor you can walk along. Steps down at 40, 26, and a way in where the river came out.
 - **The old river** leaves the canyon at x = 84, winds south past the landing site, and gives out among the dunes in the south-east. Its bed is smooth and pale and makes the best road on Mars.
-- **The yard** is at 72, 56. Mara meets you there at the end of the colony road. Titanium: *the Purple Bank*, to the west and south of the yard (62, 70). Silicon: *the Red Glass*, across the river (96, 54).
+- **The yard** is at 72, 56. Mara meets you there at the end of the colony road. Titanium: *the Purple Bank*, to the south-west of the yard (62, 72). Silicon: *the Red Glass*, across the river (96, 54).
 - **Colony One** (18-56, 38-66). Laid out by somebody with a ruler: a square with a clock, the mess dome on its north side and the coffee hatch on its east. Habitats along the south, the surgery, the radio hut on the rise, Wilf's pump house, the long greenhouse with its back to the wind, Hettie's garage by the gate. A swing.
 - **The Dig** (104, 17), Edda's trench and tent, down in the canyon.
 - **Landmarks:** the dusty rover in its blanket; the marker with the population crossed out; a hill that looks like Mr. Pemberton in Planning; the last bend of the river.

@@ -11,7 +11,7 @@
     SC.world('mars', {
         W: 132, H: 92, seed: 4040, civ: null, sheets: ['camps', 'mars'],
         spawn: [72, 58], lander: [72, 56], keep: [[14, 35, 57, 71]], keepText: 'Not in the colony. There is a form, and the answer on it is no',
-        names: [{ x: 72, y: 56, name: 'Landing Site' }, { x: 37, y: 53, name: 'Colony One' }, { x: 66, y: 73, name: 'The Purple Bank' }, { x: 103, y: 54, name: 'The Red Glass' }, { x: 60, y: 17, name: 'The Long Gash' }, { x: 104, y: 17, name: 'The Dig' }, { x: 108, y: 78, name: 'The Dunes' }],
+        names: [{ x: 72, y: 56, name: 'Landing Site' }, { x: 37, y: 53, name: 'Colony One' }, { x: 62, y: 72, name: 'The Purple Bank' }, { x: 103, y: 54, name: 'The Red Glass' }, { x: 60, y: 17, name: 'The Long Gash' }, { x: 104, y: 17, name: 'The Dig' }, { x: 108, y: 78, name: 'The Dunes' }],
         look: { craters: 0 },
         art: { pave: ['#83413a', '#c07a5c', '#c98666', '#b46e54', '#e0a684'], square: ['#8f5044', '#dba682', '#e4b28e', '#cf9874', '#f4d2ac'], dirt: ['#d0815a', '#dd9468', '#e6a578', '#f6c496'], sand: ['#cc7850', '#dc8c5e', '#e69c6c', '#f6bd8c'] },
         deposits: {
@@ -39,11 +39,11 @@
             // The colony: somebody had a ruler
             pen.rect('c', 20, 53, 71, 55, '.'); pen.rect('s', 30, 48, 43, 57, '.c'); pen.rect('c', 36, 41, 37, 48, '.'); pen.rect('c', 22, 66, 50, 67, '.'); pen.rect('c', 36, 58, 37, 66, '.'); pen.rect('c', 24, 53, 25, 67, '.'); pen.rect('c', 49, 53, 50, 67, '.');
             pen.rect('c', 20, 41, 50, 42, '.'); pen.line('c', [[38, 41], [39, 36], [38, 29]], 2, '.'); pen.line('c', [[70, 54], [73, 59]], 3, '.');
-            pen.line('d', [[73, 59], [80, 60], [87, 58], [96, 56]], 2, '.'); pen.line('d', [[72, 60], [69, 66], [66, 72]], 2, '.'); pen.line('d', [[111, 48], [108, 53], [100, 56]], 2, '.');
+            pen.line('d', [[73, 59], [80, 60], [87, 58], [96, 56]], 2, '.'); pen.line('d', [[72, 60], [69, 64], [64, 70]], 2, '.'); pen.line('d', [[111, 48], [108, 53], [100, 56]], 2, '.');
             pen.rect('.', 82, 57, 91, 61, '#');
             // A cave with no way in from above
             pen.bank([[118, 2], [117, 6], [119, 10]], '.'); pen.rect('~', 123, 9, 127, 10, '.');
-            [[12, 58, 2.6], [60, 34, 3], [94, 40, 2.2], [120, 56, 3], [48, 79, 3.4], [12, 78, 2.4], [70, 80, 2], [30, 32, 1.8], [106, 60, 1.6], [90, 6, 1.7], [58, 46, 1.6]].forEach(function (c) { pen.crater(c[0], c[1], c[2]); });
+            [[12, 58, 2.6], [60, 34, 3], [94, 40, 2.2], [120, 56, 3], [48, 79, 3.4], [12, 78, 2.4], [80, 74, 2], [30, 32, 1.8], [106, 60, 1.6], [90, 6, 1.7], [58, 46, 1.6]].forEach(function (c) { pen.crater(c[0], c[1], c[2]); });
         },
         things: function (pen) {
             var put = pen.put;
@@ -55,7 +55,7 @@
 
             /* ===== The yard, and the road in ===== */
             each([[68, 52], [76, 53], [65, 52], [62, 57]], 'a_lamp'); each([[67, 58], [67, 59], [68, 59]], 'crate'); put('barrels', 76, 60, { fp: [3, 1] });
-            sign(69, 57, ['"COLONY ONE: 400 metres west." "PURPLE BANK: south." "RED GLASS: east, over the river." "RIVER: 3 billion years ago."']);
+            sign(69, 57, ['"COLONY ONE: 400 metres west." "PURPLE BANK: south-west." "RED GLASS: east, over the river." "RIVER: 3 billion years ago."']);
             look('a_speed', 61, 51, [1, 1], ['A speed limit. "4". It\'s the only one on the planet, and somebody has put flowers round it.']);
             put('a_archA', 57, 52, { fp: [1, 1], lines: ['"COLONY ONE". The paint\'s still wet. It has been still wet for nine years. It\'s the dust.'] }); put('a_archB', 57, 56);
             look('a_rover', 53, 58, [3, 1], ['Hettie\'s rover, Duchess. Six wheels, one dent, and a sticker on the back: "MY OTHER CAR IS ON EARTH".']);
@@ -95,13 +95,13 @@
             /* ===== Out and about ===== */
             lore('a_face', 112, 40, 'marsHill', 'A hill with a face', ['You know that face. It\'s Mr. Pemberton, from Planning. He\'s a hundred feet high, he\'s two billion years old, and he\'s disappointed in you.', 'Somebody\'s left a form at the foot of him. It\'s been filled in, in red. "Hill. Proposed: another coat."'], { fp: [5, 2] });
             lore('rover', 118, 62, 'marsrover', 'A dusty rover', ['A little six-wheeled rover, covered in red dust.', 'Scratched on a panel, its last message: "My battery is low and it\'s getting dark."', 'Someone from the colony has knitted it a blanket.'], { fp: [2, 1] });
-            lore('flag', 60, 79, 'marsflag', 'A colony marker', ['A marker planted by Commander Mara\'s first crew: "Mars Colony One. Population: 4."', 'Someone has crossed out the 4 and written 5. Then 6. Then 11. Then "11 and a potato".']);
+            lore('flag', 74, 80, 'marsflag', 'A colony marker', ['A marker planted by Commander Mara\'s first crew: "Mars Colony One. Population: 4."', 'Someone has crossed out the 4 and written 5. Then 6. Then 11. Then "11 and a potato".']);
             lore('bench', 110, 82, 'riverEnd', 'Where the river stopped', ['The last bend of the river. It got this far, three billion years ago, and thought better of it.', 'There\'s a bench, facing the dunes. On the back of it: "WILF\'S. SIT AS LONG AS YOU LIKE. IT\'LL NOT RAIN."'], { fp: [2, 1], reward: { silicon: 15 } });
             [[95, 74], [102, 72], [112, 73], [119, 75], [98, 80], [115, 79], [104, 85], [91, 81]].forEach(function (p) { put('a_dune', p[0], p[1], { fp: [2, 1], pass: true, kind: 'rug' }); });
             [[8, 34], [64, 6], [124, 30], [105, 41], [10, 68], [40, 83], [121, 78], [22, 21]].forEach(function (p) { put('chest', p[0], p[1], { kind: 'cache', loot: { titanium: 15, silicon: 15 } }); });
 
             /* ===== What there is to dig ===== */
-            pen.deposit('titanium', 'tiore', 9, [[58, 66], [70, 66], [75, 71], [72, 78], [62, 79], [57, 74]], { rich: 0.12 });         // the Purple Bank, south of the yard
+            pen.deposit('titanium', 'tiore', 9, [[57, 65], [68, 65], [71, 70], [68, 78], [59, 79], [53, 74]], { rich: 0.12 });         // the Purple Bank, south-west of the yard
             pen.deposit('titanium', 'tiore', 6, [[8, 40], [14, 39], [14, 52], [8, 51]], { rich: 0.34 });                               // out behind the colony: further off, and richer
             pen.deposit('silicon', 'silica', 9, [[95, 49], [108, 49], [113, 55], [109, 60], [98, 60], [93, 55]], { rich: 0.12 });      // the Red Glass, over the river
             pen.deposit('silicon', 'silica', 6, [[110, 35], [121, 35], [123, 41], [118, 44], [109, 43]], { rich: 0.36 });              // up on the mesa

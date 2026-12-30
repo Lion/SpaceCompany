@@ -8,4 +8,4 @@ A cosy pixel-art RPG: plain JavaScript, no build step. `README.md` explains the 
 - Sound is made in code too, in `js/sound.js`: no recordings. So is the music: a small band in `js/music.js`, our own tunes in `js/data/tunes.js`. A new kind of ground needs a footstep there.
 - After changing js, css, assets or `index.html`: `node tools/stamp.js`.
 - Sprites are drawn in Python in `tools/pixel/art`; rebuild with `python3 tools/pixel/build.py`.
-- Tests: `node tests/talk.js`, `tests/touch.js`, `tests/art.js`, `tests/update.js`, `tests/deposits.js`, `tests/lives.js`, `tests/sound.js`, `tests/music.js`, `tests/worlds.js [map id]` (quick, can run together) and `tests/playthrough.js` (15 minutes or more).
+- Tests: `node tests/talk.js`, `tests/touch.js`, `tests/art.js`, `tests/update.js`, `tests/deposits.js`, `tests/lives.js`, `tests/sound.js`, `tests/music.js`, `tests/worlds.js [map id]`, `tests/inner.js` (quick, can run together) and `tests/playthrough.js` (15 minutes or more).
