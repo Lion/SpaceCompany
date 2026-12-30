@@ -129,7 +129,6 @@
             var vy = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
             if (vx || vy) { rt.path = null; rt.pathTarget = null; }
             else if (rt.follow) { var way = steer(rt.follow); if (way) { vx = way[0]; vy = way[1]; } }
-            if (!rt.path) rt.squeeze = false;
             if (!vx && !vy && rt.path && rt.path.length) {
                 var nxt = rt.path[0], tx = (nxt.x + 0.5) * TILE, ty = (nxt.y + 0.5) * TILE;
                 var ddx = tx - S.player.x, ddy = ty - S.player.y, dist = Math.hypot(ddx, ddy);
@@ -198,14 +197,11 @@
         return f.there ? null : [dx, dy];
     }
 
-    // Somebody's in the way: go round them, or stop beside them if they're standing on the spot
-    // itself. If they're blocking the only way through, wait a few seconds for them to move
+    // Something's in the way that wasn't when you set off: go round it, or stop beside it, or give it a few seconds to move
     function replan() {
         var path = rt.path, target = rt.pathTarget, tries = (rt.tries || 0) + 1, end = path[path.length - 1], tiles = target ? SC.tilesOf(target) : [end];
         function within(d) { return function (x, y) { return tiles.some(function (q) { return Math.abs(x - q.x) <= d && Math.abs(y - q.y) <= d; }); }; }
         if (!target && SC.walkTo(within(0))) return;
-        // Nobody's on the spot, they're just in the only way to it: squeeze past
-        if (!target && !SC.entityAt(end.x, end.y)) { rt.squeeze = true; if (SC.walkTo(within(0))) return; rt.squeeze = false; }
         if (SC.walkTo(within(1), target)) return;
         if (tries < 8) { rt.path = path; rt.pathTarget = target; rt.stuck = -0.5; rt.tries = tries; }
     }

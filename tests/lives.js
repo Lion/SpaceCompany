@@ -59,6 +59,8 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
       return out;
     });
     await pic(page, 'pub');
+    const lanes = await page.evaluate(() => { const m = SC.MAPS.pub, was = SC.S.map; SC.S.map = 'pub'; const free = (x, y) => !SC.blocked(x, y), out = { cut: [], stool: 0 }; for (let y = 3; y < 10; y++) for (let x = 1; x < 17; x++) if (free(x, y) && !(y === 3 && x > 9) && !SC.findPath(9, 9, (X, Y) => X === x && Y === y)) out.cut.push([x, y]); m.props.forEach(p => { if (p.sprite === 'stool' && !free(p.x, p.y)) out.stool++; }); out.wide = [3, 4, 5, 6, 7, 8, 9].every(y => free(8, y) && free(9, y)) && [...Array(16).keys()].every(x => free(x + 1, 8)); SC.S.map = was; return out; });
+    check(!lanes.cut.length && !lanes.stool && lanes.wide, 'the pub: clear lanes from the door to the bar and right across, and stools don\'t stop you ' + JSON.stringify(lanes));
     const late = await page.evaluate(() => { let most = 0; until(23, () => { most = Math.max(most, SC.map().npcs.length); }); until(3); const left = SC.map().npcs.filter(n => n.life).length; SC.S.map = 'earth'; SC.S.player.y = 51.5 * 32; SC.S.player.x = 60.5 * 32; SC.tickLives(0.1); return { most, left, back: SC.MAPS.earth.npcs.filter(n => n.life && n.id !== 'ada').length === SC.folk().length }; });
     check(r.went >= 1 && Math.abs(r.inside - r.went) <= 2 && r.apart && !r.cut.length, 'whoever went to the pub is there when you go in, with room to get by ' + JSON.stringify(r)); check(r.said && r.doing === 'having a drink', 'and they\'ve something to say about it'); check(!late.left && late.back, 'they\'ve all gone home by three ' + JSON.stringify(late));
     // The dead of night
@@ -104,9 +106,10 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
       const S = SC.S, m = SC.map(), out = {}, n = SC.folk().find(n => n.id === 'citizen0'), stop = () => { n.x = n.fx = lane[0]; n.y = n.fy = lane[1]; Object.assign(n.life, { path: null, there: true, show: 1, until: S.time + 99, goal: { x: n.x, y: n.y }, chat: null }); };
       // A gap one tile wide, with somebody standing in it, and no other way in
       let lane = null; const free = (x, y) => SC.walkableTile(SC.tileAt(x, y)) && !SC.entityAt(x, y);
-      for (let y = 20; y < 75 && !lane; y++) for (let x = 40; x < 85 && !lane; x++) if (free(x, y) && free(x, y - 1) && free(x, y + 1) && !free(x - 1, y) && !free(x + 1, y)) {
-        stop.call(null, lane = [x, y]); if (SC.findPath(x, y - 1, (X, Y) => X === x && Y === y + 1)) lane = null; }
-      out.lane = lane; if (lane) { S.player.x = (lane[0] + 0.5) * 32; S.player.y = (lane[1] - 0.5) * 32; SC.rt.path = [{ x: lane[0], y: lane[1] + 1 }]; SC.rt.pathTarget = null; SC.rt.stuck = SC.rt.tries = 0; for (let i = 0; i < 300 && SC.rt.path; i++) { stop(); SC.update(1 / 30); } const p = SC.playerTile(); out.past = p.x === lane[0] && p.y === lane[1] + 1; }
+      for (let y = 20; y < 75 && !lane; y++) for (let x = 40; x < 85 && !lane; x++) if (free(x, y) && free(x, y - 1) && free(x, y + 1) && !free(x - 1, y) && !free(x + 1, y)) lane = [x, y];
+      out.lane = lane; if (lane) { S.player.x = (lane[0] + 0.5) * 32; S.player.y = (lane[1] - 0.5) * 32; SC.rt.path = [{ x: lane[0], y: lane[1] + 1 }]; SC.rt.pathTarget = null; SC.rt.stuck = SC.rt.tries = 0; for (let i = 0; i < 300 && SC.rt.path; i++) { stop(); SC.update(1 / 30); } const p = SC.playerTile(); out.past = p.x === lane[0] && p.y === lane[1] + 1;
+        // ...and with the keys, straight through
+        S.player.x = (lane[0] + 0.5) * 32; S.player.y = (lane[1] - 0.5) * 32; SC.rt.keys.ArrowDown = true; for (let i = 0; i < 30; i++) { stop(); SC.update(1 / 30); } SC.rt.keys.ArrowDown = false; out.keys = S.player.y > (lane[1] + 1) * 32; }
       // Somebody stops right where you are: you can walk off
       S.player.x = 64.5 * 32; S.player.y = 51.5 * 32; lane = [64, 51]; stop(); const y0 = S.player.x; SC.rt.keys.ArrowRight = true; for (let i = 0; i < 20; i++) SC.update(1 / 30); SC.rt.keys.ArrowRight = false; out.off = S.player.x > y0 + 20;
       // Asleep indoors, then they've something to ask you
@@ -119,7 +122,7 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
       // The shop's always minded in opening hours
       const mo = SC.folk().find(n => n.id === 'mo'), w = SC.data.lives.mo.work, was = S.side.queue; S.side.queue = 'done'; out.shut = 0; for (let i = 0; i < 2400; i++) { S.time += 0.1; SC.tickLives(0.1); const h = SC.hour(); if (h > w[0] + 2 && h < w[1] && (mo.x < 0 || Math.hypot(mo.x - mo.life.post.x, mo.y - mo.life.post.y) > 6)) out.shut++; } S.side.queue = was; delete S.bonds; for (let i = 0; i < 1200; i++) { S.time += 0.1; SC.tickLives(0.1); } out.bonds = !!S.bonds; return out;
     });
-    check(r.lane && r.past && r.off, 'you can always squeeze past somebody ' + JSON.stringify(r)); check(r.wants === 'new' && r.out < 100, 'somebody with a quest for you comes out to be found'); check(r.far < 6 && r.went, 'and stays by their spot day and night until it\'s done (never more than ' + r.far.toFixed(1) + ' tiles off), then gets on with life'); check(r.bonds, 'a save from before friendships carries on'); check(!r.shut, 'and Mo minds the shop in opening hours');
+    check(r.lane && r.past && r.keys && r.off, 'you can walk through anybody who\'s in your way ' + JSON.stringify(r)); check(r.wants === 'new' && r.out < 100, 'somebody with a quest for you comes out to be found'); check(r.far < 6 && r.went, 'and stays by their spot day and night until it\'s done (never more than ' + r.far.toFixed(1) + ' tiles off), then gets on with life'); check(r.bonds, 'a save from before friendships carries on'); check(!r.shut, 'and Mo minds the shop in opening hours');
   };
   await Promise.all([looks(), days(), pub(), walking(), iris(), manners(), molly()]); check(!errors.length, 'no page errors ' + errors.slice(0, 3).join('; '));
   await browser.close(); console.log(failures ? failures + ' failed' : 'All good'); process.exit(failures ? 1 : 0);

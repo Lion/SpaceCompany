@@ -21,7 +21,7 @@ let failures = 0;
     const errors = [], out = [], check = (ok, what) => { out.push((ok ? 'PASS ' : 'FAIL ') + id + ': ' + what); if (!ok) failures++; };
     const layout = async () => {
       const page = await open(id, errors), r = await page.evaluate(id => {
-        const S = SC.S, m = SC.map(), W = SC.data.worlds[id], bad = [], people = [], seen = new Uint8Array(m.W * m.H), at = (x, y) => y * m.W + x, q = [[m.spawn.x, m.spawn.y]]; SC.rt.squeeze = true;       // (people let you by)
+        const S = SC.S, m = SC.map(), W = SC.data.worlds[id], bad = [], people = [], seen = new Uint8Array(m.W * m.H), at = (x, y) => y * m.W + x, q = [[m.spawn.x, m.spawn.y]];
         const solid = (x, y) => { const e = SC.entityAt(x, y); return !SC.walkableTile(SC.tileAt(x, y)) || (e && !(e.npc && (e.npc.life || e.npc.wander))); }, flood = () => { while (q.length) { const [x, y] = q.pop(); if (x < 0 || y < 0 || x >= m.W || y >= m.H || seen[at(x, y)] || (solid(x, y) && !(x === m.spawn.x && y === m.spawn.y))) continue; seen[at(x, y)] = 1; q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } };
         SC.tickLives(0.05); flood(); m.props.forEach(p => { if (p.to && p.to.x !== undefined && !p.to.map) { q.push([p.to.x, p.to.y]); flood(); } });
         const beside = (x, y, w = 1, h = 1) => { for (let a = x - 1; a <= x + w; a++) for (let b = y - h; b <= y + 1; b++) if ((a < x || a >= x + w || b > y || b <= y - h) && a >= 0 && b >= 0 && a < m.W && b < m.H && seen[at(a, b)]) return true; return false; };

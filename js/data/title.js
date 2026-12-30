@@ -29,6 +29,7 @@
             sol: ['at the Sol Center.', 'Your tea will not have gone cold.'],
             proxima: ['on Proxima b.', 'Your place in the queue is safe.'],
             barnard: ['on Barnard\'s World.', 'Nobody has said anything. It was lovely.'],
+            ballroom: ['at a very old dance.', 'Mind the gap in the waltz.'],
             sirius: ['on Sirius Prime.', 'Somebody has left all the lights on.'],
             hub: ['at the Galactic Hub.', 'Your umbrella has been handed in.'],
             core: ['at the Galactic Core.', 'There are biscuits. They\'re being counted.']

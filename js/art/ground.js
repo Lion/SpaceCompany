@@ -168,6 +168,28 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         if (h > 0.86 && fx > 12 && fx < 36 && fy > 14 && fy < 34 && fy % 4 === 2) return shaded(G[0], 0.3);
         return G[t];
     }
+    // Frozen splashes, each one set before the next came down on it, with its last ripple still in it. C as for paving
+    var drops = {}, dropsAt = null, dropsNow = null;
+    function splash(x, y, C) {
+        var X = x + 7 * (noise(x / 20, y / 20, 151) - 0.5), Y = y + 7 * (noise(x / 20, y / 20, 152) - 0.5), a = Math.floor(X / 25), b = Math.floor(Y / 17), key = a + ',' + b;
+        if (key !== dropsAt) {
+            dropsAt = key; dropsNow = drops[key];
+            if (!dropsNow) {
+                dropsNow = drops[key] = [];
+                for (var j = b - 2; j < b + 4; j++) for (var i = a - 2; i < a + 4; i++) { var r = 15 + hash(i, j, 155) * 14; dropsNow.push([i * 25 + hash(i, j, 153) * 18 - 9, j * 17 + hash(i, j, 154) * 12 - 6, r, hash(i, j, 156), hash(i, j, 157)]); }
+                dropsNow.sort(function (p, q) { return q[4] - p[4]; });
+            }
+        }
+        for (var n = 0; n < dropsNow.length; n++) {
+            var D = dropsNow[n], dx = (X - D[0]) / D[2], dy = (Y - D[1]) / (D[2] * 0.68), d = Math.sqrt(dx * dx + dy * dy), e = 1.5 / D[2]; if (d >= 1 + 1.3 * e) continue;
+            var low = dx * 0.5 + dy * 0.86, t = D[3] < 0.6 ? 2 : D[3] < 0.8 ? 1 : 3;
+            if (d >= 1) { if (low > 0.35) return C[0]; continue; }
+            if (d > 1 - e && low < -0.1) return C[t + 1];
+            if (D[3] > 0.35 && Math.abs(d - 0.56) < e * 0.55) { if (low < -0.3) return C[t + 1]; if (low > 0.3) return C[t - 1]; }
+            return C[t];
+        }
+        return C[2];
+    }
     // Bolted deck plates, two tiles square; some are cut in half, and the odd one is a grating. C is a paving: [joint, three tones, light]
     function plates(x, y, C) {
         var X = Math.floor(x / 48), Y = Math.floor(y / 48), fx = x - X * 48, fy = y - Y * 48, h = hash(X, Y, 161), c = C[h > 0.7 ? 2 : h > 0.25 ? 1 : 3], w = 48, t = 48, k = hash(X, Y, 162);
@@ -198,7 +220,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         var m = mark(x, y, 26, 22, 169, 0.3, function (dx, dy) { return dy === 0 && (dx === 0 || dx === 1) ? 1 : dy === 1 && (dx === 0 || dx === 1) ? 2 : 0; });
         return m === 1 ? C[3] : m === 2 ? mix(C[1], C[4], 0.45) : C[patch(x, y, 170) > 0.52 ? 2 : 1];
     }
-    var MADE = { plates: plates, duckboards: duckboards, sinter: sinter };
+    var MADE = { plates: plates, duckboards: duckboards, sinter: sinter, splash: splash };
     function exact(kind) { return kind === 'plates' || kind === 'duckboards'; }
     function stoneOf(kind, x, y, C) { return MADE[kind] ? MADE[kind](x, y, C) : kind === 'setts' ? laid(x, y, C, 7, 11, 71, true) : kind === 'cobbles' ? laid(x, y, C, 8, 10, 73, true) : laid(x, y, C, 12, 20, 75, false); }
 
@@ -306,6 +328,11 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             if (earth && (q === PAVE || q === SQUARE)) { if (!dn || !up || !lf || !rt) c = paveC[0]; else if (!mat[k + 5 * w] || !mat[k - 5 * w] || !mat[k - 5] || !mat[k + 5]) c = !mat[k + 5 * w] !== !mat[k - 5 * w] ? ((x % 12) + 12) % 12 === 0 ? paveC[0] : paveC[4] : ((y % 12) + 12) % 12 === 0 ? paveC[0] : paveC[4]; else if (!mat[k + 6 * w] || !mat[k - 6 * w] || !mat[k - 6] || !mat[k + 6]) c = paveC[0]; }
             // (and round a pool on another world)
             if (deep && (q === PAVE || q === SQUARE)) { if (dn === POOL || up === POOL || lf === POOL || rt === POOL) c = paveC[0]; else if (mat[k + 4 * w] === POOL || mat[k - 4 * w] === POOL || mat[k - 4] === POOL || mat[k + 4] === POOL) c = paveC[4]; else if (mat[k + 5 * w] === POOL || mat[k - 5 * w] === POOL || mat[k - 5] === POOL || mat[k + 5] === POOL) c = paveC[0]; }
+            // Splashes ran over the edge as they froze: a lip along the ice, and its shadow
+            if (W.kind === 'splash' && q === SAND) {
+                var hang = 4 + Math.round(3 * Math.abs(Math.sin(x / 5.3)) + 3 * noise(x / 7, 0, 158)), far = 1; while (far < hang + 5 && mat[k - far * w] === SAND) far++;
+                if (far < hang + 5 && mat[k - far * w] !== BANK) c = far < 2 ? paveC[4] : far < hang ? W.ground[2] : far === hang ? paveC[3] : W.sand[0];
+            }
             // A bank's shadow on the ground at its foot
             if (q !== BANK && q !== VOID && (mat[k - 5 * w] === BANK || mat[k - 9 * w] === BANK || mat[k - 4] === BANK)) c = shaded(c, 0.34);
             if (!c) continue;
@@ -463,6 +490,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         for (y = 2 * P; y < y1; y++) for (x = Math.max(x0, cx * SIZE); x < Math.min(x1, (cx + 1) * SIZE); x++) {
             if (y < cy * SIZE || y >= (cy + 1) * SIZE) continue; var c;
             if (R.kind === 'planks') { var r = Math.floor(y / 8), fy = y % 8, off = Math.floor(hash(r, 1, 191) * 48), b = Math.floor((x + off) / 48), h = hash(b, r, 192); c = fy === 7 || (x + off) % 48 === 0 ? F[0] : fy === 0 ? F[3] : hash(Math.floor((x + off) / 9), y, 193) > 0.93 ? F[1] : h > 0.5 ? F[2] : F[1]; }
+            else if (R.kind === 'splash') c = splash(x, y, F);
             else if (R.kind === 'tiles') { var a = x % P, e = y % P, t = (Math.floor(x / P) + Math.floor(y / P)) % 2; c = a === 23 || e === 23 ? F[0] : a === 0 || e === 0 ? F[3] : F[1 + t]; }
             else { var s = (Math.floor(x / 48) + Math.floor(y / 48)) % 2; c = hash(x >> 1, y >> 1, 195) > 0.88 ? F[3] : hash(x >> 1, y >> 1, 196) > 0.88 ? F[0] : F[1 + s]; if (x % 48 === 0 || y % 48 === 0) c = F[0]; }
             if (y < 2 * P + 7) c = shaded(c, 0.42); else if (x < x0 + 5 || x > x1 - 6) c = shaded(c, 0.28);

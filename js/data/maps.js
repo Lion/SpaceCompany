@@ -109,8 +109,8 @@
             name: 'The Rocket & Anchor', generator: 'room', W: 18, H: 11, seed: 4,
             spawn: { x: 9, y: 9 },
             look: { room: true, floor: 'wood', wall: 'pub', sky: '#14141e', dust: 'none', dim: 0.24,
-                lights: [{ x: 4.5, y: 3.5, r: 4.6, color: 'rgba(255,150,70,A)', a: 0.6, flicker: true }, { x: 13, y: 3, r: 4.4, color: 'rgba(255,214,130,A)', a: 0.45 }, { x: 5, y: 7.5, r: 2.6, color: 'rgba(255,200,110,A)', a: 0.45 },
-                    { x: 10, y: 7, r: 2.6, color: 'rgba(255,200,110,A)', a: 0.45 }, { x: 14.5, y: 8, r: 2.8, color: 'rgba(255,200,110,A)', a: 0.45 }] },
+                lights: [{ x: 4.5, y: 3.5, r: 4.6, color: 'rgba(255,150,70,A)', a: 0.6, flicker: true }, { x: 13, y: 3, r: 4.4, color: 'rgba(255,214,130,A)', a: 0.45 }, { x: 6, y: 7.5, r: 2.6, color: 'rgba(255,200,110,A)', a: 0.45 },
+                    { x: 13, y: 7, r: 2.6, color: 'rgba(255,200,110,A)', a: 0.45 }, { x: 4, y: 9, r: 2.8, color: 'rgba(255,200,110,A)', a: 0.45 }] },
             nodes: [],
             props: [
                 { x: 11, y: 1, footprint: [6, 1], kind: 'deco', sprite: 'barShelf' },
@@ -118,12 +118,14 @@
                 { x: 3, y: 2, footprint: [3, 1], kind: 'flavour', sprite: 'hearth', label: 'Warm up', lines: ['The fire crackles. Your spacesuit steams gently. It smells of kippers.'] },
                 { x: 7, y: 1, kind: 'flavour', sprite: 'dartboard', label: 'Play darts', lines: ['You throw three darts. One hits the board, one hits the wall, and one is still going.', '"That\'s the club record," says somebody.'] },
                 { x: 1, y: 1, kind: 'flavour', sprite: 'shipWheel', label: 'Look', lines: ['The wheel of the Persistence. "SHE SANK TWICE," says the brass plate. "WE WERE VERY PROUD."'] },
-                { x: 4, y: 7, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' }, { x: 9, y: 7, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' }, { x: 14, y: 8, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' },
-                { x: 6, y: 7, kind: 'deco', sprite: 'stool' }, { x: 11, y: 8, kind: 'deco', sprite: 'stool' }, { x: 11, y: 5, kind: 'deco', sprite: 'stool' }, { x: 13, y: 5, kind: 'deco', sprite: 'stool' }, { x: 13, y: 8, kind: 'deco', sprite: 'stool' },
+                // Four tables down the sides, with clear lanes from the door to the bar, the fire and the piano. Stools don't stop you
+                { x: 5, y: 7, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' }, { x: 3, y: 9, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' }, { x: 12, y: 7, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' }, { x: 13, y: 9, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' },
+                { x: 4, y: 7, kind: 'deco', sprite: 'stool', pass: true }, { x: 7, y: 7, kind: 'deco', sprite: 'stool', pass: true }, { x: 2, y: 9, kind: 'deco', sprite: 'stool', pass: true }, { x: 5, y: 9, kind: 'deco', sprite: 'stool', pass: true },
+                { x: 11, y: 7, kind: 'deco', sprite: 'stool', pass: true }, { x: 14, y: 7, kind: 'deco', sprite: 'stool', pass: true }, { x: 12, y: 9, kind: 'deco', sprite: 'stool', pass: true }, { x: 15, y: 9, kind: 'deco', sprite: 'stool', pass: true },
+                { x: 11, y: 5, kind: 'deco', sprite: 'stool', pass: true }, { x: 13, y: 5, kind: 'deco', sprite: 'stool', pass: true }, { x: 15, y: 5, kind: 'deco', sprite: 'stool', pass: true },
                 { x: 1, y: 6, footprint: [2, 1], kind: 'song', id: 'piano', sprite: 'piano', label: 'Start a song' },
                 { x: 8, y: 1, footprint: [2, 1], kind: 'flavour', sprite: 'trophyFish', label: 'Look', lines: ['A very large, very surprised fish. The plaque says "HE STARTED IT". Underneath: "NO I DIDN\'T".'] },
-                { x: 6, y: 5, footprint: [3, 3], kind: 'rug', sprite: 'pubRug' },
-                { x: 5, y: 9, footprint: [2, 1], kind: 'deco', sprite: 'pubRound' }, { x: 7, y: 9, kind: 'deco', sprite: 'stool' }, { x: 14, y: 9, kind: 'deco', sprite: 'stool' },
+                { x: 3, y: 5, footprint: [3, 3], kind: 'rug', sprite: 'pubRug' },
                 { x: 1, y: 9, kind: 'deco', sprite: 'casks' }, { x: 16, y: 9, kind: 'deco', sprite: 'casks' },
                 { x: 9, y: 10, kind: 'way', id: 'pubDoor', sprite: 'nDoor', label: 'Go out', to: { map: 'earth', x: 60, y: 48 } }
             ],
@@ -135,12 +137,12 @@
                     'If you\'re walking out to the lake, look for the old telescope on the hill. Gus carried it up there himself. Then he remembered the tripod.',
                     'Count the stones on the moor for me. I always get seven. My sister gets six. We haven\'t spoken since 2009.'] },
                 { x: 3, y: 6, id: 'pubPianist', name: 'Loveday', look: 'h_loveday' },
-                { x: 5, y: 6, id: 'pubBo', name: 'Bosun Hicks', look: 'h_hicks' },
-                { x: 8, y: 7, id: 'pubSal', name: 'Sal', look: 'h_sal' },
-                { x: 11, y: 6, id: 'pubTom', name: 'Big Tom', look: 'h_bigtom', quests: ['lobster'] },
-                { x: 4, y: 9, id: 'pubFlo', name: 'Flo', look: 'h_flo', quests: ['manners'] },
-                { x: 3, y: 7, id: 'pubFiddle', name: 'The fiddler\'s cousin', look: 'h_cousin' },
-                { x: 15, y: 7, id: 'pubJen', name: 'Jenna', look: 'h_jenna' }
+                { x: 4, y: 7, id: 'pubBo', name: 'Bosun Hicks', look: 'h_hicks' },
+                { x: 7, y: 7, id: 'pubSal', name: 'Sal', look: 'h_sal' },
+                { x: 11, y: 5, id: 'pubTom', name: 'Big Tom', look: 'h_bigtom', quests: ['lobster'] },
+                { x: 2, y: 9, id: 'pubFlo', name: 'Flo', look: 'h_flo', quests: ['manners'] },
+                { x: 1, y: 7, id: 'pubFiddle', name: 'The fiddler\'s cousin', look: 'h_cousin' },
+                { x: 14, y: 7, id: 'pubJen', name: 'Jenna', look: 'h_jenna' }
             ]
         },
         // Drawn by hand: see data/valley.js. origin and shift are what this map used to be, for older saves (see state.js)

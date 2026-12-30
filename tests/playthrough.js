@@ -380,8 +380,12 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   check(await ev(() => SC.S.rocket) === true, 'assembling the rocket');
   const padRows = await ev(() => [...document.querySelectorAll('#actionPanel .prow b')].map(b => b.textContent));
   check(padRows.some(t => t.startsWith('The Moon')) && !padRows.some(t => /Venus|Mars|Belt/.test(t)), 'only the Moon is on the flight list at first');
-  await clickRow('The Moon', 'Launch');
-  await page.waitForTimeout(2000); await closeDialogue();
+  // Up, the scene if it's somewhere new, and down again. (tests/flight.js watches the whole thing)
+  const landed = async () => {
+    for (let i = 0; i < 100 && await ev(() => !!SC.flight); i++) { await page.waitForTimeout(200); await page.keyboard.press('Escape'); }
+    await ev(() => SC.toggleGameMenu(false)); await page.waitForTimeout(500); await closeDialogue();
+  };
+  await clickRow('The Moon', 'Launch'); await landed();
   check(await ev(() => SC.S.map) === 'moon' && await quest() === 12, 'launching to the Moon (uses Rocket Fuel)');
 
   // One small step
@@ -402,9 +406,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     if (l) { await tap(l.x, l.y); for (let i = 0; i < 120 && !(await ev(() => SC.rt.panelOpen)); i++) { await page.waitForTimeout(100); if (await dialogueOpen()) { await closeDialogue(); await tap(l.x, l.y); } } }      // (somebody walked in front of it)
     else await open(pad);
     await clickRow(rowText, (await ev(() => SC.S.map)) !== 'earth' && rowText === 'The Valley' ? 'Fly home' : 'Launch');
-    // Up, the scene if it's somewhere new, and down again. (tests/flight.js watches the whole thing)
-    for (let i = 0; i < 100 && await ev(() => !!SC.flight); i++) { await page.waitForTimeout(200); await page.keyboard.press('Escape'); }
-    await ev(() => SC.toggleGameMenu(false)); await page.waitForTimeout(500); await closeDialogue();
+    await landed();
   };
 
   // Moonbase: meet L-7, who hands over the Excavator

@@ -548,7 +548,7 @@
     SC.safeSpot = function (x, y) {
         var m = SC.map();
         function open(tx, ty) {
-            if (tx < 1 || ty < 1 || tx >= m.W - 1 || ty >= m.H - 1 || SC.blocked(tx, ty)) return false;
+            if (tx < 1 || ty < 1 || tx >= m.W - 1 || ty >= m.H - 1 || SC.blocked(tx, ty) || SC.occupied(tx, ty)) return false;
             var n = 0;
             [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { if (!SC.blocked(tx + d[0], ty + d[1])) n++; });
             return n >= 2;
@@ -623,7 +623,7 @@
         if (keep && tiles.some(function (t) { return keep.some(function (k) { return t.x >= k[0] && t.x <= k[2] && t.y >= k[1] && t.y <= k[3]; }); })) return SC.map().keepText || 'Not in the middle of town';
         if (def.over && !SC.wellAt(def.over, x, y)) return 'Goes on ' + (SC.data.nodes[def.over].called || 'a ' + def.over);
         var clear = tiles.every(function (t) { var e = SC.entityAt(t.x, t.y);      // (Iris gets out of the way)
-            return (def.over || !SC.blocked(t.x, t.y) || (e && e.npc && e.npc.life && SC.walkableTile(SC.tileAt(t.x, t.y)))) && SC.tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y); });
+            return (def.over || (!SC.blocked(t.x, t.y) && !(e && e.npc && !e.npc.life && !e.npc.cat))) && SC.tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y); });
         if (!clear) return 'Needs open ground';
         // Deposits: machines that dig stand on their own kind, and everything else keeps off
         var ore = SC.map().ore, on = ore && SC.map().kinds[def.on] && def.on;

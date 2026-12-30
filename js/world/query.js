@@ -68,7 +68,9 @@
         return null;
     };
     SC.blocked = function (x, y) { return !SC.walkableTile(SC.tileAt(x, y)) || taken(x, y); };
-    function taken(x, y) { var e = SC.entityAt(x, y); return !!e && !(e.npc && (e.npc.cat || (e.npc.life && (e.npc.life.path || SC.rt.squeeze || SC.underfoot(x, y))))); }     // cats get out from under your feet, and people on their way somewhere let you by. Anybody else does if there's no way round, or if you're already on top of them
+    function taken(x, y) { var e = SC.entityAt(x, y); return !!e && !e.npc; }      // (you can walk through people and cats: nobody can shut you in)
+    // Is somebody standing there? Not somewhere to put you down
+    SC.occupied = function (x, y) { var e = SC.entityAt(x, y); return !!e && !!e.npc && !e.npc.cat; };
     // Are your feet touching this tile?
     SC.underfoot = function (x, y) { var p = S.player; return x >= Math.floor((p.x - 9) / TILE) && x <= Math.floor((p.x + 9) / TILE) && y >= Math.floor((p.y + 1) / TILE) && y <= Math.floor((p.y + 11) / TILE); };
     SC.playerTile = function () { return { x: Math.floor(S.player.x / TILE), y: Math.floor(S.player.y / TILE) }; };
