@@ -124,7 +124,7 @@
             stars.forEach(function (s) { if (t < s.from) return; k = still ? 1 : Math.sin(t * 1.3 + s.p); if (t - s.from < 0.5 && !still) { dot(g, s.x - 1, s.y, 3, 1, '#fff'); dot(g, s.x, s.y - 1, 1, 3, '#fff'); return; } dot(g, s.x, s.y, 1, 1, k < -0.72 ? '#8f86c0' : s.warm ? '#ffe9c4' : '#e6e4ff'); if (s.big && k > -0.3) { g.globalAlpha = 0.45; dot(g, s.x - 1, s.y, 3, 1, '#cfc8ff'); dot(g, s.x, s.y - 1, 1, 3, '#cfc8ff'); g.globalAlpha = 1; } });
             // now and then, one falls
             if (!still) { q = t % 19 - 8; if (q > 0 && q < 0.7) { var n = Math.floor(t / 19), fx = W * (0.25 + hash(n, 41) * 0.6) - q * 90, fy = L.logo.foot * 0.5 + hash(n, 42) * 30 + q * 38; for (i = 0; i < 9; i++) { g.globalAlpha = 1 - i / 9; dot(g, fx + i * 2, fy - i * 0.85, 2, 1, '#fff6dc'); } g.globalAlpha = 1; } }
-            [[0, 0.42, 1.1], [1, 0.3, 0.7], [2, 0.6, 1.5], [3, 0.5, 0.9]].forEach(function (c, i) { var f = DATA['tt_cloud' + c[0]].f[0], span = W + f[3] + 20; put(g, 'tt_cloud' + c[0], ((hash(i, 51) * span + t * c[2]) % span) - f[3] / 2 - 10, L.hz - c[1] * Math.min(L.hz * 0.8, 150) + 8); });
+            [[0, 0.32, 1.1], [1, 0.2, 0.7], [2, 0.43, 1.5], [3, 0.37, 0.9]].forEach(function (c, i) { var f = DATA['tt_cloud' + c[0]].f[0], span = W + f[3] + 20; put(g, 'tt_cloud' + c[0], ((hash(i, 51) * span + t * c[2]) % span) - f[3] / 2 - 10, L.hz - c[1] * Math.min(L.hz * 0.8, 150) + 8); });
             if (!still) for (i = 0; i < 3; i++) { q = (t * 7 + i * 13) % (W + 120) - 60; put(g, 'tt_gull', q - i * 9, L.hz - 62 - i * 7 + Math.sin(t * 0.6 + i * 2) * 5, (Math.floor(t * 4 + i * 1.7) % 12) < 4 ? Math.floor(t * 4 + i * 1.7) % 4 : 1); }
             g.drawImage(land, 0, 0);
 
