@@ -25,45 +25,11 @@ def chimney(c, x, y, h=11, smoke=True):
     c.tube(x - 2, y - h, 5, h, IRON); c.r(x - 3, y - h - 2, 7, 3, IRON[3]); c.r(x - 3, y - h - 2, 7, 1, IRON[5]); c.smoke(x, y - h - 4) if smoke else None
 
 # ================================================================ Europa
-@art('eu_lab', 'europa', depth=16)
-def eu_lab(c):
-    """The Listening Hut: three great ear-trumpets on the roof, all pointing down their own necks."""
-    m = hut(c, -30, -14, 60, 22, HULL, TEAL)
-    def horn(x, y, dx, h, r, R):
-        c.curve([(x, y), (x + dx * .3, y - h * .6), (x + dx, y - h)], R[2], 5); c.curve([(x - 1, y), (x - 1 + dx * .3, y - h * .6), (x - 1 + dx, y - h)], R[4], 2)
-        a, b = x + dx, y - h; c.el(a, b, r + 1, r * .8 + 1, R[1]); c.el(a - .4, b - .5, r, r * .8, R[4]); c.el(a + .4, b + .6, r * .72, r * .55, R[1]); c.el(a + .8, b + 1.2, r * .5, r * .34, R[0]); c.curve([(a - r * .7, b - r * .4), (a - r * .2, b - r * .75), (a + r * .4, b - r * .7)], R[5])
-    horn(-17, -22, -8, 20, 9, GOLD); horn(17, -22, 9, 17, 8, GOLD); horn(0, -26, 1, 26, 12, GOLD)
-    drift(c, -34, -14, -14, 3, 2); drift(c, 14, 34, -14, 3, 3); door(c, -8, 10, 12, 18, ORANGE); port(c, 10, -1, 4); port(c, 22, -1, 4); c.r(-26, -4, 8, 9, INDIGO[0]); c.m(-25, 0, ['..a.....', '.a.a..a.', 'a...aa.a'], dict(a=TEAL[4])); c.glowr(-25, 0, 7, 3, TEAL[4]); drift(c, -34, -16, 11, 4, 4); drift(c, 6, 34, 11, 3, 5); c.light(-6, 14, 2)
-@art('eu_galley', 'europa', depth=16)
-def eu_galley(c):
-    """The Galley: an igloo with a stove pipe, a hatch and a painted board."""
-    igloo(29, 44, 10)(c); chimney(c, 17, -22, 14); c.r(-30, -24, 26, 11, WOOD[1]); c.r(-29, -23, 24, 9, WOOD[3]); c.r(-29, -23, 24, 1, WOOD[5]); word(c, -17, -21, 'GALLEY', CREAM[5])
-    for i in range(18): c.r(9 + i, -13 + (i % 6 in (0, 5)), 1, 5, RED[3] if (i // 3) % 2 else CREAM[4])
-    c.r(10, -8, 16, 8, INDIGO[0]); c.glowr(10, -8, 16, 8, WARM); c.ball(14, -3, 3, 2.4, IRON); c.r(19, -5, 5, 4, ORANGE[3]); c.r(19, -5, 5, 1, ORANGE[5]); c.r(9, 0, 18, 2, WOOD[4]); c.r(9, 2, 18, 1, WOOD[1])
-@art('eu_garage', 'europa', depth=18)
-def eu_garage(c):
-    """The Tractor Shed: half a barrel, open at the front, with a turning space on the left only."""
-    a = oval(0, 10, 35, 46) & (YY < 10); c.fill(a, RED[3]); c.fill(a & (XX < -12) & ~oval(3, 13, 35, 46), RED[4]); c.fill(a & (XX > 18), RED[2]); [c.fill(a & ~oval(0, 10, 35 - k, 46 - k * 1.2) & oval(0, 10, 36 - k, 47.4 - k * 1.2), RED[2]) for k in (3,)]; c.fill(a & ~oval(0, 11.4, 35, 46), RED[5]); b = oval(0, 10, 27, 33) & (YY < 10); c.fill(oval(0, 10, 29.4, 35.6) & (YY < 10), CREAM[4]); c.fill(b, INDIGO[0]); c.fill(b & (YY > 2), INDIGO[1])
-    [c.r(-20 + i * 9, -14, 2, 9, IRON[3]) for i in range(2)]; c.r(-22, -5, 13, 2, WOOD[3]); c.r(12, -8, 8, 6, WOOD[2]); c.r(12, -8, 8, 1, WOOD[4]); c.el(17, 5, 5, 4.6, IRON[1]); c.el(17, 5, 2.4, 2.2, IRON[3]); c.r(-1, -21, 2, 4, IRON[3]); c.el(.5, -15, 5, 2.6, GOLD[4]); c.glow(oval(.5, -15, 5, 2.6), WARM); drift(c, -12, 13, -34, 3, 3); drift(c, -40, -26, 11, 4, 1); drift(c, 27, 40, 11, 4, 2)
-    c.m(-6, -31, ['..a......', '.aa......', 'aaaaaaaaa', '.aa......', '..a......'], dict(a=CREAM[5])); c.light(0, 12, 2)
 @art('eu_tractor', 'europa', depth=12)
 def eu_tractor(c):
     c.pipe(-25, 2, 50, 8, IRON); [c.r(x, 2, 2, 8, IRON[0]) for x in range(-24, 24, 5)]; [c.el(x, 6, 3.4, 3.4, IRON[3]) or c.el(x, 6, 1.6, 1.6, ORANGE[3]) for x in (-19, -9, 1, 11, 20)]
     c.box(-22, -9, 28, 11, ORANGE, 3); c.box(-2, -25, 23, 27, ORANGE, 4); c.r(1, -21, 16, 10, BLUE[3]); c.r(1, -21, 16, 1, BLUE[1]); c.line(3, -13, 9, -20, BLUE[5], 2); c.glowr(1, -21, 16, 10, WARM); c.r(9, -21, 1, 10, ORANGE[2]); [c.r(-18 + i * 4, -6, 2, 5, ORANGE[1]) for i in range(4)]; c.tube(-16, -20, 3, 9, IRON); c.ball(-23, -4, 3, 3, GOLD, False); c.glow(oval(-23, -4, 3, 3), GLOW['lamp'])
     c.r(-3, -30, 25, 2, WHITE[5]); c.r(-3, -28, 25, 1, WHITE[2]); c.poly([(-33, 9), (-29, -6), (-24, -4), (-24, 7)], METAL[3]); c.line(-33, 9, -29, -6, METAL[5]); c.m(4, -9, ['..a....', '.aa....', 'aaaaaa.', '.aa..a.', '..a..a.'], dict(a=CREAM[5]))
-@art('eu_yard', 'europa', depth=16)
-def eu_yard(c):
-    """The Carving Yard: a canvas roof, a block half finished, and a wall made of what was left over."""
-    igloo(21, 34, 10)(c); 
-    for i in range(34): x = 0 + i; c.r(x, -26 + i // 5, 1, 7 + (i % 8 in (3, 4)), INDIGO[4] if (i // 4) % 2 else CREAM[4])
-    c.r(31, -20, 2, 30, WOOD[3]); c.r(31, -20, 1, 30, WOOD[5]); c.box(14, -8, 14, 17, ICE, 4); c.poly([(15, -8), (17, -17), (22, -19), (25, -13), (27, -8)], ICE[4]); c.line(17, -17, 22, -19, ICE[5], 2); c.r(12, 6, 4, 3, ICE[3]); c.line(9, 8, 13, -1, WOOD[3], 2); c.r(11, -4, 5, 3, METAL[4]); [c.p(x, y, WHITE[5]) for x, y in ((12, 10), (29, 9), (18, 10))]
-@art('eu_stilt', 'europa', depth=14)
-def eu_stilt(c):
-    """Tam's Hut on Legs: as far from the ice as the ice would allow."""
-    for x in (-19, 15): c.r(x, -8, 4, 18, WOOD[2]); c.r(x, -8, 1, 18, WOOD[4]); c.r(x - 3, 8, 10, 3, IRON[3]); c.r(x - 3, 8, 10, 1, IRON[5])
-    c.line(-16, 8, 16, -6, WOOD[2], 2); c.line(16, 8, -16, -6, WOOD[2], 2); c.box(-24, -35, 48, 26, GREEN, 0); [c.r(-23, y, 46, 1, GREEN[2]) for y in range(-31, -10, 5)]
-    c.poly([(-29, -34), (-20, -48), (20, -48), (29, -34)], INDIGO[2]); c.poly([(-20, -48), (20, -48), (22, -45), (-22, -45)], INDIGO[4]); drift(c, -24, 24, -46, 4, 6); c.r(-29, -35, 58, 2, INDIGO[1]); door(c, -9, -9, 11, 17, RED); port(c, 11, -22, 5); c.r(-27, -9, 54, 3, WOOD[4]); c.r(-27, -7, 54, 1, WOOD[1])
-    [c.r(x, -6, 2, 17, WOOD[4]) for x in (-14, -5)]; [c.r(-14, y, 11, 2, WOOD[3]) for y in (-3, 1, 5, 9)]; c.r(20, -20, 6, 1, IRON[3]); c.r(24, -19, 4, 5, GOLD[4]); c.glowr(24, -19, 4, 5, GLOW['lamp']); c.light(26, -14, 2, 'lamp'); c.light(-4, 12, 1.6)
 @art('eu_fire', 'europa', 4, depth=8)
 def eu_fire(c, f):
     """A brazier made from a fuel drum, with a kettle over it: where everybody ends up."""
@@ -125,37 +91,13 @@ def esign(c): c.r(-1, -5, 3, 15, WOOD[2]); c.r(-1, -5, 1, 15, WOOD[4]); c.r(-13,
 def floaty(c, f): y = [0, 0, 1, 1][f]; c.el(0, 7, 11, 3, BLK[3]); c.ball(0, 3 + y, 8, 6, RED); c.r(-8, 2 + y, 16, 2, WHITE[5]); c.r(-1, -14 + y, 2, 13, IRON[3]); c.r(-3, -19 + y, 6, 6, GOLD[4]); c.glowr(-3, -19 + y, 6, 6, GLOW['lamp']); c.r(-3, -20 + y, 6, 1, IRON[2])
 
 # ================================================================ Titan
-@art('ti_lab', 'titan', depth=16)
-def ti_lab(c):
-    """The field lab: a dome with nine dents, nine patches, and shelves of what made them."""
-    c.dome(0, 7, 33, 40, HULL); m = oval(0, 7, 33, 40) & (YY < 7); [c.fill(m & oval(0, 7, w, 40) & ~oval(0, 7, w - 1.1, 40), HULL[2]) for w in (12, 25)]
-    for x, y, r in ((-14, -20, 5), (8, -26, 6), (20, -8, 5), (-24, -3, 4)): c.el(x, y, r, r * .8, HULL[1]); c.el(x + .8, y + 1, r * .8, r * .6, HULL[2])
-    for x, y, a in ((-6, -29, 0), (13, -15, 1)): c.r(x, y, 9, 7, ORANGE[3]); c.r(x, y, 9, 1, ORANGE[5]); [c.p(x + i, y + j, IRON[1]) for i in (1, 7) for j in (1, 5)]
-    c.r(-33, 6, 66, 5, OCH[2]); c.r(-33, 6, 66, 1, OCH[4]); door(c, -4, 10, 13, 20, TEAL); port(c, 16, -1, 4.6); c.r(-29, -10, 13, 2, WOOD[4]); c.r(-29, 2, 13, 2, WOOD[4]); [c.ball(x, y, 2.4, 2.2, R, False) for x, y, R in ((-26, -12, DEEP), (-20, -12, SULF), (-26, 0, PURPLE), (-20, 0, DEEP))]
-    stone(c, DEEP, 4, -31, 7, 9); c.r(0, -32, 10, 2, HULL[1]); c.light(-3, 14, 2)
-@art('ti_foghorn', 'titan', depth=12)
-def ti_foghorn(c):
-    """The Foghorn: a stubby red and cream lighthouse with a brass horn as big as a door."""
-    for i in range(5): y = 9 - (i + 1) * 13; w0, w1 = 21 - i * 1.7, 21 - (i + 1) * 1.7; R = CREAM if i % 2 else RED; [c.r(round(-(w0 + (w1 - w0) * (1 - j / 13))), y + j, round(2 * (w0 + (w1 - w0) * (1 - j / 13))), 1, R[4 if R is CREAM else 3]) for j in range(13)]
-    m = c.a[..., 3] > 0; c.dim(m & (XX > 8), .84, (90, 30, 60)); c.dim(m & (XX > 13), .84, (90, 30, 60)); c.fill(m & (XX < -9) & (XX > -13) & (YY % 13 > 1), CREAM[5])
-    c.r(-18, -59, 37, 4, IRON[3]); c.r(-18, -59, 37, 1, IRON[5]); [c.r(x, -66, 1, 7, IRON[4]) for x in range(-17, 19, 5)]; c.r(-17, -67, 35, 1, IRON[4]); c.r(-9, -73, 19, 14, AMB[3]); c.r(-9, -73, 19, 2, AMB[2]); c.r(-4, -70, 8, 9, AMB[5]); c.glowr(-9, -73, 19, 14, GLOW['lamp']); [c.r(x, -73, 1, 14, IRON[2]) for x in (-9, -3, 4, 9)]; c.dome(0, -73, 13, 11, RED); c.r(-1, -88, 2, 5, GOLD[4])
-    c.poly([(-6, -37), (-22, -46), (-22, -22), (-6, -31)], GOLD[3]); c.poly([(-6, -37), (-22, -46), (-22, -40), (-6, -35)], GOLD[5]); c.el(-23, -34, 4.4, 12.4, GOLD[2]); c.el(-24, -34, 3.4, 11, GOLD[4]); c.el(-23.4, -34, 2.4, 9, GOLD[0]); c.r(-7, -39, 6, 10, GOLD[2]); door(c, 4, 9, 12, 18, INDIGO); port(c, 5, -22, 3.6, CREAM); drift(c, -25, 26, 11, 3, 3, OCH); c.light(0, -62, 6, 'lamp')
 AMB = ramp('5a2c34', '94502c', 'd08430', 'f8bc4c', 'ffe088', 'fffcd4')
-@art('ti_boathouse', 'titan', depth=16)
-def ti_boat_h(c):
-    c.planks(-31, -17, 62, 27, TEAL, 6, 3); m = polygon([(-37, -16), (0, -44), (37, -16)]); c.fill(m, WOOD[3]); c.tiles(m & (XX < 0), WOOD, 7, 4, 3); c.tiles(m & (XX >= 0), DARKWOOD, 7, 4, 5); c.line(-37, -16, 0, -44, WOOD[5], 2); c.line(0, -44, 37, -16, WOOD[4], 2); a = (oval(-7, -4, 15, 13) | rect(-22, -4, 30, 14)) & (YY < 10); c.fill(oval(-7, -4, 17, 15) & (YY < -3) | rect(-24, -4, 34, 14), CREAM[4]); c.fill(a, INDIGO[0]); c.fill(a & (YY > 6), LAKE[2]); c.poly([(-17, 8), (-14, 1), (2, 1), (5, 8)], RED[3]); c.r(-15, 1, 18, 1, RED[5]); c.r(-7, -14, 1, 15, WOOD[4])
-    c.el(0, -27, 6, 6, WHITE[4]); c.el(0, -27, 3.4, 3.4, TEAL[1]); [c.r(x, y, w, h, RED[3]) for x, y, w, h in ((-1, -33, 3, 3), (-1, -24, 3, 3), (-6, -28, 3, 3), (4, -28, 3, 3))]; door(c, 20, 10, 11, 18, ORANGE); c.light(-6, 12, 2)
 @art('ti_boat', 'titan', depth=3, shadow=None)
 def ti_boat(c):
     """The Probably: more of a rumour of a floor."""
     c.el(0, 7, 45, 10, LAKE[1]); c.poly([(-44, -1), (44, -1), (39, 8), (-39, 8)], CREAM[3]); c.r(-44, -2, 88, 3, CREAM[5]); c.poly([(-41, 5), (41, 5), (39, 9), (-39, 9)], RED[3]); c.poly([(20, -1), (44, -1), (39, 8), (26, 8)], CREAM[2]); c.el(0, -3, 41, 5, WOOD[2]); c.el(0, -3.4, 38, 4, WOOD[4]); [c.r(x, -7, 1, 7, WOOD[2]) for x in range(-30, 32, 9)]
     for s in (-1, 1): c.pipe(s * 31 - 11, 7, 22, 6, IRON)
     c.r(-2, -46, 3, 43, WOOD[3]); c.r(-2, -46, 1, 43, WOOD[5]); c.poly([(2, -44), (26, -12), (2, -9)], CREAM[4]); c.poly([(2, -44), (14, -28), (12, -10), (2, -9)], CREAM[5]); c.poly([(-4, -40), (-20, -12), (-4, -10)], ORANGE[3]); c.poly([(-4, -40), (-11, -28), (-9, -11), (-4, -10)], ORANGE[4]); c.poly([(-1, -50), (8, -48), (-1, -45)], RED[3]); word(c, -14, 1, 'PROBABLY', IRON[1])
-@art('ti_laundry', 'titan', depth=16)
-def ti_laundry(c):
-    hut(c, -31, -13, 62, 21, CREAM, ORANGE); chimney(c, -20, -24, 8); c.r(-6, -26, 34, 10, WHITE[3]); c.r(-6, -26, 34, 1, WHITE[5]); word(c, 11, -23, 'WASHING', ORANGE[2]); door(c, -18, 10, 12, 18, BLUE)
-    for x in (1, 19): c.box(x - 8, -7, 16, 16, WHITE, 0, 4); c.el(x, 1, 6, 6, METAL[2]); c.el(x, 1, 4.6, 4.6, BLUE[2]); c.el(x - 1, 2, 3, 2, ORANGE[3]); c.p(x - 2, -1, BLUE[5]); c.r(x - 6, -5, 4, 1, RED[3]); c.glow(oval(x, 1, 4.6, 4.6), (170, 220, 255))
-    c.light(-16, 14, 2)
 @art('ti_line', 'titan', shadow=('oval', 4, 8, 44, 3))
 def ti_line(c):
     """Washing on a line: all of it was white this morning."""
@@ -165,17 +107,6 @@ def ti_line(c):
     c.poly([(-15, -23), (-2, -23), (3, -17), (0, -14), (-3, -17), (-3, -5), (-14, -5), (-14, -17), (-17, -14), (-20, -17)], ORANGE[4]); c.r(-9, -23, 1, 18, ORANGE[2]); c.r(-5, -20, 2, 15, ORANGE[3])      # a shirt
     c.r(6, -23, 11, 7, SULF[4]); c.r(6, -16, 4, 11, SULF[4]); c.r(13, -16, 4, 11, SULF[3]); c.r(6, -23, 11, 1, SULF[5])      # long johns
     [(c.r(x, -24, 4, 7, R[4]), c.r(x + 1, -18, 5, 3, R[3])) for x, R in ((22, ORANGE), (30, SULF))]; c.r(38, -26, 5, 6, O[4]); [c.r(x, -27 + (abs(x) < 20) * 3, 1, 3, WOOD[5]) for x in (-37, -21, -13, -3, 7, 15, 23, 31, 39)]
-@art('ti_hut', 'titan', depth=14)
-def ti_hut(c):
-    """The Student Hut: a packing case with a hatch and ambitions."""
-    c.box(-26, -22, 52, 32, OCH, 6); c.planks(-25, -20, 50, 29, OCH, 9, 5, 3, True); c.r(-26, -22, 3, 32, OCH[4]); c.r(23, -22, 3, 32, OCH[1]); word(c, 5, -17, 'FRAGILE', OCH[1]); c.m(18, -9, ['..a..', '.aaa.', 'a.a.a', '..a..', '..a..'], dict(a=OCH[1])); door(c, -12, 10, 12, 19, PURPLE); c.pane(6, -7, 11, 9); c.r(-26, -30, 52, 3, PURPLE[3]); c.r(-26, -30, 52, 1, PURPLE[5]); c.box(6, -37, 13, 7, RED, 0); c.r(8, -40, 11, 3, GREEN[3]); c.r(6, -37, 13, 1, CREAM[5]); c.r(-20, -34, 9, 4, BLUE[3]); c.light(-10, 14, 2)
-@art('ti_perch', 'titan', depth=12)
-def ti_perch(c):
-    """Wren's Perch: a room on a tower, with a ramp that stops in mid air."""
-    for x in (-18, 15): c.r(x, -36, 4, 46, WOOD[2]); c.r(x, -36, 1, 46, WOOD[4])
-    for y in (-30, -8): c.line(-15, y + 18, 16, y, WOOD[2], 2); c.line(16, y + 18, -15, y, WOOD[1], 2)
-    c.box(-23, -62, 40, 25, SKYB, 0); [c.r(-22, y, 38, 1, SKYB[2]) for y in range(-57, -38, 5)]; c.poly([(-28, -61), (-3, -78), (22, -61)], RED[3]); c.poly([(-28, -61), (-3, -78), (-3, -61)], RED[4]); c.line(-28, -61, -3, -78, RED[5], 2); door(c, -11, -37, 11, 17, GOLD); port(c, 7, -50, 5, WHITE); c.r(-26, -38, 62, 3, WOOD[4]); c.r(-26, -36, 62, 1, WOOD[1]); c.r(28, -38, 8, 3, RED[4])
-    [c.r(x, -35, 2, 45, WOOD[4]) for x in (-9, 1)]; [c.r(-9, y, 12, 2, WOOD[5]) for y in range(-31, 9, 5)]; c.r(20, -74, 1, 36, IRON[3]); c.poly([(21, -74), (36, -71), (36, -67), (21, -66)], ORANGE[4]); c.r(26, -73, 4, 7, WHITE[5]); c.light(-10, -34, 2)
 SKYB = ramp('2a3a78', '4a68ac', '78a0d8', 'a8cdf0', 'd0e8fa', 'f4fcff')
 @art('ti_wings', 'titan', depth=5)
 def ti_wings(c):
