@@ -137,7 +137,7 @@
         x1 = x0 + Math.floor((x1 - x0 + 1 - C.street) / px) * px + C.street - 1;
         y1 = y0 + Math.floor((y1 - y0 + 1 - C.street) / py) * py + C.street - 1;
         map.reserved.push([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
-        map.paving = civ.paving;
+        map.paving = civ.paving; map.def_civ = C.civ;
         for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
             var street = (x - x0) % px < C.street || (y - y0) % py < C.street;
             tiles[y][x] = street ? 12 : G;
@@ -174,7 +174,7 @@
             if (type === 'palace') {
                 pave();
                 put({ x: b.x + Math.floor(b.w / 2) - 2, y: b.y + b.h - 2, footprint: [4, 3], kind: 'lore', id: 'palace', name: civ.palace.name, lines: civ.palace.lines, sprite: C.civ + '_bTemple' });
-                put({ x: b.x, y: b.y + b.h - 1, kind: 'deco', sprite: 'lampPost' }); put({ x: b.x + b.w - 1, y: b.y + b.h - 1, kind: 'deco', sprite: 'lampPost' });
+                put({ x: b.x, y: b.y + b.h - 1, kind: 'deco', sprite: civ.lamp || 'lampPost' }); put({ x: b.x + b.w - 1, y: b.y + b.h - 1, kind: 'deco', sprite: civ.lamp || 'lampPost' });
                 put({ x: b.x + 1, y: b.y + 1, kind: 'deco', sprite: 'tree_' + C.civ }); put({ x: b.x + b.w - 2, y: b.y + 1, kind: 'deco', sprite: 'tree_' + C.civ });
                 return;
             }
@@ -199,7 +199,7 @@
                     var tx = b.x + Math.floor(r() * b.w), ty = b.y + Math.floor(r() * b.h);
                     var what = r();
                     if (what < 0.4) put({ x: tx, y: ty, kind: 'deco', sprite: 'tree_' + C.civ });
-                    else if (what < 0.7) put({ x: tx, y: ty, kind: 'deco', sprite: 'lampPost' });
+                    else if (what < 0.7) put({ x: tx, y: ty, kind: 'deco', sprite: civ.lamp || 'lampPost' });
                     else if (caches < 4 && what < 0.85) { if (put({ x: tx, y: ty, kind: 'cache', sprite: 'chest', loot: civ.loot })) caches++; }
                     else put({ x: tx, y: ty, kind: 'deco', sprite: C.civ + '_bBarrels', footprint: [3, 1] });
                 }
@@ -210,7 +210,7 @@
                 else put({ x: fx, y: fy, footprint: [2, 1], kind: 'deco', sprite: 'fountain_' + C.civ });
                 put({ x: b.x + 1, y: fy, footprint: [2, 1], kind: 'deco', sprite: 'bench' });
                 put({ x: b.x + b.w - 3, y: fy, footprint: [2, 1], kind: 'deco', sprite: 'bench' });
-                put({ x: b.x, y: b.y, kind: 'deco', sprite: 'lampPost' }); put({ x: b.x + b.w - 1, y: b.y + b.h - 1, kind: 'deco', sprite: 'lampPost' });
+                put({ x: b.x, y: b.y, kind: 'deco', sprite: civ.lamp || 'lampPost' }); put({ x: b.x + b.w - 1, y: b.y + b.h - 1, kind: 'deco', sprite: civ.lamp || 'lampPost' });
             } else if (type === 'market') {
                 pave();
                 [[1, 2], [5, 2], [1, 5], [5, 5]].forEach(function (o) {
@@ -262,7 +262,7 @@
 
     /*
      * A hand-made town (data/towns.js): the ground layer sets the tiles, each
-     * lettered lot becomes a building (a pack sprite, its roof maybe recoloured),
+     * lettered lot becomes a building,
      * and the things layer places street furniture, stalls, nature, caches, lore
      * and the people with jobs. Citizens wander the paving.
      */
@@ -294,7 +294,7 @@
             tiles[Y][X] = /[A-Z]/.test(ch) ? GT['.'] : GT[ch] !== undefined ? GT[ch] : 12;
         }
         // Buildings: one per lettered lot, drawn centred on the lot and standing on its bottom row
-        var lots = {}, bases = (typeof Art !== 'undefined' && Art.cityBases) || [];
+        var lots = {};
         for (var ly2 = 0; ly2 < TH; ly2++) for (var lx2 = 0; lx2 < TW; lx2++) {
             var L = gch(lx2, ly2);
             if (!/[A-Z]/.test(L)) continue;
@@ -307,10 +307,7 @@
                 var c0 = gch(xx, yy);
                 if (c0 === '^') { holes.push((x0 + xx) + ',' + (y0 + yy)); tiles[y0 + yy][x0 + xx] = 12; }
             }
-            // Pack buildings take the civilisation's colours (CIV_ART), then the lot's own roof colour
-            var base = spec.sprite || 'bHouseA', src = bases.indexOf(base) >= 0 ? C.civ + '_' + base : base;
-            var sprite = spec.prop ? 'tp_' + spec.prop : 'tb_' + src + '~' + (spec.roof || 0) + (spec.sat ? '~' + spec.sat : '');
-            var p = { x: x0 + lot.x0, y: y0 + lot.y1, footprint: [w, h], kind: 'flavour', sprite: sprite, label: 'Look', name: spec.name, lines: spec.lines || [civ.houseLines[Town.strSeed(C.civ + L) % civ.houseLines.length]], tall: true, glow: spec.glow !== false };
+            var p = { x: x0 + lot.x0, y: y0 + lot.y1, footprint: [w, h], kind: 'flavour', sprite: spec.sprite, label: 'Look', name: spec.name, lines: spec.lines || [civ.houseLines[U.seedOf(C.civ + L) % civ.houseLines.length]], tall: true, glow: spec.glow !== false };
             if (holes.length) p.holes = holes;
             if (spec.id) {
                 var lore = civ[spec.id] || {};
@@ -336,8 +333,8 @@
             if (onFixed && !d.rug) continue;
             for (var oy = 0; oy < fp[1]; oy++) for (var ox = 0; ox < fp[0]; ox++) seen[(lx3 + ox) + ',' + (ly3 + oy)] = true;
             // Several looks for the same thing (trees, flowers): picked by position
-            var spr = d.variants ? d.variants[Math.floor(Town.hash(X3, Y3, 5) * d.variants.length)] : d.sprite;
-            if (spr.charAt(0) === '@') spr = C.civ + '_' + spr.slice(1);   // '@bAwning': in the civilisation's colours
+            var spr = d.variants ? d.variants[Math.floor(U.hash32(X3, Y3, 5) * d.variants.length)] : d.sprite;
+            if (spr === 'fenceV' && (tch(lx3 - 1, ly3) === 'f' || tch(lx3 + 1, ly3) === 'f')) spr = 'fenceVs';   // turning off a row of fence
             var q = { x: X3, y: Y3 + fp[1] - 1, footprint: fp, kind: d.kind || (d.rug ? 'rug' : d.lines ? 'flavour' : 'deco'), sprite: spr };
             ['label', 'lines', 'name', 'id', 'loot', 'reward', 'glow'].forEach(function (k) { if (d[k] !== undefined) q[k] = d[k]; });
             if (d.pass) q.pass = true;
@@ -349,7 +346,7 @@
         var wild = T.wild || [];
         if (wild.length) for (var ly4 = 0; ly4 < TH; ly4++) for (var lx4 = 0; lx4 < TW; lx4++) {
             if (gch(lx4, ly4) !== ',' || tch(lx4, ly4) !== '.') continue;
-            var X4 = x0 + lx4, Y4 = y0 + ly4, hv = Town.hash(X4, Y4, 77);
+            var X4 = x0 + lx4, Y4 = y0 + ly4, hv = U.hash32(X4, Y4, 77);
             if (isFixed(X4, Y4) || hv > 0.45) continue;
             map.props.push({ x: X4, y: Y4, footprint: [1, 1], kind: 'deco', pass: true, sprite: wild[Math.floor(hv / 0.45 * wild.length)] });
         }
@@ -469,6 +466,12 @@
             }
         });
         if (def.lander) map.lander = def.lander;
+        // Carpets and standards for the embassies (just for show: nothing is blocked)
+        if (id === 'hub') map.npcs.forEach(function (n) {
+            if ((SC.data.embassies || []).indexOf(n.id) < 0) return;
+            map.props.push({ x: n.x, y: n.y, footprint: [1, 1], kind: 'rug', pass: true, sprite: 'rug_' + n.id });
+            [-1, 1].forEach(function (d) { map.props.push({ x: n.x + d, y: n.y - 1, footprint: [1, 1], kind: 'deco', pass: true, sprite: 'std_' + n.id }); });
+        });
         return map;
     }
 

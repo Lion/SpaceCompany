@@ -127,7 +127,8 @@
             if (!vx && !vy && rt.path && rt.path.length) {
                 var nxt = rt.path[0], tx = (nxt.x + 0.5) * TILE, ty = (nxt.y + 0.5) * TILE;
                 var ddx = tx - S.player.x, ddy = ty - S.player.y, dist = Math.hypot(ddx, ddy);
-                if (dist < 3) { S.player.x = tx; S.player.y = ty; rt.path.shift(); }
+                // Arrive if this frame's step would reach it: on slow frames a step can jump right over the spot
+                if (dist < Math.max(3, 130 * dt)) { S.player.x = tx; S.player.y = ty; rt.path.shift(); }
                 else { vx = ddx / dist; vy = ddy / dist; }
                 if (!rt.path.length) {
                     rt.path = null;

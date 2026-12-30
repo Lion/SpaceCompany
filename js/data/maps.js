@@ -103,7 +103,7 @@
                 { x: 16, y: 9, kind: 'deco', sprite: 'nBookshelf' },
                 { x: 8, y: 12, footprint: [2, 1], kind: 'task', id: 'door', sprite: 'door', label: 'Leave' }
             ],
-            npc: { x: 14, y: 7, id: 'adaOffice', name: 'Iris', look: 'foreman' }
+            npc: { x: 14, y: 7, id: 'adaOffice', name: 'Iris', look: 'irisOffice' }
         },
         earth: {
             name: 'The Valley', generator: 'island', W: 48, H: 36, seed: 1337,
@@ -363,7 +363,7 @@
             items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
                 item(-7, -3, 'tentTorn', [3, 2], say(['Sol\'s tent. It has more patches than tent.'])),
                 item(-4, 2, 'campfire', [2, 1], say(['A campfire. In space. Sol says not to ask how.'])),
-                item(5, 3, 'bBarrels', [3, 1]), item(6, -3, 'crate'), item(7, -3, 'crate'), item(7, -2, 'crate'),
+                item(5, 3, 'barrels', [3, 1]), item(6, -3, 'crate'), item(7, -3, 'crate'), item(7, -2, 'crate'),
                 item(8, 1, 'signpost', [1, 1], say(['"SOL\'S CLAIM. KEEP OFF. THIS MEANS YOU." Underneath, smaller: "unless you brought beans"']))] },
         europa: { paving: { a: '#9ab8c8', b: '#94b2c2', line: '#7090a4', fleck: '#b8d4e2' }, paths: [[-9, 1, 9, 2]],
             items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
@@ -373,9 +373,11 @@
             items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
                 item(-7, -3, 'tent2', [3, 2], say(['Professor Hale\'s field lab. Every surface is covered in labelled rocks.'])),
                 item(7, -3, 'tent', [3, 2]), item(-4, 3, 'lampPost'), item(4, 3, 'lampPost'), item(7, 4, 'crate'), item(8, 4, 'crate'),
-                item(-8, 3, 'bBarrels', [3, 1]), item(10, 0, 'dish', [1, 1])] }
+                item(-8, 3, 'barrels', [3, 1]), item(10, 0, 'dish', [1, 1])] }
     };
     Object.keys(CAMPS).forEach(function (id) { SC.data.maps[id].camp = CAMPS[id]; });
+    // Each faction on the Hub has its carpet and standards. You can walk right through: they change nothing but the view
+    SC.data.embassies = ['nyx', 'carnelian', 'prasnian', 'hyacinite', 'kitrinos', 'moviton'];
 
     // Alien cities around other stars: generated around the landing site (see world/maps.js)
     SC.data.maps.proxima.city = { civ: 'ooli', w: 74, h: 48, bw: 10, bh: 7, street: 2, citizens: 30 };
