@@ -186,8 +186,8 @@
     // Somebody's in the way: go round them, or stop beside them if they're standing on the spot
     // itself. If they're blocking the only way through, wait a few seconds for them to move
     function replan() {
-        var path = rt.path, target = rt.pathTarget, tries = (rt.tries || 0) + 1, end = target || path[path.length - 1];
-        function within(d) { return function (x, y) { return Math.abs(x - end.x) <= d && Math.abs(y - end.y) <= d; }; }
+        var path = rt.path, target = rt.pathTarget, tries = (rt.tries || 0) + 1, end = path[path.length - 1], tiles = target ? SC.tilesOf(target) : [end];
+        function within(d) { return function (x, y) { return tiles.some(function (q) { return Math.abs(x - q.x) <= d && Math.abs(y - q.y) <= d; }); }; }
         if (!target && SC.walkTo(within(0))) return;
         if (SC.walkTo(within(1), target)) return;
         if (tries < 8) { rt.path = path; rt.pathTarget = target; rt.stuck = -0.5; rt.tries = tries; }

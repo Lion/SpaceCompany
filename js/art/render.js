@@ -85,6 +85,17 @@
     function anchor(p) { return { x: (p.x + (p.footprint || [1, 1])[0] / 2) * P, y: (p.y + 0.5) * P }; }
     function buildingAnchor(type, x, y) { var f = SC.data.buildings[type].footprint || [1, 1]; return { x: (x - Math.floor((f[0] - 1) / 2) + f[0] / 2) * P, y: (y + 0.5) * P }; }
     function nodeName(n, st, i) { var def = SC.data.nodes[n.type]; return st.hp <= 0 ? def.spriteDone : Pixels.pick(def.sprite, i); }
+    function boxOf(e) {
+        var m = SC.map(), x = (e.x + 0.5) * P, y = (e.y + 0.5) * P, name, a;
+        if (e.kind === 'node') name = nodeName(m.nodes[e.i], S.nodes[S.map][e.i], e.i);
+        else if (e.kind === 'building') { a = buildingAnchor(e.b.type, e.b.x, e.b.y); name = SC.tier(e.b).sprite; }
+        else if (e.kind === 'prop') { a = anchor(e.prop); name = e.prop.sprite; }
+        else if (e.kind === 'npc') { name = 'c_' + SC.lookOf(e.npc.look); if (e.npc.fx !== undefined) { x = (e.npc.fx + 0.5) * P; y = (e.npc.fy + 0.5) * P; } y += 7; }
+        else name = 'lander';
+        if (a) { x = a.x; y = a.y; }
+        var s = Pixels.sprite(name); if (!s) return { x0: (x - P / 2) / K, y0: (y - P / 2) / K, x1: (x + P / 2) / K, y1: (y + P / 2) / K };
+        var f = s.f[0], u = P / s.k; return { x0: (x + f[5] * u) / K, y0: (y + f[6] * u) / K, x1: (x + (f[5] + f[3]) * u) / K, y1: (y + (f[6] + f[4]) * u) / K };
+    }
     var SWAY = /^(tree|sunflowers|flowers|tuft|wheat|carrots|moss|pods|reed|fern|bush|wish)/;
     function wind(x, y, time) { if (SC.reducedMotion) return 0; var s = Math.sin(time * 1.3 + x * 0.02 + y * 0.013) * (0.7 + 0.5 * Math.sin(time * 0.31 + x * 0.005)); return s > 0.72 ? 1 : s < -0.86 ? -1 : 0; }
     function brush(x, y) { var dx = x - S.player.x * K, dy = y - S.player.y * K - 5; return S.player.moving && Math.hypot(dx, dy) < 18 ? (dx >= 0 ? 2 : -2) : 0; }
@@ -203,7 +214,7 @@
             list.push({ y: fy * P + 21, foot: [x, y, 7], draw: function () {
                 var name = 'c_' + (npc.look || 'foreman'); put(name, x, y, Pixels.charFrame(dir || 'down', npc.moving && !SC.reducedMotion, anim, seed));
                 var wants = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada') : !!npc.intro && !S.flags['met_' + npc.id], side = npc.quests && SC.sideMarker(npc);
-                if (wants || side) put(side === 'new' ? 'markerQuest' : side === 'ready' ? 'markerReady' : 'marker', x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 3.4 + seed) * 1.5)), 0);
+                if ((wants || side) && !(rt.promptFor === npc)) put(side === 'new' ? 'markerQuest' : side === 'ready' ? 'markerReady' : 'marker', x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 3.4 + seed) * 1.5)), 0);
             } });
         });
         if (m.lander) { var lx = (m.lander.x + 0.5) * P, ly = (m.lander.y + 0.5) * P; list.push({ y: m.lander.y * P + 21, n: 'lander', x: lx, ay: ly, draw: function () { put('lander', lx, ly); } }); }
@@ -324,13 +335,17 @@
             if (!ok) texts.push({ t: SC.placeProblem(rt.buildMode, mouse.tx, mouse.ty), x: (mouse.tx + 0.5) * P, y: (mouse.ty + 1) * P + 10, tag: '#c23b52', ink: '#fff' });
         }
         var tgt = !SC.dialogue.open && !rt.panelOpen && !rt.buildMode && !rt.action ? SC.nearbyTarget() : null;
+        rt.prompt = null; rt.promptFor = tgt && tgt.npc;
         if (tgt) {
             var x = (tgt.x + 0.5) * P, top = 33, base = (tgt.y + 0.5) * P;
             if (tgt.kind === 'node') { var tn = m.nodes[tgt.i]; x = (tn.x + 0.5) * P; base = (tn.y + 0.5) * P; top = Pixels.height(nodeName(tn, S.nodes[S.map][tgt.i], tgt.i)); }
             else if (tgt.kind === 'building') { var ba = buildingAnchor(tgt.b.type, tgt.b.x, tgt.b.y); x = ba.x; base = ba.y; top = Pixels.height(SC.tier(tgt.b).sprite) + (tgt.b.type === 'pad' && S.rocket ? 30 : 0); }
             else if (tgt.kind === 'prop' && tgt.prop) { var pa = anchor(tgt.prop); x = pa.x; base = pa.y; top = Pixels.height(tgt.prop.sprite); }
             else if (tgt.kind === 'npc') top = 46;
-            texts.push({ t: (rt.touchUsed ? 'Tap: ' : 'E: ') + SC.promptFor(tgt), x: x, y: Math.max(CY + 14, base - Math.min(top, 72) - 9), tag: '#fff3d9', ink: '#3a2348', tail: true });
+            var py = Math.max(CY + 24, base - Math.min(top, 72) - 1), bob = SC.reducedMotion ? 0 : Math.round(Math.sin(time * 4));
+            rt.prompt = { x: x / K, y: (py - 11) / K };
+            Pixels.draw(ctx, 'act_' + SC.iconFor(tgt), Math.round(x) - CX, Math.round(py) - CY + bob, 0);
+            if (!rt.touchUsed) texts.push({ t: 'E', s: 8, x: x + 15, y: py - 5, tag: '#3a2348', ink: '#fff3d9' });
         }
         rt.floaters.forEach(function (f) { texts.push({ t: f.text, x: f.x * K, y: (f.y - f.t * 24) * K, a: Math.min(1, (1 - f.t / 1.4) * 1.6), ink: f.color }); });
     }
@@ -347,7 +362,7 @@
     /* ---------- What the game asks for (see js/view.js) ---------- */
 
     SC.setArt({
-        view: view, resize: resize, render: render, enter: Pixels.enter,
+        view: view, resize: resize, render: render, enter: Pixels.enter, box: boxOf,
         portrait: function (c, look) {
             if (c.width !== 56) c.width = c.height = 56;
             var g = c.getContext('2d'); g.clearRect(0, 0, 56, 56); Pixels.whenLoaded([Pixels.page('p_' + look)], function () { Pixels.fit(g, 'p_' + look, 56, 56); });

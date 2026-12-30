@@ -41,16 +41,17 @@
             if (SC.placeBuilding(rt.buildMode, t.x, t.y)) rt.buildMode = null;
             return;
         }
-        var p = SC.playerTile();
-        var target = SC.entityAt(t.x, t.y);
+        var p = SC.playerTile(), v = SC.view;
+        var target = SC.pick(e.clientX / v.scale + v.camX, e.clientY / v.scale + v.camY, (e.pointerType === 'touch' ? 52 : 16) / v.scale);
         if (SC.S.flags.inBed) {
             // Still in bed: the alarm is the only thing you can reach
             SC.interact(target && target.kind === 'prop' && target.prop.id === 'alarm' ? target : SC.nearbyTarget());
             return;
         }
         if (target && SC.interactable(target)) {
-            if (Math.abs(target.x - p.x) <= 1 && Math.abs(target.y - p.y) <= 1) { SC.interact(target); return; }
-            SC.walkTo(function (x, y) { return Math.abs(x - target.x) <= 1 && Math.abs(y - target.y) <= 1; }, target);
+            var tiles = SC.tilesOf(target), beside = function (x, y) { return tiles.some(function (q) { return Math.abs(x - q.x) <= 1 && Math.abs(y - q.y) <= 1; }); };
+            if (beside(p.x, p.y)) { SC.interact(target); return; }
+            if (!SC.walkTo(beside, target) && !SC.blocked(t.x, t.y)) SC.walkTo(function (x, y) { return x === t.x && y === t.y; });
         } else if (!SC.blocked(t.x, t.y)) {
             SC.walkTo(function (x, y) { return x === t.x && y === t.y; });
         }

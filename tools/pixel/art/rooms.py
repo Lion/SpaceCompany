@@ -338,6 +338,35 @@ def bubble(R, mark, key, tail=True):
 MARK = {'k': INK, 'w': WHITE[5], 'g': GREEN[0]}
 art('marker', 'common', shadow=None)(bubble(CREAM[:2] + ramp('dcc8a8', 'f8ecd0', 'fffaea', 'ffffff'), ['k k k', 'k k k'], MARK))
 art('markerQuest', 'common', shadow=None)(bubble(GOLD, ['kk', 'kk', 'kk', 'kk', '  ', 'kk'], MARK)); art('markerReady', 'common', shadow=None)(bubble(GREEN, ['     w', '    ww', 'w  ww ', 'wwww  ', ' ww   '], MARK)); art('alert', 'common', shadow=None)(bubble(RED, ['ww', 'ww', 'ww', 'ww', '  ', 'ww'], MARK, False))
+# What you can do with the thing in reach: a speech bubble with a picture in it. The tail's point is at (0, 0)
+ACT = {'k': INK, 'w': WHITE[5], 's': STONE[4], 'd': STONE[2], 'o': WOOD[4], 'n': WOOD[2], 'r': RED[3], 'g': GOLD[4], 'y': GOLD[5], 'b': ramp('3f7fd0')[0], 'c': ramp('9fd4ff')[0], 't': ramp('2f9d8a')[0], 'v': ramp('7a4fc0')[0], 'f': ramp('ffd9b0')[0]}
+ACTS = {
+    'talk': ['  kkkkkkkk  ', ' kwwwwwwwwk ', 'kwwwwwwwwwwk', 'kwkkwkkwkkwk', 'kwkkwkkwkkwk', 'kwwwwwwwwwwk', ' kwwwwwwwwk ', '  kwwkkkkk  ', '  kwk       ', '  kk        '],
+    'look': ['  kkkkk     ', ' kccccck    ', 'kcwwccck    ', 'kcwccccck   ', 'kcccccck    ', 'kcccccck    ', ' kccccck    ', '  kkkkkonk  ', '       konk ', '        konk', '         kk '],
+    'read': [' kkkk  kkkk ', 'kwwwwkkwwwwk', 'kwddwwwwddwk', 'kwwwwkkwwwwk', 'kwddwkkwddwk', 'kwwwwkkwwwwk', 'kwddwkkwddwk', 'krwwwkkwwwrk', ' krrrkkrrrk ', '  kkkkkkkk  '],
+    'pick': ['  kkkkkk    ', ' kssssssk   ', '  kkkksssk  ', '     konskk ', '    konkssk ', '   konk ksk ', '  konk  ksk ', ' konk   ksk ', 'konk     k  ', 'knk         ', ' k          '],
+    'axe': ['     kkkk   ', '    kssssk  ', '   kssssook ', '   ksssoosk ', '   kssooksk ', '    kookssk ', '    konkkk  ', '   konk     ', '  konk      ', ' konk       ', ' kkk        '],
+    'hand': ['    kk      ', '   kffk     ', '   kffk     ', '   kffkkk   ', '   kffkffkk ', ' kkkffkffffk', 'kffkfffffffk', 'kfffffffffk ', ' kffffffffk ', '  kfffffffk ', '   kkkkkkk  '],
+    'door': [' kkkkkkkk   ', ' kooooook   ', ' konnnnok   ', ' konnnnok   ', ' konnnnok   ', ' koooooyk   ', ' konnnnok   ', ' konnnnok   ', ' konnnnok   ', ' kooooook   ', 'kkkkkkkkkk  '],
+    'chest': ['  kkkkkkkk  ', ' kooooooook ', 'kogooooogok ', 'kogooooogok ', 'kkkkkykkkkk ', 'kngnnynngnk ', 'kngnnnnngnk ', 'kngnnnnngnk ', 'kkkkkkkkkkk '],
+    'rocket': ['     kk     ', '    krrk    ', '   krrrrk   ', '   kwwwwk   ', '   kwbbwk   ', '   kwbbwk   ', '   kwwwwk   ', '  krwwwwrk  ', ' krrwwwwrrk ', ' krkkkkkkrk ', '  k gyyg k  ', '     yy     '],
+    'bus': [' kkkkkkkkkk ', 'krrrrrrrrrrk', 'krccrccrccrk', 'krccrccrccrk', 'krrrrrrrrrrk', 'kwwwwwwwwwwk', 'krrrrrrrrrgk', 'kkkkkkkkkkkk', ' kddk  kddk ', '  kk    kk  '],
+    'mug': ['  www ww    ', ' wwwwwwww   ', 'kwwwwwwwwk  ', 'kgggggggkkk ', 'kgygygygk k ', 'kgygygygk k ', 'kgygygygk k ', 'kgygygygkkk ', 'kgggggggk   ', ' kkkkkkk    '],
+    'music': ['     kkkkkk ', '     kvvvvk ', '     kkkkvk ', '     k  kvk ', '     k  kvk ', '     k  kvk ', '  kkkk kkvk ', ' kvvvkkvvvk ', ' kvvvkkvvvk ', '  kkk  kkk  '],
+    'gear': ['    kkkk    ', ' kk kssk kk ', 'kssksssskssk', 'kssssssssssk', ' ksskkkkssk ', 'kssk    kssk', 'kssk    kssk', ' ksskkkkssk ', 'kssssssssssk', 'kssksssskssk', ' kk kssk kk ', '    kkkk    '],
+    'flask': ['   kkkkkk   ', '    kwwk    ', '    kwwk    ', '    kwwk    ', '   kwwwwk   ', '  kwwwwwwk  ', '  kttttttk  ', ' kttwtttttk ', ' kttttttwtk ', ' kttttttttk ', '  kkkkkkkk  '],
+    'box': ['  kkkkkkkk  ', ' koooggoook ', 'koooogoooook', 'kkkkkkkkkkkk', 'knnnnggnnnnk', 'knnnnggnnnnk', 'knnnnnnnnnnk', 'knnnnnnnnnnk', 'knnnnnnnnnnk', 'kkkkkkkkkkkk'],
+    'bag': ['    kkkk    ', '   k    k   ', '  kk    kk  ', ' kkkkkkkkkk ', ' krrrrrrrrk ', ' krwrrrrwrk ', ' krrwwwwrrk ', ' krrrrrrrrk ', ' krrrrrrrrk ', '  kkkkkkkk  '],
+    'drop': ['     kk     ', '    kbbk    ', '    kbbk    ', '   kbbbbk   ', '  kbbbbbbk  ', ' kbcbbbbbbk ', ' kbcbbbbbbk ', ' kbccbbbbbk ', '  kbbbbbbk  ', '   kkkkkk   ']
+}
+def act(mark):
+    def f(c):
+        w, h = max(len(r) for r in mark), len(mark); C = ramp('dcc8a8', 'f8ecd0', 'fffaea', 'ffffff')
+        c.r(-9, -20, 18, 18, INK); c.r(-10, -19, 20, 16, INK); c.r(-9, -19, 18, 16, C[2]); c.r(-9, -4, 18, 1, C[0]); c.r(-9, -19, 18, 1, C[3])
+        c.r(-3, -3, 6, 2, INK); c.r(-2, -1, 4, 1, INK); c.r(-1, 0, 2, 1, INK); c.r(-2, -4, 4, 2, C[1]); c.r(-1, -2, 2, 1, C[1])
+        c.m(-(w // 2), -12 - (h + 1) // 2 + 1, mark, ACT)
+    return f
+for n, mark in ACTS.items(): art('act_' + n, 'common', shadow=None)(act(mark))
 @art('pin', 'common', shadow=None)
 def pin(c):
     # Where you're walking to: the point is at (0, 0)

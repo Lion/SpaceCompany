@@ -59,6 +59,25 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
     const moved = await page.evaluate(() => SC.S.player.x - (SC.view.camX + SC.view.w / SC.view.scale / 2)); check(moved > 40 && e1.seen[0] > 0 && e1.seen[0] < viewport.width, name + ': the view follows a building dragged to the edge (' + Math.round(moved) + ')');
     await page.locator('#placeStop').tap(); await choose(); const b0 = await state(); await page.locator('#placeGo').tap(); await page.waitForTimeout(900); const b1 = await state(), where = await page.evaluate(() => { const b = SC.S.buildings.earth.slice(-1)[0]; return [b.x, b.y, SC.rt.look]; });
     check(b1.n === b0.n + 1 && where[0] === b0.x && where[1] === b0.y && !where[2] && !b1.on && await pos() === start, name + ': Place builds it where it was shown, and the view comes back to you');
+    // Signs, doors and people: the top of the picture, the bubble and a near miss all count
+    const things = await page.evaluate(() => { const m = SC.map(), out = [], seen = {}; m.props.forEach((p, i) => { const k = p.sprite; if (seen[k] || !SC.interactable({ kind: 'prop', prop: p, index: i }) || p.kind === 'way' || p.kind === 'passage' || p.kind === 'bus' || p.kind === 'cache' || !/fingerpost|siteSign|signpost|milestone|well|h_bakery|h_forge|scarecrow|chalkboard/.test(k)) return; seen[k] = 1; out.push(i); }); return out; });
+    let missed = []; const tapThing = async (i, where) => {
+      const at = await page.evaluate(([i, where]) => {
+        const S = SC.S, p = SC.map().props[i], e = SC.entityAt(p.x, p.y), tiles = SC.tilesOf(e); let spot = null;
+        for (let r = 1; r < 5 && !spot; r++) for (const [dx, dy] of [[0, r], [r, r], [-r, r], [r, 0], [-r, 0]]) { const x = p.x + dx, y = p.y + dy; if (!SC.blocked(x, y)) { spot = [x, y]; break; } }
+        if (!spot) return null; S.player.x = (spot[0] + .5) * 32; S.player.y = (spot[1] + .5) * 32; S.player.dir = 'up'; SC.rt.path = null; SC.rt.touchUsed = true; SC.render(performance.now() / 1000);
+        const v = SC.view, b = SC.boxOf(e), w = b.x1 - b.x0, q = SC.rt.prompt, to = (x, y) => [(x - v.camX) * v.scale, (y - v.camY) * v.scale], same = q && SC.nearbyTarget().prop === p;
+        return where === 'top' ? to((b.x0 + b.x1) / 2, b.y0 + 4) : where === 'icon' ? (same ? to(q.x, q.y) : null) : w < 30 && !SC.interactable(SC.entityAt(Math.floor((b.x1 + 5) / 32), Math.floor((b.y0 + b.y1) / 64))) ? to(b.x1 + 5, (b.y0 + b.y1) / 2) : null;   // (unless that's something else's spot)
+      }, [i, where]);
+      if (!at || at[1] < 60 || at[1] > viewport.height - 130 || at[0] < 20 || at[0] > viewport.width - 20) return;
+      const want = await page.evaluate(i => SC.map().props[i].lines[0], i); await page.touchscreen.tap(at[0], at[1]); let got = null; for (let t = 0; t < 30 && !got; t++) { await page.waitForTimeout(40); got = await page.evaluate(() => SC.dialogue.open ? SC.dialogue.line : null); }
+      tries++; if (got !== want) missed.push([await page.evaluate(i => SC.map().props[i].sprite, i), where, got]);
+      await page.evaluate(() => { SC.dialogue.queue = []; SC.dialogue.onDone = null; SC.dialogue.open = false; document.getElementById('dialogue').classList.remove('open'); });
+    }; let tries = 0;
+    for (const i of things) for (const where of ['top', 'icon', 'side']) await tapThing(i, where);
+    await page.evaluate(() => { const p = SC.map().props.find(p => p.sprite === 'fingerpost'); SC.S.player.x = (p.x + 1.5) * 32; SC.S.player.y = (p.y + 1.5) * 32; SC.rt.path = null; }); await page.waitForTimeout(150); await pic('sign');
+    check(tries >= 8 && !missed.length, name + ': signs and doors open wherever you tap them (' + tries + ' taps' + (missed.length ? ', missed ' + JSON.stringify(missed) : '') + ')');
+    await page.evaluate(() => { SC.S.player.x = 171.5 * 32; SC.S.player.y = 98.5 * 32; SC.rt.path = null; }); await page.waitForTimeout(100);
     await page.evaluate(() => { const d = Pixels.draw; window.pins = 0; Pixels.draw = function (g, n) { if (n === 'pin') window.pins++; return d.apply(this, arguments); }; });
     await page.touchscreen.tap(viewport.width / 2 + 60, viewport.height / 2 + 30); await page.waitForTimeout(300); await pic('pin'); const pinned = await page.evaluate(() => window.pins); await page.waitForTimeout(3000);
     const gone = await page.evaluate(async () => { const a = window.pins; await new Promise(r => setTimeout(r, 300)); return !SC.rt.path && window.pins === a; });

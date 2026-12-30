@@ -7,6 +7,7 @@
  *   resize()                      the window changed
  *   render(time)                  draw one frame of the world
  *   portrait(canvas, look, face)  who's talking (face: 0 at rest, 1 talking, 2 blinking); sets the canvas's size
+ *   box(e)                        where something's picture is, in world units (for tapping it)
  *   buildingIcon(type)            a canvas with a building's picture, for the build menu
  *   resourceIcon(id)              HTML for a resource's icon, or null
  * It also decides what time of day it is and when it rains.
@@ -49,6 +50,7 @@
     SC.toTile = function (clientX, clientY) { var v = SC.view; return { x: Math.floor((clientX / v.scale + v.camX) / SC.TILE), y: Math.floor((clientY / v.scale + v.camY) / SC.TILE) }; };
     SC.buildingIcon = function (type) { return art.buildingIcon(type); };
     SC.resourceIcon = function (id) { return art.resourceIcon(id); };
+    SC.boxOf = function (e) { return art.box(e); };      // the picture of a thing, in world units: { x0, y0, x1, y1 }
     SC.portrait = function (canvas, look, face) { art.portrait(canvas, look, face); };
     window.addEventListener('resize', function () { art.resize(); });
 }(SC));

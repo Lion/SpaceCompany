@@ -92,6 +92,46 @@
         return 'Open ' + SC.tier(e.b).name;
     };
 
+    // ...and as a picture (the sprite act_<icon>), which is what floats over it
+    var ICONS = [[/^(Read|Check email)/, 'read'], [/^(Look|Inspect|Watch)/, 'look'], [/^(Leave|Go |Board|Back )/, 'door'], [/^Browse/, 'bag'], [/^(Drink|Order|Make coffee)/, 'mug'], [/^Start a song/, 'music'], [/^Bus/, 'bus'], [/^Chop/, 'axe'], [/^(Mine|Chip|Break|Harvest)/, 'pick'], [/^Collect/, 'drop'], [/^Talk/, 'talk'], [/^(Rocket|Launch)/, 'rocket'], [/^Enter Lab/, 'flask'], [/^Storage/, 'box']];
+    SC.iconFor = function (e) {
+        if (e.kind === 'prop' && e.prop.kind === 'cache') return 'chest';
+        if (e.kind === 'building' && !/^(lab|warehouse|pad)$/.test(SC.data.buildings[e.b.type].use)) return 'gear';
+        var text = SC.promptFor(e); for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0].test(text)) return ICONS[i][1];
+        return 'hand';
+    };
+    // The tiles something stands on
+    SC.tilesOf = function (e) {
+        if (e.kind === 'building') return SC.footprint(e.b.type, e.b.x, e.b.y);
+        if (e.kind !== 'prop') return [{ x: e.x, y: e.y }];
+        var p = e.prop, out = []; for (var y = p.y - (p.footprint[1] || 1) + 1; y <= p.y; y++) for (var x = p.x; x < p.x + p.footprint[0]; x++) out.push({ x: x, y: y });
+        return out;
+    };
+    /*
+     * What a tap at (x, y) means, in world units, if not just the ground. You can tap any part of
+     * a thing's picture (the top of a signpost, a roof) or the bubble over it, and small things
+     * have some room around them. size: how big a target should be at least
+     */
+    SC.pick = function (x, y, size) {
+        var T = TILE, tx = Math.floor(x / T), ty = Math.floor(y / T), pr = SC.rt.prompt, best = null, score = 1e9, seen = [];
+        if (pr && Math.abs(x - pr.x) < Math.max(14, size / 2) && Math.abs(y - pr.y) < Math.max(14, size / 2)) { var now = SC.nearbyTarget(); if (now) return now; }
+        var here = SC.entityAt(tx, ty); if (SC.interactable(here)) return here;
+        for (var cy = ty - 1; cy <= ty + 7; cy++) for (var cx = tx - 6; cx <= tx + 6; cx++) {
+            var e = SC.entityAt(cx, cy); if (!SC.interactable(e)) continue;
+            var key = e.prop || e.b || e.npc || e; if (seen.indexOf(key) >= 0) continue; seen.push(key);
+            var b = SC.boxOf(e); if (!b) continue;
+            // Trees and rocks stand close together with ground between them, so they have to be hit squarely
+            var node = e.kind === 'node', w = b.x1 - b.x0, h = b.y1 - b.y0, mx = node ? -w * 0.2 : Math.max(4, (size - w) / 2), my = node ? -h * 0.1 : Math.max(4, (size - h) / 2);
+            var dx = Math.max(b.x0 - x, x - b.x1, 0), dy = Math.max(b.y0 - y, y - b.y1, 0); if (x < b.x0 - mx || x > b.x1 + mx || y < b.y0 - my || y > b.y1 + my) continue;
+            // On the picture beats near it, and what's in front beats what's behind
+            var s = dx || dy ? 1000 + Math.hypot(dx, dy) : 500 - b.y1 + y; if (s < score) { score = s; best = e; }
+        }
+        if (!best) return null;
+        // Go for the nearest part of it
+        var tiles = SC.tilesOf(best).sort(function (a, b) { return Math.hypot(a.x - tx, a.y - ty) - Math.hypot(b.x - tx, b.y - ty); });
+        return SC.entityAt(tiles[0].x, tiles[0].y) || best;
+    };
+
     // The thing you would interact with: adjacent, preferring the one you face
     SC.nearbyTarget = function () {
         // In bed, the only thing within reach is that alarm clock
