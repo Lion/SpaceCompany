@@ -136,9 +136,12 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   check(valley.W === 216 && valley.lore >= 4 && valley.caches >= 5, 'the valley is bigger, with landmarks and supply caches to find');
   const visit = async (kind) => {
     const pr = await ev((kind) => { const m = SC.map(), i = m.props.findIndex(p => p.kind === kind); return Object.assign({ i }, m.props[i]); }, kind);
-    await tap(pr.x, pr.y);
-    for (let i = 0; i < 300 && !(await ev((i) => SC.found(SC.S.map, i), pr.i)); i++) await page.waitForTimeout(100);
-    await closeDialogue();
+    // (somebody may be standing in front of it, and get talked to instead: say hello and try again)
+    const got = () => ev((i) => SC.found(SC.S.map, i), pr.i);
+    for (let go = 0; go < 4 && !(await got()); go++) {
+      await tap(pr.x, pr.y); for (let i = 0; i < 150 && !(await got()) && !(await dialogueOpen()); i++) await page.waitForTimeout(100);
+      await closeDialogue();
+    }
   };
   await visit('cache');
   const afterCache = await ev(() => ({ n: SC.discoveries(), metal: SC.have('metal') }));
