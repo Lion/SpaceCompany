@@ -165,7 +165,19 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         if (h > 0.86 && fx > 12 && fx < 36 && fy > 14 && fy < 34 && fy % 4 === 2) return shaded(G[0], 0.3);
         return G[t];
     }
-    function stoneOf(kind, x, y, C) { return kind === 'setts' ? laid(x, y, C, 7, 11, 71, true) : kind === 'cobbles' ? laid(x, y, C, 8, 10, 73, true) : laid(x, y, C, 12, 20, 75, false); }
+    // Something that grew: overlapping scales, lit along the lip, with here and there a little flower of a creature
+    function scales(x, y, C, w, h) {
+        var row = Math.floor(y / h), r = w / 2, k, R, off, a, dx, dy, d;
+        for (k = -1; k < 2; k++) {                                                              // each row lies over the one below it
+            R = row + k; off = (R & 1) * r; a = Math.floor((x - off) / w); dx = x + 0.5 - off - (a + 0.5) * w; dy = y + 0.5 - R * h; d = dy < 0 ? Math.abs(dx) : Math.sqrt(dx * dx + dy * dy);
+            if (d <= r || k === 1) break;
+        }
+        if (d > r - 1.1) return C[0]; if (d > r - 2.4 && dy > 0) return dx < r * 0.35 ? C[4] : C[2];
+        var n = hash(a, R, 83), far = Math.abs(dx) + Math.abs(dy - h * 0.62);
+        if (n > 0.95 && far < 2.6) return far < 1.1 ? C[4] : C[5] || C[2];
+        return dy < h * 0.45 ? C[3] : C[n < 0.3 ? 2 : 1];
+    }
+    function stoneOf(kind, x, y, C) { return kind === 'scales' ? scales(x, y, C, 16, 6) : kind === 'setts' ? laid(x, y, C, 7, 11, 71, true) : kind === 'cobbles' ? laid(x, y, C, 8, 10, 73, true) : laid(x, y, C, 12, 20, 75, false); }
 
     /* ---------- One piece ---------- */
 
@@ -252,7 +264,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             else if (q === DIRT) c = dirt(x, y, W.dirt || W.ground);
             else if (q === FIELD) c = furrow(x, y, W.field || EARTH.field);
             else if (q === PAVE) { c = stoneOf(W.kind, x, y, paveC); if (up !== PAVE && up !== SQUARE && up !== TOP + (earth ? 0 : 9)) c = paveC[0]; else if ((lf !== PAVE && lf !== SQUARE) || (rt !== PAVE && rt !== SQUARE) || (dn !== PAVE && dn !== SQUARE)) c = paveC[0]; }
-            else if (q === SQUARE) { c = laid(x, y, W.square || paveC, 12, 16, 77, false); if (up !== SQUARE || lf !== SQUARE || rt !== SQUARE || dn !== SQUARE) c = (W.square || paveC)[0]; else if (mat[k - 2 * w] !== SQUARE || mat[k - 2] !== SQUARE || mat[k + 2] !== SQUARE || mat[k + 2 * w] !== SQUARE) c = (W.square || paveC)[4]; }
+            else if (q === SQUARE) { c = W.kind === 'scales' ? scales(x, y, W.square || paveC, 24, 9) : laid(x, y, W.square || paveC, 12, 16, 77, false); if (up !== SQUARE || lf !== SQUARE || rt !== SQUARE || dn !== SQUARE) c = (W.square || paveC)[0]; else if (mat[k - 2 * w] !== SQUARE || mat[k - 2] !== SQUARE || mat[k + 2] !== SQUARE || mat[k + 2 * w] !== SQUARE) c = (W.square || paveC)[4]; }
             else if (q === BANK) c = shaded(W.ground[0], 0.45);
             else {
                 c = earth ? grass(x, y, W.ground) : W.kind === 'deck' ? deck(x, y, W) : dust(x, y, W);
@@ -306,7 +318,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             if (tileAt(tx, n) === 1 && b - a < 6) { var hw = (b - a + 1) * P / 2 - 5, dx = (x + 0.5 - (a + b + 1) * P / 2) / hw, r = dx * dx + Math.pow((fy - 14) / 11, 2); if (r < 1) return fy > 10 ? shaded((W.water || EARTH.water)[0], 0.55) : [38, 28, 66]; if (r < 1.35 && fy < 13) return paveC[3]; }
             var A = W.water || EARTH.water; if (fy > 12) return shaded(A[1], 0.45);
             if (fy === 12) return shaded(A[0], 0.6);
-            var c = laid(x, y, paveC, 6, 13, 79, false); return shaded(c, fy < 2 ? 0.55 : fy > 9 ? 0.52 : 0.3);
+            var c = W.kind === 'scales' ? paveC[[0, 2, 4, 1, 1, 3][((x % 6) + 6) % 6]] : laid(x, y, paveC, 6, 13, 79, false); return shaded(c, fy < 2 ? 0.55 : fy > 9 ? 0.52 : 0.3);
         }
         function sea(x, y, v, W, k) {
             var A = W.water, n = v + (noise(x / 7, y / 5, 151) - 0.5) * 0.12, far = patch(x, y, 155), t = n > 0.30 ? 3 : n > 0.10 ? 2 : far > 0.5 ? 1 : 0;
