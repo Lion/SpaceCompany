@@ -128,7 +128,7 @@
             var vx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
             var vy = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
             if (vx || vy) { rt.path = null; rt.pathTarget = null; }
-            else if (rt.follow) { var way = steer(rt.follow, dt); if (way) { vx = way[0]; vy = way[1]; } }
+            else if (rt.follow) { var way = steer(rt.follow); if (way) { vx = way[0]; vy = way[1]; } }
             if (!rt.path) rt.squeeze = false;
             if (!vx && !vy && rt.path && rt.path.length) {
                 var nxt = rt.path[0], tx = (nxt.x + 0.5) * TILE, ty = (nxt.y + 0.5) * TILE;
@@ -144,7 +144,7 @@
             if (vx || vy) {
                 rt.action = null;
                 var len = Math.hypot(vx, vy), sp = pace;
-                if (rt.follow && !rt.path) sp = Math.min(sp, len);      // (don't step past the finger)
+                if (rt.follow) sp = Math.min(sp, len);      // (don't step past the finger)
                 vx = vx / len * sp; vy = vy / len * sp;
                 // Face the way you're mostly going. Near a true diagonal, don't flick between the two
                 var side = /left|right/.test(S.player.dir), lean = Math.abs(vx) * (side ? 1.15 : 1) > Math.abs(vy) * (side ? 1 : 1.15);
@@ -156,7 +156,7 @@
                     rt.stuck = Math.hypot(S.player.x - wasX, S.player.y - wasY) < sp * 0.2 ? (rt.stuck || 0) + dt : 0;
                     if (rt.stuck > 0.3) replan();
                 }
-                S.player.moving = true;
+                S.player.moving = !rt.follow || Math.hypot(S.player.x - wasX, S.player.y - wasY) > sp * 0.1;      // (up against a wall, you stand still)
             } else S.player.moving = false;
         } else rt.follow = null;
 
@@ -189,26 +189,13 @@
         rt.floaters = rt.floaters.filter(function (f) { f.t += dt; return f.t < 1.4; });
     };
 
-    // After your finger: straight there if you can, round things if you can't, and along the edge of
-    // them if going round is a long way. Returns which way to step, or nothing if it has set a route
-    function steer(f, dt) {
-        var v = SC.view, x = f.x / v.scale + v.camX, y = f.y / v.scale + v.camY, dx = x - S.player.x, dy = y - S.player.y, dist = Math.hypot(dx, dy);
+    // After your finger: straight at it, whatever's in the way. You stop at things, or slide along them if
+    // you meet them at an angle, just as you do with the keys. Returns which way to step, if any
+    function steer(f) {
+        var v = SC.view, dx = f.x / v.scale + v.camX - S.player.x, dy = f.y / v.scale + v.camY - S.player.y, dist = Math.hypot(dx, dy);
         // Under your finger is near enough, and small wobbles don't set you off again
         f.there = dist < (f.there ? 24 : 10);
-        if (f.there) { rt.path = null; f.think = 0; return null; }
-        f.think = (f.think || 0) - dt;
-        if (f.think <= 0) {
-            f.think = 0.2; rt.path = null; f.straight = SC.clearWalk(S.player.x, S.player.y, x, y);
-            if (!f.straight) {
-                var tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), r = 0, open = false;
-                for (; r < 4 && !open; r++) for (var b = -r; b <= r; b++) for (var a = -r; a <= r; a++) if (!SC.blocked(tx + a, ty + b)) open = true;
-                r--; var long = 0, px = S.player.x, py = S.player.y;
-                if (open && SC.walkTo(function (X, Y) { return Math.abs(X - tx) <= r && Math.abs(Y - ty) <= r; })) (rt.path || []).forEach(function (q) { var qx = (q.x + 0.5) * TILE, qy = (q.y + 0.5) * TILE; long += Math.hypot(qx - px, qy - py); px = qx; py = qy; });
-                else { f.straight = true; f.think = 0.6; }
-                if (long > dist * 2.5 + 8 * TILE) { rt.path = null; f.straight = true; f.think = 0.6; }
-            }
-        }
-        return f.straight ? [dx, dy] : null;
+        return f.there ? null : [dx, dy];
     }
 
     // Somebody's in the way: go round them, or stop beside them if they're standing on the spot
