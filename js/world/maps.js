@@ -6,6 +6,11 @@
 (function (SC) {
     'use strict';
 
+    // The next person in a town's cast (data/voices.js), and the next thing to say about a stall or a house (dealt out in turn, so they don't repeat)
+    function cast(civ, n) { var list = SC.data.casts[civ]; return list[n % list.length]; }
+    var dealt = {};
+    function deal(civ, what) { var list = what === 'stalls' ? SC.data.stalls[civ] : SC.data.civs[civ].houseLines.concat(SC.data.moreHouses[civ] || []), k = civ + what; dealt[k] = (dealt[k] || 0) + 1; return list[(dealt[k] - 1) % list.length]; }
+
     var U = SC.util;
 
     /*
@@ -190,7 +195,7 @@
                         var base = pick(civ.buildings), fp = CITY_FOOTPRINT[base] || [3, 2];
                         if (fp[1] > 2 && row) { hx++; continue; }
                         if (hx + fp[0] > b.x + b.w) break;
-                        put({ x: hx, y: rowY, footprint: fp, kind: 'flavour', sprite: C.civ + '_' + base, label: 'Look', lines: [pick(civ.houseLines)] });
+                        put({ x: hx, y: rowY, footprint: fp, kind: 'flavour', sprite: C.civ + '_' + base, label: 'Look', lines: [(r(), deal(C.civ, 'houses'))] });
                         hx += fp[0] + 1 + Math.floor(r() * 2);
                     }
                 });
@@ -214,7 +219,7 @@
             } else if (type === 'market') {
                 pave();
                 [[1, 2], [5, 2], [1, 5], [5, 5]].forEach(function (o) {
-                    if (r() < 0.85) put({ x: b.x + o[0], y: b.y + o[1], footprint: [4, 1], kind: 'flavour', sprite: C.civ + '_bAwning', label: 'Browse', lines: [pick(civ.chatter)] });
+                    if (r() < 0.85) put({ x: b.x + o[0], y: b.y + o[1], footprint: [4, 1], kind: 'flavour', sprite: C.civ + '_bAwning', label: 'Browse', lines: [(r(), deal(C.civ, 'stalls'))] });
                 });
                 put({ x: b.x + b.w - 1, y: b.y, kind: 'deco', sprite: 'crate' });
             } else {
@@ -238,7 +243,7 @@
                 if (!tiles[gy] || tiles[gy][gx] !== 12 || occ[gx + ',' + gy]) continue;
                 if (fixed.some(function (f) { return Math.abs(f.x - gx) <= 1 && Math.abs(f.y - gy) <= 1; })) continue;
                 occ[gx + ',' + gy] = true;
-                map.npcs.push({ x: gx, y: gy, id: g.id, name: g.name, look: g.look, idle: g.idle, quests: g.quests, trades: g.trades });
+                map.npcs.push({ x: gx, y: gy, id: g.id, name: g.name, look: g.look, quests: g.quests, trades: g.trades });
                 return;
             }
         });
@@ -255,7 +260,7 @@
             var cx = x0 + Math.floor(r() * (x1 - x0)), cy = y0 + Math.floor(r() * (y1 - y0));
             if (tiles[cy][cx] !== 12 || occ[cx + ',' + cy] || fixed.some(function (f) { return Math.abs(f.x - cx) <= 2 && Math.abs(f.y - cy) <= 2; })) continue;
             occ[cx + ',' + cy] = true;
-            map.npcs.push({ x: cx, y: cy, id: 'citizen' + placed, name: pick(civ.names), look: C.civ + 'Citizen' + (placed % 6), idle: pick(civ.chatter), wander: true });
+            map.npcs.push({ x: cx, y: cy, id: 'citizen' + placed, name: (r(), r(), cast(C.civ, placed).name), cast: cast(C.civ, placed), look: C.civ + 'Citizen' + (placed % 6), wander: true });
             placed++;
         }
     }
@@ -307,7 +312,7 @@
                 var c0 = gch(xx, yy);
                 if (c0 === '^') { holes.push((x0 + xx) + ',' + (y0 + yy)); tiles[y0 + yy][x0 + xx] = 12; }
             }
-            var p = { x: x0 + lot.x0, y: y0 + lot.y1, footprint: [w, h], kind: 'flavour', sprite: spec.sprite, label: 'Look', name: spec.name, lines: spec.lines || [civ.houseLines[U.seedOf(C.civ + L) % civ.houseLines.length]], tall: true, glow: spec.glow !== false };
+            var p = { x: x0 + lot.x0, y: y0 + lot.y1, footprint: [w, h], kind: 'flavour', sprite: spec.sprite, label: 'Look', name: spec.name, lines: spec.lines || [deal(C.civ, 'houses')], tall: true, glow: spec.glow !== false };
             if (holes.length) p.holes = holes;
             if (spec.id) {
                 var lore = civ[spec.id] || {};
@@ -324,7 +329,7 @@
             if (c === '.' || c === ' ' || seen[lx3 + ',' + ly3]) continue;
             if (/[1-9]/.test(c)) {
                 var g = (civ.givers || [])[+c - 1];
-                if (g) { map.npcs.push({ x: X3, y: Y3, id: g.id, name: g.name, look: g.look, idle: g.idle, quests: g.quests, trades: g.trades }); occ[X3 + ',' + Y3] = true; }
+                if (g) { map.npcs.push({ x: X3, y: Y3, id: g.id, name: g.name, look: g.look, quests: g.quests, trades: g.trades }); occ[X3 + ',' + Y3] = true; }
                 continue;
             }
             var d = TH2[c]; if (!d) continue;
@@ -366,7 +371,7 @@
             var cx = x0 + Math.floor(r() * TW), cy = y0 + Math.floor(r() * TH);
             if (!tiles[cy] || tiles[cy][cx] !== 12 || occ[cx + ',' + cy] || !/[cs]/.test(gch(cx - x0, cy - y0))) continue;
             occ[cx + ',' + cy] = true;
-            map.npcs.push({ x: cx, y: cy, id: 'citizen' + placed, name: civ.names[Math.floor(r() * civ.names.length)], look: C.civ + 'Citizen' + (placed % 6), idle: civ.chatter[Math.floor(r() * civ.chatter.length)], wander: true });
+            map.npcs.push({ x: cx, y: cy, id: 'citizen' + placed, name: (r(), r(), cast(C.civ, placed).name), cast: cast(C.civ, placed), look: C.civ + 'Citizen' + (placed % 6), wander: true });
             placed++;
         }
     }
@@ -400,7 +405,7 @@
                 var x = sx - 10 + ((i * 7 + t * 13) % 21), y = sy - 8 + ((i * 5 + t * 7) % 17);
                 if (!tiles[y] || tiles[y][x] !== 12 || occ[x + ',' + y] || fixed.some(function (f) { return Math.abs(f.x - x) <= 1 && Math.abs(f.y - y) <= 1; })) continue;
                 occ[x + ',' + y] = true;
-                map.npcs.push({ x: x, y: y, id: c.id || 'camper' + i, name: c.name, look: c.look, idle: c.idle, quests: c.quests, trades: c.trades, wander: !c.quests && !c.trades });
+                map.npcs.push({ x: x, y: y, id: c.id || 'camper' + i, name: c.name, look: c.look, quests: c.quests, trades: c.trades, wander: !c.quests && !c.trades });
                 return;
             }
         });

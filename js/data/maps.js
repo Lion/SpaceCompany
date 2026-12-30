@@ -71,8 +71,7 @@
                 { x: 12, y: 7, kind: 'flavour', sprite: 'pigeon', label: 'Look', lines: ['A pigeon. It looks at you, then at your briefcase, then at you. It has a nicer coat than you do.'] },
                 { x: 6, y: 10, footprint: [10, 2], kind: 'task', id: 'train', sprite: 'train', label: 'Board the train' }
             ],
-            npc: { x: 18, y: 5, id: 'busker', name: 'Busker', look: 'busker',
-                idle: 'He\'s playing an old song about flying to the Moon. You drop a coin in his hat. He winks.' }
+            npc: { x: 18, y: 5, id: 'busker', name: 'Busker', look: 'busker' }
         },
         office: {
             name: 'Monday Corp, Floor 12', generator: 'room', W: 18, H: 13, seed: 1,
@@ -135,13 +134,13 @@
                     'Your Great-Uncle Gus sat in that corner every Thursday, looking up. We thought he was a visionary. Turned out there was a damp patch shaped like Wales. But he was that as well.',
                     'If you\'re walking out to the lake, look for the old telescope on the hill. Gus carried it up there himself. Then he remembered the tripod.',
                     'Count the stones on the moor for me. I always get seven. My sister gets six. We haven\'t spoken since 2009.'] },
-                { x: 3, y: 6, id: 'pubPianist', name: 'Loveday', look: 'villager4', idle: 'I know four songs. Three of them are the same song.' },
-                { x: 5, y: 6, id: 'pubBo', name: 'Bosun Hicks', look: 'fisher1', idle: 'There I was, forty miles out, waves like houses, wind like a brass band... and this seagull lands on me, looks me dead in the eye, and says "is that cheese?"' },
-                { x: 8, y: 7, id: 'pubSal', name: 'Sal', look: 'fisher3', idle: 'I voted for the rockets. My husband voted against. We\'re very happy. He lives in the shed.' },
-                { x: 11, y: 6, id: 'pubTom', name: 'Big Tom', look: 'fisher2', quests: ['lobster'], before: 'Bring me something nobody\'s ever done and I\'ll bet you a pasty on it.', idle: 'Gerald sleeps on my bed now. He\'s got his own bucket. He\'s got his own STAPLER.' },
-                { x: 4, y: 9, id: 'pubFlo', name: 'Flo', look: 'hartleyCitizen0', quests: ['manners'], idle: 'I\'m not listening in. I\'m just sitting very near, very quietly, with a notebook.' },
-                { x: 3, y: 7, id: 'pubFiddle', name: 'The fiddler\'s cousin', look: 'fiddler', idle: 'I don\'t play the fiddle. I\'m only here to look like someone who might stop him.' },
-                { x: 15, y: 7, id: 'pubJen', name: 'Jenna', look: 'hartleyCitizen4', idle: 'The stargazy pie\'s looking at me. I ordered it an hour ago. Now it knows my name.' }
+                { x: 3, y: 6, id: 'pubPianist', name: 'Loveday', look: 'villager4' },
+                { x: 5, y: 6, id: 'pubBo', name: 'Bosun Hicks', look: 'fisher1' },
+                { x: 8, y: 7, id: 'pubSal', name: 'Sal', look: 'fisher3' },
+                { x: 11, y: 6, id: 'pubTom', name: 'Big Tom', look: 'fisher2', quests: ['lobster'] },
+                { x: 4, y: 9, id: 'pubFlo', name: 'Flo', look: 'hartleyCitizen0', quests: ['manners'] },
+                { x: 3, y: 7, id: 'pubFiddle', name: 'The fiddler\'s cousin', look: 'fiddler' },
+                { x: 15, y: 7, id: 'pubJen', name: 'Jenna', look: 'hartleyCitizen4' }
             ]
         },
         // Drawn by hand: see data/valley.js. origin and shift are what this map used to be, for older saves (see state.js)
@@ -161,8 +160,7 @@
             nodes: [ { type: 'lunarite', count: 16 } ],
             npc: { x: 23, y: 15, id: 'l7', name: 'Unit L-7', look: 'robot',
                 intro: ['BEEP. Hello, human. I am L-7, survey unit. I was sent here for two weeks, forty-one years ago.', { ask: [['I\'m so sorry.', ['Apology logged. It is the first item in the log since the word \'log\'.']], ['What have you been doing?', ['Counting the rocks. There are nine hundred and four thousand, one hundred and six. You are standing on one. Now I must start again.']], ['Nice place you\'ve got.', ['Thank you. I moved that rock from there to there. In March.']]] }, 'The ground here is rich in Lunarite. I have drawn up plans for a Lunarite Excavator. I have drawn them up eleven times. This is the good one.', 'Excavators only work here on the Moon. Place one on open ground.'],
-                unlocks: ['excavator'],
-                idle: 'Survey continues. Lunarite: plentiful. Company: improved. Rocks: nine hundred and four thousand, one hundred and SEVEN.' },
+                unlocks: ['excavator'] },
             travel: { fuel: 20 }
         },
         venus: {
@@ -172,8 +170,7 @@
             nodes: [ { type: 'vent', count: 12 } ],
             npc: { x: 18, y: 15, id: 'vega', name: 'Dr. Vega', look: 'scientist',
                 intro: ['You actually came! I\'m Dr. Vega. Don\'t take your helmet off. Don\'t lean on that. Don\'t breathe near that.', { ask: [['What happens if I do?', ['Do you remember Dr. Simmons?', { me: 'No.' }, 'Exactly.']], ['How long have you been here?', ['Nine years, or four tents, whichever\'s shorter.']]] }, 'See the yellow vents? Pure Methane, bubbling up from below. It burns hot, and it smells like a betrayal.', 'Here are my plans for a Methane Pump. It has to sit right next to a vent.'],
-                unlocks: ['methanepump'],
-                idle: 'Mind the vents. And the acid rain. And the heat, the pressure and the chair. The chair\'s just wobbly. Otherwise it\'s lovely.' },
+                unlocks: ['methanepump'] },
             travel: { fuel: 40, research: 'venus' }
         },
         mars: {
@@ -186,8 +183,7 @@
             ],
             npc: { x: 27, y: 16, id: 'mara', name: 'Commander Mara', look: 'commander',
                 intro: ['Welcome to Mars. Commander Mara. You\'re four minutes early. We\'ll wait.', '...', '...', 'Welcome to Mars.', { ask: [['Did we really need to do that?', ['This colony has survived nine years on punctuality and potatoes.']], ['Permission to come aboard?', ['Granted. I like this one. Write that down, somebody.']]] }, 'The purple rocks to the west are Titanium. The red crystals to the east are almost pure Silicon.', 'Take these: plans for a Titanium Drill and a Silicon Extractor. Both only work here on Mars. I\'ve laminated them.'],
-                unlocks: ['tidrill', 'smelter'],
-                idle: 'Titanium for strength, Silicon for brains, laminating for everything else.' },
+                unlocks: ['tidrill', 'smelter'] },
             travel: { fuel: 60, research: 'mars' }
         },
         belt: {
@@ -201,8 +197,7 @@
             ],
             npc: { x: 10, y: 15, id: 'sol', name: 'Prospector Sol', look: 'prospector',
                 intro: ['Well I\'ll be! Visitors! Hold on. Let me find my other boot.', 'Name\'s Sol. I\'ve been prospecting these rocks since before your Foreman was born. I\'ve struck gold four times and struck my own foot nine.', { ask: [['Aren\'t you lonely out here?', ['Lonely? I\'ve got Rock. And Little Rock. And Sheila.']], ['What do you eat?', ['Beans.', { me: 'What else?' }, '...What do you mean, else?']]] }, 'Gold and Silver, out east across the rocks. More than a body could carry. I\'ve tried. I sort of drifted.', 'You\'ll want a proper Asteroid Miner. Here, I scratched the plans on a napkin. Ignore the gravy. No, wait: that bit IS the plan.'],
-                unlocks: ['astminer'],
-                idle: 'Watch your step out there. It\'s a long way down. Well, it\'s a long way in every direction, but down\'s the one people mind.' },
+                unlocks: ['astminer'] },
             travel: { fuel: 80, research: 'asteroids' }
         },
 
@@ -214,8 +209,7 @@
             nodes: [ { type: 'icecrystal', count: 16 } ],
             npc: { x: 20, y: 16, id: 'juno', name: 'Diver Juno', look: 'diver',
                 intro: ['Ahoy! Diver Juno. I swim in the ocean under this ice.', { ask: [['There\'s an ocean?', ['THANK you! Everyone else says \'no there isn\'t\' and I say \'then why am I WET?\'']], ['What\'s down there?', ['Dark. Cold. Something enormous that hums. I call it Graham.']], ['Isn\'t it cold?', ['It\'s fine once you\'re in! That\'s what I tell people! There are no other people!']]] }, 'Ice is easy: chip it off those blue crystals. Hydrogen comes from up there. See Jupiter? It\'s mostly Hydrogen, and showing off.', 'Have these: an Ice Drill, and a Gas Skimmer that reaches all the way up into Jupiter\'s clouds.'],
-                unlocks: ['icedrill', 'skimmer'],
-                idle: 'If you hear singing under the ice, it\'s not me. I don\'t sing. It\'s Graham. He\'s flat.' },
+                unlocks: ['icedrill', 'skimmer'] },
             travel: { cost: { fuel: 100 }, research: 'jupiter' }
         },
         titan: {
@@ -225,8 +219,7 @@
             nodes: [ { type: 'meteor', count: 12 } ],
             npc: { x: 27, y: 16, id: 'hale', name: 'Professor Hale', look: 'professor',
                 intro: ['Oh good, a pilot. Professor Hale. I study the rocks that fall out of Titan\'s sky.', { me: 'Is that dangerous?' }, 'Only the once. Step left.', { me: 'Why?' }, 'THUD.', '...That\'s why.', 'They\'re not from round here. Meteorite, I call it: dense, strange and terribly useful. Rather like my students.', 'I\'ve drawn up a Helium Collector for Saturn\'s air, and a Crusher for the Meteorite. Mind your fingers. I\'ve only got the plans because I minded nine of mine.'],
-                unlocks: ['heliumcollector', 'crusher'],
-                idle: 'Every rock out there fell from somewhere. One day I\'d like to know where. And whether they\'d stop.' },
+                unlocks: ['heliumcollector', 'crusher'] },
             travel: { cost: { fuel: 120, hydrogen: 30 }, research: 'saturn' }
         },
         sol: {
@@ -236,8 +229,7 @@
             nodes: [ { type: 'flare', count: 8, region: function (x, y, W) { return x > W * 0.42; } } ],
             npc: { x: 11, y: 15, id: 'helios', name: 'Keeper Helios', look: 'keeper',
                 intro: ['Halt! Who goes... oh. A visitor. Forgive me. I have been practising \'halt\' for six hundred years. How was it?', { ask: [['Terrifying.', ['You are kind. I was going to add a spear.']], ['A bit quiet.', ['I shall work on it. I have time.']]] }, 'I am Keeper Helios. This station was built to harvest the Sun itself. Then everyone left. There was a rota. I am still on it.', 'With Hydrogen and the Sun\'s heat we can make Plasma. With Plasma we can build something enormous. Here are the plans.'],
-                unlocks: ['heater', 'dyson'],
-                idle: 'The Sun has burned for four and a half billion years. It can spare a little for us. I always say please.' },
+                unlocks: ['heater', 'dyson'] },
             travel: { cost: { fuel: 150, hydrogen: 60, helium: 30 }, research: 'sol' }
         },
 
@@ -250,8 +242,7 @@
             nodes: [ { type: 'exotic', count: 12 } ],
             npc: { x: 21, y: 16, id: 'ooli', name: 'Envoy Ooli', look: 'envoy',
                 intro: ['GREETINGS, SMALL TRAVELLER! Was that too loud? I have been saving it.', 'You are the first visitors from the yellow star! I am Ooli, envoy of the People of the Red Sun. I have a speech. It is four hours long.', { ask: [['I\'d love to hear it.', ['You WOULD? Nobody has ever... I have not actually written the middle. I did not think I would get this far.']], ['Is there a shorter one?', ['Yes! It goes: \'Hello.\' I prefer the long one, but the Council has notes.']]] }, 'You seek the green glowing stones? Exotic Matter. It bends space a little. We use it for everything. Mostly for getting things down from high shelves.', 'Take these plans: an Extractor to pull it from the ground, and a Beacon. Build the Beacon and this world will welcome your company.'],
-                unlocks: ['extractor', 'beaconProxima'],
-                idle: 'Our sun never sets here. One side always day, one side always night. It makes bedtime very political.' },
+                unlocks: ['extractor', 'beaconProxima'] },
             travel: { cost: { antimatter: 40 }, research: 'proxima' }
         },
         barnard: {
@@ -263,8 +254,7 @@
             nodes: [ { type: 'exotic', count: 12 }, { type: 'icecrystal', count: 8 } ],
             npc: { x: 27, y: 16, id: 'watcher', name: 'The Watcher', look: 'watcher',
                 intro: ['...you can see me? Few can. Most walk straight through. It tickles...', '...I have watched this cold world for a very long time. I have seen empires rise. I have seen them fall. I have seen a rock, over there. It is still there...', { ask: [['Do you ever sleep?', ['...I closed my eyes once. I missed an ice age. I was furious...']], ['What are you watching for?', ['...I have forgotten. But it would be embarrassing to stop now...']]] }, '...Barnard\'s Star is old and dim, but it has seen everything. The Exotic Matter here runs deep...', '...raise your Beacon, traveller. Its light will feed your fires: Plasma and Antimatter will come easier...'],
-                unlocks: ['beaconBarnard'],
-                idle: '...I watched your rocket leave Earth, you know. It was very small. You had left the indicator on...' },
+                unlocks: ['beaconBarnard'] },
             travel: { cost: { antimatter: 60 }, research: 'barnard' }
         },
         sirius: {
@@ -275,8 +265,7 @@
             nodes: [ { type: 'exotic', count: 14 }, { type: 'meteor', count: 6 } ],
             npc: { x: 22, y: 16, id: 'ember', name: 'Ember', look: 'ember',
                 intro: ['Hello hello HELLO! A visitor! I\'m Ember! I\'m on fire! It\'s fine! It\'s meant to be like that!', { ask: [['Can I shake your hand?', ['You can ONCE!']], ['Do you ever slow down?', ['I slowed down in the spring! I HATED it!']]] }, 'Twin stars, brilliant days and plenty of Exotic Matter! Everyone thinks so fast here! I\'ve already had this conversation! You were lovely!', 'Here: plans for a Beacon. With Sirius on your side your scientists will think twice as fast!'],
-                unlocks: ['beaconSirius'],
-                idle: 'Do you ever look up and wonder who\'s looking back? It\'s me! I\'m looking back! Hi!' },
+                unlocks: ['beaconSirius'] },
             travel: { cost: { antimatter: 100 }, research: 'sirius' }
         },
 
@@ -288,8 +277,7 @@
             nodes: [],
             npcs: [
                 { x: 19, y: 16, id: 'nyx', name: 'Gatekeeper Nyx', look: 'nyx',
-                    intro: ['Welcome to the Galactic Hub, traveller. Every Stargate in the galaxy leads here. So do most wrong turnings.', 'Five great factions keep embassies on this station. Each rewards a useful friend. None of them is speaking to the others. There was an incident with a fridge.', 'Earn their trust with tribute. And if you become a friend of enough of them... the Overlord may agree to see you.'],
-                    idle: 'The factions squabble. The Overlord watches. I keep the gates, and the lost property. Is this your glove?' },
+                    intro: ['Welcome to the Galactic Hub, traveller. Every Stargate in the galaxy leads here. So do most wrong turnings.', 'Five great factions keep embassies on this station. Each rewards a useful friend. None of them is speaking to the others. There was an incident with a fridge.', 'Earn their trust with tribute. And if you become a friend of enough of them... the Overlord may agree to see you.'] },
                 { x: 14, y: 12, id: 'carnelian', name: 'Envoy of the Carnelian Resistance', look: 'carnelian', faction: 'carnelian',
                     intro: ['You. Newcomer. The Prasnians would have you bow. We would have you fight. There is also a form.', 'Bring us what we need and we will teach you to work like a rebel: fast and hard.'],
                     idle: 'Down with the Empire. Meetings on Wednesdays. Bring a chair.' },
@@ -318,8 +306,7 @@
                 intro: ['SO. THE LITTLE COMPANY FROM THE YELLOW STAR REACHES THE HEART OF THE GALAXY. Did you find it all right? The signs are dreadful.',
                     'I have watched a thousand civilisations climb this far. Few are worth keeping. One was mostly geese.',
                     'You may ASCEND: give up everything you have built, and begin again, stronger. I will pay you in Dark Matter.',
-                    'Spend it on my gifts. They will follow you into every life. Speak to me when you are ready. I am not going anywhere. I am, technically, everywhere.'],
-                idle: 'Well? Eternity is not going to spend itself.' },
+                    'Spend it on my gifts. They will follow you into every life. Speak to me when you are ready. I am not going anywhere. I am, technically, everywhere.'] },
             travel: { cost: { exotic: 100, antimatter: 100 }, flag: 'allied3' }
         }
     };
@@ -369,9 +356,9 @@
                 item(-6, 5, 'dome', [2, 1]), item(6, -5, 'greenhouse', [2, 1], say(['The greenhouse. Potatoes. Rows and rows of potatoes. Someone has named every one.'])),
                 item(9, -2, 'dish', [1, 1]), item(5, 4, 'solar', [1, 1]), item(6, 4, 'solar', [1, 1]), item(7, 4, 'solar', [1, 1]), item(8, 4, 'solar', [1, 1]),
                 item(-3, -5, 'lampPost'), item(3, 5, 'lampPost'), item(11, 4, 'crate'), item(-10, 4, 'mast', [1, 1])],
-            citizens: [{ id: 'priya', look: 'scientist', name: 'Colonist Priya', quests: ['heaters'], idle: 'First Martian-grown potato salad tonight. You\'re invited. Bring your own fork.' },
-                { id: 'mbot', look: 'robot', name: 'Maintenance Bot', idle: 'BEEP. Spare parts for sale. BEEP.', trades: [{ give: { lunarite: 30 }, get: { titanium: 10 } }, { give: { methane: 30 }, get: { silicon: 12 } }] },
-                { id: 'theo', look: 'busker', name: 'Colonist Theo', quests: ['roverPart', 'tea'], idle: 'I was a barista on Earth. Now I\'m a barista on MARS. Career growth!' }] },
+            citizens: [{ id: 'priya', look: 'scientist', name: 'Colonist Priya', quests: ['heaters'] },
+                { id: 'mbot', look: 'robot', name: 'Maintenance Bot', trades: [{ give: { lunarite: 30 }, get: { titanium: 10 } }, { give: { methane: 30 }, get: { silicon: 12 } }] },
+                { id: 'theo', look: 'busker', name: 'Colonist Theo', quests: ['roverPart', 'tea'] }] },
         belt: { paving: { a: '#5a544c', b: '#565048', line: '#3a3530', fleck: '#6a645c' }, paths: [],
             items: [item(0, -1, 'landingPad', [3, 1], { kind: 'rug', dy: -2 }),
                 item(-7, -3, 'tentTorn', [3, 2], say(['Sol\'s tent. It has more patches than tent.'])),

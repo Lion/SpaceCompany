@@ -45,8 +45,8 @@
         if (npc.id === 'adaOffice') return talkToAdaAtWork();
         var key = 'met_' + npc.id, q = SC.currentQuest();
         // Someone with a stock of gossip: the next piece each time
-        if (npc.rumours) { var heard = S.flags['rumour_' + npc.id] || 0; S.flags['rumour_' + npc.id] = heard + 1; return SC.say(npc.name, [npc.rumours[heard % npc.rumours.length]], null, npc.look); }
-        if (!npc.intro) return SC.say(npc.name, [].concat(npc.idle), null, npc.look);
+        if (npc.rumours) { var heard = S.flags['rumour_' + npc.id] || 0, all = npc.rumours.concat(SC.data.voices[npc.id].says); S.flags['rumour_' + npc.id] = heard + 1; return SC.say(npc.name, [all[heard % all.length]], null, npc.look); }
+        if (!npc.intro) return SC.say(npc.name, [SC.chat(npc)], null, npc.look);
         if (!S.flags[key]) {
             S.flags[key] = true;
             (npc.unlocks || []).forEach(SC.unlock);
@@ -58,8 +58,17 @@
         // Faction envoys and the Overlord have business to discuss once you've met
         if (npc.faction) return openFaction(npc);
         if (npc.id === 'overlord') return openOverlord();
-        SC.say(npc.name, [(q && q.hint) || npc.idle], null, npc.look);
+        // They've their own lives to talk about. What to do next is Iris's department: ask her on the radio
+        SC.say(npc.name, [SC.chat(npc)].concat(q && q.hint ? { ask: [['Lovely to see you.', []], ['(Radio) Iris, what should I be doing?', [{ who: SC.data.FOREMAN, look: 'foreman', say: q.hint }]]] } : []), null, npc.look);
     }
+    // What somebody has to say (data/voices.js): their next line each time, and in the end back and forth between the last two
+    SC.chat = function (npc) {
+        var V = npc.cast || SC.data.voices[npc.id] || {}, waiting = V.before && (npc.quests || []).some(function (k) { return S.side[k] !== 'done'; });
+        var list = waiting ? V.before : V.says; if (!list) return npc.idle || '...';
+        var key = 'chat_' + (npc.cast ? S.map + '_' : '') + npc.id + (waiting ? '_b' : ''), n = S.flags[key] || 0, tail = Math.min(2, list.length);
+        S.flags[key] = n + 1;
+        return list[n < list.length ? n : list.length - tail + (n - list.length) % tail];
+    };
     SC.talkTo = talkTo;
 
     /* ---------- The prologue ---------- */
@@ -306,7 +315,7 @@
             return;
         }
         var q = SC.currentQuest();
-        SC.say(F, [(q && q.hint) || 'Keep going. I\'ll hold the fort. It\'s a shed, but I\'ll hold it.']);
+        SC.say(F, [(q && q.hint) || 'Keep going. I\'ll hold the fort. It\'s a shed, but I\'ll hold it.', { ask: [['On it.', []], ['How are you getting on?', function () { return SC.chat({ id: 'ada' }); }]] }]);
     }
 
     /* ---------- Describing things ---------- */

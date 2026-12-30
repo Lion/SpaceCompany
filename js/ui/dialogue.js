@@ -14,7 +14,7 @@
      *   { me: 'text' }                you say it
      *   { who, look, say: 'text' }    somebody else does
      *   { ask: [[reply, answer, more], ...], loop }   your turn: pick a reply. It goes with the line before it.
-     *       answer: a line or a list of lines   more: { end, run }
+     *       answer: a line or a list of lines (or a function that gives one)   more: { end, run }
      *       loop: ask again afterwards, without the ones you've had, until you pick one with end
      */
     SC.say = function (who, lines, onDone, look) {
@@ -56,7 +56,7 @@
     SC.moveReply = function (d) { if (dialogue.asking) pickReply((dialogue.pick + d + dialogue.asking.length) % dialogue.asking.length); };
     SC.choose = function (i) {
         var opts = dialogue.asking, o = opts && opts[i]; if (!o) return;
-        var Q = dialogue.queue.shift(), more = o[2] || {}, answer = [].concat(o[1] || []), left = opts.filter(function (x) { return x !== o; });
+        var Q = dialogue.queue.shift(), more = o[2] || {}, answer = [].concat((typeof o[1] === 'function' ? o[1]() : o[1]) || []), left = opts.filter(function (x) { return x !== o; });
         if (Q.loop && !more.end && left.length) answer.push({ ask: left, loop: true });
         dialogue.queue = answer.concat(dialogue.queue);
         if (more.run) more.run();

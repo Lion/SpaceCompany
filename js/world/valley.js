@@ -155,11 +155,11 @@
             // A row of hedge that joins up with any other
             hedgerow: function (x0, y0, x1, y1) { for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) if (!occ[x + ',' + y] && at(x, y) !== '~') { pen.put('hedge', x, y); hedges[x + ',' + y] = map.props[map.props.length - 1]; } },
             // Someone with something to say, and nowhere to go
-            folk: function (look, name, x, y, idle) { if (occ[x + ',' + y]) map.problems.push(name + ' at ' + x + ',' + y); map.npcs.push({ x: x, y: y, id: 'folk' + x + '_' + y, name: name, look: look, idle: idle }); occ[x + ',' + y] = name; },
+            folk: function (look, name, x, y) { if (occ[x + ',' + y]) map.problems.push(name + ' at ' + x + ',' + y); map.npcs.push({ x: x, y: y, id: 'folk' + x + '_' + y, name: name, look: look }); occ[x + ',' + y] = name; },
             person: function (id, x, y) {
                 var g0 = civ.givers.filter(function (q) { return q.id === id; })[0];
                 if (occ[x + ',' + y]) map.problems.push(id + ' at ' + x + ',' + y);
-                map.npcs.push({ x: x, y: y, id: g0.id, name: g0.name, look: g0.look, idle: g0.idle, before: g0.before, quests: g0.quests, trades: g0.trades }); occ[x + ',' + y] = id;
+                map.npcs.push({ x: x, y: y, id: g0.id, name: g0.name, look: g0.look, quests: g0.quests, trades: g0.trades }); occ[x + ',' + y] = id;
             },
             // Harvestable things (or just trees and bushes) scattered in a shape, never touching so there's always a way through
             scatter: function (what, count, pts, o) {
@@ -181,7 +181,7 @@
                     var x = x0 + Math.floor(r() * (x1 - x0)), y = y0 + Math.floor(r() * (y1 - y0));
                     if ('cs'.indexOf(at(x, y)) < 0 || occ[x + ',' + y]) continue;
                     occ[x + ',' + y] = 'citizen';
-                    map.npcs.push({ x: x, y: y, id: 'citizen' + n, name: civ.names[n % civ.names.length], look: looks[n % looks.length], idle: civ.chatter[n % civ.chatter.length], wander: true }); n++;
+                    map.npcs.push({ x: x, y: y, id: 'citizen' + n, name: SC.data.casts.hartley[n % SC.data.casts.hartley.length].name, cast: SC.data.casts.hartley[n % SC.data.casts.hartley.length], look: looks[n % looks.length], wander: true }); n++;
                 }
                 people = n;
             }

@@ -47,6 +47,24 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
     check(!r.bad.length && r.n > 25 && r.declined >= 5 && r.pace > 1.2, 'all ' + r.n + ' side quests play from start to finish, and ' + r.declined + ' can be put off ' + r.bad.join('; '));
     check(!errors.length, 'side quests: no page errors ' + errors.join('; '));
   };
+  // Everybody has their own lines (docs/VOICE.md)
+  const voices = async () => {
+    const { page, errors } = await open({ width: 1200, height: 800 });
+    const r = await page.evaluate(() => {
+      const bad = [], said = {}, phrase = {}, norm = s => s.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean); let lines = 0, folk = 0;
+      const text = l => !l ? [] : typeof l === 'string' ? [l] : Array.isArray(l) ? l.flatMap(text) : l.ask ? l.ask.flatMap(o => typeof o[1] === 'function' ? [] : text(o[1])) : text(l.say);      // (what you say doesn't count)
+      const own = (who, list) => list.forEach(s => { if (!norm(s).length) return; lines++; if (s.length > 230) bad.push(who + ' goes on: ' + s.slice(0, 40)); if (/\b(boss|color|gotten|awesome|mom|cookie|sidewalk|trash|guys)\b/i.test(s)) bad.push(who + ': ' + s.slice(0, 60)); if (said[s] && said[s] !== who) bad.push(who + ' and ' + said[s] + ' both say: ' + s.slice(0, 50)); said[s] = who;
+        const w = norm(s); for (let i = 0; i + 7 <= w.length; i++) { const p = w.slice(i, i + 7).join(' '); if (phrase[p] && phrase[p] !== who) { bad.push(who + ' and ' + phrase[p] + ' share "' + p + '"'); break; } phrase[p] = who; } });
+      const Q = SC.data.sideQuests, V = SC.data.voices;
+      for (const m in SC.MAPS) (SC.MAPS[m].npcs || []).forEach(n => { if (n.cat || n.faction || n.id === 'adaOffice') return; folk++; const v = n.cast || V[n.id]; if (!v) return bad.push('no voice: ' + m + ' ' + n.id); if (!v.wants || !v.says) return bad.push(n.name + ' wants nothing');
+        if (v.says.length < (n.id === 'overlord' ? 2 : 3)) bad.push(n.name + ' has little to say'); if (v.used) bad.push(n.name + ' is two people'); v.used = true; own(m + ' ' + n.name, v.says.concat(v.before || [], n.rumours || [], text(n.intro)).concat((n.quests || []).flatMap(k => text([Q[k].intro, Q[k].reminder, Q[k].thanks, Q[k].start, Q[k].lose])))); });
+      own('Iris', SC.data.quests.map(q => q.hint).filter(Boolean));
+      // The next line each time, then the last two in turn
+      const c = SC.MAPS.earth.npcs.find(n => n.cast), got = []; for (let i = 0; i < c.cast.says.length + 3; i++) got.push(c.cast.says.indexOf(SC.chat(c))); const k = c.cast.says.length;
+      return { bad, lines, folk, order: got.join() === [...Array(k).keys(), k - 2, k - 1, k - 2].join() };
+    });
+    check(!r.bad.length && r.folk > 130, r.folk + ' people, ' + r.lines + ' lines, and nobody says anybody else\'s ' + r.bad.slice(0, 12).join(' | ')); check(r.order, 'you hear somebody\'s next line each time, then the last two in turn'); check(!errors.length, 'voices: no page errors ' + errors.join('; '));
+  };
   const cats = async () => {
     const { page, errors, pic } = await open({ width: 1200, height: 800 });
     const list = await page.evaluate(() => { const m = SC.map(); return m.cats.map(c => { const p = SC.findPath(Math.floor(SC.S.player.x / 32), Math.floor(SC.S.player.y / 32), (x, y) => Math.abs(x - c.x) + Math.abs(y - c.y) <= 1); return { id: c.cat, at: [c.x, c.y], way: c.way, reach: !!p }; }); });
@@ -76,7 +94,7 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
     const { page, errors, pic } = await open(viewport, touch);
     // Every line and set of replies there is, in the box
     const lines = await page.evaluate(() => { const all = [], add = l => { if (typeof l === 'string') return; if (Array.isArray(l)) { let last = null; l.forEach(x => { if (x && x.ask) { all.push([typeof last === 'string' ? last : last.me || last.say, x.ask.map(o => o[0])]); x.ask.forEach(o => add([].concat(o[1]))); } else { const t = typeof x === 'string' ? x : x && (x.me || x.say); if (t) all.push([t, null]); } last = x; }); } };
-      const dig = (o, seen) => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); if (Array.isArray(o)) add(o.filter(x => x)); Object.values(o).forEach(v => dig(v, seen)); }; const seen = new Set(); [SC.data.sideQuests, SC.data.cats, SC.data.civs].forEach(d => dig(d, seen)); Object.values(SC.MAPS).forEach(m => (m.npcs || []).concat(m.npc || []).forEach(n => [n.intro, n.rumours].forEach(a => a && add(a)))); return all; });
+      const dig = (o, seen) => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); if (Array.isArray(o)) add(o.filter(x => x)); Object.values(o).forEach(v => dig(v, seen)); }; const seen = new Set(); [SC.data.sideQuests, SC.data.cats, SC.data.civs, SC.data.voices, SC.data.casts, SC.data.stalls, SC.data.moreHouses].forEach(d => dig(d, seen)); Object.values(SC.MAPS).forEach(m => (m.npcs || []).concat(m.npc || []).forEach(n => [n.intro, n.rumours].forEach(a => a && add(a)))); return all; });
     const over = await page.evaluate(lines => { const bad = [], box = document.getElementById('dialogue'); lines.forEach(([t, r]) => { SC.say('Somebody', r ? [t, { ask: r.map(x => [x, []]) }] : [t]); SC.advanceDialogue(); if (r) SC.advanceDialogue(); const b = box.getBoundingClientRect(); if (box.scrollHeight > box.clientHeight + 2 || b.top < 0 || b.bottom > innerHeight + 1 || b.left < 0 || b.right > innerWidth + 1) bad.push(t.slice(0, 60) + (r ? ' [' + r.length + ']' : '')); SC.dialogue.queue = []; SC.dialogue.asking = null; SC.dialogue.shown = 1e9; for (let i = 0; SC.dialogue.open && i < 9; i++) SC.advanceDialogue(); }); return bad; }, lines);
     check(lines.length > 200 && !over.length, name + ': all ' + lines.length + ' lines and replies fit ' + over.slice(0, 6).join(' | '));
     // Picking a reply
@@ -87,6 +105,6 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
     await page.waitForTimeout(100); const got = await page.evaluate(() => [window.picked, SC.dialogue.line, document.getElementById('dlgAsk').children.length]); check(got[0] === 2 && got[1] === 'You said two.' && got[2] === 0, name + ': the reply gets its answer');
     await page.evaluate(() => { for (let i = 0; SC.dialogue.open && i < 20; i++) SC.advanceDialogue(); }); check(await page.evaluate(() => window.ended && !SC.dialogue.open), name + ': and then the conversation carries on and ends'); check(!errors.length, name + ': no page errors ' + errors.join('; '));
   };
-  await Promise.all([quests(), cats(), talk('desktop', { width: 1200, height: 800 }), talk('upright', { width: 390, height: 664 }, true), talk('sideways', { width: 750, height: 342 }, true), talk('small', { width: 320, height: 568 }, true)]);
+  await Promise.all([quests(), voices(), cats(), talk('desktop', { width: 1200, height: 800 }), talk('upright', { width: 390, height: 664 }, true), talk('sideways', { width: 750, height: 342 }, true), talk('small', { width: 320, height: 568 }, true)]);
   await browser.close(); console.log(failures ? failures + ' failed' : 'All good'); process.exit(failures ? 1 : 0);
 })();

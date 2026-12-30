@@ -141,12 +141,12 @@
             look('pots', 39, 50, [2, 1], ['Lobster pots, stacked and mended and stacked again.']); look('anchor', 55, 51, [1, 1], ['An anchor from a ship called the Persistence. She sank. Twice.']);
             sign(70, 49, ['"HALL SQUARE and SCHOOL: up Fore Street." "WEST QUAY." "EAST QUAY and HARTLEY LIGHT."', 'At the bottom, in new paint: "LAUNCH SITE: a long way. Good."']);
             each([[48, 43], [48, 47], [70, 43]], 'lampPost'); each([[64, 52], [79, 52], [40, 54]], 'gullPost');
-            pen.folk('fisher2', 'Jory', 60, 50, 'Forty years at sea and I\'ve never seen anything as daft as a rocket. And I\'ve met Hicks. When\'s the next one? I\'ll bring a chair.');
-            pen.folk('fisher1', 'Captain Tamsin Pell', 60, 51, 'Red sky at night, sailor\'s delight. Orange streak going straight up at night, sailor\'s washing wants bringing in.');
-            pen.folk('fisher3', 'Merryn', 63, 51, 'We land the catch at six, sell it by nine, and we\'re in the Rocket & Anchor by ten past. The fish say it\'s a very smooth operation. They don\'t. They\'re dead.');
-            pen.folk('fiddler', 'The Strand fiddler', 65, 49, '"Oh, the wind was in the west and the Moon was in the sky..." The fiddler nods at the pub. "The rest of the band\'s inside."');
-            pen.folk('hartleyCitizen4', 'Lowena', 53, 51, 'Two pounds of carrots and half a pound of gossip. The carrots are fresh. The gossip\'s been round twice.');
-            pen.folk('hartleyCitizen2', 'Perran', 43, 51, 'I asked if the fish was fresh, and it winked at me. I\'m not sure that\'s what I meant.');
+            pen.folk('fisher2', 'Jory', 60, 50);
+            pen.folk('fisher1', 'Captain Tamsin Pell', 60, 51);
+            pen.folk('fisher3', 'Merryn', 63, 51);
+            pen.folk('fiddler', 'The Strand fiddler', 65, 49);
+            pen.folk('hartleyCitizen4', 'Lowena', 53, 51);
+            pen.folk('hartleyCitizen2', 'Perran', 43, 51);
             // Along the water's edge
             function edge(y, dir) { var x = 60; while ('cs'.indexOf(pen.at(x, y)) < 0) x += dir; return x; }
             [61, 66, 71, 76].forEach(function (y) { put('moorPost', edge(y, -1), y); }); [59, 62, 67, 72].forEach(function (y) { put('moorPost', edge(y, 1), y); });
