@@ -56,19 +56,32 @@ let failures = 0;
       const page = await open(id, errors), folk = await page.evaluate(id => Object.keys(SC.data.worlds[id].lives || {}).length, id); if (!folk) return page.close();
       const r = await page.evaluate(id => {
         const S = SC.S, m = SC.map(), W = SC.data.worlds[id], D = W.day, dt = 0.1, bad = {}, moved = {}, last = {}, door = {}, hours = {}, homed = {}; m.props.forEach(p => { if (p.tall && p.name) for (let x = p.x - 1; x <= p.x + p.footprint[0]; x++) door[x + ',' + (p.y + 1)] = 1; }); (W.indoors || []).forEach(q => { door[q.out.join()] = 1; });
-        SC.tickLives(dt); const bonds = Object.keys(S.bonds).length, N = Math.round(D.length * 2 / dt), t0 = performance.now();
+        (m.npcs || []).forEach(n => { if (n.intro) S.flags['met_' + n.id] = true; }); SC.tickLives(dt); const bonds = Object.keys(S.bonds).length, N = Math.round(D.length * 2 / dt), t0 = performance.now();
         for (let k = 0; k < N; k++) {
           S.time += dt; SC.tickLives(dt); const h = Math.floor(SC.hour()); if (k % Math.round(D.length / 24 / dt) === 0) { const c = hours[h] = {}; SC.folk().forEach(n => { const w = n.life.there ? n.life.what : 'walk'; c[w] = (c[w] || 0) + 1; }); }
           SC.folk().forEach(n => { const L = n.life, q = last[n.id], here = n.x < 0 ? '' : n.x + ',' + n.y; if (L.there && L.what === 'sleep') homed[n.id] = 1; if (q && n.x < 0 && !door[q]) bad[n.name + ' vanished at ' + q] = 1; last[n.id] = here; if (k % 5 || !here) return;
             const e = SC.entityAt(n.x, n.y); if (!SC.walkableTile(m.tiles[n.y][n.x])) bad[n.name + ' on tile ' + m.tiles[n.y][n.x]] = 1; if (e && e.kind !== 'npc') bad[n.name + ' inside ' + (e.prop ? e.prop.sprite : e.kind) + ' at ' + here] = 1; const o = moved[n.id] = moved[n.id] || { at: '', t: 0 }; if (L.there || L.chat || here !== o.at) { o.at = here; o.t = 0; } else if (++o.t > 120) bad[n.name + ' stuck at ' + here + ' ' + L.what] = 1; });
         }
         // Somebody with a quest on stays by their spot
-        const busy = SC.folk().filter(n => SC.sideBusy(n) || (n.intro && !S.flags['met_' + n.id])); let far = 0; for (let k = 0; k < 600; k++) { S.time += dt; SC.tickLives(dt); if (k > 400) busy.forEach(n => { if (n.x < 0 || Math.hypot(n.x - n.life.post.x, n.y - n.life.post.y) > 8) far = n.name; }); }
+        SC.folk().forEach(n => { delete S.flags['met_' + n.id]; }); const busy = SC.folk().filter(n => SC.sideBusy(n) || (n.intro && !S.flags['met_' + n.id])); let far = 0; for (let k = 0; k < 900; k++) { S.time += dt; SC.tickLives(dt); if (k > 700) busy.forEach(n => { if (n.x < 0 || Math.hypot(n.x - n.life.post.x, n.y - n.life.post.y) > 8) far = n.name; }); }
         return { bad: Object.keys(bad), ms: (performance.now() - t0) / N, bonds: Object.keys(S.bonds).length - bonds, hours, sleepless: SC.folk().filter(n => !homed[n.id]).map(n => n.name), far };
       }, id);
       [2, 6, 10, 13, 17, 21].forEach(h => out.push('  ' + id + ' ' + String(h).padStart(2) + ':00  ' + Object.entries(r.hours[h] || {}).sort((a, b) => b[1] - a[1]).map(e => e.join(' ')).join(', ')));
       check(!r.bad.length, 'two days of comings and goings, and nobody gets stuck or walks through a wall ' + r.bad.slice(0, 10).join('; ')); check(!r.sleepless.length, 'everybody gets some rest ' + r.sleepless.join(', ')); check(r.bonds > folk / 8, r.bonds + ' new friendships'); check(!r.far, 'people with a quest stay where you can find them ' + (r.far || '')); check(r.ms < 5, 'it\'s light work (' + r.ms.toFixed(2) + ' ms a step)');
       await page.close();
+    };
+    // Rooms you can go into, whatever runs between the stops, and tunnels: in and out again, with whoever's there of an evening
+    const ways = async () => {
+      const page = await open(id, errors), r = await page.evaluate(async id => {
+        const S = SC.S, m = SC.map(), W = SC.data.worlds[id], bad = [], done = () => new Promise(r => setTimeout(r, 1150)), chat = () => { for (let i = 0; SC.dialogue.open && i < 60; i++) { if (SC.dialogue.asking) SC.choose(0); else SC.advanceDialogue(); } }, out = { rooms: 0, stops: 0, tunnels: 0, in: 0 }; (m.npcs || []).forEach(n => { if (n.intro) S.flags['met_' + n.id] = true; });
+        const D = W.day, late = W.pub ? 20 : 12; if (W.lives) { SC.tickLives(0.1); for (let i = 0; i < D.length * 10 && Math.abs(SC.hour() - late) > 0.1; i++) { S.time += 0.1; SC.tickLives(0.1); } }
+        for (const p of m.props.filter(p => p.kind === 'way')) { SC.useProp(p); await done(); const R = SC.map(), q = SC.playerTile(); if (R.id !== p.to.map) { bad.push('no way in at ' + p.name); continue; } SC.tickLives(0.1); out.rooms++; out.in += R.npcs.filter(n => n.life).length; if (SC.blocked(q.x, q.y)) bad.push('stuck in ' + R.name);
+          R.npcs.forEach(n => { if (n.life && !n.life.there) return; const bar = R.props.find(p => p.kind === 'counter' && p.npc === n.id); if (!SC.findPath(q.x, q.y, (x, y) => bar ? y === bar.y + 1 && x >= bar.x && x < bar.x + bar.footprint[0] : Math.abs(x - n.x) + Math.abs(y - n.y) <= 1)) bad.push('can\'t get to ' + n.name + ' in ' + R.name); }); R.props.forEach(p => { if (p.kind !== 'deco' && p.kind !== 'rug' && !SC.findPath(q.x, q.y, (x, y) => x >= p.x - 1 && x <= p.x + p.footprint[0] && y >= p.y - p.footprint[1] && y <= p.y + 1)) bad.push('can\'t get to ' + p.sprite + ' in ' + R.name); });
+          const back = R.props.find(p => p.kind === 'way'); SC.useProp(back); await done(); const o = SC.playerTile(); if (S.map !== id || SC.blocked(o.x, o.y) || Math.hypot(o.x - p.x - 1, o.y - p.y) > 5) bad.push('came out of ' + p.name + ' at ' + [S.map, o.x, o.y]); }
+        const stops = m.props.filter(p => p.kind === 'bus'); stops.forEach(p => { S.flags['bus_' + p.id] = true; if (!W.stops || !W.stops[p.id]) bad.push('the stop called ' + p.id + ' isn\'t in stops'); }); for (const p of stops) { SC.useProp(p); chat(); await done(); const o = SC.playerTile(), to = stops.find(q => q !== p); out.stops++; if (to && Math.hypot(o.x - to.x, o.y - to.y) > 4) bad.push('the ride from ' + p.id + ' ends up at ' + [o.x, o.y]); }
+        for (const p of m.props.filter(p => p.kind === 'passage')) { SC.useProp(p); chat(); await done(); const o = SC.playerTile(); out.tunnels++; if (Math.hypot(o.x - p.to.x, o.y - p.to.y) > 2) bad.push('the tunnel comes out at ' + [o.x, o.y]); }
+        return { bad, out };
+      }, id); if (r.out.rooms + r.out.stops + r.out.tunnels) check(!r.bad.length, 'in and out of ' + r.out.rooms + ' rooms (' + r.out.in + ' people in), ' + r.out.stops + ' stops and ' + r.out.tunnels + ' ends of tunnels ' + r.bad.slice(0, 6).join('; ')); await page.close();
     };
     const saves = async () => {
       const page = await open(id, errors), made = await page.evaluate(id => {
@@ -81,7 +94,7 @@ let failures = 0;
       await p2.close(); await page.close();
     };
     const pics = async () => { if (!PICS) return; const page = await open(id, errors); require('fs').mkdirSync(PICS, { recursive: true }); for (const [n, x, y] of await page.evaluate(id => [['landing', SC.MAPS[id].spawn.x, SC.MAPS[id].spawn.y]].concat((SC.data.maps[id].places || []).map(p => [p.name.replace(/\W+/g, '-'), p.x, p.y])), id)) { await page.evaluate(([x, y]) => { const s = SC.safeSpot(x, y); SC.S.player.x = (s.x + 0.5) * 32; SC.S.player.y = (s.y + 0.5) * 32; for (let i = 0; i < 20; i++) SC.tickLives(0.05); }, [x, y]); await page.waitForTimeout(500); await page.screenshot({ path: path.join(PICS, id + '-' + n + '.png') }); } await page.close(); };
-    await Promise.all([layout(), days(), saves(), pics()]); check(!errors.length, 'no page errors ' + errors.slice(0, 3).join('; ')); console.log(out.join('\n'));
+    await Promise.all([layout(), days(), saves(), ways(), pics()]); check(!errors.length, 'no page errors ' + errors.slice(0, 3).join('; ')); console.log(out.join('\n'));
   };
   for (let i = 0; i < worlds.length; i += 2) await Promise.all(worlds.slice(i, i + 2).map(test));
   await browser.close(); console.log(failures ? failures + ' failed' : 'All good'); process.exit(failures ? 1 : 0);
