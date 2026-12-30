@@ -111,7 +111,7 @@ def frostflower(R):
         for x, y in ((-6, -4), (6, -5), (0, 0)): c.r(x, y, 1, 8, SEA[3]); c.m(x - 3, y - 4, ['  a a  ', ' abab  ', 'aabybaa', ' abyba ', 'aabbbaa', '  a a  '], {'a': R[5], 'b': R[4], 'y': HONEY[4]})
         c.m(-4, 6, ['ab.ab.ab', '.b..b..b'], {'a': SEA[4], 'b': SEA[3]})
     return f
-for n, R in (('rose', ROSE_), ('blue', ICE), ('lilac', PLUM)): prop('flower_' + n, depth=2)(frostflower(R))
+for n, R in (('Rose', ROSE_), ('Blue', ICE), ('Lilac', PLUM)): art('fl_b' + n, 'barnard', depth=2)(frostflower(R))
 @prop('bush', depth=5)
 def bush(c): [shard(c, x, 8, 6, h, l) for x, h, l in ((-8, 11, -4), (8, 11, 4), (-4, 16, -3), (4, 15, 3), (0, 19, 0))]; drift(c, -5, 10, 6, 3); drift(c, 5, 10, 6, 3)
 
@@ -205,3 +205,59 @@ def lamp(c):
     c.r(-1, -30, 3, 40, STONEB[2]); c.r(-1, -30, 1, 40, STONEB[5]); c.r(-5, 8, 11, 3, STONEB[3]); c.r(-5, 8, 11, 1, SNOW[5]); c.curve([(-9, -26), (0, -36), (10, -26)], STONEB[3], 2)
     for x in (-9, 10): c.r(x - 3, -26, 7, 9, HONEY[4]); c.r(x - 2, -25, 3, 7, HONEY[5]); c.glowr(x - 3, -26, 7, 9, WARM); c.r(x - 4, -28, 9, 2, SLATEB[2]); c.r(x - 4, -29, 9, 1, SNOW[5]); c.r(x - 2, -17, 5, 1, SLATEB[2])
     c.light(0, -22, 2, 'win')
+
+# ---------------------------------------------------------------- what there is to dig
+def lodes(R, done, tall):
+    def f(c):
+        P = ((-14, 12, -5), (13, 14, 5), (-6, 22, -3), (7, 20, 3), (0, 30 if tall else 24, 0)) if not done else ((-13, 5, -2), (12, 6, 2), (0, 7, 0))
+        c.el(0, 7, 21, 6, STONEB[2]); c.el(0, 5, 20, 5.4, STONEB[3])
+        for x, h, l in P: tip = (x + l, 7 - h); w = 9 if not done else 6; c.poly([(x - w / 2, 8), (x - w / 2 + l * .6, 8 - h * .68), tip, (x + l * .3, 8)], R[4]); c.poly([(x, 8), tip, (x + w / 2 + l * .6, 8 - h * .72), (x + w / 2, 8)], R[2]); c.line(x, 7, x + l * .8, 8 - h * .8, R[5])
+        if not done: c.glow((c.a[..., 1] > 200) & (YY < 4), tuple(R[4]))
+        drift(c, -13, 10, 8, 4); drift(c, 11, 10, 9, 4)
+    return f
+for n, R in (('exotic', TEAL), ('ice', ICE)): prop(n, depth=6)(lodes(R, False, n == 'exotic')); prop(n + 'Done', depth=3)(lodes(R, True, False))
+
+# ---------------------------------------------------------------- inside the Assembly Rooms
+@prop('ballwindow', shadow=None)
+def ballwindow(c):
+    m = rect(-14, -22, 28, 30) | oval(0, -22, 14, 13); o = rect(-17, -22, 34, 32) | oval(0, -22, 17, 16); c.fill(o & (YY < 10), HONEY[3]); c.fill(o & (XX < -14) & (YY < 10), HONEY[4]); c.fill(m, SLATEB[1]); c.fill(m & (YY > -8), SLATEB[2]); [c.p(x, y, WHITE[5]) for x, y in ((-8, -26), (5, -29), (9, -18), (-4, -16), (2, -22))]; c.r(-1, -34, 2, 42, HONEY[3]); c.r(-14, -14, 28, 2, HONEY[3])
+    for s in (-1, 1): c.poly([(s * 17, -30), (s * 9, -30), (s * 11, -8), (s * 17, 9)], WINE[3 if s < 0 else 2]); c.line(s * 13, -28, s * 14, -4, WINE[1])
+    c.glow(m, CY)
+@prop('music', depth=4)
+def gramophone(c): c.r(-1, 2, 3, 8, WOOD[2]); c.box(-10, -4, 20, 9, WOOD, 3, 3); c.el(0, -7, 8, 2.6, DK); c.line(4, -8, 9, -15, HONEY[3], 2); c.poly([(7, -14), (-9, -31), (13, -34), (17, -20), (10, -13)], HONEY[3]); c.el(3, -30, 12, 6, HONEY[4]); c.el(3, -30, 9, 4, HONEY[2]); c.r(-6, 0, 3, 3, HONEY[4])
+@prop('candles', depth=3)
+def candles(c): c.r(-1, -20, 3, 28, HONEY[3]); c.r(-1, -20, 1, 28, HONEY[5]); c.r(-6, 7, 13, 2, HONEY[2]); c.curve([(-9, -20), (0, -12), (10, -20)], HONEY[3], 2); [(c.r(x, y, 2, 6, WHITE[5]), c.r(x, y - 4, 2, 4, HONEY[5]), c.glowr(x - 1, y - 5, 4, 6, WARM)) for x, y in ((-10, -26), (0, -28), (9, -26))]; c.light(0, -26, 3, 'win')
+@prop('dancefloor', shadow=None, outline=False)
+def dancefloor(c):
+    c.el(0, -48, 118, 58, PLUM[1]); c.el(0, -48, 114, 55, PLUM[2]); c.el(0, -48, 108, 51, HONEY[2]); c.el(0, -48, 106, 50, PLUM[1])
+    for k in range(8): a = k * math.pi / 4; x, y = math.cos(a), math.sin(a); u, v = math.cos(a + .28), math.sin(a + .28); w, z = math.cos(a - .28), math.sin(a - .28); c.poly([(0, -48), (u * 42, -48 + v * 20), (x * 100, -48 + y * 47)], HONEY[2]); c.poly([(0, -48), (w * 42, -48 + z * 20), (x * 100, -48 + y * 47)], PLUM[3])
+@prop('chairs', depth=3)
+def goldchairs(c): [(c.r(x, -12, 12, 11, HONEY[2]), c.r(x + 2, -10, 8, 7, WINE[2]), c.r(x - 1, -2, 14, 5, WINE[3]), c.r(x - 1, -2, 14, 1, WINE[4]), c.r(x, 3, 2, 6, HONEY[3]), c.r(x + 10, 3, 2, 6, HONEY[2])) for x in (-19, -6, 7)]
+
+@prop('fountain', depth=10)
+def fountain(c):
+    """Five to four, in ice. The middle of the whole city."""
+    R = STONEB; c.el(0, 1, 47, 17, R[1]); c.el(0, -3, 47, 17, R[3]); c.fill(oval(0, -3, 47, 17) & (XX < -16), R[4]); c.el(0, -8, 47, 17, SNOW[4]); c.fill(oval(0, -8, 47, 17) & ~oval(0, -10, 47, 17), SNOW[2]); c.el(0, -8, 41, 13.6, ICE[1]); c.el(0, -6.6, 40, 12.4, ICE[3]); c.fill(oval(-12, -8, 20, 6), ICE[4])
+    for k in range(11): x = -40 + k * 8; y = round(-3 + 17 * math.sqrt(max(0, 1 - (x / 47) ** 2))); c.r(x - 2, y - 1, 5, 1, R[1]); c.r(x - 1, y + 1, 3, 1, R[1])        # the names
+    c.tube(-6, -34, 13, 28, R); c.el(.5, -34, 24, 8, R[2]); c.el(.5, -36, 24, 7.4, SNOW[4]); c.el(.5, -36, 19, 5, ICE[2]); c.el(.5, -35.4, 17, 4, ICE[3]); c.tube(-3, -52, 7, 17, R); c.el(.5, -52, 11, 4, R[2]); c.el(.5, -53, 11, 3.4, SNOW[4]); shard(c, 0, -52, 9, 24, 0)
+    for s in (-1, 1):
+        for a, h, w in ((14, -74, 4), (24, -66, 3)): c.curve([(s * 2, -58), (s * a, h), (s * (a + 5), -37 if a < 20 else -8)], ICE[3 if s < 0 else 2], w); c.curve([(s * 2, -59), (s * a, h - 1), (s * (a + 5), -38 if a < 20 else -10)], ICE[5], 1)
+        c.curve([(s * 18, -36), (s * 32, -42), (s * 36, -7)], ICE[4 if s < 0 else 3], 3); [icicle(c, s * x - (s > 0), y, n) for x, y, n in ((21, -31, 9), (16, -29, 6), (10, -28, 11), (24, -44, 7), (32, -28, 9), (28, -36, 6), (6, -48, 5))]
+        shard(c, s * 25, -4, 7, 14, s * 4); shard(c, s * 33, -6, 6, 9, s * 4)
+    [c.m(x, y, [' a ', 'aba', ' a '], dict(a=ICE[4], b=ICE[5])) for x, y in ((-16, -78), (15, -80), (-34, -58), (33, -60), (-1, -82))]; c.glow((c.a[..., 1] > 215) & (YY < -8) & (np.abs(XX) < 38), CY); drift(c, -38, 6, 10, 5); drift(c, 36, 7, 12, 5)
+
+# ---------------------------------------------------------------- the market: four stalls, four trades
+def stall(R, goods):
+    def f(c):
+        for x in (-38, 34): c.tube(x, -28, 4, 37, WOOD)
+        c.r(-34, -20, 68, 18, SLATEB[0]); c.dim(rect(-34, -20, 68, 6), .8); goods(c); c.planks(-37, 1, 74, 8, WOOD, 9, 4); c.r(-39, -2, 78, 3, WOOD[4]); c.r(-39, 1, 78, 1, WOOD[1]); snowline(c, -39, -20, -2, 4, 2, False); snowline(c, 22, 39, -2, 8, 2, False)
+        for x in range(-41, 41):
+            s, k = divmod(x + 41, 9); q = (R, LINEN)[s % 2]; hem = [1, 2, 3, 3, 3, 3, 2, 1, 0][k]; sag = round(abs(x) * .04)
+            for y in range(-32 + sag, -21 + sag + hem): c.p(x, y, q[4 if y < -28 + sag else 3 if k < 7 else 2])
+        snowline(c, -42, 42, -31, 12, 3, False); [icicle(c, x, -18, n) for x, n in ((-36, 4), (-4, 3), (33, 4))]
+    return f
+def lanterns(c): [(c.r(x, -17, 1, 4, LINEN[3]), c.r(x - 3, -13, 7, 9, HONEY[3 + i % 2]), c.r(x - 2, -12, 3, 6, HONEY[5]), c.glowr(x - 3, -13, 7, 9, WARM), c.r(x - 4, -14, 9, 1, STONEB[4])) for i, x in enumerate((-27, -14, -1, 12, 25))]
+def lengths(c): [(icicle(c, x, -16, 2 + i), icicle(c, x + 1, -16, 2 + i), c.r(x - 1, -3, 4, 1, LINEN[5])) for i, x in enumerate(range(-30, 31, 6))]; c.r(-33, -17, 66, 1, WOOD[4])
+def coins(c): [(c.r(x, -6, 14, 4, WINE[2]), [c.el(x + 3 + k * 4, -6 - k % 2 * 2, 2.4, 2, HONEY[4]) for k in range(3)]) for x in (-31, -14, 18)]; c.poly([(3, -14), (13, -15), (14, -4), (4, -3)], LINEN[5]); [c.r(5, y, 7, 1, DK) for y in (-12, -10, -7)]
+def nothing(c): c.r(-22, -15, 44, 11, WOOD[3]); c.r(-22, -15, 44, 1, WOOD[5]); [c.r(x, y, w, 1, LINEN[5]) for x, y, w in ((-18, -12, 14), (-1, -12, 18), (-18, -9, 24), (-18, -6, 10))]; c.ball(28, -6, 3.6, 3.6, HONEY); c.r(27, -11, 2, 2, HONEY[5])
+for n, R, g in (('within', PLUM, nothing), ('icicles', SEA, lengths), ('coins', MOSS, coins), ('lanterns', RUST, lanterns)): prop('stall_' + n, depth=12)(stall(R, g))
