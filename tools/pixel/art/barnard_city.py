@@ -78,13 +78,22 @@ for n, (t, a, p, l, s) in enumerate((
     (5, (60, 72, 88, 74, 58), (('L', -40, 62, 3, 32, 'fold', 'one', A), ('S', -12, 76, 2, 26, 'twice', 'string', C_), ('G', 14, 80, 4, 30, 'tear', 'slits', A), ('D', 41, 60, 3, 28, 'bell', 'spots', A)), (1, 1), ((-26, 1, O), (28, 1, A))),
     (4, (66, 54, 58, 78), (('B', -29, 60, 4, 30, 'bulb', 'slits', A), ('F', -1, 54, 2, 28, 'tear', 'bands', A), ('J', 28, 72, 3, 32, 'long', 'ring', A)), (1, 1), ((-14, 1, A), (12, 1, C_))))):
     art('bh_t%d' % n, 'barnard', depth=16)(terrace(t, a, p, l, s))
+def grow(n, tiles):
+    """Another terrace, dealt out so that nobody has their neighbour's colour, shape or light."""
+    r = random.Random(n * 37 + 5); arch = [r.randrange(50, 88, 2) for _ in range(tiles)]; w = tiles * 12 - 5; m = max(2, round(tiles * .8)); room = (2 * w - 8) / m; pods, was = [], ('',) * 3; high = r.randrange(m) if tiles > 3 else None
+    for i in range(m):
+        x = round(-w + 4 + room * (i + .5) + r.uniform(-1.5, 1.5)); y = float(np.interp(x, [-w + 2 * w * q / (tiles - 1) for q in range(tiles)], arch)); k, sh, th = (r.choice([q for q in o if q != z]) for o, z in zip(('FLMSBDJWGPT', list(SHAPES), ('spots', 'ring', 'slits', 'one', 'string', 'bands')), was)); was = (k, sh, th)
+        pods.append((k, x, round(max(46, y - 3)), -r.randrange(14, 22, 2) if i == high else r.randrange(2, 5), round(min(35, room + r.randrange(0, 5))) - (6 if i == high else 0), sh, th, r.choice((A, A, A, O, C_))))
+    return terrace(tiles, arch, pods, (1, 1), [(round(r.uniform(-w + 8, w - 8)), r.choice((-1, 1)), r.choice((A, O, C_))) for _ in range(1 + tiles // 3)])
+for n, t in enumerate((3, 4, 5, 6, 3, 4, 5, 4, 5, 4, 3, 6, 4, 5, 4, 5, 4, 3), 12): art('bh_t%d' % n, 'barnard', depth=16)(grow(n, t))
 def lone(k, shape, thin, L, top, w, side=1, bot=4, two=None):
     """One crook, one pod: a home with ground of its own."""
     def f(c):
         s = side; limb(c, [(s * 26, 9), (s * 30, -top * .4), (s * 20, -top + 6), (0, -top - 8), (-s * 8, -top + 2)], 5.4, 2.4); sprig(c, s * 28, -top * .5, s, L, 10); foot(c, s * 26, 10); pod(c, -s * 8, -top, bot, w, K[k], L, top + w, shape, thin, 0, mh=21, mw=5)
         if two: q, x, t, b, wd, sh, th = two; pod(c, x, -t, b, wd, K[q], L, t, sh, th, None)
     return f
-for n, a in enumerate((('L', 'tear', 'spots', A, 70, 46), ('T', 'bulb', 'ring', A, 62, 44, -1), ('W', 'fold', 'one', A, 72, 42), ('J', 'twice', 'bands', A, 76, 42, -1), ('P', 'bell', 'string', A, 64, 48), ('G', 'long', 'slits', A, 78, 36, -1), ('S', 'bulb', 'one', A, 58, 46), ('B', 'fold', 'spots', A, 66, 44, -1), ('D', 'twice', 'slits', A, 72, 44), ('M', 'bell', 'ring', A, 60, 46, -1))):
+for n, a in enumerate((('L', 'tear', 'spots', A, 70, 46), ('T', 'bulb', 'ring', A, 62, 44, -1), ('W', 'fold', 'one', A, 72, 42), ('J', 'twice', 'bands', A, 76, 42, -1), ('P', 'bell', 'string', A, 64, 48), ('G', 'long', 'slits', A, 78, 36, -1), ('S', 'bulb', 'one', A, 58, 46), ('B', 'fold', 'spots', A, 66, 44, -1), ('D', 'twice', 'slits', A, 72, 44), ('M', 'bell', 'ring', A, 60, 46, -1),
+    ('F', 'tear', 'one', O, 74, 40, -1), ('P', 'bulb', 'bands', A, 56, 46), ('S', 'long', 'string', A, 80, 36, -1), ('B', 'bell', 'slits', A, 66, 46), ('J', 'fold', 'ring', C_, 70, 42), ('W', 'bulb', 'spots', A, 60, 44, -1))):
     art('bh_l%d' % n, 'barnard', depth=14)(lone(*a))
 
 # ---------------------------------------------------------------- shops: burst open, with what they sell on the folds

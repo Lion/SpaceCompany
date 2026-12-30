@@ -165,7 +165,29 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         if (h > 0.86 && fx > 12 && fx < 36 && fy > 14 && fy < 34 && fy % 4 === 2) return shaded(G[0], 0.3);
         return G[t];
     }
-    function stoneOf(kind, x, y, C) { return kind === 'setts' ? laid(x, y, C, 7, 11, 71, true) : kind === 'cobbles' ? laid(x, y, C, 8, 10, 73, true) : laid(x, y, C, 12, 20, 75, false); }
+    // Frozen splashes, each one set before the next came down on it, with its last ripple still in it. C as for paving
+    var drops = {}, dropsAt = null, dropsNow = null;
+    function splash(x, y, C) {
+        var X = x + 7 * (noise(x / 20, y / 20, 151) - 0.5), Y = y + 7 * (noise(x / 20, y / 20, 152) - 0.5), a = Math.floor(X / 25), b = Math.floor(Y / 17), key = a + ',' + b;
+        if (key !== dropsAt) {
+            dropsAt = key; dropsNow = drops[key];
+            if (!dropsNow) {
+                dropsNow = drops[key] = [];
+                for (var j = b - 2; j < b + 4; j++) for (var i = a - 2; i < a + 4; i++) { var r = 15 + hash(i, j, 155) * 14; dropsNow.push([i * 25 + hash(i, j, 153) * 18 - 9, j * 17 + hash(i, j, 154) * 12 - 6, r, hash(i, j, 156), hash(i, j, 157)]); }
+                dropsNow.sort(function (p, q) { return q[4] - p[4]; });
+            }
+        }
+        for (var n = 0; n < dropsNow.length; n++) {
+            var D = dropsNow[n], dx = (X - D[0]) / D[2], dy = (Y - D[1]) / (D[2] * 0.68), d = Math.sqrt(dx * dx + dy * dy), e = 1.5 / D[2]; if (d >= 1 + 1.3 * e) continue;
+            var low = dx * 0.5 + dy * 0.86, t = D[3] < 0.6 ? 2 : D[3] < 0.8 ? 1 : 3;
+            if (d >= 1) { if (low > 0.35) return C[0]; continue; }
+            if (d > 1 - e && low < -0.1) return C[t + 1];
+            if (D[3] > 0.35 && Math.abs(d - 0.56) < e * 0.55) { if (low < -0.3) return C[t + 1]; if (low > 0.3) return C[t - 1]; }
+            return C[t];
+        }
+        return C[2];
+    }
+    function stoneOf(kind, x, y, C) { return kind === 'splash' ? splash(x, y, C) : kind === 'setts' ? laid(x, y, C, 7, 11, 71, true) : kind === 'cobbles' ? laid(x, y, C, 8, 10, 73, true) : laid(x, y, C, 12, 20, 75, false); }
 
     /* ---------- One piece ---------- */
 
@@ -252,7 +274,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             else if (q === DIRT) c = dirt(x, y, W.dirt || W.ground);
             else if (q === FIELD) c = furrow(x, y, W.field || EARTH.field);
             else if (q === PAVE) { c = stoneOf(W.kind, x, y, paveC); if (up !== PAVE && up !== SQUARE && up !== TOP + (earth ? 0 : 9)) c = paveC[0]; else if ((lf !== PAVE && lf !== SQUARE) || (rt !== PAVE && rt !== SQUARE) || (dn !== PAVE && dn !== SQUARE)) c = paveC[0]; }
-            else if (q === SQUARE) { c = laid(x, y, W.square || paveC, 12, 16, 77, false); if (up !== SQUARE || lf !== SQUARE || rt !== SQUARE || dn !== SQUARE) c = (W.square || paveC)[0]; else if (mat[k - 2 * w] !== SQUARE || mat[k - 2] !== SQUARE || mat[k + 2] !== SQUARE || mat[k + 2 * w] !== SQUARE) c = (W.square || paveC)[4]; }
+            else if (q === SQUARE) { c = W.kind === 'splash' ? splash(x, y, W.square || paveC) : laid(x, y, W.square || paveC, 12, 16, 77, false); if (up !== SQUARE || lf !== SQUARE || rt !== SQUARE || dn !== SQUARE) c = (W.square || paveC)[0]; else if (mat[k - 2 * w] !== SQUARE || mat[k - 2] !== SQUARE || mat[k + 2] !== SQUARE || mat[k + 2 * w] !== SQUARE) c = (W.square || paveC)[4]; }
             else if (q === BANK) c = shaded(W.ground[0], 0.45);
             else {
                 c = earth ? grass(x, y, W.ground) : W.kind === 'deck' ? deck(x, y, W) : dust(x, y, W);
@@ -271,6 +293,11 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             if (earth && (q === PAVE || q === SQUARE)) { if (!dn || !up || !lf || !rt) c = paveC[0]; else if (!mat[k + 5 * w] || !mat[k - 5 * w] || !mat[k - 5] || !mat[k + 5]) c = !mat[k + 5 * w] !== !mat[k - 5 * w] ? ((x % 12) + 12) % 12 === 0 ? paveC[0] : paveC[4] : ((y % 12) + 12) % 12 === 0 ? paveC[0] : paveC[4]; else if (!mat[k + 6 * w] || !mat[k - 6 * w] || !mat[k - 6] || !mat[k + 6]) c = paveC[0]; }
             // (and round a pool on another world)
             if (deep && (q === PAVE || q === SQUARE)) { if (dn === POOL || up === POOL || lf === POOL || rt === POOL) c = paveC[0]; else if (mat[k + 4 * w] === POOL || mat[k - 4 * w] === POOL || mat[k - 4] === POOL || mat[k + 4] === POOL) c = paveC[4]; else if (mat[k + 5 * w] === POOL || mat[k - 5 * w] === POOL || mat[k - 5] === POOL || mat[k + 5] === POOL) c = paveC[0]; }
+            // Splashes ran over the edge as they froze: a lip along the ice, and its shadow
+            if (W.kind === 'splash' && q === SAND) {
+                var hang = 4 + Math.round(3 * Math.abs(Math.sin(x / 5.3)) + 3 * noise(x / 7, 0, 158)), far = 1; while (far < hang + 5 && mat[k - far * w] === SAND) far++;
+                if (far < hang + 5 && mat[k - far * w] !== BANK) c = far < 2 ? paveC[4] : far < hang ? W.ground[2] : far === hang ? paveC[3] : W.sand[0];
+            }
             // A bank's shadow on the ground at its foot
             if (q !== BANK && q !== VOID && (mat[k - 5 * w] === BANK || mat[k - 9 * w] === BANK || mat[k - 4] === BANK)) c = shaded(c, 0.34);
             if (!c) continue;

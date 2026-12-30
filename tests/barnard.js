@@ -19,7 +19,7 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
     const page = await open({ viewport: { width: 1200, height: 800 } }), pic = async n => { if (out) { await page.waitForTimeout(500); await page.screenshot({ path: out + '/' + n + '.png' }); } };
     const r = await page.evaluate(() => {
       const m = SC.map(), way = (a, b) => SC.findPath(a[0], a[1], (x, y) => Math.abs(x - b[0]) + Math.abs(y - b[1]) <= 1), sp = [m.spawn.x, m.spawn.y], w = (() => { for (let i = 0; i < 4200; i++) { SC.S.time += .1; SC.tickLives(.1); } return m.npcs.find(n => n.id === 'watcher'); })(), q = SC.data.sideQuests.musicBox.item.at;
-      return { watcher: Math.hypot(w.x - sp[0], w.y - sp[1]), city: !!way(sp, [104, 76]), ice: ['96,53', '183,78', '188,40'].every(k => { const [x, y] = k.split(','); return m.town.rows[+y][+x] === ':' && SC.walkableTile(m.tiles[+y][+x]); }), steps: [SC.surfaceAt(96, 53), SC.surfaceAt(104, 60)], box: !!way(sp, q) && !SC.entityAt(q[0], q[1]), shutIn: !way(sp, [189, 15]) };
+      return { watcher: Math.hypot(w.x - sp[0], w.y - sp[1]), city: !!way(sp, [104, 76]), ice: ['96,87', '183,78', '188,40'].every(k => { const [x, y] = k.split(','); return m.town.rows[+y][+x] === ':' && SC.walkableTile(m.tiles[+y][+x]); }), steps: [SC.surfaceAt(96, 87), SC.surfaceAt(104, 60)], box: !!way(sp, q) && !SC.entityAt(q[0], q[1]), shutIn: !way(sp, [189, 15]) };
     });
     check(r.watcher < 14, 'the Watcher is there when you land, whatever the time (' + r.watcher.toFixed(0) + ' tiles away)'); check(r.city, 'you can walk from the landing site to the Empty Square'); check(r.ice, 'you can walk on the canal and the sea'); check(r.steps.join() === 'glide,stone', 'ice and stone sound different underfoot'); check(r.box, 'the music box can be reached'); check(r.shutIn, 'the warm place can\'t be walked to');
     const use = async id => { await page.evaluate(id => { const p = SC.map().props.find(p => p.id === id); at(p.x + (p.footprint[0] >> 1), p.y + 1); SC.interact({ kind: 'prop', prop: p, x: p.x, y: p.y }); }, id); await page.waitForTimeout(250); await page.evaluate(() => shut()); };
@@ -29,11 +29,11 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
     // The dance, of an evening
     await page.evaluate(() => { const D = SC.dayOf('barnard'), d = D.length / 24; let h = SC.hour(undefined, 'barnard'); SC.S.time += ((21 - h + 24) % 24) * d; }); await page.waitForTimeout(600);
     await use('assembly'); await page.waitForTimeout(1200); p = await where(); const n = await page.evaluate(() => SC.map().npcs.filter(n => n.x >= 0).length); check(p.map === 'ballroom' && n >= 2 && !p.blocked, 'in to the dance, where there are ' + n + ' people'); await pic('dance');
-    await use('ballDoor'); await page.waitForTimeout(900); p = await where(); check(p.map === 'barnard' && !p.blocked && Math.hypot(p.x - 121, p.y - 71) < 3, 'and out again ' + JSON.stringify(p));
+    await use('ballDoor'); await page.waitForTimeout(900); p = await where(); check(p.map === 'barnard' && !p.blocked && Math.hypot(p.x - 117, p.y - 73) < 3, 'and out again ' + JSON.stringify(p));
     // Friends go both ways often enough that nobody's left out
     const lonely = await page.evaluate(() => { const L = SC.data.worlds.barnard.lives, liked = {}; Object.values(L).forEach(P => (P.with || []).forEach(k => liked[k] = 1)); return Object.keys(L).filter(k => !liked[k] && !L[k].with.some(o => L[o].with.indexOf(k) >= 0) && k !== 'watcher'); });
     check(lonely.length < 9, 'most people are somebody\'s friend (not yet: ' + lonely.join(', ') + ')');
-    for (const [name, x, y] of [['square', 104, 77], ['market', 105, 83], ['lamprow', 106, 48], ['landing', 36, 133], ['wedding', 150, 139], ['sea', 186, 64], ['organ', 67, 15], ['wood', 31, 88], ['snowmen', 81, 146], ['longrest', 119, 136]]) { if (!out) break; await page.evaluate(([x, y]) => { SC.S.time = Math.ceil(SC.S.time / 420) * 420 - 420 * 3 / 24; at(x, y); }, [x, y]); await pic(name); }
+    for (const [name, x, y] of [['square', 104, 77], ['market', 104, 83], ['lamprow', 105, 47], ['landing', 36, 133], ['wedding', 150, 139], ['sea', 186, 64], ['organ', 67, 15], ['wood', 31, 88], ['snowmen', 81, 146], ['longrest', 119, 136]]) { if (!out) break; await page.evaluate(([x, y]) => { SC.S.time = Math.ceil(SC.S.time / 420) * 420 - 420 * 3 / 24; at(x, y); }, [x, y]); await pic(name); }
     await page.close();
   };
   const phone = async () => {
@@ -43,7 +43,7 @@ let failures = 0; const check = (ok, text) => { console.log((ok ? 'PASS ' : 'FAI
     // How long a frame takes here, against the valley
     const cost = async (map, x, y) => page.evaluate(async ([map, x, y]) => { SC.S.map = map; await new Promise(r => SC.startView(r)); at(x, y); await new Promise(r => setTimeout(r, 900)); const t = performance.now(); for (let i = 0; i < 60; i++) SC.render(performance.now() / 1000); return (performance.now() - t) / 60; }, [map, x, y]);
     const here = await cost('barnard', 104, 77), there = await cost('earth', 60, 50); check(here < Math.max(8, there * 1.5), 'as smooth as the valley (' + here.toFixed(1) + ' ms a frame, against ' + there.toFixed(1) + ')');
-    if (out) { await page.evaluate(() => { SC.S.map = 'barnard'; }); await page.evaluate(() => at(106, 78)); await page.waitForTimeout(1200); await page.screenshot({ path: out + '/phone.png' }); }
+    if (out) { await page.evaluate(() => { SC.S.map = 'barnard'; }); await page.evaluate(() => at(104, 78)); await page.waitForTimeout(1200); await page.screenshot({ path: out + '/phone.png' }); }
     await page.close();
   };
   await Promise.all([places(), phone()]); check(!errors.length, 'no page errors ' + errors.slice(0, 3).join('; '));
