@@ -53,11 +53,11 @@ var PixelGround = (function () {
     };
     /*
      * A world drawn by hand can change any of these, and add its own (`art` in js/data/worlds/<id>.js):
-     *   sand, dirt, field, square, boards: as on Earth    water: five tones, deep to foam (cold: the same, for the other kind)    green: planted ground, four tones
+     *   sand, dirt, field, square, boards: as on Earth (spine: boards are ribs, not planks)    water: five tones, deep to foam (cold: the same, for the other kind)    green: planted ground, four tones
      *   bank: { v, rock, n, lip, step }: the sprites for a bank. Without them it's drawn from `rock`
      *   lip: four tones, dark to light: paving meets the water in a smooth rim of glass instead of cut stone
      *   kind: how `pave` is laid: 'flags', 'setts', 'cobbles', 'plates' (bolted deck), 'duckboards' or 'sinter' (ground melted
-     *         flat, like a crust); squareKind: the same for `square`. Plates and duckboards keep to the tiles exactly
+     *         flat, like a crust), 'scales' or 'bigScales' (grown: a sixth colour in `pave` is for the odd polyp); squareKind: the same for `square`. Plates and duckboards keep to the tiles exactly
      *   paving, squares, floor: a pattern of its own for `c`, `s` and `.`, in place of stones: function (x, y, colours, noise) gives back one of the colours
      *   decor: what the bits lying about on the ground are called ('dc_' + decor + 0, 1 and 2), or false for none
      */
@@ -191,6 +191,18 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         }
         return C[2];
     }
+    // Something that grew: overlapping scales, lit along the lip, with here and there a little flower of a creature
+    function scales(x, y, C, w, h) {
+        var row = Math.floor(y / h), r = w / 2, k, R, off, a, dx, dy, d;
+        for (k = -1; k < 2; k++) {                                                              // each row lies over the one below it
+            R = row + k; off = (R & 1) * r; a = Math.floor((x - off) / w); dx = x + 0.5 - off - (a + 0.5) * w; dy = y + 0.5 - R * h; d = dy < 0 ? Math.abs(dx) : Math.sqrt(dx * dx + dy * dy);
+            if (d <= r || k === 1) break;
+        }
+        if (d > r - 1.1) return C[0]; if (d > r - 2.4 && dy > 0) return dx < r * 0.35 ? C[4] : C[2];
+        var n = hash(a, R, 83), far = Math.abs(dx) + Math.abs(dy - h * 0.62);
+        if (n > 0.95 && far < 2.6) return far < 1.1 ? C[4] : C[5] || C[2];
+        return dy < h * 0.45 ? C[3] : C[n < 0.3 ? 2 : 1];
+    }
     // Bolted deck plates, two tiles square; some are cut in half, and the odd one is a grating. C is a paving: [joint, three tones, light]
     function plates(x, y, C) {
         var X = Math.floor(x / 48), Y = Math.floor(y / 48), fx = x - X * 48, fy = y - Y * 48, h = hash(X, Y, 161), c = C[h > 0.7 ? 2 : h > 0.25 ? 1 : 3], w = 48, t = 48, k = hash(X, Y, 162);
@@ -221,7 +233,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         var m = mark(x, y, 26, 22, 169, 0.3, function (dx, dy) { return dy === 0 && (dx === 0 || dx === 1) ? 1 : dy === 1 && (dx === 0 || dx === 1) ? 2 : 0; });
         return m === 1 ? C[3] : m === 2 ? mix(C[1], C[4], 0.45) : C[patch(x, y, 170) > 0.52 ? 2 : 1];
     }
-    var MADE = { plates: plates, duckboards: duckboards, sinter: sinter, splash: splash };
+    var MADE = { plates: plates, duckboards: duckboards, sinter: sinter, splash: splash, scales: function (x, y, C) { return scales(x, y, C, 16, 6); }, bigScales: function (x, y, C) { return scales(x, y, C, 24, 9); } };
     function exact(kind) { return kind === 'plates' || kind === 'duckboards'; }
     function stoneOf(kind, x, y, C) { return MADE[kind] ? MADE[kind](x, y, C) : kind === 'setts' ? laid(x, y, C, 7, 11, 71, true) : kind === 'cobbles' ? laid(x, y, C, 8, 10, 73, true) : laid(x, y, C, 12, 20, 75, false); }
 
@@ -370,7 +382,7 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
             var A = W.water || EARTH.water; if (fy > 12) return shaded(A[1], 0.45);
             if (fy === 12) return shaded(A[0], 0.6);
             if (W.lip) return W.lip[fy < 1 ? 0 : fy < 4 ? 3 : fy < 6 ? 2 : fy < 10 ? 1 : 0];
-            var c = laid(x, y, paveC, 6, 13, 79, false); return shaded(c, fy < 2 ? 0.55 : fy > 9 ? 0.52 : 0.3);
+            var c = W.kind === 'scales' ? paveC[[0, 2, 4, 1, 1, 3][((x % 6) + 6) % 6]] : laid(x, y, paveC, 6, 13, 79, false); return shaded(c, fy < 2 ? 0.55 : fy > 9 ? 0.52 : 0.3);
         }
         function sea(x, y, v, W, k) {
             var A = W.water, n = v + (noise(x / 7, y / 5, 151) - 0.5) * 0.12, far = patch(x, y, 155), t = n > 0.30 ? 3 : n > 0.10 ? 2 : far > 0.5 ? 1 : 0;
@@ -474,7 +486,11 @@ oil:  { show: 0, ground: pal(['#4a4636', '#565440', '#66644a', '#7a7a54']), bit:
         for (var y = B.y0; y < B.y1; y++) for (var x = B.x0; x < B.x1; x++) {
             if (!is(x, y)) continue;
             var X = x * P, Y = y * P, up = is(x, y - 1), dn = is(x, y + 1), lf = is(x - 1, y), rt = is(x + 1, y), vert = (up || dn) && !(lf && rt && !(up && dn)), i;
-            for (i = 0; i < 4; i++) { var t = hash(vert ? x : x * 4 + i, vert ? y * 4 + i : y, 181), c = C[t > 0.6 ? 2 : 1]; if (vert) { dot(g, X, Y + i * 6, c, P, 6); dot(g, X, Y + i * 6, C[3], P, 1); dot(g, X, Y + i * 6 + 5, C[0], P, 1); } else { dot(g, X + i * 6, Y, c, 6, P); dot(g, X + i * 6, Y, C[3], 1, P); dot(g, X + i * 6 + 5, Y, C[0], 1, P); } }
+            if (B.W.spine) for (i = 0; i < 3; i++) {                            // not planks: ribs, with a ridge down the middle
+                var a = i * 8, ridge = vert ? lf && rt : up && dn; if (vert) { dot(g, X, Y + a, C[0], P, 8); dot(g, X, Y + a, C[1], P, 6); dot(g, X, Y + a + 1, C[2], P, 2); if (ridge) { dot(g, X + 6, Y + a, C[2], 12, 7); dot(g, X + 7, Y + a + 1, C[3], 7, 3); } }
+                else { dot(g, X + a, Y, C[0], 8, P); dot(g, X + a, Y, C[1], 6, P); dot(g, X + a + 1, Y, C[2], 2, P); if (ridge) { dot(g, X + a, Y + 6, C[2], 7, 12); dot(g, X + a + 1, Y + 7, C[3], 3, 7); } }
+            }
+            else for (i = 0; i < 4; i++) { var t = hash(vert ? x : x * 4 + i, vert ? y * 4 + i : y, 181), c = C[t > 0.6 ? 2 : 1]; if (vert) { dot(g, X, Y + i * 6, c, P, 6); dot(g, X, Y + i * 6, C[3], P, 1); dot(g, X, Y + i * 6 + 5, C[0], P, 1); } else { dot(g, X + i * 6, Y, c, 6, P); dot(g, X + i * 6, Y, C[3], 1, P); dot(g, X + i * 6 + 5, Y, C[0], 1, P); } }
             if (!dn) { g.fillStyle = 'rgba(30,22,66,.34)'; g.fillRect(X, Y + P, P, 7); dot(g, X, Y + P - 1, C[0], P, 3); if (!lf) dot(g, X + 1, Y + P, C[0], 4, 9); if (!rt) dot(g, X + P - 5, Y + P, C[0], 4, 9); }
             if (vert) { if (!lf) rail(X, Y, 3, P); if (!rt) rail(X + P - 3, Y, 3, P); } else { if (!lf) rail(X, Y, 3, P); if (!rt) rail(X + P - 3, Y, 3, P); if (!up) rail(X, Y, P, 3); if (!dn) rail(X, Y + P - 3, P, 3); }
             if ((vert ? y : x) % 2 === 0) { if (vert ? !lf : !up) post(X + (vert ? 0 : 10), Y + (vert ? 8 : 0)); if (vert ? !rt : !dn) post(X + (vert ? P - 4 : 10), Y + (vert ? 8 : P - 4)); }

@@ -151,11 +151,9 @@
         // in either town steps back to the landing site rather than inside a new building, and
         // any machine that now stands on a house, a bank or the water moves to open ground nearby
         12: function (s) {
-            // (Earth has been laid out again since: see version 14)
+            // (Both have been laid out again since: Earth in version 14, Proxima b in version 16)
             ['proxima'].forEach(function (id) {
                 if (s.found) delete s.found[id];
-                if (SC.data.worlds[id]) return;        // (drawn by hand since: see version 16)
-                if (s.buildings && s.buildings[id]) moveOutOfTown(SC.MAPS[id], s.buildings[id]);
                 if (s.map === id && s.player && SC.MAPS[id]) { var sp = SC.MAPS[id].spawn; s.player.x = (sp.x + 0.5) * SC.TILE; s.player.y = (sp.y + 0.5) * SC.TILE; }
             });
             s.v = 13;
@@ -227,8 +225,8 @@
         people.forEach(function (n) { taken[n.x + ',' + n.y] = true; });
         var tiles = tilesUnder;
         function open(t) { var row = m.tiles[t.y]; return !!row && [0, 3, 10, 12].indexOf(row[t.x]) >= 0 && !taken[t.x + ',' + t.y]; }
-        function fits(t) { return m.site ? t.x >= m.site[0] && t.x <= m.site[2] && t.y >= m.site[1] && t.y <= m.site[3] : m.kinds ? !(m.keep || []).some(function (k) { return t.x >= k[0] && t.x <= k[2] && t.y >= k[1] && t.y <= k[3]; }) : !inTown(m.town, t.x, t.y); }
-        var stuck = bs.filter(function (b) { return !tiles(b, b.x, b.y).every(function (t) { return open(t) && (!(m.site || m.kinds) || fits(t)); }); });
+        function fits(t) { return m.site ? t.x >= m.site[0] && t.x <= m.site[2] && t.y >= m.site[1] && t.y <= m.site[3] : !(m.keep || []).some(function (k) { return t.x >= k[0] && t.x <= k[2] && t.y >= k[1] && t.y <= k[3]; }); }
+        var stuck = bs.filter(function (b) { return !tiles(b, b.x, b.y).every(function (t) { return open(t) && fits(t); }); });
         bs.forEach(function (b) { if (stuck.indexOf(b) < 0) tiles(b, b.x, b.y).forEach(function (t) { taken[t.x + ',' + t.y] = true; }); });
         stuck.forEach(function (b) {
             for (var r = 1; r < 90; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
@@ -242,7 +240,6 @@
             }
         });
     }
-    function inTown(T, x, y) { var row = T.rows[y - T.y0]; return !!row && x >= T.x0 && x < T.x0 + T.W && (row[x - T.x0] || ' ') !== ' '; }
 
     // The launch pad has grown since it was built: if it doesn't fit where it is, it goes to the nearest place it does
     function roomForPad(s) {

@@ -87,6 +87,13 @@
         var f = s.f[(frame || 0) % s.f.length], im = Pixels.image(s, f), X = Math.round(x) - CX + f[5], Y = Math.round(y) - CY + f[6], h1 = Math.round(f[4] * 0.42), h2 = Math.round(f[4] * 0.72), half = by > 0 ? Math.floor(by / 2) : Math.ceil(by / 2);
         ctx.drawImage(im, f[1], f[2], f[3], h1, X + by, Y, f[3], h1); ctx.drawImage(im, f[1], f[2] + h1, f[3], h2 - h1, X + half, Y + h1, f[3], h2 - h1); ctx.drawImage(im, f[1], f[2] + h2, f[3], f[4] - h2, X, Y + h2, f[3], f[4] - h2);
     }
+    // Standing in a pool (a room's `wade`: ovals of water, [x, y, how wide, how deep] in tiles): what's under the water isn't drawn
+    function wading(x, y) { return (SC.map().wade || []).some(function (q) { return Math.pow((x / P - q[0]) / q[2], 2) + Math.pow(((y - 7) / P - q[1]) / q[3], 2) < 1; }); }
+    function person(name, x, y, frame) {
+        if (!wading(x, y)) return put(name, x, y, frame);
+        var X = Math.round(x) - CX, Y = Math.round(y) - CY; ctx.save(); ctx.beginPath(); ctx.rect(X - 40, Y - 80, 80, 78); ctx.clip(); put(name, x, y + 9, frame); ctx.restore();
+        var c = PixelGround.ground((SC.worldOf(S.map) || {}).id || S.map).water; ctx.fillStyle = c ? 'rgb(' + c[4].map(Math.round) + ')' : '#d9f7f2'; ctx.fillRect(X - 11, Y - 2, 22, 1); ctx.fillRect(X - 8, Y, 16, 1);
+    }
     function footShadow(x, y, w) { x = Math.round(x) - CX; y = Math.round(y) - CY; ctx.fillStyle = 'rgba(30,22,66,.35)'; ctx.fillRect(x - w + 1, y - 2, w * 2 - 2, 4); ctx.fillRect(x - w, y - 1, w * 2, 2); }
     function anchor(p) { return { x: (p.x + (p.footprint || [1, 1])[0] / 2) * P, y: (p.y + 0.5) * P }; }
     function buildingAnchor(type, x, y) { var f = SC.data.buildings[type].footprint || [1, 1]; return { x: (x - Math.floor((f[0] - 1) / 2) + f[0] / 2) * P, y: (y + 0.5) * P }; }
@@ -253,7 +260,7 @@
             // Wanderers walk where they're heading; everyone else faces you once you've met
             var dir = npc.cat ? npc.dir || 'down' : npc.wander || npc.life ? (npc.moving || (npc.life && npc.life.chat) ? npc.dir : near ? facing(npc) : npc.dir || 'down') : (npc.id === 'ada' ? S.flags.talked : S.flags['met_' + npc.id] || !npc.intro) ? facing(npc) : 'down';
             list.push({ y: fy * P + 21, foot: [x, y, 7], draw: function () {
-                var name = 'c_' + (npc.look || 'foreman'), mood = SC.mood(npc); if (npc.z) y -= Math.round(npc.z * P); ctx.globalAlpha = seen; put(name, x, y, Pixels.charFrame(dir || 'down', npc.moving && !SC.reducedMotion, anim, npc.life ? npc.name.length : seed)); ctx.globalAlpha = 1;
+                var name = 'c_' + (npc.look || 'foreman'), mood = SC.mood(npc); if (npc.z) y -= Math.round(npc.z * P); ctx.globalAlpha = seen; person(name, x, y, Pixels.charFrame(dir || 'down', npc.moving && !SC.reducedMotion, anim, npc.life ? npc.name.length : seed)); ctx.globalAlpha = 1;
                 if (mood && rt.promptFor !== npc) put(mood, x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 2.6 + npc.name.length))), 0);
                 var wants = npc.id === 'ada' ? S.quest === 0 && !S.flags.talked : npc.id === 'adaOffice' ? SC.inPrologue() && (S.prologue || 0) === SC.data.prologueStep('ada') : !!npc.intro && !S.flags['met_' + npc.id], side = SC.sideMarker(npc);
                 if ((wants || side) && !(rt.promptFor === npc)) put(side === 'new' ? 'markerQuest' : side === 'ready' ? 'markerReady' : 'marker', x, y - Pixels.height(name) - 2 + (SC.reducedMotion ? 0 : Math.round(Math.sin(time * 3.4 + seed) * 1.5)), 0);
@@ -265,13 +272,13 @@
         if (fly && fly.aboard) { /* you're in it */ }
         else if (!S.flags.inBed) list.push({ y: S.player.y * K + 9, foot: [px, py, 7], draw: function () {
             if (rt.action) { var nd = m.nodes[rt.action.i], q = (rt.action.t / rt.action.dur * 2) % 1; put('c_' + SC.lookOf('player') + '_' + (nd && nd.type === 'tree' ? 'axe' : 'pick'), px, py, { down: 0, up: 6, left: 12, right: 18 }[S.player.dir] + [0, 0, 1, 2, 2, 3, 4, 4, 5, 5][Math.floor(q * 10)]); }
-            else put('c_' + SC.lookOf('player'), px, py, Pixels.charFrame(S.player.dir, S.player.moving && !SC.reducedMotion, anim, 0));
+            else person('c_' + SC.lookOf('player'), px, py, Pixels.charFrame(S.player.dir, S.player.moving && !SC.reducedMotion, anim, 0));
         } });
         else if (!SC.reducedMotion) { var bed = (m.props || []).filter(function (p) { return p.id === 'bed'; })[0]; if (bed) for (var z = 0; z < 3; z++) { var bq = (time * 0.4 + z / 3) % 1; texts.push({ t: 'z', x: bed.x * P + 18 + bq * 10, y: bed.y * P - 26 - bq * 20, a: Math.sin(bq * Math.PI), s: 7 + bq * 6 }); } }
         list.sort(function (a, b) { return a.y - b.y; });
 
         // One flat shadow each, all on the ground before anything is drawn on top
-        list.forEach(function (d) { if (d.n) d.baked || Pixels.shadow(ctx, d.n, Math.round(d.x) - CX, Math.round(d.ay) - CY); else if (d.foot) footShadow(d.foot[0], d.foot[1], d.foot[2]); });
+        list.forEach(function (d) { if (d.n) d.baked || Pixels.shadow(ctx, d.n, Math.round(d.x) - CX, Math.round(d.ay) - CY); else if (d.foot && !(m.wade && wading(d.foot[0], d.foot[1]))) footShadow(d.foot[0], d.foot[1], d.foot[2]); });
         list.forEach(function (d) {
             first = null;
             // Step behind something big and it turns see-through

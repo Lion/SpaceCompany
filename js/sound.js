@@ -254,7 +254,7 @@
         k.bedNames.forEach(function (n) { var q = mx.beds[n]; if (!q && !k.beds[n]) return; var b = k.bed(n); b.gain.setTargetAtTime(q ? q[0] : 0, now, glide); if (q && b.pan) b.pan.setTargetAtTime(q[1], now, glide); });
         for (var n in mx.calls) { var c = mx.calls[n]; if (Math.random() < c[0] / 60 * dt) k.call(n, c[1], U.clamp(c[2] + rnd(-c[3], c[3]), -0.9, 0.9), now + rnd(0.02, dt)); }
         // Not everybody at once
-        mx.talkers.forEach(function (w) { if (Math.random() < dt * 0.55 / Math.max(1, mx.talkers.length / 4)) k.call(((SC.worldOf(S.map) || {}).sound || {}).voice || (SC.data.towns && /proxima|barnard|sirius|hub/.test(S.map) ? 'alien' : 'talk'), w.v, w.pan, now + rnd(0.02, dt), w.who); });
+        mx.talkers.forEach(function (w) { if (Math.random() < dt * 0.55 / Math.max(1, mx.talkers.length / 4)) k.call(((SC.worldOf(S.map) || {}).sound || {}).voice || (/barnard|sirius|hub/.test(S.map) ? 'alien' : 'talk'), w.v, w.pan, now + rnd(0.02, dt), w.who); });
     }
     var wet = 0, under = null, paces = {};
     // Other people's feet, when they're near

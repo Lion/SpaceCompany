@@ -66,6 +66,7 @@
     // Somebody with something to tell you, or something to give you, waits up until they've seen you
     // Whoever's there to introduce you to a world waits by the lander until you've met.
     // People with a quest stay put, day and night, so you know where to find them: from when they've one to offer until you've finished it. Shopkeepers do the same in opening hours
+    // So does anybody you've not been introduced to, if they've plans to hand over
     function waiting(n) { var w = n.life.P.work; return SC.sideBusy(n) || !!(n.intro && !S.flags['met_' + n.id]) || !!(n.trades && w && within(hourAt(), w[0], w[1])); }
     function pitch(n) { var p = n.life.post, r = Math.random; return r() < 0.6 ? p : { x: p.x + Math.round(r() * 4 - 2), y: p.y + Math.round(r() * 2 - 1), pitch: true }; }
 

@@ -28,6 +28,7 @@
             titan: ['on Titan.', 'Professor Hale is still mid-sentence.'],
             sol: ['at the Sol Center.', 'Your tea will not have gone cold.'],
             proxima: ['on Proxima b.', 'Your place in the queue is safe.'],
+            baths: ['in the Slow Baths.', 'Everyone admires your wrinkly fingers.'],
             barnard: ['on Barnard\'s World.', 'Nobody has said anything. It was lovely.'],
             ballroom: ['at a very old dance.', 'Mind the gap in the waltz.'],
             sirius: ['on Sirius Prime.', 'Somebody has left all the lights on.'],
