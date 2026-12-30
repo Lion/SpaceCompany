@@ -8,6 +8,8 @@
  * To go straight into the game, as the tests and tools do:  index.html?play
  * A page that has just reloaded itself for a new version (js/update.js) goes straight in as well.
  *
+ * While a game is being moved to a new address (js/moving.js) its card is on top, and nothing starts until that's done.
+ *
  * The words and the name are in js/data/title.js. The menu is a list of choices, made by menu(): another way to start,
  * such as another save, is another line in it.
  */
@@ -81,7 +83,7 @@
     /* ---------- Keeping it going ---------- */
 
     function keys(e) {
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (SC.moving || e.ctrlKey || e.metaKey || e.altKey) return;
         var all = Array.prototype.slice.call(menuBox.querySelectorAll('button')), at = all.indexOf(document.activeElement), other = switches.contains(document.activeElement);
         if ((e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && at < 0 && !other) { e.preventDefault(); if (!e.repeat) primary.click(); }
         else if (e.code === 'Escape' && menuBox.classList.contains('asking')) menu(true);
@@ -97,7 +99,7 @@
         var dt = Math.min(0.1, (at - last) / 1000), t = now(); last = at;
         if (start) { SC.tickMusic(dt); SC.tickSound(dt); }
         if (!SC.reducedMotion && (at - drawn > 45 || chosen)) { drawn = at; art.draw(t); }
-        if (chosen && start && (SC.reducedMotion || t - left > 0.95)) begin();
+        if (chosen && start && !SC.moving && (SC.reducedMotion || t - left > 0.95)) begin();
         requestAnimationFrame(frame);
     }
     art.onready = function () { art.draw(now()); page.classList.add('drawn'); };

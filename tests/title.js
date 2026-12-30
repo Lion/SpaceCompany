@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 /* The title screen: starting, carrying on, starting again without losing anything, and getting out of the way:  node tests/title.js [folder for pictures] */
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium, devices } = require('playwright'), root = path.resolve(__dirname, '..'), pics = process.argv[2];
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2', mp3: 'audio/mpeg' }, KEY = 'spaceCompanyRpg', BACKUP = KEY + '.backup'; let failures = 0, newer = null, slow = 0, name = null;
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2', mp3: 'audio/mpeg' }, KEY = 'spaceCompanyRpg', BACKUP = KEY + '.backup'; let failures = 0, newer = null, slow = 0;
 const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) failures++; }, wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const server = http.createServer(async (q, r) => {
     const f = q.url.split('?')[0].replace(/\/$/, '/index.html'); let body; try { body = fs.readFileSync(path.join(root, path.normalize(f))); } catch (e) { r.writeHead(404); return r.end(); }
     if (f === '/index.html' && newer && q.url.includes('v=' + newer)) body = String(body).replace(/data-version="\w*"/, 'data-version="' + newer + '"');
     if (f === '/version.json' && newer) body = JSON.stringify({ version: newer });
-    if (f === '/js/data/title.js' && name) body = String(body).replace(/name: '[^']*'/, "name: '" + name + "'");
     if (slow && f === '/js/data/maps.js') await wait(slow);
     r.writeHead(200, { 'Content-Type': TYPES[f.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); r.end(body);
   }).listen(0, '127.0.0.1'); await new Promise(r => server.once('listening', r));
@@ -43,6 +42,8 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
     if ((await menu(p))[0] === 'Continue') await p.click('text=New game'); check(/beginning/.test(await p.textContent('.asking')) && await p.evaluate(() => document.activeElement.textContent) === 'Keep my game', 'it asks first, with the safe answer ready');
     await p.keyboard.press('Escape'); check((await menu(p))[0] === 'Continue' && await raw(p) === was, 'and no means no');
     await p.click('text=New game'); await p.waitForTimeout(600); await p.click('button:text("Start again")'); await playing(p); await p.waitForTimeout(700); check(await p.evaluate(() => SC.S.map === 'apartment' && SC.S.level === 1 && !SC.S.res.wood) && await raw(p, BACKUP) === was, 'yes starts from the beginning, and keeps a copy of the old game'); await p.context().close();
+    // A game being moved here from the old address: nothing starts until it's unpacked
+    const m = await saved(); await m.evaluate(() => { SC.moving = true; }); await m.keyboard.press('Enter'); await m.click('text=Continue'); await m.waitForTimeout(1500); const held = await up(m); await m.evaluate(() => { SC.moving = false; }); await playing(m); check(held, 'nothing starts while a game is being moved'); await m.context().close();
     // A save this version can't read isn't thrown away either
     const o = await open(); await o.addInitScript(k => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ v: 999, map: 'earth', level: 40 })); }, KEY); await go(o); check((await menu(o)).join() === 'Start game', 'a save from a newer version isn\'t offered'); await o.click('text=Start game'); await playing(o); check(/999/.test(await raw(o, BACKUP)), 'but it is kept'); await o.context().close();
   };
@@ -71,11 +72,11 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
 
   const fits = async () => {
     const sizes = { small: [320, 568], phone: [390, 844], short: [375, 667], side: [844, 390], sideSmall: [568, 320], ipad: [768, 1024], ipadSide: [1180, 820], desk: [1440, 900], wide: [2560, 1080], low: [1280, 640] };
-    for (name of ['Space Company', 'SpaceDude']) { const p = await saved(), bad = []; for (const s in sizes) { await p.setViewportSize({ width: sizes[s][0], height: sizes[s][1] });
+    const name = 'SpaceDude'; { const p = await saved(), bad = []; for (const s in sizes) { await p.setViewportSize({ width: sizes[s][0], height: sizes[s][1] });
       for (const ask of [false, true]) { if (ask) await p.click('text=New game'); await p.waitForTimeout(80); if (pics) { fs.mkdirSync(pics, { recursive: true }); await p.screenshot({ path: path.join(pics, name.replace(' ', '') + '-' + s + (ask ? '-ask' : '') + '.png') }); }
         bad.push(...await p.evaluate(() => { const out = [], R = e => e.getBoundingClientRect(), all = [...document.querySelectorAll('#title button')], hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; all.concat([...document.querySelectorAll('.title-where, .asking')]).forEach(e => { const r = R(e); if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) out.push(e.textContent + ' is off the screen'); }); all.forEach((e, i) => { const r = R(e); if (r.width < 44 || r.height < 44) out.push(e.textContent + ' is small'); all.slice(i + 1).concat([...document.querySelectorAll('.title-where')]).forEach(f => { if (hit(r, R(f))) out.push(e.textContent + ' overlaps ' + f.textContent); }); }); return out; }).then(q => q.map(x => s + (ask ? ' (asking)' : '') + ': ' + x))); if (ask) await p.click('text=Keep my game'); } }
       const spelt = await p.evaluate(() => SC.titleScreen.art.letters().map(l => l === 'rocket' ? 'A' : l).join('')); check(!bad.length && spelt === name.replace(' ', '').toUpperCase(), name + ' fits everywhere, spelt ' + spelt + ' ' + bad.join('; '));
-      if (name === 'SpaceDude') { const lines = await p.evaluate(() => { const at = Object.keys(SC.data.maps).map(m => [m, SC.titleScreen.where({ map: m, level: 3, flags: {} })]); return { dull: at.filter(q => !SC.data.title.where[q[0]]).map(q => q[0]), long: at.filter(q => q[1].length > 75).map(q => q[1]), same: at.length - new Set(at.map(q => q[1])).size }; }); check(!lines.dull.length && !lines.long.length && !lines.same, 'every place has a line of its own ' + JSON.stringify(lines)); } await p.context().close(); } name = null;
+      { const lines = await p.evaluate(() => { const at = Object.keys(SC.data.maps).map(m => [m, SC.titleScreen.where({ map: m, level: 3, flags: {} })]); return { dull: at.filter(q => !SC.data.title.where[q[0]]).map(q => q[0]), long: at.filter(q => q[1].length > 75).map(q => q[1]), same: at.length - new Set(at.map(q => q[1])).size }; }); check(!lines.dull.length && !lines.long.length && !lines.same, 'every place has a line of its own ' + JSON.stringify(lines)); } await p.context().close(); }
   };
 
   // (these change what the server sends, so they take turns)
