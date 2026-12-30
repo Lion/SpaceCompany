@@ -122,7 +122,7 @@
         pub: { house: 'The mess', open: [18, 23], room: 9 }, words: { toPub: 'off to have some fun', pub: 'having fun, until 1915', eat: 'after a potato' },
         snores: ['You knock. Somebody mumbles, "...form 12..." and goes quiet.', 'The airlock hums a low, sleepy note. You\'d swear it was in there with them, under the covers.'],
         people: {
-            mara: { post: [75, 57], home: 'The command post', up: 5, to: 22, work: [6, 19], job: 'on duty', at: ['post'], likes: ['square', 'clock'], shy: 0.4, 'with': ['theo'],
+            mara: { post: [69, 56], home: 'The command post', up: 5, to: 22, work: [6, 19], job: 'on duty', at: ['post'], likes: ['square', 'clock'], shy: 0.4, 'with': ['theo'],
                 night: 'I am off duty. I have been off duty for eleven minutes. I do not know where to put my hands.' },
             priya: { post: [27, 51], name: 'Colonist Priya', quests: ['heaters'], look: 'w_priya', home: 'The potting shed', up: 5, to: 21, work: [6, 18], job: 'among the potatoes', at: ['post', 'greenhouseEnd'], likes: ['square', 'swing'], 'with': ['wilf'],
                 night: 'I\'ve just tucked them in. Yes, all of them. Edward wanted a glass of water. He\'s in it.' },

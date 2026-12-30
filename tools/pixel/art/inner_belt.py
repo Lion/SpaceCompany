@@ -11,16 +11,6 @@ def mags(c):
     c.r(-32, 0, 9, 7, RED[3]); c.r(-32, 0, 9, 1, RED[4]); c.r(9, -20, 11, 8, COPPER[3]); [c.p(x, y, COPPER[5]) for x in (10, 18) for y in (-19, -14)]
     c.poly([(-34, -14), (-46, -4), (-46, 4), (-34, 0)], MOSS[2]); c.line(-34, -14, -46, -4, MOSS[4]); c.poly([(2, -33), (14, -52), (22, -52), (20, -33)], RED[3]); c.poly([(16, -33), (18, -52), (22, -52), (20, -33)], RED[1]); c.line(2, -33, 14, -52, RED[5])
     porthole(c, -13, -15, 6, COPPER); hatch(c, 0, RED, 13, 21); porthole(c, 28, -12, 4, COPPER); c.r(-24, -40, 5, 14, IRON[2]); c.r(-24, -40, 2, 14, IRON[4]); c.r(-26, -42, 9, 3, IRON[3]); c.smoke(-22, -45); c.line(25, 9, 34, -14, WOOD[4], 2); m = oval(35, -19, 6, 7); c.fill(m & ~oval(35, -19, 5, 6), WOOD[3]); c.fill(oval(35, -19, 5, 6) & ((XX + YY) % 3 == 0), CREAM[4]); c.light(0, 14, 2); c.light(-13, -10, 1.6)
-@art('b_registry', 'belt', depth=14)                        # very small, very official
-def registry(c):
-    c.box(-30, -20, 60, 30, STONE, 0, 4); c.poly([(-35, -20), (0, -39), (35, -20)], STONE[3]); c.poly([(-27, -22), (0, -36), (27, -22)], PURPLE[2]); c.line(-35, -20, 0, -39, STONE[5], 2); c.line(0, -39, 35, -20, STONE[4], 2); c.r(-36, -21, 72, 4, STONE[4]); c.r(-36, -21, 72, 1, STONE[5]); c.r(-36, -18, 72, 1, STONE[1])
-    c.m(-5, -32, ['..ggggg..', '.gGGGGGg.', 'gGGsGsGGg', '.gGGGGGg.', '..ggggg..'], dict(g=GOLD[2], G=GOLD[4], s=GOLD[1])); [(c.tube(x, -17, 7, 25, WHITE), c.r(x - 1, -17, 9, 2, STONE[5]), c.r(x - 1, 6, 9, 3, STONE[4])) for x in (-29, -16, 10, 23)]; c.r(-34, 8, 68, 3, STONE[4]); c.r(-34, 8, 68, 1, STONE[5]); c.r(-34, 10, 68, 1, STONE[1])
-    hatch(c, 0, PURPLE, 13, 22); c.r(-1, -50, 1, 12, IRON[3]); c.poly([(0, -50), (12, -48), (0, -44)], PURPLE[3]); c.light(0, 14, 2)
-@art('b_coop', 'belt', depth=14)                            # the hen house, with a bed for Idris at the back
-def coop(c):
-    [c.r(x, 2, 3, 9, WOOD[2]) for x in (-27, 24)]; c.box(-30, -18, 60, 22, RED, 0); [c.r(-30, y, 60, 1, RED[2]) for y in range(-14, 4, 4)]; c.poly([(-36, -17), (-24, -38), (24, -38), (36, -17)], STRAW[3]); c.tiles(polygon([(-35, -18), (-24, -37), (24, -37), (35, -18)]), STRAW, 7, 5); c.line(-24, -38, 24, -38, STRAW[5]); c.r(-36, -17, 72, 2, STRAW[1])
-    c.r(-25, -11, 12, 14, INK); c.r(-26, -12, 14, 1, WHITE[5]); c.r(-26, -12, 1, 15, WHITE[5]); c.r(-13, -12, 1, 15, WHITE[4]); c.glowr(-25, -11, 12, 14); c.poly([(-24, 3), (-15, 3), (-19, 12), (-30, 12)], WOOD[4]); [c.line(-24 - i * 2, 4 + i * 2, -15 - i, 4 + i * 2, WOOD[2]) for i in range(4)]; hatch(c, 4, WHITE, 12, 20); c.pane(16, -10, 9, 8)
-    c.ball(-19, -3, 4, 4, WHITE, False); c.r(-20, -9, 3, 3, WHITE[4]); c.r(-20, -11, 3, 2, RED[3]); c.p(-21, -8, GOLD[3]); c.p(-20, -8, INK); c.r(-1, -47, 2, 10, IRON[2]); c.m(-6, -52, ['....rr.....', 'g..kkk.kk..', '.kkkkkkkk..', '..kkkkkk...', '...kkk.....'], dict(k=IRON[2], r=RED[3], g=GOLD[4])); c.light(4, 14, 1.8)
 def hen(R, cr):
     """A hen, in a small glass helmet. She turns her head, and thinks about it."""
     def f(c, f):
@@ -28,11 +18,6 @@ def hen(R, cr):
         c.r(x - 1, y + 2, 5, 7 - (d == 2) * 3, R[4]); c.ball(x + 1, y + 1, 3.4, 3.4, R, False); c.r(x, y - 4, 3, 2, cr[3]); c.r(x - 4, y + 1, 2, 2, GOLD[3]); c.p(x - 1, y, INK); c.r(x - 2, y + 4, 1, 2, cr[3]); m = oval(x + .5, y, 6, 6.4); c.fill(m & ~oval(x + .5, y, 5, 5.4), BLUE[4]); c.p(x - 3, y - 3, WHITE[5]); c.p(x - 2, y - 4, WHITE[5]); c.r(x - 3, y + 6, 8, 1, METAL[3])
     return f
 for i, (R, cr) in enumerate(((WHITE, RED), (COPPER, RED), (ASH, PINK))): art(f'b_hen{i}', 'belt', frames=6, depth=3)(hen(R, cr))
-@art('b_yard', 'belt', depth=14)                            # Tansy's: half workshop, half pile of planks
-def yard(c):
-    c.box(-32, -14, 40, 24, WOOD, 0); [c.r(x, -14, 1, 24, WOOD[2]) for x in range(-27, 8, 5)]; c.poly([(-36, -13), (-30, -29), (30, -29), (36, -13)], TEAL[3]); [c.line(x, -29, x * 1.18, -13, TEAL[2]) for x in range(-26, 30, 7)]; c.line(-30, -29, 30, -29, TEAL[5]); c.r(-36, -13, 72, 2, TEAL[1]); [c.r(x, -11, 3, 21, WOOD[4]) for x in (30,)]
-    c.r(8, -11, 22, 21, DARKWOOD[1]); [(c.r(9, y, 20, 3, WOOD[4 - (y % 2)]), c.r(9, y, 20, 1, WOOD[5]), c.el(28, y + 1, 1.6, 1.4, WOOD[2])) for y in (6, 3, 0, -3)]; hatch(c, -20, ORANGE, 12, 20); c.pane(-7, -7, 10, 8); c.line(12, -9, 26, -9, METAL[4]); [c.p(x, -8, METAL[4]) for x in range(12, 26, 2)]; c.r(10, -10, 3, 3, RED[3])
-    c.line(-12, -29, -4, -42, WOOD[4], 2); c.line(4, -29, -4, -42, WOOD[3], 2); c.line(-9, -34, 1, -34, WOOD[4]); c.light(-20, 14, 1.8)
 @art('b_planks', 'belt', depth=5)
 def planks(c): [(c.r(-22 + d, y, 42, 4, WOOD[k]), c.r(-22 + d, y, 42, 1, WOOD[5]), c.r(-22 + d, y + 3, 42, 1, WOOD[2]), c.r(18 + d, y, 2, 4, WOOD[4])) for y, d, k in ((5, 0, 3), (1, 2, 4), (-3, -1, 3), (-7, 3, 4))]; c.r(-6, -10, 9, 3, GOLD[3]); c.r(-6, -10, 9, 1, GOLD[5]); [c.p(x, -8, INK) for x in range(-5, 3, 2)]
 @art('b_cart', 'belt', depth=6)

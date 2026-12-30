@@ -97,7 +97,7 @@
         food: [{ at: 'stove', from: 7, to: 21 }, { at: 'soupQueue', from: 7, to: 21 }, { at: 'kiln', from: 9, to: 23 }, { at: 'window', from: 9, to: 23 }], words: { eat: 'after some soup' },
         snores: ['You go to knock. There\'s nothing to knock on. You say "knock knock", and somebody snores.', 'A note is pinned up. "ASLEEP. IF ON FIRE, KNOCK LOUDER."'],
         people: {
-            vega: { post: [30, 60], home: 'Dr. Vega\'s tent', up: 6, to: 23, work: [7, 20], job: 'standing well back', at: ['post'], likes: ['cactus', 'stepsTop'], 'with': ['nadia'],
+            vega: { post: [29, 57], home: 'Dr. Vega\'s tent', up: 6, to: 23, work: [7, 20], job: 'standing well back', at: ['post'], likes: ['cactus', 'stepsTop'], 'with': ['nadia'],
                 night: 'I read to him at bedtime. Trevor. He likes the ones where somebody comes home in one piece.' },
             ines: { post: [30, 19], name: 'Ines Calloway', look: 'w_ines', wants: 'To go up in her own balloon. Is terrified of heights.', voice: 'A daring aviator, until the word "up".',
                 says: ['I crossed the Andes in this balloon. With my eyes shut. People clapped. I heard them.', 'She\'s held down by nine ropes. You only need three. I\'d rather not go into why it\'s nine.', 'It\'s lovely up there, they say. Cool. A nice breeze. It\'s only thirty miles, straight... I\'ve come over a bit funny just telling you.',

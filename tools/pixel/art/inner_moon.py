@@ -18,7 +18,7 @@ def listen(c):
     R = FOG; m = (oval(0, -8, 33, 26) & (YY < -8)) | rect(-33, -8, 66, B + 8); c.fill(m, R[3])
     for x in range(-33, 33, 6): t = abs(x + 3) / 33; c.fill(m & rect(x, -60, 1, 80), R[1]); c.fill(m & rect(x + 1, -60, 2, 80), R[4 if x < 8 else 3])
     c.fill(m & (XX > 18), R[2]); c.fill(m & (XX > 18) & (XX % 6 == 3), R[1]); f = oval(0, -8, 26, 20) & (YY < -8) | rect(-26, -8, 52, B + 8); c.fill(f, PLUM[2]); c.fill(f & (XX > 14), PLUM[1]); c.fill(f & ~oval(0, -7, 26, 20) & (YY < -8), PLUM[0]); [c.r(-26, y, 52, 1, PLUM[1]) for y in (-4, 2)]
-    hatch(c, 0, ORANGE); [c.pane(x, -9, 9, 9) for x in (-20, 11)]; c.flowers(-22, 1, 13, 3, (GOLD, PINK, WHITE))
+    hatch(c, 0, ORANGE); [porthole(c, x, -5, 5) for x in (-16, 16)]
     # two ears and a mast
     c.r(-1, -54, 2, 22, IRON[2]); c.r(-1, -54, 1, 22, IRON[4]); [c.line(-7 + i, -50 + i * 5, 7 - i, -50 + i * 5, IRON[3]) for i in range(3)]; c.ball(0, -55, 2, 2, RED, False); c.glowr(-2, -57, 4, 4, RED[4])
     for s in (-1, 1): x = s * 20; c.line(s * 16, -29, x, -38, IRON[2], 2); c.el(x, -41, 9, 7, WHITE[2]); c.el(x - .6, -42, 8.4, 6.2, WHITE[4]); c.el(x, -41, 5.6, 4, WHITE[3]); c.line(x, -41, x + s * 4, -46, IRON[2]); c.r(x + s * 4 - 1, -48, 2, 2, ORANGE[3])
@@ -28,7 +28,7 @@ def studio(c):
     c.box(-31, -14, 62, B + 14, TEAL, 0); [c.r(x, -14, 1, B + 14, TEAL[2]) for x in range(-24, 31, 7)]; c.r(-33, -17, 66, 4, CREAM[4]); c.r(-33, -17, 66, 1, CREAM[5]); c.r(-33, -14, 66, 1, CREAM[2])
     t = C(); t.ball(0, -17, 28, 28, LEMON, False); t.a[YY >= -17] = 0; t.fill(polygon([(3, -46), (15, -42), (17, -17), (5, -17)]), INDIGO[0]); t.line(3, -45, 5, -18, LEMON[5], 2); t.line(15, -42, 17, -18, LEMON[1], 2)
     t.pipe(3, -35, 18, 9, METAL); t.r(20, -37, 5, 13, METAL[2]); t.r(20, -37, 5, 2, METAL[4]); t.r(24, -36, 2, 11, BLUE[3]); t.r(24, -36, 1, 5, BLUE[5]); [t.p(x, y, WHITE[5]) for x, y in ((7, -40), (13, -21), (10, -23))]; c.put(t)
-    hatch(c, -1, PINK); c.pane(-24, -9, 11, 10); c.r(13, -10, 14, 11, WHITE[5]); c.r(14, -9, 12, 9, INDIGO[1]); c.ball(20, -4, 3.6, 3.6, BLUE, False); c.p(19, -5, GREEN[4]); c.r(13, 1, 14, 1, WHITE[2])      # a print of her best one by the door
+    hatch(c, -1, PINK); porthole(c, -19, -4, 5); c.r(13, -10, 14, 11, WHITE[5]); c.r(14, -9, 12, 9, INDIGO[1]); c.ball(20, -4, 3.6, 3.6, BLUE, False); c.p(19, -5, GREEN[4]); c.r(13, 1, 14, 1, WHITE[2])      # a print of her best one by the door
     c.light(0, 14, 2)
 @art('m_van', 'moon', depth=12)                             # the ice cream van
 def van(c):
@@ -41,10 +41,6 @@ def van(c):
     c.r(-12, -26, 36, 1, PINK[2])
     c.poly([(3, -37), (15, -37), (9, -25)], STRAW[3]); c.poly([(10, -37), (15, -37), (9, -25)], STRAW[2]); [c.line(4 + i * 4, -37, 7 + i * 2, -29, STRAW[1]) for i in range(3)]; c.ball(9, -41, 8, 6.4, CREAM); c.ball(9, -47, 5.4, 4.6, CREAM); c.line(14, -45, 18, -55, WOOD[2], 3); c.line(14, -45, 18, -55, WOOD[4]); c.ball(7, -52, 2, 2, RED, False)
     c.light(5, 6, 1.6)
-@art('m_cupboard', 'moon', depth=8)                         # Dot's
-def cupboard(c):
-    c.box(-15, -22, 30, 32, MINT, 5); c.r(-17, -28, 34, 3, ORANGE[3]); c.r(-17, -28, 34, 1, ORANGE[5]); c.r(-11, -18, 16, 28, MINT[2]); c.r(-11, -18, 16, 1, MINT[1]); c.r(-11, -18, 1, 28, MINT[1]); c.r(-9, -15, 12, 10, MINT[3]); c.r(-9, -2, 12, 11, MINT[3]); c.r(2, -3, 2, 3, GOLD[4]); c.el(-3, -10, 3, 3, INDIGO[0]); c.el(-3, -10, 1.6, 1.6, PINK[4]); c.glow(oval(-3, -10, 1.6, 1.6), PINK[4])
-    c.line(10, -24, 10, 6, WOOD[4], 2); c.poly([(7, 4), (13, 4), (15, 10), (5, 10)], STRAW[3]); c.r(7, 3, 7, 2, RED[3]); c.r(-14, 10, 20, 2, STRAW[2]); c.r(-14, 10, 20, 1, STRAW[4]); c.light(-3, 14, 1.2)
 @art('m_survey', 'moon', depth=14)                          # L-7's survey post: a lander that never left
 def survey(c):
     feet(c, (-27, 27)); c.line(-22, -4, -28, 6, IRON[3], 2); c.line(22, -4, 28, 6, IRON[2], 2)

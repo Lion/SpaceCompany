@@ -399,7 +399,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const nearNode = (type) => ev((type) => { const n = game.nodes().find(n => n.type === type); SC.S.player.x = (n.x - 2.5) * 32; SC.S.player.y = (n.y + 0.5) * 32; SC.unstick(); return n; }, type);
   const flyFromHere = async (rowText) => {
     const l = await ev(() => SC.map().lander);
-    if (l) { await tap(l.x, l.y); for (let i = 0; i < 120 && !(await ev(() => SC.rt.panelOpen)); i++) await page.waitForTimeout(100); }
+    if (l) { await tap(l.x, l.y); for (let i = 0; i < 120 && !(await ev(() => SC.rt.panelOpen)); i++) { await page.waitForTimeout(100); if (await dialogueOpen()) { await closeDialogue(); await tap(l.x, l.y); } } }      // (somebody walked in front of it)
     else await open(pad);
     await clickRow(rowText, (await ev(() => SC.S.map)) !== 'earth' && rowText === 'The Valley' ? 'Fly home' : 'Launch');
     await page.waitForTimeout(1500); await closeDialogue();

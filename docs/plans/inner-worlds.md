@@ -1,6 +1,6 @@
 # The inner worlds: the Moon, Venus, Mars and the Belt
 
-What each place looks like and who lives there. Little camps, not cities: the cities are the reward later on. Tiles are `x, y` from the top left; north is up. The people and everything they say are in `js/data/worlds/`; their looks and houses are drawn in `tools/pixel/art/inner_*.py`.
+What each place looks like and who lives there. Little camps, not cities: the cities are the reward later on. The buildings are what comes down on a lander: pods, tanks, domes, drums and cargo containers. No pitched roofs or chimneys. Tiles are `x, y` from the top left; north is up. The people and everything they say are in `js/data/worlds/`; their looks and houses are drawn in `tools/pixel/art/inner_*.py`.
 
 Everywhere: you land in a clear yard, with the person who gives you plans a few steps away and something to dig within sight. The camp is a walk. There is always a second way round, and one place that takes some finding.
 

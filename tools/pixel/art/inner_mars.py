@@ -32,7 +32,7 @@ def bloomy(c): c.flowers(-37, -5, 15, 3, (PINK, GOLD, WHITE), WOOD); c.flowers(2
 art('a_habA', 'mars', depth=16)(hab(TEAL, RED, bunks)); art('a_habB', 'mars', depth=16)(hab(BLUE, GOLD, family)); art('a_habC', 'mars', depth=16)(hab(PINK, PURPLE, bloomy))
 @art('a_command', 'mars', depth=16)                         # the command post, with a clock you can see from anywhere
 def command(c):
-    c.box(-33, -20, 66, 30, WHITE, 5); c.r(-33, -7, 66, 5, RED[3]); c.r(-33, -7, 66, 1, RED[5]); c.r(-33, -3, 66, 1, RED[1]); [c.pane(x, -18, 13, 8, METAL, sill=False) for x in (-30, 17)]; hatch(c, 0, RED, 14, 22); [c.r(x, 0, 11, 7, WHITE[2]) or [c.r(x, y, 11, 1, WHITE[1]) for y in (2, 5)] for x in (-28, 18)]
+    c.box(-33, -20, 66, 30, WHITE, 5); c.r(-33, -7, 66, 5, RED[3]); c.r(-33, -7, 66, 1, RED[5]); c.r(-33, -3, 66, 1, RED[1]); [(c.r(x, -17, 14, 6, METAL[2]), c.r(x + 1, -16, 12, 4, BLUE[1]), c.r(x + 1, -16, 5, 1, BLUE[4]), c.glowr(x + 1, -16, 12, 4)) for x in (-30, 16)]; hatch(c, 0, RED, 14, 22); [c.r(x, 0, 11, 7, WHITE[2]) or [c.r(x, y, 11, 1, WHITE[1]) for y in (2, 5)] for x in (-28, 18)]
     c.box(-11, -46, 22, 22, WHITE, 4); c.r(-13, -51, 26, 2, RED[3]); c.el(0, -35, 9, 9, IRON[2]); c.el(0, -35, 8, 8, CREAM[5]); [c.p(round(6.4 * math.cos(a) - .5), round(-35 + 6.4 * math.sin(a) - .5), INK) for a in np.arange(12) * math.pi / 6]; c.line(0, -35, 0, -41, INK); c.line(0, -35, 4, -33, INK); c.p(0, -35, RED[3]); c.glow(oval(0, -35, 8, 8), GLOW['lamp'])
     c.r(-1, -61, 2, 10, METAL[3]); c.poly([(1, -61), (13, -58), (1, -54)], RED[3]); c.line(1, -61, 12, -58, RED[5]); drift(c, -32, -12); c.light(0, 14, 2)
 @art('a_mess', 'mars', depth=20)                            # the mess: where all eleven of them fit
@@ -47,22 +47,8 @@ def mess(c):
     c.r(-3, -56, 6, 10, METAL[2]); c.r(-3, -56, 2, 10, METAL[4]); c.r(-5, -58, 10, 3, METAL[3]); c.smoke(0, -60, 1); drift(c, -54, -18); drift(c, 20, 52); c.light(0, 14, 3); c.light(-24, -18, 2); c.light(24, -18, 2)
 @art('a_surgery', 'mars', depth=14)
 def surgery(c):
-    c.box(-31, -22, 62, 32, MINT, 6); c.r(-31, -4, 62, 14, WHITE[4]); c.r(-31, -5, 62, 1, WHITE[5]); c.r(28, -4, 3, 14, WHITE[2]); [c.pane(x, -17, 11, 10) for x in (-25, 14)]; hatch(c, 0, WHITE, 14, 23); c.box(-9, -43, 18, 16, WHITE, 0, 4); c.r(-2, -41, 4, 12, RED[3]); c.r(-6, -37, 12, 4, RED[3]); c.r(-2, -41, 1, 12, RED[4]); c.r(-6, -37, 12, 1, RED[4]); c.glowr(-2, -41, 4, 12, RED[4]); c.glowr(-6, -37, 12, 4, RED[4])
+    c.box(-31, -22, 62, 32, MINT, 6); c.r(-31, -4, 62, 14, WHITE[4]); c.r(-31, -5, 62, 1, WHITE[5]); c.r(28, -4, 3, 14, WHITE[2]); [porthole(c, x, -12, 5) for x in (-20, 19)]; hatch(c, 0, WHITE, 14, 23); c.box(-9, -43, 18, 16, WHITE, 0, 4); c.r(-2, -41, 4, 12, RED[3]); c.r(-6, -37, 12, 4, RED[3]); c.r(-2, -41, 1, 12, RED[4]); c.r(-6, -37, 12, 1, RED[4]); c.glowr(-2, -41, 4, 12, RED[4]); c.glowr(-6, -37, 12, 4, RED[4])
     c.r(-29, 2, 18, 2, WOOD[4]); [c.r(x, 4, 2, 6, WOOD[2]) for x in (-28, -14)]; c.r(16, -2, 8, 9, CREAM[5]); [c.r(17, y, 6 - (y % 4), 1, INDIGO[2]) for y in (0, 2, 4)]; drift(c, 12, 30); c.light(0, 14, 2)
-@art('a_radio', 'mars', depth=14)                           # Rufus's radio hut
-def radio(c):
-    c.box(-32, -16, 44, 26, PLUM, 0); c.poly([(-36, -15), (-30, -30), (9, -30), (15, -15)], FOG[3]); [c.line(x, -30, x * 1.14 + 1, -15, FOG[2]) for x in range(-26, 10, 6)]; c.line(-30, -30, 9, -30, FOG[5]); c.r(-36, -15, 51, 2, FOG[1]); hatch(c, -20, GOLD, 12, 20); c.pane(-6, -9, 13, 10); c.r(-3, -4, 6, 5, IRON[2]); c.p(-1, -3, RED[4]); c.p(1, -3, GOLD[4])
-    [c.line(24 + s * 11, B, 24, -72, METAL[2 if s > 0 else 3], 2) for s in (-1, 1)]
-    for y in range(-58, 8, 11): t = (y + 72) / 82 * 11; c.line(24 - t, y, 24 + t, y, METAL[3]); c.line(24 - t, y, 24 + t * 1.15, y + 10, METAL[2])
-    c.ball(24, -74, 3, 3, RED, False); c.glowr(21, -77, 6, 6, RED[4])
-    for r_, k in ((8, 4), (13, 3)):
-        for s in (-1, 1): m = oval(24, -74, r_, r_) & ~oval(24, -74, r_ - 1.6, r_ - 1.6) & ((XX - 24) * s > r_ * .72); c.fill(m, GOLD[k])
-    c.box(2, -42, 10, 10, METAL, 3); c.line(12, -36, 20, -40, IRON[2]); c.light(-20, 14, 1.8)
-@art('a_pump', 'mars', depth=12)                            # Wilf's: the well, the wheel, and a tank with a dribble
-def pump(c):
-    c.tube(-32, -30, 24, 38, BLUE, 5); [c.r(-32, y, 24, 2, BLUE[1]) for y in (-20, -2)]; c.r(-22, -14, 5, 8, WHITE[4]); c.r(-22, -10, 5, 4, BLUE[3]); [c.r(x, 7, 3, 4, IRON[2]) for x in (-30, -13)]
-    c.box(-4, -14, 36, 24, WOOD, 0); [c.r(x, -14, 1, 24, WOOD[2]) for x in range(0, 31, 5)]; c.poly([(-8, -13), (14, -29), (36, -13)], TEAL[3]); c.poly([(14, -29), (36, -13), (14, -13)], TEAL[2]); c.line(-8, -13, 14, -29, TEAL[5]); hatch(c, 8, BLUE, 12, 19); c.pane(19, -8, 8, 8)
-    c.r(-9, -24, 8, 3, METAL[3]); c.r(-9, -24, 8, 1, METAL[5]); c.el(-20, -38, 8, 8, RED[2]); m = oval(-20, -39, 8, 8) & ~oval(-20, -39, 5.6, 5.6); t = C(); t.fill(m, RED[3]); t.line(-27, -39, -13, -39, RED[3], 2); t.line(-20, -46, -20, -32, RED[3], 2); t.r(-21, -40, 3, 3, GOLD[4]); c.a[oval(-20, -38, 8, 8) & (YY < -35)] = 0; c.put(t); c.r(-21, -34, 3, 3, IRON[2]); c.p(-9, 4, BLUE[5]); c.r(-10, 8, 5, 2, BLUE[4]); c.light(8, 14, 1.8)
 @art('a_green', 'mars', depth=16)                           # the long greenhouse
 def green(c):
     m = (oval(0, -4, 57, 30) & (YY < -4)) | rect(-57, -4, 114, 8); c.fill(m, TEAL[1])
@@ -70,14 +56,6 @@ def green(c):
     c.a[~m & (YY < 6)] = 0; q = m & ((XX - YY * 2) % 47 < 7); c.a[q, :3] = np.minimum(255, c.a[q, :3] * .55 + 110).astype(np.uint8)
     for x in range(-48, 57, 16): c.fill(m & (np.abs(XX - x) < 1), WHITE[4]); 
     c.fill(m & ~oval(0, -2, 56, 30) & (YY < -3), WHITE[5]); c.fill(m & (YY == -17), WHITE[3]); c.glow(m, (190, 240, 140)); c.r(-58, 3, 116, 7, CREAM[3]); c.r(-58, 3, 116, 1, CREAM[5]); c.r(-58, 8, 116, 2, CREAM[1]); c.box(-10, -17, 20, 27, CREAM, 3); hatch(c, 0, GREEN, 13, 21); drift(c, -56, -30); c.light(0, 14, 2)
-@art('a_shed', 'mars', depth=10)                            # the potting shed, where Priya sleeps
-def shed(c):
-    c.box(-19, -16, 38, 26, GREEN, 0); [c.r(x, -16, 1, 26, GREEN[2]) for x in range(-14, 19, 5)]; c.poly([(-23, -15), (-16, -30), (16, -30), (23, -15)], RUST[3]); c.tiles(polygon([(-22, -16), (-16, -29), (16, -29), (22, -16)]), RUST, 6, 4); c.r(-23, -15, 46, 2, RUST[1]); hatch(c, -6, WOOD, 11, 19); c.pane(6, -9, 9, 8); c.flowers(4, 0, 13, 5, (WHITE, PINK, GOLD)); [c.poly([(x, 6), (x + 6, 6), (x + 5, 11), (x + 1, 11)], ORANGE[3]) or c.r(x + 2, 3, 2, 3, LEAF[3]) for x in (5, 13)]; c.r(-20, -4, 1, 13, WOOD[4]); c.light(-6, 14, 1.6)
-@art('a_garage', 'mars', depth=16)                          # Hettie's
-def garage(c):
-    c.box(-42, -20, 84, 30, METAL, 0); m = polygon([(-45, -19), (-45, -25), (-34, -36), (34, -36), (45, -25), (45, -19)]); c.fill(m, RED[3]); [c.fill(m & (XX == x), RED[2]) for x in range(-44, 45, 5)]; c.line(-34, -36, 34, -36, RED[5]); c.r(-45, -19, 90, 2, RED[1]); c.r(-36, -14, 46, 24, INK); c.r(-36, -14, 46, 5, METAL[2]); [c.r(-36, y, 46, 1, METAL[1]) for y in (-12, -10)]; c.glowr(-36, -9, 46, 19)
-    c.r(-33, -6, 20, 2, WOOD[4]); [c.r(x, -9, 2, 3, R[3]) or c.p(x, -9, R[5]) for x, R in ((-31, RED), (-27, BLUE), (-23, GOLD), (-18, GREEN))]; c.r(-33, 3, 16, 3, WOOD[3]); c.r(-33, 3, 16, 1, WOOD[5]); c.r(-31, 6, 2, 4, WOOD[2]); c.r(-21, 6, 2, 4, WOOD[2]); c.r(-29, 0, 5, 3, RED[3]); c.line(-3, -9, -3, -2, METAL[4]); c.r(-5, -2, 5, 2, GOLD[3]); c.r(-10, 3, 14, 7, METAL[2]); c.r(-10, 3, 14, 1, METAL[4]); c.r(-7, 0, 8, 3, METAL[3]); c.el(-3, 6, 2.4, 2.4, IRON[1]); [c.r(x, 9, 6, 2, GOLD[3 if x % 2 else 1]) for x in range(-36, 10, 6)]
-    hatch(c, 26, RED, 12, 21); [c.r(-12 + i * 4, -31 + j * 4, 4, 4, (WHITE[5], INK)[(i + j) % 2]) for i in range(6) for j in range(2)]; [(c.el(39, y, 6, 3, IRON[1]), c.el(39, y - 1, 6, 2.6, IRON[3]), c.el(39, y - 1, 2.4, 1, INK)) for y in (8, 4, 0)]; c.light(-13, 12, 2.4); c.light(26, 14, 1.4)
 @art('a_charge', 'mars', depth=10)                          # the Maintenance Bot's charging shed: spares outside, a desk within
 def charge(c):
     c.box(-20, -18, 40, 28, COPPER, 0); c.r(-23, -22, 46, 5, PURPLE[3]); c.r(-23, -22, 46, 1, PURPLE[5]); c.r(-23, -18, 46, 1, PURPLE[1]); c.r(-15, -13, 17, 23, INDIGO[0]); c.r(-13, -3, 12, 2, WOOD[4]); c.r(-11, -6, 6, 3, WHITE[5]); c.line(-5, -6, -3, -11, WHITE[4]); c.r(-9, -1, 1, 8, WOOD[2]); c.r(-4, -1, 1, 8, WOOD[2]); c.glowr(-15, -13, 17, 23, (255, 214, 140)); c.r(5, -14, 12, 12, METAL[2]); [(c.el(x, y, 1.8, 1.8, METAL[4]), c.p(x, y, IRON[1])) for x, y in ((8, -11), (13, -11), (8, -6), (13, -6))]

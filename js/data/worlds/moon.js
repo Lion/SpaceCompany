@@ -88,7 +88,7 @@
         food: [{ at: 'teaTable', from: 7, to: 10 }, { at: 'vanHatch', from: 11, to: 20 }], words: { eat: 'after an ice cream' },
         snores: ['You knock. Sound doesn\'t carry here. You wave at the door instead.', 'A small sign has been turned round. "ASLEEP. LOW GRAVITY. PLEASE DON\'T SLAM ANYTHING."'],
         people: {
-            l7: { post: [51, 56], home: 'The survey post', up: 5, to: 23, work: [5, 22], job: 'surveying', at: ['post'], likes: ['drift', 'cabinets'], shy: 0.3, stays: { until: 'neighbours', area: [0, 40, 95, 71] }, 'with': ['dot'],
+            l7: { post: [45, 57], home: 'The survey post', up: 5, to: 23, work: [5, 22], job: 'surveying', at: ['post'], likes: ['drift', 'cabinets'], shy: 0.3, stays: { until: 'neighbours', area: [0, 40, 95, 71] }, 'with': ['dot'],
                 night: 'It is night in the log. Outside, it is the same. I have drawn a small moon in the margin, so that I know.' },
             beryl: { post: [24, 18], name: 'Beryl Stanhope', look: 'w_beryl', wants: 'To hear what Thursday\'s tide is going to do. The reader always fades out on Wednesday.', voice: 'Hushed. Treats silence as a hobby, with standards.',
                 before: ['I came here for the quiet. It\'s very good quiet. I\'ve been keeping notes. Yesterday\'s was a bit thin.', 'I can get the tide times on the big dish. High water, ten past four. I\'ve nothing to moor, but I like to be ready.'],

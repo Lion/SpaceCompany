@@ -48,7 +48,7 @@
             pen.house('tentTorn', 7, 43, { fp: [3, 2], name: 'Sol\'s tent', lines: ['Sol\'s tent. It has more patches than tent. One boot stands outside, polished. There\'s a space next to it, also polished.'] });
             put('campfire', 11, 46, { fp: [2, 1], lines: ['A campfire. In space. Sol says not to ask how.'] }); put('barrels', 5, 47, { fp: [3, 1] }); each([[12, 42], [13, 42]], 'crate');
             sign(16, 44, ['"SOL\'S CLAIM. KEEP OFF. THIS MEANS YOU." Underneath, smaller: "unless you brought beans".']); put('b_lamp', 14, 48);
-            lore('shack', 8, 53, 'shack', 'A prospector\'s shack', ['A prospector\'s shack, bolted straight onto the rock.', 'Sol\'s old place, judging by the tower of empty bean tins. They\'ve been sorted by vintage.'], { fp: [2, 1] }); put('b_tins', 11, 53, { fp: [2, 1] });
+            lore('b_shack', 8, 53, 'shack', 'A prospector\'s shack', ['A prospector\'s shack: an old landing capsule, bolted straight onto the rock where it fell.', 'Sol\'s old place, judging by the tower of empty bean tins. They\'ve been sorted by vintage.'], { fp: [2, 1] }); put('b_tins', 11, 53, { fp: [2, 1] });
             lore('b_sheila', 5, 50, 'sheila', 'Sheila', ['A rock in a sun hat. Somebody has given her a very good face.', 'You say hello. You wait. You say goodbye. You feel, on the whole, that it went well.']);
 
             /* ===== Nigel, and Hen Rock ===== */

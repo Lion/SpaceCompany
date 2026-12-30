@@ -17,14 +17,6 @@ def patch(c):
     c.dim(m & (XX > 6), .82); c.line(-33, -20, -4, -44, CREAM[5], 2); c.line(4, -42, 33, -22, CREAM[3], 2); c.line(-4, -44, 4, -42, CREAM[5], 2)
     c.poly([(-10, B), (-2, -20), (10, B)], DARKWOOD[0]); c.poly([(-10, B), (-2, -20), (-16, B)], ORANGE[4]); c.poly([(10, B), (-2, -20), (16, B)], ORANGE[2]); c.r(-2, -6, 4, 5, GOLD[4]); c.glow(polygon([(-10, B), (-2, -20), (10, B)]), (255, 200, 110)); c.r(-1, -50, 2, 8, WOOD[3])
     c.r(18, -46, 5, 16, IRON[2]); c.r(18, -46, 2, 16, IRON[4]); c.r(16, -48, 9, 3, IRON[3]); c.smoke(20, -50); [(c.line(x, -16, x * 1.12, B + 1, CREAM[5]), c.r(round(x * 1.12) - 1, B, 2, 3, WOOD[2])) for x in (-33, 33)]; c.light(0, 14, 2, 'lamp')
-@art('v_laundry', 'venus', depth=14)                        # Mungo's: a tin shed, a boiler, and a very hopeful sign
-def laundry(c):
-    c.box(-32, -18, 58, 28, COPPER, 0); [c.r(x, -18, 1, 28, COPPER[2]) for x in range(-28, 24, 4)]; c.poly([(-36, -17), (-31, -33), (27, -33), (31, -17)], TEAL[3]); [c.line(x, -33, x * 1.12 - 1, -17, TEAL[2]) for x in range(-28, 28, 6)]; c.line(-31, -33, 27, -33, TEAL[5]); c.r(-36, -17, 67, 2, TEAL[1])
-    c.box(-24, -45, 42, 11, WHITE, 0, 4)
-    for i, (x, R) in enumerate(((-20, BLUE), (-11, PINK), (-2, GOLD), (7, GREEN))): (c.r(x, -43, 9, 3, R[3]), c.r(x + 2, -43, 5, 8, R[3]), c.r(x + 4, -43, 1, 1, WHITE[5]), c.r(x + 6, -41, 1, 6, R[2]))
-    c.r(-7, -9, 13, 19, INDIGO[0]); c.r(-7, -9, 13, 1, WOOD[4]); [c.r(-7 + i * 3, -8, 2, 13 - i % 2, WHITE[4 - i % 2]) for i in range(4)]; c.glowr(-7, -8, 13, 18); c.r(-10, 10, 19, 2, METAL[4])
-    c.el(-20, -4, 8, 8, METAL[2]); c.el(-20.5, -4.5, 7, 7, METAL[4]); c.el(-20, -4, 5, 5, BLUE[2]); c.fill(oval(-20, -4, 5, 5) & (YY > -4), BLUE[4]); [c.p(x, y, WHITE[5]) for x, y in ((-22, -4), (-19, -5), (-17, -3))]; c.pane(12, -9, 9, 9)
-    c.tube(26, -26, 13, 36, COPPER, 3); [c.r(26, y, 13, 2, COPPER[1]) for y in (-16, 0)]; c.r(29, -6, 7, 5, INK); c.r(30, -5, 5, 3, ORANGE[4]); c.glowr(30, -5, 5, 3, GLOW['fire']); c.r(30, -40, 5, 14, IRON[2]); c.r(30, -40, 2, 14, IRON[4]); c.r(28, -42, 9, 3, IRON[3]); c.smoke(32, -45, 1); c.light(0, 14, 2)
 def line_of(kit, seed):
     def f(c):
         for x in (-33, 31): c.r(x, -26, 3, 35, WOOD[3]); c.r(x, -26, 1, 35, WOOD[5]); c.r(x - 3, -26, 9, 2, WOOD[4])
@@ -50,14 +42,6 @@ def balloon(c):
     t.fill(m & (YY > -80) & (YY < -72), GOLD[3]); t.fill(m & (YY > -80) & (YY < -72) & (XX > 12), GOLD[2]); t.fill(m & (YY == -79), GOLD[5]); [t.m(x, -78, [' a ', 'aaa', ' a '], dict(a=RED[3])) for x in (-22, -12, -1, 10, 19)]; t.curve([(-22, -84), (-18, -98), (-8, -103)], WHITE[5], 2); c.put(t)
     [c.line(x, -30, x * 1.15, -15, DARKWOOD[2]) for x in (-9, -3, 3, 9)]; c.poly([(-3, -21), (0, -29), (3, -21)], ORANGE[4]); c.glow(rect(-3, -29, 6, 8), GLOW['fire'])
     b = polygon([(-13, -15), (13, -15), (11, 6), (-11, 6)]); c.fill(b, WOOD[3]); c.fill(b & ((XX // 3 + YY // 2) % 2 == 0), WOOD[4]); c.fill(b & (XX > 7), WOOD[2]); c.r(-14, -17, 28, 3, DARKWOOD[3]); c.r(-14, -17, 28, 1, DARKWOOD[5]); c.r(-9, -14, 8, 5, TEAL[3]); c.r(-9, -14, 8, 1, TEAL[5]); [c.ball(x, -3, 3, 4, SAND, False) for x in (-13, 13)]; c.r(4, -21, 6, 5, GOLD[4]); c.glowr(4, -21, 6, 5, GLOW['lamp']); c.light(6, -10, 1.8, 'lamp')
-@art('v_glasshouse', 'venus', depth=14)                     # Sunniva's: all windows, and a kiln for a chimney
-def glasshouse(c):
-    c.box(-33, -4, 52, 14, STONE, 0); G = MINT
-    m = polygon([(-33, -4), (-33, -22), (-7, -42), (19, -22), (19, -4)]); c.fill(m, BLUE[3]); c.fill(m & (XX > -7), BLUE[2]); c.fill(m & ((XX - YY) % 17 < 3), BLUE[4]); c.fill(m & ((XX - YY) % 17 == 4), BLUE[5])
-    for x, h, R in ((-27, 10, PINK), (-20, 14, GOLD), (8, 13, PURPLE), (14, 9, RED)): c.r(x, -4 - h, 1, h, G[2]); c.ball(x + .5, -5 - h, 3, 3, R, False)
-    [c.line(a, b, d, e, WHITE[5 if a < -7 else 3], 2) for a, b, d, e in ((-33, -22, -7, -42), (-7, -42, 19, -22))]; [c.r(x, -30 if -28 < x < 14 else -22, 1, 26 if -28 < x < 14 else 18, WHITE[4]) for x in (-33, -20, 5, 18)]; c.r(-33, -22, 52, 1, WHITE[4]); c.glow(m, (255, 214, 140))
-    hatch(c, -7, ORANGE, 12, 20); t = C(); t.ball(27, 8, 14, 26, RED, False); t.a[YY >= B] = 0; c.put(t); [c.r(14 + i * 6 + (j % 2) * 3, y, 1, 3, RED[1]) for j, y in enumerate(range(-14, 8, 4)) for i in range(5) if c.on(14 + i * 6 + (j % 2) * 3, y) and 14 + i * 6 + (j % 2) * 3 > 18 + abs(j - 5)]
-    c.el(27, 1, 6, 6, STONE[2]); c.el(27, 1, 5, 5, LAVA[2]); c.el(27, 2, 3.4, 3.4, LAVA[4]); c.glow(oval(27, 1, 5, 5), GLOW['fire']); c.r(24, -32, 7, 16, RED[2]); c.r(24, -32, 2, 16, RED[4]); c.r(22, -34, 11, 3, STONE[4]); c.smoke(27, -37, 1); c.light(27, 8, 2.4, 'fire'); c.light(-7, 14, 1.8)
 def bloom(R, k):
     def f(c):
         for i, (x, y) in enumerate(((-6, -7), (5, -11), (0, -3)) if k < 2 else ((-5, -10), (6, -6))):
