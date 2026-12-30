@@ -110,6 +110,7 @@ def bust(c, L):
     if X.get('cape'): K = X['cape']; mass(c, polygon([(-10, -20), (10, -20), (w + 3, -11), (w + 4, -5), (-w - 4, -5), (-w - 3, -11)]), K, base=2)
     m = polygon([(-6, -18), (6, -18), (w - 5, -14), (w, -10), (w + 1, -5), (-w - 1, -5), (-w, -10), (-w + 5, -14)]); mass(c, m, T, lo=4)
     for s in (-1, 1): c.curve([(s * (w - 6), -5), (s * (w - 6), -8), (s * (w - 5), -10)], T[1 if s > 0 else 2])
+    if X.get('lace'): K = X['lace']; c.fill(m & ((XX + YY * 2) % 5 == 0) & (YY % 2 == 0), K[4]); c.fill(m & ((XX - YY) % 7 == 0) & (YY % 3 == 0), K[5])
     if X.get('stripes'): c.fill(m & (YY % 4 < 2) & (XX < w - 6), X['stripes'][3]); c.fill(m & (YY % 4 < 2) & (XX >= w - 6), X['stripes'][2])
     if X.get('bib'): K = X['bib']; [c.line(s * 7, -16, s * 7, -9, K[2 if s > 0 else 3], 3) for s in (-1, 1)]; mass(c, polygon([(-9, -10), (10, -10), (11, -5), (-10, -5)]), K, lo=1); [c.r(s, -10, 2, 2, GOLD[4]) for s in (-8, 7)]
     if X.get('coat'):
@@ -139,6 +140,7 @@ IRIS = dict(fiddler=GREEN, fisher1=BLUE, fisher2=WOOD, fisher3=GREEN, landlady=W
 def human(c, n):
     L = LOOKS[n]; S = L['skin']; H = L.get('hair', WOOD); st = L.get('style', 'short'); b, mo = L.get('mood') or MOOD[n]; big = L.get('hat')
     # behind the head
+    if L.get('parasol'): K = L['parasol']; m = oval(9, -38, 25, 19); mass(c, m, K, lo=2, base=4); [c.line(9, -38, 9 + np.cos(a) * 24, -38 + np.sin(a) * 18, K[2]) for a in np.arange(14) * np.pi / 7]; c.line(19, -22, 15, -5, WOOD[3], 2)
     if st == 'pony': locks(c, H, [[(12, -42), (20, -44), (25, -36), (25, -26), (21, -17), (19, -24), (16, -28)], [(17, -40), (22, -38), (22, -28), (20, -22), (18, -30)]]); o = C(); o.r(13, -42, 4, 6, L['tie'][3]); o.r(13, -42, 4, 2, L['tie'][4]); over(c, o)
     if st == 'long': mass(c, polygon([(-18, -38), (18, -38), (21, -22), (19, -9), (10, -8), (-10, -8), (-19, -9), (-21, -22)]), H, base=2)
     if st == 'bob': mass(c, polygon([(-18, -38), (18, -38), (21, -26), (19, -17), (12, -14), (-12, -14), (-19, -17), (-21, -26)]), H, base=2)

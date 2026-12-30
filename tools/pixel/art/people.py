@@ -257,6 +257,7 @@ def body(c, d, f, L, dy, t):
         K = X['apron']; x, wd = (-3, 6) if front else (0, 4); c.r(x, y0 + 2, wd, bot - y0 - 1, K[4]); c.r(x + wd - 1, y0 + 2, 1, bot - y0 - 1, K[3]); c.r(x, bot - 2, wd, 1, K[2]) if front else None
     if X.get('apron') and back: c.r(-hw, bot - 2, 2 * hw, 1, X['apron'][4]); c.m(-2, bot - 2, ['a.a', '.a.', 'a.a'], dict(a=X['apron'][5]))
     if X.get('buttons') and front: [c.p(0, y, X['buttons'][5]) for y in (y0 + 4, y0 + 6)]
+    if X.get('lace'): K = X['lace']; [c.p(x, y, K[4 + (x < 2)]) for y in range(y0 + 1, bot, 2) for x in range(-hw + 1, hw - 1, 3) if (x + y) % 2]; [c.p(x + round(s * .5), bot, K[5]) for x in range(-hw - 2, hw + 2, 2)]
     if X.get('belt'): c.r(-hw, bot, 2 * hw, 1, X['belt'][1]); c.r(-1 if front else 1, bot, 2, 1, GOLD[4]) if not back else None
     if X.get('collar'): K = X['collar']; q = hw - 1; c.r(-q, y0, 2 * q, 1, K[3]); c.r(-q, y0, 3, 1, K[4])
     if X.get('panel') and not back: x = -3 if front else 1; K = X['panel']; c.r(x, y0 + 3, 6 if front else 3, 3, K[2]); c.r(x, y0 + 3, 6 if front else 3, 1, K[3]); c.p(x + 1, y0 + 4, GOLD[4]); c.p(x + (4 if front else 2), y0 + 4, RED[4])
@@ -292,17 +293,26 @@ def body(c, d, f, L, dy, t):
         over(c, o)
 
 HEADS = dict(human=human_head, helmet=helmet_head, ooli=ooli_head, ghost=ghost_head, flame=flame_head, cat=cat_head, horned=horned_head, gem=gem_head, fish=fish_head, robot=robot_head)
+def parasol(c, d, K, dy):
+    """A paper one, open over the shoulder."""
+    x, y = {'d': (6, -31), 'u': (-6, -31), 'r': (-6, -31)}[d]; y += dy; m = oval(x, y, 13, 10); c.fill(m, K[4]); c.fill(m & ~sh2(m, -2, -2), K[3]); c.fill(m & (YY < y - 6), K[5])
+    for i in range(10): a = i * np.pi / 5 + .3; c.line(x, y, x + np.cos(a) * 12, y + np.sin(a) * 9, K[2])
+    c.el(x, y, 2.4, 2, K[1]); c.r(round(x) - 1, round(y) - 1, 2, 1, K[5]); c.line(x, y, x + (2 if d != 'r' else 4), -9 + dy, WOOD[3])
+def sh2(m, dx, dy): return np.roll(np.roll(m, dy, 0), dx, 1)
 def person(L):
     head = HEADS[L.get('kind', 'human')]; small = L.get('small', 0)
     def fn(c, fr):
         row, i = divmod(fr, 12); d = 'durr'[row]; f = i if i < 8 else None; o = C(); blink = i == 11
         dy = [0, -1, -1, 0, 0, -1, -1, 0][i] if f is not None else (1 if i == 9 else 0)
         if L.get('floaty'): dy = [-1, -2, -2, -1, 0, 0, 0, -1][i] if f is not None else [-1, 0, -1, -1][i - 8]
+        if L.get('parasol') and d != 'u': parasol(o, d, L['parasol'], dy)
         if i == 9 and not L.get('floaty'): body(o, d, None, L, 0, i); hd = 1
         else: body(o, d, f, L, dy, i); hd = dy
         a = [o, d, blink, L, hd + small] + ([i] if head is flame_head else [])
         if L.get('hair') and L.get('style') == 'long' and d == 'd': h = C(); lay(h, 13, HAIR['long']['d'][1][11:], dict(h=L['hair'][4], H=L['hair'][3], D=L['hair'][2]), dy=hd); 
-        head(*a); c.put(mirror(o) if row == 2 else o)
+        head(*a)
+        if L.get('parasol') and d == 'u': p = C(); parasol(p, d, L['parasol'], dy); over(o, p)
+        c.put(mirror(o) if row == 2 else o)
     return fn
 
 W5 = WHITE; HAIRS = dict(brown=WOOD, dark=ramp('1c1230', '2a1c38', '3d2838', '573a40', '7d5650', 'a88068'), ginger=RED, auburn=ramp('3c1c34', '622c38', '8f4538', 'b8683f', 'dc9552', 'f8c680'), blond=STRAW, white=[WHITE[1], WHITE[2], WHITE[2], WHITE[4], WHITE[5], WHITE[5]], black=ramp('140e28', '1e1634', '2c2242', '433456', '695a7c', '9c8cac'))
@@ -387,6 +397,8 @@ folk('bigtom', 2, WOOD, 'bald', RED, DENIM, ('kind', None), WOOD, wide=1, beard=
 folk('flo', 0, H_['white'], 'bob', TEAL, DARKWOOD, ('up', 'smirk'), BLUE, 1, skirt=TEAL, hat=('flat', RED, RED), extras=dict(buttons=CREAM))
 folk('cousin', 1, H_['dark'], 'long', LEAF, WOOD, ('calm', 'smirk'), GREEN, hat=('bowler', IRON, ORANGE), extras=dict(coat=SLATE, scarf=ORANGE))
 folk('jenna', 0, H_['dark'], 'bob', CREAM, DENIM, ('kind', 'smile'), GREEN, 1, extras=dict(coat=PINK))
+LILAC = ramp('3c4478', '5a68a4', '7c8ecb', 'a3b4e6', 'c6d2f4', 'eaf0ff')
+folk('tallie', 0, ramp('4e2f22', '7d5232', 'a67646', 'c99a60', 'e4bd80', 'f8deac'), 'long', LILAC, DARKWOOD, ('kind', 'smile'), SLATE, 1, skirt=LILAC, bare=1, child=1, shoes=METAL, parasol=CREAM, extras=dict(lace=WHITE))
 
 PAGE = dict(player='common', foreman='common', playerCasual='rooms', busker='rooms', irisOffice='rooms', robot='camps', scientist='camps', commander='mars', prospector='belt', diver='europa', professor='titan', keeper='sol', envoy='ooli', watcher='barnard', ember='sirius', overlord='core')
 def page(n): return PAGE.get(n) or 'folk' if n.startswith('h_') else PAGE.get(n) or ('hartley' if n.startswith('villager') or n in ('elder', 'child', 'landlady', 'fiddler') or n.startswith('fisher') else 'ooli' if n.startswith('ooli') else 'barnard' if n.startswith('barnard') else 'sirius' if n.startswith('sirius') else 'hub')

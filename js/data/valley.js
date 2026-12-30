@@ -149,6 +149,7 @@
             pen.folk('fiddler', 'The Strand fiddler', 65, 49);
             pen.folk('h_lowena', 'Lowena', 53, 51);
             pen.folk('h_perran', 'Perran', 43, 51);
+            pen.folk('h_tallie', 'Tallie', 30, 66);
             // Along the water's edge
             function edge(y, dir) { var x = 60; while ('cs'.indexOf(pen.at(x, y)) < 0) x += dir; return x; }
             [61, 66, 71, 76].forEach(function (y) { put('moorPost', edge(y, -1), y); }); [59, 62, 67, 72].forEach(function (y) { put('moorPost', edge(y, 1), y); });
@@ -180,6 +181,7 @@
             home('h_c12', 28, 45, { front: 2, sides: 'lr', path: 'd', flowers: ['fl_tulipY', 'fl_hyaB'], shrub: 'topiary', mail: 'mailB', grow: ['gnome'], name: 'Number 1, West Hill', lines: ['A parrot in the window says "SHIVER ME ROCKETS", then, more quietly, "she makes me say it".'] });
             home('h_c3', 26, 50, { front: 2, sides: 'lr', gate: 'e', path: 'd', flowers: ['fl_cosmosP', 'fl_tulipP'], shrub: 'hydraB', name: 'Tern Cottage', lines: ['Tern Cottage. Next door is Tern Again. The one after that is Tern Back, You\'ve Gone Too Far.'] });
             home('h_ned', 24, 57, { front: 3, sides: 'lr', gate: 'e', path: 'd', flowers: ['fl_roseR', 'fl_cosmosW'], shrub: 'hydraP', name: 'Old Ned\'s cottage', lines: ['Old Ned\'s cottage. The roses round the door are older than Ned. Nearly.'] });
+            home('h_c1', 24, 64, { front: 3, sides: 'lr', gate: 'e', path: 'd', flowers: ['fl_hyaB', 'fl_pansyV'], mail: 'mailB', name: 'Moon Cottage', lines: ['Moon Cottage. A card on the door says "PLEASE KNOCK WITH A CUSHION". There\'s a cushion.'] });
             each([[37, 35], [58, 30]], 'bush');
             each([[45, 39], [54, 39], [62, 39], [74, 39], [84, 42], [33, 46], [92, 48], [30, 58]], 'lampPost');
             each([[50, 39], [60, 39], [76, 39]], 'bench', { fp: [2, 1] });
@@ -193,7 +195,7 @@
             lore('logbook', 96, 90, 'lightKeeper', 'The keeper\'s logbook', ['A logbook left on the step of the lighthouse. The last page: "Light lit. Sea calm. Rocket went up from the farm. Rattled one teacup. Acceptable."']);
             look('telescope', 98, 88, [1, 1], ['A coin-operated telescope pointed out to sea. Somebody has turned it to point straight up.']); cache(101, 87);
             lore('bench', 26, 85, 'lookout', 'The lookout', ['The coastguard\'s lookout: a bench, a flagpole and a great deal of weather.', 'Scratched into the bench: a list of ships, and next to each one, "HOME SAFE".'], { fp: [2, 1] });
-            put('flag', 29, 84); each([[25, 78], [30, 77], [92, 74], [95, 82]], 'stones'); each([[88, 60], [92, 66], [30, 70], [27, 66]], 'bush');
+            put('flag', 29, 84); each([[25, 78], [30, 77], [92, 74], [95, 82]], 'stones'); each([[88, 60], [92, 66], [30, 70]], 'bush');
 
             /* ===== The top of the village ===== */
             home('h_school', 50, 18, { front: 3, left: 3, right: 3, sides: 'lr', flowers: ['fl_roseO', 'fl_cosmosW'], shrub: 'hydraV', mail: 'mailB', name: 'Hartley Primary', lines: ['Hartley Primary School. Every window has a painting of a rocket in it.', 'One of them is labelled "MRS. OKAFOR GOING TO MARS". She is smiling in it. Everyone else is waving a bit too hard.'] });

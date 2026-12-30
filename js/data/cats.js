@@ -59,6 +59,19 @@
                 ['A duck quacks. Cosmo is in the next county. A moment later she is back, as though nothing happened.'],
                 ['She slow-blinks at you. You slow-blink back. That\'s a contract, that is.']] },
 
+        { id: 'luna', name: 'Luna', look: 'catLuna', way: 'quiet', home: [26, 65], den: 'Moon Cottage',     // grey, folded ears; Tallie's. Lazy, hates noise, hopeless with birds
+            first: ['A round grey cat with folded ears is asleep on a purple cushion. Her collar has studs on it, and a tag: LUNA.', 'One copper eye opens. It asks, quite politely, whether you were planning to be loud.',
+                { ask: [['Stroke her, quietly.', ['Her fur is like a very expensive slipper. She goes back to sleep around your hand.']],
+                    ['Whisper that you\'re just passing.', ['Luna thinks this is an excellent plan and hopes you\'ll go through with it.']],
+                    ['Ask about the bird.', ['What bird? She has never seen a bird. She was stretching, in that direction, at speed.']]] }],
+            gone: ['Luna has gone somewhere quieter.'],
+            again: [
+                ['Luna rolls over in her sleep. It\'s the most exercise she has planned.'],
+                ['There\'s a sparrow on the path. It has brought its lunch. It seems to feel quite safe.'],
+                ['Your boot squeaks. Both her ears would go flat, if they weren\'t already.'],
+                ['She lets out a purr, listens to it, and turns it down a bit.'],
+                ['You sit beside her and say nothing for a while. She shuffles over until one paw is on your glove. That\'s as loud as she gets.']] },
+
         { id: 'molly', name: 'Molly', look: 'catMolly', way: 'lump', home: [74, 48],     // black and white, ample; loves food
             first: ['Lying across the doorway of the chip shop is a large black and white cat. Her collar says MOLLY. It has been let out twice.', 'Customers are stepping over her. She has not noticed, or has, and doesn\'t mind.',
                 { ask: [['Stroke Molly.', ['There is a great deal of Molly, and all of it is soft.']],

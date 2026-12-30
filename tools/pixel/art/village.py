@@ -198,6 +198,18 @@ def drained(blobs, k):
     def f(c): c.fill(m, (74, 58, 54)); c.fill(m & ~np.roll(m, 1, 0), (56, 44, 46)); x, y = blobs[0][:2]; c.el(x + 1, y + 1, 3.6 * k, 1.7 * k, TAR[1]); c.r(x + 5, y + 2, 2, 1, TAR[1]); c.r(x - 5, y, 2, 1, TAR[2])
     return f
 art('oilDone', 'hartley', outline=False, shadow=None)(drained(SEEPS[0][0], 1.2)); art('oilGusherDone', 'hartley', outline=False, shadow=None)(drained(GUSH[0], 1.05))
+@art('cushion', 'hartley', shadow=None)
+def cushion(c):
+    """Luna's. Nobody else sits on it."""
+    c.fill(oval(0, 1, 20, 8), PURPLE[2]); c.fill(oval(0, -.8, 19, 6.8), PURPLE[3]); c.fill(oval(-1, -1.6, 16, 5.2), PURPLE[4]); [c.r(s * 18 - 1, 0, 3, 3, GOLD[3]) for s in (-1, 1)]
+@art('sparrow', 'hartley', frames=6, shadow=None)
+def sparrow(c, f):
+    """A small garden bird facing left: standing, pecking, then four of flying."""
+    k = {'b': WOOD[3], 'd': WOOD[2], 'h': WOOD[4], 'c': CREAM[4], 'e': INK, 'y': GOLD[3], 'r': ORANGE[3]}
+    if f == 0: c.m(-4, -7, ['  hh    ', ' hbeb   ', 'ybrrbb  ', ' rrrbbdd', '  crbbdd', '  cccb  ', '   y y  '], k)
+    elif f == 1: c.m(-4, -6, ['     dd ', '   hbbdd', '  hbbbb ', ' hbrrb  ', 'yberc   ', '   y y  '], k)
+    else:
+        w = (-5, -2, 3, 0)[f - 2]; c.m(-4, -5, ['  hh    ', ' hbeb   ', 'ybrrbbd ', ' ccrbbdd', '  cccb  '], k); c.poly([(-1, -3), (3, -3), (3, -3 + w), (5, -3 + w * 1.4)], WOOD[2]); c.line(-1, -3, 4, round(-3 + w * 1.2), WOOD[4])
 @art('bird', 'hartley', frames=6, shadow=None)
 def bird(c, f):
     """A gull from the side, flying right. The game turns it round to fly left."""

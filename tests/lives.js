@@ -72,8 +72,8 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
     const r = await page.evaluate(() => {
       const S = SC.S, go = (n, f) => { for (let i = 0; i < n && !f(); i++) SC.update(0.05); }; S.player.x = 64.5 * 32; S.player.y = 51.5 * 32; S.time = 175; SC.tickLives(0.1); let met = 0, tried = 0; const missed = [];
       for (let i = 0; i < 12; i++) { go(200, () => 0); const n = SC.folk().filter(n => n.x >= 0 && n.life.path && !n.life.leaving && Math.hypot(n.x - S.player.x / 32, n.y - S.player.y / 32) < 30)[0]; if (!n) continue; tried++; const e = SC.entityAt(n.x, n.y); if (!e || e.npc !== n) { tried--; continue; } SC.walkTo((x, y) => Math.abs(x - n.x) <= 1 && Math.abs(y - n.y) <= 1, e); go(500, () => SC.dialogue.open || SC.rt.panelOpen); if (SC.rt.panelOpen || (SC.dialogue.open && SC.dialogue.who === n.name)) met++; else missed.push([n.name, n.x, n.y, SC.playerTile(), !!SC.rt.path, !!SC.rt.pathTarget, SC.dialogue.open && SC.dialogue.who, SC.rt.panelOpen, n.life.what]); for (let k = 0; SC.dialogue.open && k < 20; k++) SC.advanceDialogue(); if (SC.rt.panelOpen) SC.closePanel(); }
-      let penned = 0; for (let i = 0; i < 400; i++) { SC.update(0.05); const x = Math.floor(S.player.x / 32), y = Math.floor((S.player.y + 6) / 32); if (SC.folk().some(n => n.x === x && n.y === y)) penned++; }
-      return { met, tried, penned, missed: missed.slice(0, 3) };
+      let penned = 0; const by = {}; for (let i = 0; i < 400; i++) { SC.update(0.05); const x = Math.floor(S.player.x / 32), y = Math.floor((S.player.y + 6) / 32); const w = SC.folk().find(n => n.x === x && n.y === y); if (w) { penned++; by[w.name + ' ' + w.life.what + ' ' + !!w.life.path + ' ' + w.wait] = 1; } }
+      return { met, tried, penned, by: Object.keys(by).slice(0, 4), at: SC.playerTile(), missed: missed.slice(0, 3) };
     });
     check(r.tried >= 5 && r.met === r.tried && !r.penned, 'tap somebody who\'s walking and they wait for you ' + JSON.stringify(r));
   };

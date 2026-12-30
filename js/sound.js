@@ -165,25 +165,25 @@
             var W = waters(m), best = [null, [99], [99], [99], [99]], tx = Math.floor(px), ty = Math.floor(py), R = 20, trees = 0;
             for (var y = Math.max(0, ty - R); y <= Math.min(m.H - 1, ty + R); y++) for (var x = Math.max(0, tx - R); x <= Math.min(m.W - 1, tx + R); x++) { var k = W[y * m.W + x]; if (k) { var d = Math.hypot(x + 0.5 - px, y + 0.5 - py); if (d < best[k][0]) best[k] = [d, U.clamp((x + 0.5 - px) / 14, -0.7, 0.7)]; } }
             m.nodes.forEach(function (n) { if (n.type === 'tree' && Math.abs(n.x - px) < 10 && Math.abs(n.y - py) < 8) trees++; });
-            var sea = Math.pow(near(1.05 - best[1][0] / 20), 1.6), hb = Math.pow(near(1.05 - best[2][0] / 14), 1.5), lake = Math.pow(near(1.05 - best[3][0] / 9), 1.5), run = Math.pow(near(1.1 - best[4][0] / 9), 1.7), V = m.village, town = V && px >= V[0] && px <= V[2] && py >= V[1] && py <= V[3], wet = SC.raining();
+            var sea = Math.pow(near(1.05 - best[1][0] / 17), 2.3), hb = Math.pow(near(1.05 - best[2][0] / 13), 1.9), lake = Math.pow(near(1.05 - best[3][0] / 9), 1.5), run = Math.pow(near(1.1 - best[4][0] / 9), 1.7), V = m.village, town = V && px >= V[0] && px <= V[2] && py >= V[1] && py <= V[3], wet = SC.raining();
             if (sea) { beds.sea = [sea, best[1][1]]; calls.wave = [9, sea, best[1][1], 0.3]; }
             if (hb) { beds.water = [hb * 0.9, best[2][1]]; calls.lap = [22, hb, best[2][1], 0.4]; calls.rigging = [9, hb, best[2][1], 0.5]; calls.creak = [5, hb * 0.8, best[2][1], 0.4]; }
             else if (lake) { beds.water = [lake * 0.6, best[3][1]]; calls.lap = [12, lake * 0.7, best[3][1], 0.3]; }
-            if (run) { beds.stream = [run * 0.75, best[4][1]]; calls.gurgle = [55, run, best[4][1], 0.3]; }
+            if (run) { beds.stream = [run * 0.42, best[4][1]]; calls.gurgle = [40, run * 0.6, best[4][1], 0.3]; }
             if (day && (sea || hb)) calls.gull = [(wet > 0.4 ? 2 : 7) * Math.max(sea, hb) + 1, 0.4 + Math.max(sea, hb) * 0.6, 0, 0.8];
-            if (day && wet < 0.4) calls.bird = [(h < 9 ? 22 : 10) * near(0.25 + trees / 10) * (hb > 0.4 ? 0.4 : 1), 0.75, 0, 0.8];
-            if (night) { calls.cricket = [town ? 8 : 26, 0.7, 0, 0.9]; calls.owl = [near(trees / 8) * 2.5, 0.8, 0, 0.8]; }
-            beds.wind = [town ? 0.22 : 0.4, 0]; if (wet > 0.05) beds.rain = [wet * 0.9, 0];
+            if (day && wet < 0.4) calls.bird = [(h < 9 ? 22 : 10) * near(0.25 + trees / 10) * (hb > 0.4 ? 0.4 : 1), 0.45, 0, 0.8];
+            if (night) { calls.cricket = [town ? 6 : 18, 0.42, 0, 0.9]; calls.owl = [near(trees / 8) * 2.5, 0.8, 0, 0.8]; }
+            beds.wind = [town ? 0.1 : 0.18, 0]; if (wet > 0.05) beds.rain = [wet * 0.9, 0];
             if (V) { var bx = 52 - px, by = 18 - py, away = Math.hypot(bx, by); if (away < 70) calls.bell = [0, near(1 - away / 75) * (town ? 1 : 0.7), U.clamp(bx / 25, -0.6, 0.6), 0]; }
             // The pub, from outside
             if (town && (h >= 17 || h < 1)) { var pd = Math.hypot(60.5 - px, 48 - py); if (pd < 9) { calls.talk = [40, near(1 - pd / 9) * 0.5, U.clamp((60.5 - px) / 9, -0.6, 0.6), 0.1]; calls.glass = [8, near(1 - pd / 9) * 0.4, U.clamp((60.5 - px) / 9, -0.6, 0.6), 0.1]; } }
         } else {
             // Other worlds. Where there's air there's wind, and everywhere there's the deep
-            var air = { venus: 0.8, mars: 0.6, titan: 0.6, proxima: 0.35, sirius: 0.3 }[m.id] || 0; if (air) beds.gale = [air, 0]; beds.deep = [m.id === 'core' ? 1 : 0.7, 0]; if (look.ground === 'station') { beds.vents = [0.7, 0]; calls.blip = [7, 0.8, 0, 0.7]; }
+            var air = { venus: 0.8, mars: 0.6, titan: 0.6, proxima: 0.35, sirius: 0.3 }[m.id] || 0; if (air) beds.gale = [air * 0.6, 0]; beds.deep = [m.id === 'core' ? 0.7 : 0.45, 0]; if (look.ground === 'station') { beds.vents = [0.45, 0]; calls.blip = [7, 0.8, 0, 0.7]; }
         }
         // Your own machines, wherever they are
         var hum = 0, hx = 0; (S.buildings[S.map] || []).forEach(function (b) { var st = rt.status && rt.status.get(b), dx = b.x + 0.5 - px, d = Math.hypot(dx, b.y - py); if (d < 14 && st === 'ok') { var w = Math.pow(1 - d / 14, 2); hum += w; hx += dx * w; } });
-        if (hum > 0.01) { var hp = U.clamp(hx / hum / 10, -0.7, 0.7); beds.machines = [near(hum * 0.5), hp]; calls.clunk = [Math.min(50, 14 + hum * 12), near(hum * 0.5 + 0.1), hp, 0.4]; }
+        if (hum > 0.01) { var hp = U.clamp(hx / hum / 10, -0.7, 0.7); beds.machines = [near(hum * 0.5) * 0.7, hp]; calls.clunk = [Math.min(50, 14 + hum * 12), near(hum * 0.5 + 0.1), hp, 0.4]; }
         return { beds: beds, calls: calls, talkers: talkers };
     };
 

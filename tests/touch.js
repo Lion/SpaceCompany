@@ -78,7 +78,8 @@ const check = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!o
     for (const i of things) for (const where of ['top', 'icon', 'side']) await tapThing(i, where);
     await page.evaluate(() => { const p = SC.map().props.find(p => p.sprite === 'fingerpost'); SC.S.player.x = (p.x + 1.5) * 32; SC.S.player.y = (p.y + 1.5) * 32; SC.rt.path = null; }); await page.waitForTimeout(150); await pic('sign');
     check(tries >= 8 && !missed.length, name + ': signs and doors open wherever you tap them (' + tries + ' taps' + (missed.length ? ', missed ' + JSON.stringify(missed) : '') + ')');
-    await page.evaluate(() => { SC.S.player.x = 171.5 * 32; SC.S.player.y = 98.5 * 32; SC.rt.path = null; }); await page.waitForTimeout(100);
+    // (nor a cat, who'd come over to say hello and get tapped instead of the ground)
+    await page.evaluate(() => { const m = SC.map(); m.npcs = m.npcs.filter(n => !n.cat); SC.S.player.x = 171.5 * 32; SC.S.player.y = 98.5 * 32; SC.rt.path = null; }); await page.waitForTimeout(100);
     await page.evaluate(() => { const d = Pixels.draw; window.pins = 0; Pixels.draw = function (g, n) { if (n === 'pin') window.pins++; return d.apply(this, arguments); }; });
     await page.touchscreen.tap(viewport.width / 2 + 60, viewport.height / 2 + 30); await page.waitForTimeout(300); await pic('pin'); const pinned = await page.evaluate(() => window.pins); await page.waitForTimeout(3000);
     const gone = await page.evaluate(async () => { const a = window.pins; await new Promise(r => setTimeout(r, 300)); return !SC.rt.path && window.pins === a; });

@@ -90,6 +90,8 @@
         folk43_51: { look: 'h_perran', home: 'Lifeboat Cottage', up: 4, to: 21, work: [6, 16], job: 'on the fish stall', at: ['fishStall'], likes: ['quayWest', 'park'], pub: 0.5, with: ['citizen5'],
             night: 'I put a cloth over them when we shut. It\'s not for the flies. It\'s the one at the end. It\'s so we can both switch off.' },
 
+        folk30_66: { look: 'h_tallie', home: 'Moon Cottage', up: 7, to: 20, work: [8, 18], job: 'keeping the noise down', at: ['post'], likes: ['lookout', 'park', 'strandWest'], pub: 0, shy: 0.5, with: ['pip'],
+            night: 'It\'s the quietest it\'s been all day. We\'re just going to stand here and have some.' },
         mo: { home: 'Mo\'s General Store', up: 7, to: 23, work: [8, 21], job: 'minding the shop', at: ['post'], likes: ['strandEast', 'middleEast'], pub: 0.4, with: ['citizen11'],
             night: 'Shop\'s shut, but I\'ve one or two about my person. This leg\'s a golfing umbrella. That\'s why I\'m walking like this.' },
         ned: { home: 'Old Ned\'s cottage', up: 6, to: 22, work: [7, 20], job: 'telling it from the beginning', at: ['post'], likes: ['quayWest', 'strandWest'], pub: 0.55, with: ['citizen16'],
