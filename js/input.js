@@ -10,7 +10,7 @@
         if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
         rt.keys[e.code] = true;
         if (SC.dialogue.open && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) { e.preventDefault(); SC.advanceDialogue(); return; }
-        if (e.code === 'Escape') { rt.buildMode = null; SC.toggleBuildMenu(false); SC.closePanel(); return; }
+        if (e.code === 'Escape') { rt.buildMode = null; SC.toggleBuildMenu(false); SC.toggleMenu(false); SC.closePanel(); return; }
         if (rt.panelOpen) return;
         if (e.code === 'KeyB' && $('buildBtn').style.display !== 'none') { SC.toggleBuildMenu(); return; }
         if ((e.code === 'KeyE' || e.code === 'Space') && !rt.buildMode) { e.preventDefault(); SC.interact(SC.nearbyTarget()); }
@@ -28,7 +28,10 @@
         if (e.pointerType === 'touch') rt.touchUsed = true;
         if (SC.dialogue.open) { SC.advanceDialogue(); return; }
         if (rt.panelOpen) return;
-        SC.toggleBuildMenu(false);
+        // With a menu open, tapping the world just puts it away
+        var menus = $('buildMenu').classList.contains('open') || $('level').classList.contains('open');
+        SC.toggleBuildMenu(false); SC.toggleMenu(false);
+        if (menus) return;
         var t = SC.toTile(e.clientX, e.clientY); SC.mouse.tx = t.x; SC.mouse.ty = t.y;
         if (rt.buildMode) {
             if (SC.placeBuilding(rt.buildMode, t.x, t.y)) rt.buildMode = null;

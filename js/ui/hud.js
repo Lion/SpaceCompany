@@ -25,7 +25,7 @@
     var COLLAPSE_KEY = 'spaceCompanyRpg.resourcesCollapsed';
     var collapsed = (function () {
         try { var v = localStorage.getItem(COLLAPSE_KEY); if (v !== null) return v === '1'; } catch (e) { /* ignore */ }
-        return window.innerWidth < 640;
+        return window.matchMedia('(max-width: 640px), (max-height: 500px)').matches;
     }());
     // Rate per second, compact enough for a fixed-width column
     function rateText(v) {
@@ -77,33 +77,67 @@
         ui.pulse = {};
     };
 
+    // Phones and other small screens, where the quest and level cards start folded away
+    var small = window.matchMedia('(max-width: 640px), (max-height: 500px)');
+    // The quest card folds down to its title. What you choose sticks; until then it's folded on a phone
+    var QUEST_KEY = 'spaceCompanyRpg.questCollapsed', questChoice = null, lastQuest;
+    try { questChoice = localStorage.getItem(QUEST_KEY); } catch (e) { /* ignore */ }
+    function questFolded() { return questChoice !== null ? questChoice === '1' : small.matches; }
+
     SC.renderQuest = function () {
-        var q = SC.currentQuest(), el = $('quest');
-        if (!q) { el.innerHTML = '<h2>Quest</h2><div class="title">Master of the galaxy</div><div class="obj">Keep building, or visit the Overlord at the Galactic Core to ascend and begin a new life with Dark Matter.</div>'; return; }
-        var prog = q.progress ? q.progress() : null, intro = SC.inPrologue();
-        el.innerHTML = '<h2>' + (intro ? 'Prologue' : 'Quest') + '</h2><div class="title">' + q.title + '</div><div class="obj">' + q.obj() + '</div>' +
-            (prog !== null ? '<div class="bar"><span style="width:' + Math.round(prog * 100) + '%"></span></div>' : '') +
-            (intro ? '<button type="button" class="skip-intro">Skip the intro</button>' : '');
-        // Side quests in progress, under the main quest
-        var act = SC.sideActive();
-        if (act.length) {
-            el.insertAdjacentHTML('beforeend', '<h2 class="side-h">Side quests</h2>' + act.map(function (id) {
+        var q = SC.currentQuest(), el = $('quest'), folded = questFolded(), body;
+        var intro = q && SC.inPrologue(), title = q ? q.title : 'Master of the galaxy', html;
+        if (!q) body = '<div class="obj">Keep building, or visit the Overlord at the Galactic Core to ascend and begin a new life with Dark Matter.</div>';
+        else {
+            var prog = q.progress ? q.progress() : null;
+            body = '<div class="title">' + title + '</div><div class="obj">' + q.obj() + '</div>' +
+                (prog !== null ? '<div class="bar"><span style="width:' + Math.round(prog * 100) + '%"></span></div>' : '') +
+                (intro ? '<button type="button" class="skip-intro">Skip the intro</button>' : '');
+            // Side quests in progress, under the main quest
+            var act = SC.sideActive();
+            if (act.length) body += '<h2 class="side-h">Side quests</h2>' + act.map(function (id) {
                 var ready = SC.sideReady(id);
                 return '<div class="side-q' + (ready ? ' ready' : '') + '"><b>' + SC.data.sideQuests[id].title + '</b> ' + (ready ? 'Ready to hand in' : SC.sideObjective(id)) + '</div>';
-            }).join(''));
+            }).join('');
         }
-        var skip = el.querySelector('.skip-intro');
-        if (skip) skip.addEventListener('click', function () { SC.skipPrologue(); });
+        html = '<button type="button" class="q-head" aria-expanded="' + !folded + '"><span class="q-name">' + (folded ? title : intro ? 'Prologue' : 'Quest') + '</span><i aria-hidden="true">' + (folded ? '▸' : '▾') + '</i></button><div class="q-body">' + body + '</div>';
+        el.classList.toggle('collapsed', folded);
+        // Only touch the page when something changed, so a tap never lands on a button that's being replaced
+        if (el._html !== html) { el._html = html; el.innerHTML = html; }
+        // A new quest: a folded card flashes, so it isn't missed
+        if (lastQuest !== undefined && lastQuest !== title) { el.classList.remove('fresh'); void el.offsetWidth; el.classList.add('fresh'); }
+        lastQuest = title;
     };
+    $('quest').addEventListener('click', function (e) {
+        if (e.target.closest('.skip-intro')) { SC.skipPrologue(); return; }
+        if (!e.target.closest('.q-head')) return;
+        questChoice = questFolded() ? '0' : '1';
+        try { localStorage.setItem(QUEST_KEY, questChoice); } catch (err) { /* ignore */ }
+        SC.toggleMenu(false); SC.renderQuest();
+    });
+    small.addEventListener('change', function () { ui.dirtyQuest = true; });
 
     SC.renderLevel = function () {
-        $('level').innerHTML = '<div class="row"><b>Level ' + S.level + '</b><small>' + Math.floor(S.xp) + ' / ' + SC.xpForNext() + ' XP</small></div>' +
-            '<div class="bar"><span style="width:' + Math.round(S.xp / SC.xpForNext() * 100) + '%"></span></div>' +
+        var pct = Math.round(S.xp / SC.xpForNext() * 100), el = $('level'), btn = $('menuBtn');
+        var html = '<div class="row"><b>Level ' + S.level + '</b><small>' + Math.floor(S.xp) + ' / ' + SC.xpForNext() + ' XP</small></div>' +
+            '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
             (S.meta && (S.meta.rebirths || S.meta.darkMatter) ? '<div class="row dm-row"><span>Dark Matter</span><b class="dm">' + S.meta.darkMatter + '</b></div>' +
                 (S.meta.rebirths ? '<div class="row dm-row"><span>Life</span><b>' + (S.meta.rebirths + 1) + '</b></div>' : '') : '') +
             '<div class="row level-links"><button type="button" class="restart" title="Start the game over">Restart</button>' +
             '<a class="restart" href="classic/" title="The original Space Company">Classic game</a></div>';
+        if (el._html !== html) { el._html = html; el.innerHTML = html; }
+        var b = 'Lv ' + S.level + '<span class="xp" aria-hidden="true"><span style="width:' + pct + '%"></span></span>';
+        if (btn._html !== b) { btn._html = b; btn.innerHTML = b; btn.setAttribute('aria-label', 'Level ' + S.level + ' and menu'); }
+        // While you're placing something, the Build button is the way out (there's no Esc on a phone)
+        var label = rt.buildMode ? 'Cancel' : 'Build';
+        if ($('buildLabel').textContent !== label) $('buildLabel').textContent = label;
     };
+    // The level card, behind its button on a small screen
+    SC.toggleMenu = function (force) {
+        var open = force !== undefined ? force : !$('level').classList.contains('open');
+        $('level').classList.toggle('open', open); $('menuBtn').setAttribute('aria-expanded', String(open));
+    };
+    $('menuBtn').addEventListener('click', function () { SC.toggleMenu(); SC.toggleBuildMenu(false); });
 
     SC.renderBuild = function () {
         var btn = $('buildBtn');
@@ -134,7 +168,7 @@
                 '<div class="bm-desc">' + def.desc + '</div><div class="bm-cost">' + costHtml + '</div>' +
                 (SC.overCap(def.cost, mult).length ? '<div class="bm-note">Costs more than you can store: raise storage at the Warehouse</div>' : '');
             b.appendChild(info);
-            b.addEventListener('click', function () { rt.buildMode = type; SC.toggleBuildMenu(false); SC.toast('Click open ground to place a ' + def.name + ' (Esc to cancel)'); });
+            b.addEventListener('click', function () { rt.buildMode = type; SC.toggleBuildMenu(false); SC.toast(rt.touchUsed || !window.matchMedia('(hover: hover)').matches ? 'Tap open ground to place a ' + def.name : 'Click open ground to place a ' + def.name + ' (Esc to cancel)'); SC.renderLevel(); });
             menu.appendChild(b);
         });
         S.unseenUnlocks = S.unseenUnlocks.filter(function (type) { return here.indexOf(type) === -1; });
@@ -162,6 +196,9 @@
         $('buildBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
         if (open) { rt.buildMode = null; SC.renderBuild(); var first = menu.querySelector('button:not(:disabled)'); if (first) first.focus(); }
     };
-    $('buildBtn').addEventListener('click', function () { SC.toggleBuildMenu(); });
-    $('level').addEventListener('click', function (e) { if (e.target.classList.contains('restart')) SC.restart(false); });
+    $('buildBtn').addEventListener('click', function () {
+        if (rt.buildMode) { rt.buildMode = null; SC.renderLevel(); return; }
+        SC.toggleMenu(false); SC.toggleBuildMenu();
+    });
+    $('level').addEventListener('click', function (e) { if (e.target.closest('button.restart')) SC.restart(false); });
 }(SC));

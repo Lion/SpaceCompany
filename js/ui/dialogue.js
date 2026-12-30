@@ -24,7 +24,7 @@
         }
         dialogue.line = dialogue.queue.shift(); dialogue.shown = SC.reducedMotion ? dialogue.line.length : 0;
         $('dlgWho').textContent = dialogue.who;
-        $('dlgMore').textContent = dialogue.queue.length ? 'Continue: Space, Enter or tap' : 'Close: Space, Enter or tap';
+        $('dlgMore').textContent = (dialogue.queue.length ? 'Continue: ' : 'Close: ') + (rt.touchUsed || window.matchMedia('(hover: none)').matches ? 'tap' : 'Space, Enter or tap');
     }
     // Several speakers in a row: [[who, line, look], ...]
     SC.conversation = function (lines, onDone) {

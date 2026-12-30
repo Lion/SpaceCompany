@@ -35,8 +35,9 @@ button { font: inherit; }
 ::selection { background: rgba(63,184,176,.3); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.hud { position: fixed; pointer-events: none; z-index: 5; }
-.hud > * { pointer-events: auto; }
+/* Everything in the HUD takes its own taps, padding and all: a tap on a button must never walk you across the map */
+.hud { position: fixed; z-index: 5; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.hud svg, .hud kbd { pointer-events: none; }
 .panel { background: var(--panel); border: 0; border-radius: 0; box-shadow: var(--shadow); }
 
 /* Resources: only what you have discovered, in fixed columns so nothing moves */
@@ -68,6 +69,15 @@ button { font: inherit; }
 
 /* Quest tracker */
 #quest { top: 12px; right: 12px; width: min(300px, 44vw); padding: 12px 14px; }
+#quest .q-head { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--reward); font: inherit; text-align: left; cursor: pointer; }
+#quest .q-head .q-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#quest .q-head i { font-style: normal; color: var(--ink-3); }
+#quest:not(.collapsed) .q-body { margin-top: 6px; }
+#quest.collapsed { width: auto; max-width: min(300px, 44vw); padding: 10px 12px; }
+#quest.collapsed .q-body { display: none; }
+#quest.collapsed .q-name { color: var(--ink); }
+#quest.fresh { animation: fresh .5s steps(2) 4; }
+@keyframes fresh { 0% { background: #ffe08a; } 100% { background: var(--panel); } }
 #quest h2 { margin: 0 0 4px; font-size: var(--text);   color: var(--reward); }
 #quest .title { font-family: var(--display); font-size: var(--text); line-height: 1.2; }
 #quest .obj { color: var(--ink-2); font-size: var(--text); margin-top: 4px; line-height: calc(12 * var(--px)); }
@@ -81,6 +91,11 @@ button { font: inherit; }
 #level small { color: var(--ink-3); font-size: var(--text); font-variant-numeric: tabular-nums; }
 #level .bar { height: 7px; background: var(--panel-2); border-radius: 0; margin-top: 6px; overflow: hidden; }
 #level .bar span { display: block; height: 100%; background: var(--accent); transition: none; }
+
+/* On a small screen the level card is tucked behind a button in the corner (menuBtn) */
+#menuBtn { display: none; top: 12px; right: 12px; margin: var(--u); padding: 0 12px; min-width: 44px; height: 44px; border: 0; background: var(--panel); color: var(--ink); font: inherit; box-shadow: var(--shadow); cursor: pointer; }
+#menuBtn .xp { position: absolute; left: 6px; right: 6px; bottom: 7px; height: 3px; background: var(--panel-2); }
+#menuBtn .xp span { display: block; height: 100%; background: var(--accent); }
 
 /* Build button + menu */
 #buildBtn { right: 12px; bottom: 12px; display: none; align-items: center; gap: 8px; padding: 10px 14px; cursor: pointer;
@@ -138,11 +153,9 @@ button { font: inherit; }
 #fade.on { opacity: 1; }
 
 @media (max-width: 640px) {
-	#quest { width: calc(100vw - 24px); top: auto; bottom: 110px; right: 12px; }
 	#resources .res-grid, #resources.two-col .res-grid { grid-template-columns: 1fr; max-height: 60vh; overflow-y: auto; }
 	#resources:not(.collapsed) { width: calc(100vw - 24px); }
 	#toasts { top: 58px; width: calc(100vw - 32px); }
-	#level { min-width: 0; }
 	#dialogue { grid-template-columns: 76px 1fr; }
 	#dialogue canvas { width: 76px; height: 76px; }
 }
@@ -222,6 +235,27 @@ canvas, .res-icon > span { image-rendering: pixelated; image-rendering: crisp-ed
 	#dialogue .text { font-size: var(--text); }
 }
 /* On a phone the open list of resources needs the quest's room */
-@media (max-width: 640px) { body:has(#resources:not(.collapsed)) #quest { visibility: hidden; } }
+@media (max-width: 640px), (max-height: 500px) { body:has(#resources:not(.collapsed)) #quest { visibility: hidden; } }
 /* Until the art is ready, there's nothing to show but the background */
 html:not(.ready) .hud { display: none !important; }
+
+/* ---------- Phones: the world gets the screen, and everything else folds away ---------- */
+@media (max-width: 640px), (max-height: 500px) {
+	#resources, #quest { top: max(8px, env(safe-area-inset-top)); }
+	#resources { left: max(8px, env(safe-area-inset-left)); }
+	#resources.collapsed { padding: 0 10px; }
+	#resources.collapsed .res-head { height: 44px; }
+	#menuBtn { display: block; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }
+	#quest { right: calc(max(8px, env(safe-area-inset-right)) + 80px); width: min(300px, calc(100vw - 100px)); max-height: 60vh; max-height: 60dvh; overflow-y: auto; }
+	#quest.collapsed { max-width: calc(100vw - 240px); padding: 0 12px; }
+	#quest.collapsed .q-head { height: 44px; }
+	#quest:not(.collapsed) { z-index: 7; }
+	#quest .skip-intro, #level .restart { min-height: 36px; }
+	#level { display: none; left: auto; bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 58px); right: max(8px, env(safe-area-inset-right)); min-width: 220px; z-index: 8; }
+	#level.open { display: block; }
+	#buildBtn { right: max(8px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); min-height: 48px; padding: 10px 18px; }
+	#buildBtn kbd { display: none; }
+	#buildMenu { right: 8px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 62px); width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); z-index: 7; }
+	#toasts { top: calc(max(8px, env(safe-area-inset-top)) + 58px); }
+	body:has(#resources:not(.collapsed)) #menuBtn { display: none; }
+}

@@ -12,10 +12,11 @@
 
 	<div id="resources" class="hud" aria-label="Resources"></div>
 	<section id="quest" class="hud panel" aria-live="polite"></section>
+	<button id="menuBtn" class="hud" type="button" aria-expanded="false" aria-controls="level"></button>
 	<div id="level" class="hud panel"></div>
 	<button id="buildBtn" class="hud" type="button" aria-expanded="false">
 		<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 14l6-6M9.5 2.5l4 4-2 2-4-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-		Build <kbd>B</kbd>
+		<span id="buildLabel">Build</span> <kbd>B</kbd>
 	</button>
 	<div id="buildMenu" class="hud panel" role="menu" aria-label="Buildings"></div>
 	<div id="dialogue" class="hud panel" role="dialog" aria-live="polite">

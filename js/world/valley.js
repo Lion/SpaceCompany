@@ -99,7 +99,7 @@
                     var t = at(xx, yy), k = xx + ',' + yy;
                     if (occ[k] || (o.floats ? 'r~'.indexOf(t) < 0 : 'r~#'.indexOf(t) >= 0)) { map.problems.push(p.sprite + ' at ' + x + ',' + y + ' (' + (occ[k] || t) + ')'); return null; }
                 }
-                ['label', 'lines', 'name', 'id', 'loot', 'reward', 'glow', 'pass', 'tall', 'to', 'holes', 'flag', 'needs'].forEach(function (k) { if (o[k] !== undefined) p[k] = o[k]; });
+                ['label', 'lines', 'name', 'id', 'loot', 'reward', 'glow', 'pass', 'tall', 'to', 'flag', 'needs'].forEach(function (k) { if (o[k] !== undefined) p[k] = o[k]; });
                 if (o.lines && !o.label && p.kind === 'flavour') p.label = 'Look';
                 if (!o.pass) for (yy = y - fp[1] + 1; yy <= y; yy++) for (xx = x; xx < x + fp[0]; xx++) if (!o.holes || o.holes.indexOf(xx + ',' + yy) < 0) occ[xx + ',' + yy] = p.sprite;
                 map.props.push(p); return p;
@@ -108,6 +108,51 @@
             house: function (sprite, x, y, o) {
                 o = o || {}; o.fp = o.fp || [3, 3]; o.tall = true; o.lines = o.lines || [civ.houseLines[U.seedOf(sprite + x) % civ.houseLines.length]];
                 return pen.put(sprite, x, y, o);
+            },
+            /*
+             * A house with a garden: walls or a fence round it, a gate, and a path from the gate to the
+             * front door and on to the nearest street. x, y: the house's left-hand front tile. o also takes:
+             *   front: rows between the door and the street, the last being the wall    left, right: tiles either side
+             *   sides: which side walls to build ('l', 'r', 'lr')    edge: gwall, fence or hedge
+             *   gate: 's' (at the front, under the path), 'e' or 'w' (at the side)      arch: a sprite over the gate
+             *   door: which of the house's tiles the door is on       path: the kind of ground
+             *   grow: what's in it, filling the free tiles from the back; '-' leaves a gap, a list is [sprite, tiles wide, ground]
+             */
+            home: function (sprite, x, y, o) {
+                var f = o.front || 3, L = x - (o.left === undefined ? 1 : o.left), R = x + 2 + (o.right === undefined ? 1 : o.right), B = y + f, door = x + (o.door === undefined ? 1 : o.door);
+                var sides = o.sides || '', edge = o.edge || 'gwall', gate = o.gate || 's', walk = o.path || 'c', xx, yy, mine = {};
+                var made = pen.house(sprite, x, y, { name: o.name, lines: o.lines });
+                function fence(s, fx, fy) { if (at(fx, fy) === '.' && !occ[fx + ',' + fy]) pen.put(s, fx, fy); }
+                var upright = { gwall: 'gwallV', fence: 'fenceVs', hedge: 'hedge' }[edge], gx = gate === 's' ? door : gate === 'e' ? R : L, gy = gate === 's' ? B : y + 1;
+                for (yy = y - 2; yy <= B; yy++) for (xx = L; xx <= R; xx++) mine[xx + ',' + yy] = true;
+                // The path: from the door to the gate, then the shortest way to a street
+                for (yy = y + 1; yy <= gy; yy++) set(walk, door, yy, '.');
+                for (xx = Math.min(door, gx); xx <= Math.max(door, gx); xx++) set(walk, xx, gy, '.');
+                var from = [gx + (gate === 'e' ? 1 : gate === 'w' ? -1 : 0), gy + (gate === 's' ? 1 : 0)], q = [from], came = {}, end = null; came[from] = from;
+                while (q.length && !end) {
+                    var p = q.shift(); if ('cds='.indexOf(at(p[0], p[1])) >= 0) { end = p; break; }
+                    [[0, 1], [1, 0], [-1, 0], [0, -1]].forEach(function (d) {
+                        var n = [p[0] + d[0], p[1] + d[1]];
+                        if (!came[n] && !mine[n] && !occ[n] && '.:cds='.indexOf(at(n[0], n[1])) >= 0) { came[n] = p; q.push(n); }
+                    });
+                }
+                if (!end) map.problems.push('no way to ' + (o.name || sprite));
+                while (end && end !== from) { end = came[end]; set(walk, end[0], end[1], '.:'); }
+                if (gate === 's') pen.put(o.arch || 'ggate', gx, gy, { pass: true });
+                for (xx = L; xx <= R; xx++) if (xx !== gx || gate !== 's') fence(edge, xx, B);
+                for (yy = y - 1; yy < B; yy++) { if (sides.indexOf('l') >= 0 && !(gate === 'w' && yy === gy)) fence(upright, L, yy); if (sides.indexOf('r') >= 0 && !(gate === 'e' && yy === gy)) fence(upright, R, yy); }
+                // What's in the garden, back to front
+                var grow = (o.grow || []).slice(), cells = [];
+                for (yy = y + 1; yy < B; yy++) for (xx = L; xx <= R; xx++) cells.push([xx, yy]);
+                cells.forEach(function (c) {
+                    if (!grow.length || at(c[0], c[1]) !== '.' || occ[c]) return;
+                    var g0 = grow[0], s = Array.isArray(g0) ? g0[0] : g0, wide = Array.isArray(g0) ? g0[1] : 1, k;
+                    for (k = 0; k < wide; k++) if (at(c[0] + k, c[1]) !== '.' || occ[(c[0] + k) + ',' + c[1]] || c[0] + k > R) return;
+                    grow.shift(); if (s === '-') return;
+                    if (Array.isArray(g0) && g0[2]) for (k = 0; k < wide; k++) set(g0[2], c[0] + k, c[1]);
+                    pen.put(s, c[0], c[1], { fp: [wide, 1], pass: /^(tuft|flowers)/.test(s) });
+                });
+                return made;
             },
             person: function (id, x, y) {
                 var g0 = civ.givers.filter(function (q) { return q.id === id; })[0];

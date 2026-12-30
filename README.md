@@ -59,6 +59,7 @@ Open `index.html` in a browser (double-click it), or serve the repo with `python
 - Interact (harvest, talk, use a building): E or Space, or click/tap the thing
 - Build menu: B, or the Build button once it appears
 - Esc cancels building and closes panels; Restart is in the level panel
+- On a phone the quest folds down to its title, the level panel is behind the "Lv" button, and Build turns into Cancel while you're placing something
 
 ## How the code is organised
 

@@ -248,11 +248,3 @@ def workshop(c):
     wall(c, -32, -14, 64, 24, 'planks', WOOD, 4); window(c, -22, -7, 11, 9, frame=WOOD); c.r(-3, -10, 25, 20, DARKWOOD[1]); c.r(-1, -8, 21, 18, TEAL[1]); [c.r(-1, y, 21, 1, TEAL[2]) for y in range(-8, 10, 3)]; c.r(8, 7, 4, 1, GOLD[3]); eaves(c, -32, -14, 64)
     m = (YY >= -40) & (YY < -11) & (np.abs(XX + .5) < 37 - (-11 - YY) * .12); c.fill(m, TEAL[2]); c.fill(m & (XX % 6 == 0), TEAL[3]); c.fill(m & (XX % 6 == 5), TEAL[1]); c.fill(m & (YY < -38), TEAL[4]); c.poly([(-10, -32), (6, -35), (8, -24), (-8, -22)], ORANGE[2]); [c.line(-9 + i * 4, -31 - i, -7 + i * 4, -23 - i // 2, ORANGE[1]) for i in range(1, 4)]; c.dim(m & (XX > 27), .8)
     c.r(6, -18, 16, 5, CREAM[3]); c.r(6, -18, 16, 1, CREAM[5]); c.r(8, -16, 12, 1, WOOD[2]); ivy(c, -37, -30, 9, 1, 130, 9, 4); ivy(c, 38, -34, 9, -1, 110, 8, 6); c.leaves([(x, round(-22 + 3 * math.sin(x * .4)), 3) for x in range(-30, 4)] * 2, LEAF, 8)
-@art('h_arch', 'hartley', depth=12)
-def arch(c):
-    for x in (-58, 40): c.stones(x, -30, 18, 40, STONE, 9, 5, x + 60); c.dim(rect(x + 14, -30, 4, 40), .8); c.r(x - 1, -32, 20, 3, STONE[5]); c.r(x - 1, -30, 20, 1, STONE[2]); c.stones(x - 1, 6, 20, 5, STONE, 10, 5)
-    o = (((XX + .5) / 58) ** 2 + ((YY + 30) / 24) ** 2 < 1) & (((XX + .5) / 42) ** 2 + ((YY + 28) / 12) ** 2 > 1) & (YY < -30); c.fill(o, STONE[3]); a = np.arctan2((YY + 28) * 1.8, XX + .5); c.fill(o & ((XX + .5) ** 2 / 58 ** 2 + ((YY + 30) / 24) ** 2 > .88), STONE[5]); [c.line(46 * math.cos(q), -29 - 13 * math.sin(q), 57 * math.cos(q), -30 - 23 * math.sin(q), STONE[1]) for q in np.arange(.3, 3, .24)]; c.fill(o & ((XX + .5) ** 2 / 46 ** 2 + ((YY + 28) / 14) ** 2 < 1), STONE[2])
-    c.poly([(-7, -57), (7, -57), (5, -38), (-5, -38)], STONE[4]); c.r(-7, -57, 14, 1, STONE[5]); c.r(3, -56, 2, 18, STONE[2]); [(c.ball(x, -36, 5, 5, STONE)) for x in (-49, 49)]
-    c.r(-32, -37, 64, 11, GOLD[2]); c.r(-32, -37, 64, 1, GOLD[4]); c.r(-31, -36, 62, 9, INDIGO[2]); c.r(-31, -36, 62, 1, INDIGO[1]); L = ['a a  a  aa  aaa a   aaa a a', 'a a a a a a  a  a   a   a a', 'aaa aaa aa   a  a   aa   a ', 'a a a a a a  a  a   a    a ', 'a a a a a a  a  aaa aaa  a ']; c.m(-13, -34, L, {'a': CREAM[5]}); [c.r(x, -40, 1, 4, IRON[2]) for x in (-26, 25)]
-    for x in (-37, 35): lantern(c, x, -14)
-    ivy(c, -60, -28, 9, 1, 90, 6, 5, WHITE); ivy(c, 59, -28, 9, -1, 90, 6, 9, PINK)
