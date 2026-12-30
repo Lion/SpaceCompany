@@ -318,7 +318,7 @@
     // A pin where you're walking to. It drops in when you pick a spot, then bobs until you get there
     var pinKey = '', pinAt = 0;
     function goal(time) {
-        var end = rt.path && rt.path[rt.path.length - 1]; if (!end) { pinKey = ''; return; }
+        var end = rt.path && rt.path[rt.path.length - 1]; if (!end || rt.follow) { pinKey = ''; return; }
         var key = end.x + ',' + end.y; if (key !== pinKey) { pinKey = key; pinAt = time; }
         var x = Math.round((end.x + 0.5) * P) - CX, y = Math.round((end.y + 0.5) * P) + 3 - CY, t = time - pinAt, up = SC.reducedMotion ? 2 : t < 0.18 ? Math.round((1 - t / 0.18) * 12) + 2 : 2 + Math.round((1 + Math.sin(t * 5)) * 1.2), w = up > 4 ? 2 : 4;
         ctx.fillStyle = 'rgba(38,24,74,.4)'; ctx.fillRect(x - w, y - 1, w * 2, 4); ctx.fillRect(x - w - 2, y, 2, 2); ctx.fillRect(x + w, y, 2, 2);

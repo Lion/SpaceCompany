@@ -5,7 +5,7 @@
  *   rascal   wanders, and bolts after causing trouble
  *   mother   wanders, and comes over if you're close
  *   shy      runs from anyone walking near. Stand still for a bit, and she'll come to you
- *   lump     does not move
+ *   lump     lies across the chip shop's doorway, and does not move. People step over her
  * A hello is short: after a few seconds, or a stroke, they go home and leave you alone for a couple of minutes.
  */
 (function (SC) {
@@ -17,9 +17,9 @@
     function cats(m) {
         if (m.cats) return m.cats;
         m.cats = SC.data.cats.map(function (c) {
-            // The free spot nearest to home
-            var spot = null; for (var r = 0; r < 12 && !spot; r++) for (var y = c.home[1] - r; y <= c.home[1] + r && !spot; y++) for (var x = c.home[0] - r; x <= c.home[0] + r; x++) if (free(x, y)) { spot = [x, y]; break; }
-            var n = { id: 'cat_' + c.id, cat: c.id, name: c.name, look: c.look, way: c.way, x: spot[0], y: spot[1], fx: spot[0], fy: spot[1], hx: spot[0], hy: spot[1], wait: 1, dir: 'down' };
+            // The free spot nearest to home. (Molly has hers whoever's standing there: they can move)
+            var spot = c.way === 'lump' ? c.home : null; for (var r = 0; r < 12 && !spot; r++) for (var y = c.home[1] - r; y <= c.home[1] + r && !spot; y++) for (var x = c.home[0] - r; x <= c.home[0] + r; x++) if (free(x, y)) { spot = [x, y]; break; }
+            var n = { id: 'cat_' + c.id, cat: c.id, name: c.name, look: c.look, way: c.way, x: spot[0], y: spot[1], fx: spot[0], fy: spot[1] - (c.way === 'lump' ? 0.55 : 0), hx: spot[0], hy: spot[1], wait: 1, dir: c.way === 'lump' ? 'right' : 'down' };
             m.npcs.push(n); return n;
         });
         return m.cats;
@@ -41,6 +41,7 @@
         if (S.map !== 'earth') return;
         still = S.player.moving ? 0 : still + dt;
         cats(SC.map()).forEach(function (n) {
+            if (n.way === 'lump') return;      // (right up against the door)
             var px = S.player.x / T - 0.5, py = S.player.y / T - 0.5, dx = px - n.fx, dy = py - n.fy, d = Math.hypot(dx, dy);
             var scared = n.way === 'shy' && still < 0.3 && d < 4, v = (n.bolt > 0 || scared ? 6 : n.way === 'friend' && d > 3 ? 4.2 : 2) * dt;
             n.bolt = Math.max(0, (n.bolt || 0) - dt);
@@ -61,7 +62,6 @@
             n.hello = 0;
             if (Math.hypot(n.x - n.hx, n.y - n.hy) > 5 && (step(n, n.hx, n.hy) || step(n, n.x + Math.random() * 6 - 3, n.y + Math.random() * 6 - 3))) return;      // off home
             n.wait -= dt; if (n.wait > 0) return; n.wait = 1 + Math.random() * 4;
-            if (n.way === 'lump') { n.dir = Math.random() < 0.5 ? 'left' : 'right'; return; }
             if (Math.random() < 0.35) { n.dir = 'down'; return; }                    // a little sit down
             var a = Math.random() * 6.3; step(n, n.hx + Math.cos(a) * 5, n.hy + Math.sin(a) * 5, false, 7);
         });
@@ -73,7 +73,7 @@
         var c = SC.data.cats.filter(function (q) { return q.id === n.cat; })[0], key = 'cat_' + c.id, times = S.flags[key] || 0;
         // She was here a moment ago
         if (Math.hypot(S.player.x / T - 0.5 - n.fx, S.player.y / T - 0.5 - n.fy) > 2.3) return SC.say('You', c.gone || [c.name + ' has wandered off.'], null, 'player');
-        look(n, S.player.x / T - 0.5 - n.fx, S.player.y / T - 0.5 - n.fy);
+        if (n.way !== 'lump') look(n, S.player.x / T - 0.5 - n.fx, S.player.y / T - 0.5 - n.fy);
         S.flags[key] = times + 1;
         SC.say(c.name, times ? c.again[(times - 1) % c.again.length] : c.first, function () {
             for (var i = 0; i < 3; i++) heart(n);

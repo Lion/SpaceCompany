@@ -59,7 +59,7 @@ The original Space Company (the incremental game with tabs and buttons) is in `c
 
 Open `index.html` in a browser (double-click it), or serve the repo with `python3 -m http.server` and go to `http://localhost:8000/`.
 
-- Move: WASD / arrow keys, or click/tap where you want to go
+- Move: WASD / arrow keys, or click/tap where you want to go. On a touch screen you can also drag: you follow your finger until you lift it
 - Interact (harvest, talk, use a building): E or Space, or click/tap the thing
 - Build menu: B, or the Build button once it appears
 - Esc cancels building and closes panels; Restart is in the level panel

@@ -88,6 +88,16 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
     });
     check(r.sign && r.stays, 'you and Iris start by the company sign'); check(r.seen === 4 && !r.stuck && !r.away && / Lab$/.test(r.says), 'then she inspects everything you build ' + JSON.stringify(r)); await pic(page, 'iris');
   };
+  // Molly's in the chip shop's doorway, in plain sight, and there she stays
+  const molly = async () => {
+    const page = await open(), r = await page.evaluate(() => {
+      const S = SC.S, m = SC.map(); S.player.x = 76.5 * 32; S.player.y = 49.5 * 32; SC.tickCats(0.1); const c = m.npcs.find(n => n.cat === 'molly'), shop = m.props.find(p => p.name === 'Fish & chips'), a = [c.x, c.y]; let on = 0;
+      for (let i = 0; i < 2400; i++) { S.time += 0.1; SC.tickCats(0.1); SC.tickLives(0.1); if (SC.folk().some(n => n.life.there && Math.abs(n.x - c.x) < 2 && Math.abs(n.y - c.y) < 2 && !n.life.goal.inside && !n.life.path && !n.life.chat && n.life.goal !== n.life.post)) on++; }
+      const b = SC.boxOf({ kind: 'npc', npc: c, x: c.x, y: c.y }), hidden = m.props.some(p => { if (p.y <= c.y || p.kind === 'rug') return false; const q = SC.boxOf({ kind: 'prop', prop: p, index: m.props.indexOf(p), x: p.x, y: p.y }); return q && q.x0 < b.x1 && q.x1 > b.x0 && q.y0 < b.y1 && q.y1 > b.y0; });
+      S.player.x = (c.x + 0.5) * 32; S.player.y = (c.y + 1.4) * 32; S.player.dir = 'up'; const near = SC.nearbyTarget(); SC.petCat(c); const met = SC.dialogue.open && SC.dialogue.who; for (let i = 0; SC.dialogue.open && i < 60; i++) { if (SC.dialogue.asking) SC.choose(0); else SC.advanceDialogue(); } return { met, a, still: c.x === a[0] && c.y === a[1], door: c.y === shop.y + 1 && c.x >= shop.x && c.x < shop.x + 3, hidden, on };
+    });
+    check(r.still && r.door && !r.hidden && r.met === 'Molly', 'Molly lies across the chip shop\'s doorway where you can see her ' + JSON.stringify(r)); await page.evaluate(() => { SC.S.player.x = 77.5 * 32; SC.S.player.y = 52.5 * 32; }); await pic(page, 'molly');
+  };
   // Nobody's ever stuck behind anybody, and people with a quest for you come out to be found
   const manners = async () => {
     const page = await open(), r = await page.evaluate(() => {
@@ -111,6 +121,6 @@ let failures = 0; const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAI
     });
     check(r.lane && r.past && r.off, 'you can always squeeze past somebody ' + JSON.stringify(r)); check(r.wants === 'new' && r.out < 100, 'somebody with a quest for you comes out to be found'); check(r.far < 6 && r.went, 'and stays by their spot day and night until it\'s done (never more than ' + r.far.toFixed(1) + ' tiles off), then gets on with life'); check(r.bonds, 'a save from before friendships carries on'); check(!r.shut, 'and Mo minds the shop in opening hours');
   };
-  await Promise.all([looks(), days(), pub(), walking(), iris(), manners()]); check(!errors.length, 'no page errors ' + errors.slice(0, 3).join('; '));
+  await Promise.all([looks(), days(), pub(), walking(), iris(), manners(), molly()]); check(!errors.length, 'no page errors ' + errors.slice(0, 3).join('; '));
   await browser.close(); console.log(failures ? failures + ' failed' : 'All good'); process.exit(failures ? 1 : 0);
 })();

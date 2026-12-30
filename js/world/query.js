@@ -192,6 +192,7 @@
         }
         return true;
     }
+    SC.clearWalk = clearWalk;
     // Set off for the nearest tile where goal(x, y) is true, then use target if there is one. The
     // route keeps only its turns, so on open ground you walk straight there, whatever the angle
     SC.walkTo = function (goal, target) {

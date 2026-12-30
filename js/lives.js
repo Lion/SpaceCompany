@@ -148,7 +148,7 @@
     var yours = SC.underfoot;
     // Somewhere to stand near a spot: free, not in anyone's way, and not already spoken for
     function stand(m, n, x, y) {
-        var g = gridOf(m), W = m.W, keep = [m.spawn].concat(m.props.filter(function (p) { return p.kind === 'way' || p.kind === 'passage'; }).map(function (p) { return { x: p.x + (p.footprint[0] >> 1), y: p.y + 1 }; }));
+        var g = gridOf(m), W = m.W, keep = [m.spawn].concat(m.props.filter(function (p) { return p.kind === 'way' || p.kind === 'passage'; }).map(function (p) { return { x: p.x + (p.footprint[0] >> 1), y: p.y + 1 }; })).concat(m.id !== 'earth' ? [] : SC.data.cats.filter(function (c) { return c.way === 'lump'; }).map(function (c) { return { x: c.home[0], y: c.home[1] }; }));      // (or on top of Molly)
         for (var r = 0; r < 9; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
             if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; var X = x + dx, Y = y + dy, room = 0; if (X < 1 || Y < 1 || X >= W - 1 || Y >= m.H - 1 || !g[X + Y * W] || yours(X, Y)) continue;
             for (var b = -1; b <= 1; b++) for (var a = -1; a <= 1; a++) if (g[X + a + (Y + b) * W]) room++;

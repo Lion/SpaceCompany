@@ -59,7 +59,7 @@
                 ['A duck quacks. Cosmo is in the next county. A moment later she is back, as though nothing happened.'],
                 ['She slow-blinks at you. You slow-blink back. That\'s a contract, that is.']] },
 
-        { id: 'molly', name: 'Molly', look: 'catMolly', way: 'lump', home: [75, 49],     // black and white, ample; loves food
+        { id: 'molly', name: 'Molly', look: 'catMolly', way: 'lump', home: [74, 48],     // black and white, ample; loves food
             first: ['Lying across the doorway of the chip shop is a large black and white cat. Her collar says MOLLY. It has been let out twice.', 'Customers are stepping over her. She has not noticed, or has, and doesn\'t mind.',
                 { ask: [['Stroke Molly.', ['There is a great deal of Molly, and all of it is soft.']],
                     ['Offer her a chip.', ['The chip is gone. You did not see it go. You count your fingers.']],

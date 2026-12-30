@@ -76,10 +76,14 @@ def cat(K):
         row, i = divmod(fr, 12); d = 'durr'[row]; walk = i < 8; blink = i == 11; o = C(); W, R = K['white'], K['coat']; w = K.get('w', 0); s = K.get('small', 0); bob = -1 if walk and i % 4 in (1, 2) else (1 if i == 9 else 0); paws = W if not K.get('patches') and not K.get('dabs') else R
         step = [0, 1, 2, 1, 0, -1, -2, -1][i] if walk else 0; sway = [0, 1, 1, 0][i % 4]
         if K.get('loaf') and not walk:
-            # The loaf: paws tucked under, no plans
-            face = d if d != 'r' else 'd'; tail(o, K, [(9, 2), (13, 2), (12, 4), (6, 4)]); m = el(1, -1 + (i == 9) * .5, 12, 5.6) & (YY < 5); coat(o, m, K, -7, 5)
-            if face != 'u': o.fill(m & el(-3, 2, 6, 3.6), W[4]); o.fill(m & el(-3, 4, 6, 1.6), W[2])
-            head(o, K, face, -3, -7 + (i == 9), blink or i == 8); q = mirror(o) if row == 2 else o; outline(c, q); return
+            # Flat out on her side, belly and all, whichever way you look at her: breathing, and the odd flick of the tail
+            up = i == 9; tail(o, K, [(-13, 1), (-18, 3), (-21, 2 if i != 10 else -1), (-23, 0 if i != 10 else -4)])
+            o.r(-13, 1, 7, 3, R[1]); o.r(3, 1, 9, 3, R[1])                                                 # the far legs
+            m = (el(-2, -2 - up * .5, 13, 6 + up * .5) | el(-8, -1, 7.4, 6) | el(6, -1, 6, 5)) & (YY < 5); coat(o, m, K, -8, 5)
+            o.fill(m & el(-2, 3, 10, 4.2), W[4]); o.fill(m & el(-2, 5, 9, 2), W[2])                          # a great deal of tummy
+            for x, n in ((-16, 8), (3, 9)): o.r(x, 3, n, 3, R[3]); o.r(x, 5, n, 1, R[2])
+            o.r(-18, 3, 3, 3, W[4]); o.r(12, 3, 2, 3, R[4])
+            head(o, K, 'd', 12, -4, blink or i == 8); outline(c, mirror(o) if row == 2 else o); return
         if d == 'r':
             L = 7 + w * .8 - s * .6; y = -2 + bob
             for x, ph in ((-L + 2.4, 1), (L - 3.4, -1)): o.r(round(x + 1.6 - step * ph), y + 2, 2, 3 - (bob < 0) + 0, R[1])                    # the far legs
