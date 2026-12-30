@@ -454,8 +454,8 @@
     SC.setArt({
         view: view, resize: resize, render: render, enter: Pixels.enter, box: boxOf,
         portrait: function (c, look) {
-            if (c.width !== 56) c.width = c.height = 56;
-            var g = c.getContext('2d'); g.clearRect(0, 0, 56, 56); Pixels.whenLoaded([Pixels.page('p_' + look)], function () { Pixels.fit(g, 'p_' + look, 56, 56); });
+            if (c.width !== 56) c.width = c.height = 56; c.look = look;
+            var g = c.getContext('2d'); g.clearRect(0, 0, 56, 56); Pixels.whenLoaded([Pixels.page('p_' + look)], function () { if (c.look === look) Pixels.fit(g, 'p_' + look, 56, 56); });      // (unless somebody else is talking by the time it arrives)
         },
         buildingIcon: function (type) {
             var name = SC.data.buildings[type].tiers[0].sprite, c = canvasOf(56, 56);
