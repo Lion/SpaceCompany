@@ -1,4 +1,6 @@
-# Space Company
+# SpaceDude
+
+The game was called Space Company until December 2026. That name now means the original game in `classic/`; the save keys (`spaceCompany...`) keep it too, so nobody loses a save.
 
 A cosy pixel-art RPG: plain JavaScript, no build step. `README.md` explains the code.
 
@@ -8,4 +10,4 @@ A cosy pixel-art RPG: plain JavaScript, no build step. `README.md` explains the 
 - After changing js, css, assets or `index.html`: `node tools/stamp.js`.
 - Sprites are drawn in Python in `tools/pixel/art`; rebuild with `python3 tools/pixel/build.py`.
 - The title screen is `js/ui/title.js` (scene: `js/art/title.js`; the name and the words: `js/data/title.js`). It opens first: tests and tools go straight into the game with `index.html?play`.
-- Tests: `node tests/title.js`, `tests/talk.js`, `tests/touch.js`, `tests/art.js`, `tests/update.js`, `tests/deposits.js`, `tests/lives.js`, `tests/sound.js`, `tests/music.js`, `tests/recorded.js` (quick, can run together) and `tests/playthrough.js` (15 minutes or more).
+- Tests: `node tests/title.js`, `tests/talk.js`, `tests/touch.js`, `tests/art.js`, `tests/update.js`, `tests/moving.js`, `tests/deposits.js`, `tests/lives.js`, `tests/sound.js`, `tests/music.js`, `tests/recorded.js` (quick, can run together) and `tests/playthrough.js` (15 minutes or more).

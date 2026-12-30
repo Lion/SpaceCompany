@@ -7,7 +7,7 @@
 (function (SC) {
     'use strict';
     SC.data.title = {
-        name: 'Space Company',
+        name: 'SpaceDude',
 
         start: 'Start game', go: 'Continue', fresh: 'New game',
         ask: 'Start again from the very beginning? You won\'t be able to go back to the game you have now.', keep: 'Keep my game', again: 'Start again',

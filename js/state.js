@@ -272,6 +272,7 @@
 
     SC.save = function () {
         if (SC.onTitle) return;     // not playing yet: nothing has changed, and time here is time away
+        if (SC.moving) return; // (js/moving.js)
         SC.S.savedAt = Date.now();
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(SC.S)); } catch (e) { /* private mode: play without saving */ }
     };
