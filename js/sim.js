@@ -90,6 +90,9 @@
         }
     };
 
+    // How fast you walk, in world units a second: roads, streets and boardwalks are quicker than grass
+    SC.pace = function () { var p = SC.playerTile(), t = SC.tileAt(p.x, p.y); return t === 3 || t === 12 || t === 14 ? 182 : 130; };
+
     SC.update = function (dt) {
         S.time += dt;
         var m = SC.map(), RES = SC.data.resources;
@@ -120,7 +123,7 @@
 
         // Movement: keys take priority over a tap-to-move route
         if (!SC.dialogue.open && !rt.panelOpen && !S.flags.inBed) {
-            var keys = rt.keys;
+            var keys = rt.keys, pace = SC.pace() * dt;
             var vx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
             var vy = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
             if (vx || vy) { rt.path = null; rt.pathTarget = null; }
@@ -128,7 +131,7 @@
                 var nxt = rt.path[0], tx = (nxt.x + 0.5) * TILE, ty = (nxt.y + 0.5) * TILE;
                 var ddx = tx - S.player.x, ddy = ty - S.player.y, dist = Math.hypot(ddx, ddy);
                 // Arrive if this frame's step would reach it: on slow frames a step can jump right over the spot
-                if (dist < Math.max(3, 130 * dt)) { S.player.x = tx; S.player.y = ty; rt.path.shift(); }
+                if (dist < Math.max(3, pace)) { S.player.x = tx; S.player.y = ty; rt.path.shift(); }
                 else { vx = ddx / dist; vy = ddy / dist; }
                 if (!rt.path.length) {
                     rt.path = null;
@@ -137,7 +140,7 @@
             }
             if (vx || vy) {
                 rt.action = null;
-                var len = Math.hypot(vx, vy), sp = 130 * dt;
+                var len = Math.hypot(vx, vy), sp = pace;
                 vx = vx / len * sp; vy = vy / len * sp;
                 S.player.dir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : (vy > 0 ? 'down' : 'up');
                 moveAxis(vx, 0); moveAxis(0, vy);

@@ -17,15 +17,16 @@
     'use strict';
 
     SC.data.civs = {
-        // The village next to Great-Uncle Gus's farm on Earth
+        // The fishing village across the river from Great-Uncle Gus's farm (its layout is in data/valley.js)
         hartley: {
             name: 'Hartley', buildings: ['bHouseA', 'bHouseB', 'bHouseC', 'bHouseRed', 'bHouseWood', 'bTeahouse', 'bShop'],
             paving: { a: '#b8a07a', b: '#ae9670', line: '#8a7454', fleck: '#cab490' },
             names: ['Ellie', 'Sam', 'Mrs. Pike', 'Joe', 'Nan', 'Harry', 'Rosa', 'Mr. Finch'],
-            chatter: ['Gus\'s heir, are you? He was a funny one. Always looking up.', 'Rockets, they say! On Gus\'s farm! Whatever next.',
-                'Lovely weather for it. For what? Oh, anything really.', 'Try the pies at the tea house. Don\'t try the soup.',
+            chatter: ['Gus\'s heir, are you? He was a funny one. Always looking up.', 'Rockets, they say! At Gus\'s farm! Well, so long as they stay on that side of the river.',
+                'Lovely weather for it. For what? Oh, anything really.', 'Try the pies at the tea room. Don\'t try the soup.',
                 'Bram\'s the best blacksmith for fifty miles. He\'s also the only one.', 'My boy wants to be an astronaut now. Thanks for that.',
-                'Is it true you used to work in an office? You poor thing.'],
+                'Is it true you used to work in an office? You poor thing.', 'Best view in Hartley? The end of the Long Pier. Or the lighthouse. Or my kitchen.', 'They say there\'s an old smugglers\' tunnel under the west quay. They say a lot of things.',
+                'Fore Street\'s murder on the knees. Take the steps, they\'re worse.', 'The bus goes from the top of the village. When it feels like it.', 'Tide\'s coming in. Or going out. One of the two.'],
             houseLines: ['A cottage with roses round the door.', 'Somebody is baking. It smells wonderful.', 'A dog barks at you from inside, then wags its tail.',
                 'The tea house. A sign says "PIES - TEA - GOSSIP".', 'Through the window: a kitchen table covered in jigsaw pieces.'],
             plaza: { name: 'The village green', lines: ['The village green, with a fountain someone built for the old king\'s jubilee.', 'Carved into the rim, smaller: "GUS WOZ ERE".'] },

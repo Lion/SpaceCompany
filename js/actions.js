@@ -131,10 +131,38 @@
         if (first) { SC.addXp(5); SC.toast('Discovery! (' + SC.discoveries() + ' found)'); }
         return first;
     }
+    // Step from one place to another on the same map, behind a quick fade
+    function hop(x, y, after) {
+        var fade = SC.$('fade');
+        fade.classList.add('on');
+        setTimeout(function () {
+            var sp = SC.safeSpot(x, y);
+            S.player.x = (sp.x + 0.5) * TILE; S.player.y = (sp.y + 0.5) * TILE; S.player.dir = 'down';
+            rt.path = null; rt.action = null; rt.buildMode = null;
+            fade.classList.remove('on');
+            if (after) after();
+        }, SC.reducedMotion ? 50 : 950);
+    }
+    // A hidden way through: it tells its story the first time, then just takes you there
+    function usePassage(p) {
+        var key = 'used_' + p.id, first = p.lines && !S.flags[key];
+        if (!first) return hop(p.to.x, p.to.y);
+        S.flags[key] = true; SC.addXp(5);
+        SC.say('You', p.lines, function () { hop(p.to.x, p.to.y); }, 'player');
+    }
+    // The bus runs between the stops you've been to
+    function catchBus(p) {
+        S.flags['bus_' + p.id] = true;
+        var stops = SC.map().stops, to = Object.keys(stops).filter(function (id) { return id !== p.id && S.flags['bus_' + id]; })[0];
+        if (!to) return SC.say('You', ['A bus stop. The timetable says "EVERY SO OFTEN".', 'You\'d better find out where the other stop is before getting on.'], null, 'player');
+        SC.say('You', ['The bus rattles up almost at once. "' + { village: 'Hartley, top of the village', site: 'Launch site gate' }[to] + '?" says the driver.'], function () { hop(stops[to][0], stops[to][1]); }, 'player');
+    }
     SC.useProp = function (p, i) {
         if (p.kind === 'task') return SC.prologueTask(p);
         if (p.kind === 'questItem') return SC.pickQuestItem(p);
         if (p.kind === 'flavour') return SC.say('You', p.lines, null, 'player');
+        if (p.kind === 'passage') return usePassage(p);
+        if (p.kind === 'bus') return catchBus(p);
         if (p.kind === 'cache') {
             if (SC.found(S.map, i)) return;
             markFound(i);
@@ -521,9 +549,13 @@
     /* ---------- Building ---------- */
 
     // Why a building can't go here, or null if it can
+    SC.OFF_SITE = 'Machines have to stay inside the launch site';
     SC.placeProblem = function (type, x, y) {
         var p = SC.playerTile(), def = SC.data.buildings[type], tiles = SC.footprint(type, x, y);
         if (!SC.data.buildableOn(type, S.map)) return 'Can\'t be built here';
+        // On Earth, machines stay inside the launch site's fence
+        var site = SC.map().site;
+        if (site && !tiles.every(function (t) { return t.x >= site[0] && t.x <= site[2] && t.y >= site[1] && t.y <= site[3]; })) return SC.OFF_SITE;
         var clear = tiles.every(function (t) { return !SC.blocked(t.x, t.y) && SC.tileAt(t.x, t.y) !== 2 && !(p.x === t.x && p.y === t.y); });
         if (!clear) return 'Needs open ground';
         if (def.placeNear) {
@@ -540,7 +572,7 @@
     SC.placeBuilding = function (type, x, y) {
         var def = SC.data.buildings[type];
         var problem = SC.placeProblem(type, x, y);
-        if (problem) { if (def.placeNear) SC.toast(problem); return false; }
+        if (problem) { if (def.placeNear || problem === SC.OFF_SITE) SC.toast(problem); return false; }
         var mult = SC.buildCostMult(type);
         if (!SC.canAfford(def.cost, mult)) return false;
         SC.spend(def.cost, mult);

@@ -105,18 +105,11 @@
             ],
             npc: { x: 14, y: 7, id: 'adaOffice', name: 'Iris', look: 'irisOffice' }
         },
+        // Drawn by hand: see data/valley.js. origin and shift are what this map used to be, for older saves (see state.js)
         earth: {
-            name: 'The Valley', generator: 'island', W: 48, H: 36, seed: 1337,
-            spawn: { x: 23, y: 19 }, base: { x: 23, y: 18 }, clearing: { rx: 5, ry: 4 },
-            features: { plaza: { rx: 4.6, ry: 3.2 }, pathEast: true, lakes: 5 },
-            nodes: [
-                { type: 'tree',    count: 34, region: function (x, y, W) { return x < W * 0.62; } },
-                { type: 'rock',    count: 18, region: function (x, y, W, H) { return y > H * 0.35; } },
-                { type: 'crystal', count: 10, region: function (x, y, W) { return x > W * 0.72; } },
-                // Oil seeps along the south coast (added last so earlier nodes keep their places)
-                { type: 'oil',     count: 7,  region: function (x, y, W, H) { return y > H * 0.66; } }
-            ],
-            npc: { x: 21, y: 16, id: 'ada', name: 'Foreman Iris', look: 'foreman' },
+            name: 'The Valley', generator: 'valley', W: 216, H: 138, seed: 1337,
+            spawn: { x: 172, y: 98 },
+            npc: { x: 169, y: 96, id: 'ada', name: 'Foreman Iris', look: 'foreman' },
             travel: { fuel: 0 }
         },
         moon: {
@@ -383,8 +376,6 @@
     SC.data.maps.proxima.city = { civ: 'ooli', w: 74, h: 48, bw: 10, bh: 7, street: 2, citizens: 30 };
     SC.data.maps.barnard.city = { civ: 'barnard', w: 60, h: 40, bw: 10, bh: 7, street: 2, citizens: 16 };
     SC.data.maps.sirius.city = { civ: 'sirius', w: 74, h: 48, bw: 10, bh: 7, street: 2, citizens: 26 };
-    // Hartley, the village up the hill from Gus's farm (centre as a fraction of the map; a track leads there)
-    SC.data.maps.earth.city = { civ: 'hartley', at: { fx: 0.5, fy: 0.17 }, w: 42, h: 20, bw: 8, bh: 7, street: 2, citizens: 10, track: true };
 
     Object.keys(LIGHT).forEach(function (id) {
         var d = SC.data.maps[id]; d.look = d.look || {};
@@ -398,7 +389,7 @@
      * moved so older saves can move their buildings to match (see state.js).
      */
     // The worlds with alien cities are the biggest: a reward for getting that far
-    var GROW = { earth: 2.0, moon: 1.7, venus: 1.7, mars: 1.9, belt: 1.7, europa: 1.7, titan: 1.7, sol: 1.3,
+    var GROW = { moon: 1.7, venus: 1.7, mars: 1.9, belt: 1.7, europa: 1.7, titan: 1.7, sol: 1.3,
         proxima: 2.6, barnard: 2.3, sirius: 2.6, hub: 1.2, core: 1.6 };
     // Earlier sizes, oldest first, so older saves can move their buildings to match (see state.js)
     SC.data.mapGrowHistory = { earth: [1.5], moon: [1.4], venus: [1.4], mars: [1.4], belt: [1.4], europa: [1.4], titan: [1.4],
@@ -426,4 +417,9 @@
         def.W = nW; def.H = nH;
     }
     Object.keys(GROW).forEach(function (id) { grow(SC.data.maps[id], GROW[id]); });
+    // The valley was 48 x 36 tiles, then twice that, until it was drawn afresh: `moved` is how far
+    // the landing site went from there
+    var E = SC.data.maps.earth;
+    E.origin = { W: 48, H: 36, spawn: { x: 23, y: 19 } }; E.shift = SC.data.mapShiftFor('earth', 2.0);
+    E.moved = { x: E.spawn.x - 23 - E.shift.x, y: E.spawn.y - 19 - E.shift.y };
 }(SC));

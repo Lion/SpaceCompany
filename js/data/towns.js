@@ -14,8 +14,9 @@
  *     town's own legend, and 1-9 for the town's people with jobs (civ.givers, in order).
  *     Things wider than a tile are written out across their width: 'bb' is one bench.
  *
- * Buildings and props name their sprites, which are drawn in tools/pixel/art
- * (hartley.py and worlds.py). Every lot has a building of its own.
+ * (Hartley isn't here: it's part of the valley, in data/valley.js.)
+ *
+ * Buildings and props name their sprites, which are drawn in tools/pixel/art (worlds.py). Every lot has a building of its own.
  * The town's top left sits on map tile `at`.
  */
 (function (SC) {
@@ -45,155 +46,6 @@
     };
 
     SC.data.towns = {
-        /*
-         * Hartley: a fishing village that climbs the hill above a cove.
-         *   The high terrace: Hartley Hall on the civic square, the school, the Space Club,
-         *     Old Ned's cottage at the quiet west end, and Hartley Light out on the headland.
-         *   The middle terrace: the market square under the Hall steps, the high street
-         *     west (tea room, bakery, post office) and east (Bram's forge), back alleys,
-         *     and Gus's old workshop in its overgrown yard.
-         *   Down by the water: the harbour on the cove, with the jetty, the boats and the Rocket & Anchor.
-         *   The bottom of the hill: a lane of cottages with back gardens, the village green with
-         *     its pond and bridge, and the allotments by Farmer Tom's barn. The track to the farm leaves from the green.
-         */
-        hartley: {
-            name: 'Hartley',
-            at: { x: 14, y: 0 },
-            square: { a: '#cbbd9e', b: '#c2b393', line: '#9a8a6a', fleck: '#dccfb2' },
-            wild: ['tuft', 'tuft2', 'tuft', 'flowersA', 'flowersC', 'tuft2', 'flowersB'],
-            legend: {
-                'V': { sprite: 'stall_veg', fp: [4, 1], label: 'Browse', lines: ['Tomatoes, cabbages, carrots and something purple that the sign calls "space aubergine". It is an aubergine.'] },
-                'J': { sprite: 'stall_fish', fp: [4, 1], label: 'Browse', lines: ['This morning\'s catch on ice. A mackerel stares at you reproachfully.'] },
-                'A': { sprite: 'stall_bread', fp: [4, 1], label: 'Browse', lines: ['Loaves, buns and a cheese the size of a cartwheel. A card says "ROCKET ROLLS - NEW!"'] },
-                'W': { sprite: 'stall_flowers', fp: [4, 1], label: 'Browse', lines: ['Buckets of flowers. A bunch of sunflowers is labelled "for the launch".'] },
-                'U': { sprite: 'stall_chips', fp: [4, 1], label: 'Browse', lines: ['Fish and chips, wrapped in yesterday\'s paper. The headline: "LOCAL HEIR BUILDS ROCKET".'] },
-                'w': { sprite: 'well', fp: [2, 1], label: 'Look', lines: ['The market well. A bucket, a rope, and at the bottom, a good many wishes in coins.'] },
-                'G': { sprite: 'fountain_hartley', fp: [2, 1], plaza: true },
-                'D': { sprite: 'boatGus', fp: [3, 1], label: 'Look', lines: ['A little blue fishing boat, pulled up on the sand. Painted on the side: "GUS".', 'Of course he had a boat.'] },
-                'Y': { sprite: 'boatMabel', fp: [3, 1], label: 'Look', lines: ['The Mabel, a fishing boat bobbing at the end of the jetty. Her nets smell of the sea and, faintly, of chips.'] },
-                'i': { sprite: 'signpost', label: 'Read', lines: ['"HARTLEY. Please drive carefully." Someone has added: "and launch carefully". An arrow points south: "GUS\'S FARM".'] },
-                'n': { sprite: 'signpost', label: 'Read', lines: ['A notice board. "SPACE CLUB - THURSDAYS". "LOST: ONE CAT, ORANGE, ROUND". "FOR SALE: TELESCOPE, SLIGHTLY POINTED".'] },
-                'I': { sprite: 'signpost', label: 'Read', lines: ['"HARBOUR. Mind the nets." Underneath, in chalk: "AND THE GULLS".'] },
-                'v': { sprite: 'telescope', label: 'Look', lines: ['A coin-operated telescope pointed out to sea. Somebody has turned it to point straight up.'] },
-                's': { sprite: 'scarecrow', label: 'Look', lines: ['A scarecrow in a flying helmet. Farmer Tom says it\'s "a tribute". The crows don\'t seem to mind.'] },
-                'Z': { sprite: 'chest', kind: 'cache', loot: { metal: 20, wood: 20, gem: 5 } },
-                '?': { sprite: 'bottle', kind: 'lore', id: 'bottle', name: 'A message in a bottle', reward: { gem: 4 },
-                    lines: ['Wedged in the rocks at the end of the spit: a bottle with a rolled-up note inside.', '"To whoever finds this: I am going to the stars one day. Signed, Gus, aged nine."', 'There\'s a little gem in the bottom of the bottle.'] },
-                '!': { sprite: 'bench', fp: [2, 1], kind: 'lore', id: 'gusBench', name: 'A bench with a view',
-                    lines: ['A bench on the edge of the hill, looking out over the cove. A brass plate: "FOR GUS, WHO ALWAYS LOOKED UP".', 'From here you can see the whole valley, and your farm, and the sky above it.'] },
-                '%': { sprite: 'gmStone', kind: 'lore', id: 'initials', name: 'A carved stone', reward: { wood: 15 },
-                    lines: ['An old stone at the end of the lane, carved with a heart: "G + M".', 'Gus and Mabel. Someone has left a little bunch of wild flowers on it.'] },
-                '$': { sprite: 'logbook', kind: 'lore', id: 'lightKeeper', name: 'The keeper\'s logbook',
-                    lines: ['A logbook left on the step of the lighthouse. The last page: "Light lit. Sea calm. Gus\'s rocket went up over the farm again. Missed. Again. Good lad."'] }
-            },
-            ground: [
-            // BEGIN hartley ground
-            '~~~~~~~~~~~~~~~~~~~~:::~~~~~~~~~~~:::::::::::::::::~~~~~~~~~~~~~~~',
-            '~~~~~~~~~~~~~~~~~~~~::::~~~~~~~~~:::::::::::::::::::~~~~~~~~~~~~~~',
-            '~~~~~~~~~~~~~~~~~~~::::::~~~~~~~:::::::::::::::::::::~~~~~~~~~~~~~',
-            '~~~~~~~~~~~~~~~::::::::::::::::::::::::::::::::::::::::~~~~~~~~~~~',
-            '~~~~~~:::~~~:::,,,....,,,,,,,,,......,,,,,,,,........::~~~~~~~~~~~',
-            '~~~~~~:::~~~::.,,,..............HHHH.........KKK..LL...,,::~~~~~~~',
-            '~wwww~:.:~~~::....NNN.....SSS...HHHH...OOO...KKK..LL...,,::~~~~~~~',
-            '~~w~~~:.:~~~::....NNN.....SSS...HHHH...OOO...KKKddddd..,,::~~~~~~~',
-            '~~w~~~:.:~~~::....NNN.....SSS...HHHH...OOO......ddddddd,,::~~~~~~~',
-            '~~w~~~:.:~~~::.dddddddddsssssssssssssssssssssdddddddddd,,..:::~~~~',
-            '~~w~~~:.:~~~::..........sssssssssssssssssssss.#######==####:::~~~~',
-            '~~w~~~:.:~~~::################sssssssssssssss.#######==####:::~~~~',
-            '~~w~~~:::~~~::###################===##########dddddddddddddddd#~~~',
-            '::::::::::::::#dddddddddddGGGs###===##########FFF.EEE.MMM.III,#::~',
-            '::::::::::::::#TTTdBBBdQQQGGGsssssssssssssssssFFF.EEE.MMM.III,#::~',
-            '.PPP:UUU::VVV:#TTTdBBBdQQQGGGsssssssssssssssssFFF.EEE.MMM.III,#::~',
-            '.PPP:UUU::VVV:#TTTdBBBdQQQssssssssssssssssssssccccccccccc.,,,,#::~',
-            '.PPP:UUU::VVV:#cccccccccccssssssssssssssssssssccccccccccc.,,,,#:..',
-            'cccccccccccccc#cccccccccccssssssssssssssss.............ccc,,,,#:..',
-            'cccccccccccccc#.cc........ssssssssssssssss.............ccc,,,,#:..',
-            ':::::::::ccc::#.cc..........ssssssssssssss.............ccc,,,,#:..',
-            ':::::::::ccc::#.cc..........sA^^^Assssssssssss###########==####,, ',
-            ':::::::::ccc::##==############ccc########################==####,, ',
-            ':::::::::ccc::##==############ccc#############.DDD.fffffddd..,,,, ',
-            '.........ccc....dd.......sssssddd..............DDD.fffffddd..,,,, ',
-            '.........ccc....dd.......sssssddd...~~~~.......DDD.fffffddd..,,,, ',
-            '..RRRCCC.cccWWW.ddXXX.YYYsssssddd..~~~~~~.......ddd.....ddd..,,,  ',
-            '..RRRCCC.cccWWW.ddXXX.YYY.....dddwwwwwwwwwwdddddddddddddddddd,,,  ',
-            '..RRRCCC.cccWWW.ddXXX.YYY...ccddd..~~~~~~.....fffffff..ffffff,,,  ',
-            'ssccccccccccccccccccccccccccccddd...~~~~......fffffff..ffffff,,,  ',
-            'sscccccccccccccccccccccccccc..ddd.............fffffff..ffffff,,,  ',
-            '     ,,,,,,,     ,,,,,,,,,,,,,ddd,,,,,,,     ,,,,,,,,,,,,,,       '
-            // END hartley ground
-            ],
-            things: [
-            // BEGIN hartley things
-            '..................................................................',
-            '..................................................................',
-            '..................................................................',
-            '..................................................................',
-            '......?..........T................................................',
-            '.......Zo......hhh.....P......P......T......T...P...Z.............',
-            '...............Z.l....T......T...................F..$...T.........',
-            '.m.m...........FgF......B.................dB......................',
-            '...YYY.........qq...............................xx.....v..........',
-            '.......g.............5.......4.*....*......*......................',
-            '...............!!.......*.....FF....FF.....................PT.....',
-            '......k.................................bb........................',
-            '..................................................................',
-            '....DDD........Z..................................................',
-            '..........NNx..............................xx................Z....',
-            '...............................*.....*............................',
-            '.............................6u..........u.......3.......B........',
-            '...............*u....*..u..VVVV......JJJJ................B.k......',
-            '....*....*.......................ww.........T.xx...*.F......T.....',
-            '.............I.......F...*.AAAA......WWWW.bb...T....bb....o..P....',
-            'rrr............g..Tbb.T.B.T................g.F....F...T...........',
-            '......cc....NN.............F..............rrr.....................',
-            '.UUUU...x.........................................................',
-            '.............x.....................................qqqqq........T.',
-            '.ffffffff...ffff..ffflffff...*....T..bb..T...yy............SS.T...',
-            '..Fglqj.l...FgFl..qq.ljj.lGG...............P.......qqqqq.....k....',
-            'T.................................F............1...........y......',
-            '.........................bb....................................P..',
-            '.F......F......F.....F...u........2...........QQQQQQQ..jjjjjj.....',
-            '......*........*..........*..............F...........s.......T....',
-            '%............................i...T...g....F...QQQQQQQ..jjjjjj.....',
-            '......T...........P.....T...........T..............T....P.........'
-            // END hartley things
-            ],
-            lots: {
-                H: { sprite: 'h_hall', id: 'palace' },
-                S: { sprite: 'h_school', name: 'Hartley Primary', lines: ['Hartley Primary School. Every window has a painting of a rocket in it.', 'One of them is labelled "MRS. OKAFOR GOING TO MARS". She is smiling in it.'] },
-                O: { sprite: 'h_club', name: 'The Space Club', lines: ['A round old house with a satellite dish next to it. A sign: "HARTLEY SPACE CLUB - THURSDAYS - ALL WELCOME".', 'Pinned to the door: a child\'s drawing of you, in a spacesuit, waving.'] },
-                N: { sprite: 'h_ned', name: 'Old Ned\'s cottage', lines: ['Old Ned\'s cottage. The roses round the door are older than Ned. Nearly.'] },
-                K: { sprite: 'h_keeper', name: 'The keeper\'s cottage', lines: ['The lighthouse keeper\'s cottage. A pair of boots by the door, a kettle on the stove, and nobody home. The keeper is up the lighthouse, as usual.'] },
-                L: { sprite: 'h_lighthouse', name: 'Hartley Light', lines: ['Hartley Light. It hasn\'t warned a ship in years, but the keeper still lights it every night.', 'Gus used to say it was the only thing in Hartley that looked up.'] },
-                T: { sprite: 'h_tearoom', name: 'The tea room', lines: ['The tea room. A sign says "PIES - TEA - GOSSIP".', 'Somebody is baking. It smells wonderful.'] },
-                B: { sprite: 'h_bakery', name: 'The bakery', lines: ['Hartley Bakery. "ROCKET ROLLS: NEW! (They are ordinary rolls. Shaped like rockets.)"'] },
-                Q: { sprite: 'h_post', name: 'The post office', lines: ['Hartley Post Office. A notice: "PARCELS FOR THE MOON: PLEASE ASK".'] },
-                G: { sprite: 'h_store', name: 'Mo\'s General Store', lines: ['Mo\'s General Store. Hammers, string, tea, nails, more tea, and a whole shelf of "SPACE SNACKS" that appeared last week.'] },
-                F: { sprite: 'h_forge', name: 'Bram\'s forge', lines: ['Bram\'s forge. The heat hits you from the doorway. So does the noise.'] },
-                E: { sprite: 'h_no7', name: 'Number 7, High Street', lines: ['A dog barks at you from inside, then wags its tail.'] },
-                M: { sprite: 'h_no9', name: 'Number 9, High Street', lines: ['Through the window: a kitchen table covered in jigsaw pieces. The jigsaw is of a rocket.'] },
-                I: { sprite: 'h_workshop', id: 'workshop', name: 'Gus\'s old workshop', lines: ['Gus\'s old workshop, all but swallowed by ivy. Through a gap in the boards: a workbench, a pile of rocket magazines, and a model of the Moon.', 'Painted over the door, faded: "MIND THE GAP BETWEEN HERE AND THE STARS".'] },
-                P: { sprite: 'h_pub', name: 'The Rocket & Anchor', lines: ['The Rocket & Anchor. It used to be just The Anchor. They repainted the sign the week you moved in.'] },
-                U: { sprite: 'h_netloft', name: 'The net loft', lines: ['A thatched hut full of nets, floats and a very old, very smelly pair of waders.'] },
-                V: { sprite: 'h_harbour', name: 'The harbourmaster\'s house', lines: ['The harbourmaster\'s house. A tide table is pinned to the door. Somebody has added the launch times underneath.'] },
-                R: { sprite: 'h_rose', name: 'Rose Cottage', lines: ['A cottage with roses round the door.', 'Through the window: a cat asleep on a pile of knitting.'] },
-                C: { sprite: 'h_seaview', name: 'Sea View', lines: ['Sea View. You can\'t see the sea from here. You can see the pub.'] },
-                W: { sprite: 'h_no4', name: 'Number 4', lines: ['A dog barks at you from inside, then wags its tail.'] },
-                X: { sprite: 'h_no6', name: 'Number 6', lines: ['Wind chimes made of old spoons tinkle by the door.'] },
-                Y: { sprite: 'h_no8', name: 'Number 8', lines: ['Somebody is practising the trumpet. Badly. Bravely.'] },
-                D: { sprite: 'h_barn', name: 'Farmer Tom\'s barn', lines: ['Farmer Tom\'s barn. A cow looks out at you, chewing thoughtfully.'] },
-                A: { sprite: 'h_arch', name: 'The market arch', lines: ['A stone arch over the lane down to the green. Carved along the top: "HARTLEY MARKET, EST. 1702". Someone has chalked a rocket next to it.'] }
-            }
-        },
-        /*
-         * Ool-Kanar on Proxima b, under a red sun that never sets. Coral houses and round
-         * domes, and a chasm across the town.
-         *   The Rim: the Great Eye on its high terrace, the Archive and the Star Tower, up a grand stair.
-         *   The middle level: the spaceport round your lander and Zorl's ship, the First Welcome
-         *     plaza to the west, and Kib's market to the east, joined by the avenue.
-         *   The chasm, open to the stars, crossed by three sky-bridges.
-         *   Beyond it: a crescent of domes, the ruins of the old city, and the moss gardens.
-         */
         ooli: {
             name: 'Ool-Kanar',
             at: { x: 23, y: 21 },

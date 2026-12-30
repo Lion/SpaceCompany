@@ -12,7 +12,7 @@
     'use strict';
 
     var SAVE_KEY = 'spaceCompanyRpg';
-    var VERSION = 13;
+    var VERSION = 14;
     // Earlier save slots, newest first, so a player's spike progress carries over
     var LEGACY_KEYS = ['spaceCompanyRpgSpike.v2'];
 
@@ -148,17 +148,36 @@
         // in either town steps back to the landing site rather than inside a new building, and
         // any machine that now stands on a house, a bank or the water moves to open ground nearby
         12: function (s) {
-            ['earth', 'proxima'].forEach(function (id) {
+            // (Earth has been laid out again since: see version 14)
+            ['proxima'].forEach(function (id) {
                 if (s.found) delete s.found[id];
                 if (s.buildings && s.buildings[id]) moveOutOfTown(SC.MAPS[id], s.buildings[id]);
                 if (s.map === id && s.player && SC.MAPS[id]) { var sp = SC.MAPS[id].spawn; s.player.x = (sp.x + 0.5) * SC.TILE; s.player.y = (sp.y + 0.5) * SC.TILE; }
             });
             s.v = 13;
             return s;
+        },
+        // Version 14 (the big valley): Earth was drawn afresh, with the launch site a long way from
+        // Hartley. Machines move with the landing site (any that end up outside the fence, or on
+        // top of something, go to open ground inside it), and everything there to find starts afresh
+        13: function (s) {
+            var mv = SC.data.maps.earth.moved, m = SC.MAPS.earth;
+            (s.buildings && s.buildings.earth || []).forEach(function (b) { b.x += mv.x; b.y += mv.y; });
+            if (s.buildings && s.buildings.earth) moveOutOfTown(m, s.buildings.earth);
+            if (s.map === 'earth' && s.player) { s.player.x = (m.spawn.x + 0.5) * SC.TILE; s.player.y = (m.spawn.y + 0.5) * SC.TILE; }
+            if (s.found) delete s.found.earth;
+            if (s.nodes) delete s.nodes.earth;
+            Object.keys(s.sideData || {}).forEach(function (id) {
+                var q = SC.data.sideQuests[id];
+                if (q && q.item && q.item.map === 'earth' && !s.sideData[id].got) delete s.sideData[id].item;
+            });
+            s.v = 14;
+            return s;
         }
     };
 
-    // Move machines off anything a rebuilt town put where they stood, to the nearest open ground
+    // Move machines off anything a rebuilt world put where they stood, to the nearest open ground
+    // (inside the launch site, on Earth; clear of the town, elsewhere)
     function moveOutOfTown(m, bs) {
         if (!m || !m.town) return;
         var taken = {}, people = (m.npcs || []).concat([m.spawn, m.lander]).filter(Boolean);
@@ -174,14 +193,15 @@
             return out;
         }
         function open(t) { var row = m.tiles[t.y]; return !!row && [0, 3, 10, 12].indexOf(row[t.x]) >= 0 && !taken[t.x + ',' + t.y]; }
-        var stuck = bs.filter(function (b) { return !tiles(b, b.x, b.y).every(open); });
+        function fits(t) { return m.site ? t.x >= m.site[0] && t.x <= m.site[2] && t.y >= m.site[1] && t.y <= m.site[3] : !inTown(m.town, t.x, t.y); }
+        var stuck = bs.filter(function (b) { return !tiles(b, b.x, b.y).every(function (t) { return open(t) && (!m.site || fits(t)); }); });
         bs.forEach(function (b) { if (stuck.indexOf(b) < 0) tiles(b, b.x, b.y).forEach(function (t) { taken[t.x + ',' + t.y] = true; }); });
         stuck.forEach(function (b) {
-            for (var r = 1; r < 40; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
+            for (var r = 1; r < 90; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
                 if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
                 var ts = tiles(b, b.x + dx, b.y + dy);
                 // Clear of the town itself, so it doesn't land in someone's garden
-                if (!ts.every(function (t) { return open(t) && !inTown(m.town, t.x, t.y); })) continue;
+                if (!ts.every(function (t) { return open(t) && fits(t); })) continue;
                 b.x += dx; b.y += dy;
                 ts.forEach(function (t) { taken[t.x + ',' + t.y] = true; });
                 return;

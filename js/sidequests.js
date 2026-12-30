@@ -116,6 +116,7 @@
     function placeItem(id) {
         var q = Q[id], m = SC.MAPS[q.item.map], d = data(id);
         if (d.item) return syncItems();
+        if (q.item.at) { d.item = { x: q.item.at[0], y: q.item.at[1] }; return syncItems(); }   // it has a favourite spot
         var blocked = {}, W = m.W, H = m.H;
         m.nodes.forEach(function (n) { blocked[n.x + ',' + n.y] = true; });
         (m.props || []).forEach(function (p) { for (var x = p.x; x < p.x + p.footprint[0]; x++) blocked[x + ',' + p.y] = true; });
@@ -140,7 +141,8 @@
     function syncItems() {
         SC.sideActive().forEach(function (id) {
             var q = Q[id], d = data(id);
-            if (q.type !== 'fetch' || !d.item) return;
+            if (q.type !== 'fetch') return;
+            if (!d.item) { if (!d.got) placeItem(id); return; }   // its world was laid out afresh
             var m = SC.MAPS[q.item.map];
             if (m.props.some(function (p) { return p.questId === id; })) return;
             m.props.push({ x: d.item.x, y: d.item.y, footprint: [1, 1], kind: 'questItem', questId: id, sprite: q.item.sprite, label: 'Pick up', hideFlag: 'sq_' + id });

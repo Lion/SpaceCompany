@@ -497,7 +497,7 @@
         return map;
     }
 
-    var GENERATORS = { island: island, planet: planet, room: room };
+    var GENERATORS = { valley: SC.makeValley, planet: planet, room: room };
 
     SC.MAPS = {};
     Object.keys(SC.data.maps).forEach(function (id) {

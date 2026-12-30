@@ -146,15 +146,25 @@ var PixelGround = (function () {
             } };
         }
         var wet = function (x, y) { return tileAt(x, y) === 1; };
-        var land = earth ? layer(function (t, x, y) { return t !== 1 && !(t === 14 && (wet(x, y - 1) || wet(x, y + 1) || wet(x - 1, y) || wet(x + 1, y))); }) : layer(function (t) { return t !== 11 && t !== 14; });
+        var land = earth ? layer(function (t, x, y) { return t !== 1 && !(t === 14 && (wet(x, y - 1) || wet(x, y + 1) || wet(x - 1, y) || wet(x + 1, y) || wet(x, y - 2) || wet(x, y + 2) || wet(x - 2, y) || wet(x + 2, y))); }) : layer(function (t) { return t !== 11 && t !== 14; });
         var L = {
             dirt: layer(function (t, x, y) { return earth ? t === 3 && groundChar(m, x, y) !== 'f' : groundChar(m, x, y) === 'd' && t !== 11; }), field: layer(function (t, x, y) { return groundChar(m, x, y) === 'f' && t !== 11; }),
             pave: layer(function (t) { return t === 12; }), square: layer(function (t, x, y) { return t === 12 && groundChar(m, x, y) === 's'; }), turf: layer(function (t) { return earth && (t === 0 || t === 13); }), bank: layer(function (t) { return t === 13; })
         };
+        // 1 for paving at the water's edge, 2 for water beside paving
+        var cuts = {};
+        function quay(x, y) {
+            var k = x + ',' + y; if (cuts[k] !== undefined) return cuts[k];
+            var t = tileAt(x, y), r = 0; if (t === 12 || t === 1) for (var b = -1; b < 2 && !r; b++) for (var a = -1; a < 2; a++) if (tileAt(x + a, y + b) === (t === 12 ? 1 : 12)) { r = t === 12 ? 1 : 2; break; }
+            return (cuts[k] = r);
+        }
         // 1. What each pixel is
         var mat = new Uint8Array(w * h), shore = new Float32Array(w * h);
         for (j = 0; j < h; j++) for (i = 0; i < w; i++) {
-            var x = X0 + i, y = Y0 + j, k = j * w + i, v = land.at(x, y, W.deck ? 0 : 0.42); shore[k] = v; if (v < 0.5) continue;
+            var x = X0 + i, y = Y0 + j, k = j * w + i, v = land.at(x, y, W.deck ? 0 : 0.42), cut = earth ? quay(Math.floor(x / P), Math.floor(y / P)) : 0;
+            // Quays, piers and bridges are cut stone: they meet the water in a straight line, and it's deep there
+            if (cut === 1) v = Math.max(v, 1); else if (cut === 2) v = Math.min(v, 0.08);
+            shore[k] = v; if (v < 0.5) continue;
             var q = earth ? SAND : TOP;
             if (L.dirt.any && L.dirt.at(x, y, 0.4) > (earth ? 0.36 : 0.42)) q = DIRT;
             if (L.field.any && L.field.at(x, y, 0.12) > 0.46) q = FIELD;
@@ -162,6 +172,7 @@ var PixelGround = (function () {
             if (L.square.any && L.square.at(x, y, 0) > 0.5) q = SQUARE;
             if (earth && L.turf.any && L.turf.at(x, y, 0.4) > 0.5) q = TOP;
             if (L.bank.any && L.bank.at(x, y, 0.12) > 0.42) q = BANK;
+            if (cut === 1 && q !== SQUARE) q = PAVE;
             mat[k] = q;
         }
         // 2. Its colour
@@ -169,7 +180,7 @@ var PixelGround = (function () {
         var paveC = W.pave, foam = earth && land.any && !land.all ? [0, 1, 2, 3].map(function () { return new ImageData(SIZE, SIZE); }) : null;
         for (j = UP; j < UP + SIZE; j++) for (i = M; i < M + SIZE; i++) {
             k = j * w + i; x = X0 + i; y = Y0 + j; q = mat[k]; var c = null, up = mat[k - w], dn = mat[k + w], lf = mat[k - 1], rt = mat[k + 1], o = ((j - UP) * SIZE + (i - M)) * 4;
-            if (q === VOID) c = earth ? sea(x, y, shore[k], W, k) : cliff(i, j, x, y);
+            if (q === VOID) c = earth ? wharf(x, y) || sea(x, y, shore[k], W, k) : cliff(i, j, x, y);
             else if (q === SAND) { c = sand(x, y, W.sand); if (shore[k] < 0.60) c = W.wet[shore[k] < 0.55 ? 1 : 0]; }
             else if (q === DIRT) c = dirt(x, y, W.dirt);
             else if (q === FIELD) c = furrow(x, y, W.field);
@@ -187,11 +198,13 @@ var PixelGround = (function () {
                 if (up === TOP || mat[k - 2 * w] === TOP) c = W.drop[1];
                 else if (mat[k - 3 * w] === TOP || mat[k - 4 * w] === TOP || mat[k - 5 * w] === TOP || (lf === TOP || mat[k - 2] === TOP)) c = shaded(c, 0.30);
             }
+            // A coping of pale stone along the edge of a quay
+            if (earth && (q === PAVE || q === SQUARE)) { if (!dn || !up || !lf || !rt) c = paveC[0]; else if (!mat[k + 5 * w] || !mat[k - 5 * w] || !mat[k - 5] || !mat[k + 5]) c = !mat[k + 5 * w] !== !mat[k - 5 * w] ? ((x % 12) + 12) % 12 === 0 ? paveC[0] : paveC[4] : ((y % 12) + 12) % 12 === 0 ? paveC[0] : paveC[4]; else if (!mat[k + 6 * w] || !mat[k - 6 * w] || !mat[k - 6] || !mat[k + 6]) c = paveC[0]; }
             // A bank's shadow on the ground at its foot
             if (q !== BANK && q !== VOID && (mat[k - 5 * w] === BANK || mat[k - 9 * w] === BANK || mat[k - 4] === BANK)) c = shaded(c, 0.34);
             if (!c) continue;
             d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
-            if (foam && q === VOID) surf(o, x, y, shore[k]);
+            if (foam && q === VOID && tileAt(Math.floor(x / P), Math.floor(y / P)) !== 14) surf(o, x, y, shore[k]);
         }
         // The rock (or the hull) hanging below the edge of a floating world
         function cliff(i, j, x, y) {
@@ -214,6 +227,15 @@ var PixelGround = (function () {
             var rh = 9, row = Math.floor((e + noise(x / 9, 2, 143) * 5) / rh), fy = (e + noise(x / 9, 2, 143) * 5) - row * rh, cw = 13, off = Math.floor(hash(row, 1, 144) * cw), ci = Math.floor((x + off) / cw), fx2 = (x + off) - ci * cw + Math.floor(noise(y / 5, 4, 145) * 3), tone = e / D * 2.7 + (hash(ci, row, 146) - 0.5) * 0.9;
             if (fy < 1 || fx2 === 0) return R[Math.min(3, Math.floor(tone) + 1)]; if (fy < 2.2 && fx2 > 1 && fx2 < cw - 3) return R[Math.max(0, Math.floor(tone) - 1)];
             return R[Math.max(0, Math.min(3, Math.floor(tone)))];
+        }
+        // The face of a quay, seen from the south, or the dark arch under a bridge
+        function wharf(x, y) {
+            var tx = Math.floor(x / P), ty = Math.floor(y / P), fy = y - ty * P; if (fy > 15 || tileAt(tx, ty) !== 1 || tileAt(tx, ty - 1) !== 12) return null;
+            var a = tx, b = tx, n = ty - 1; while (tileAt(a - 1, ty) === 1 && tx - a < 7) a--; while (tileAt(b + 1, ty) === 1 && b - tx < 7) b++; while (tileAt(tx, n) === 12 && ty - n < 7) n--;
+            if (tileAt(tx, n) === 1 && b - a < 6) { var hw = (b - a + 1) * P / 2 - 5, dx = (x + 0.5 - (a + b + 1) * P / 2) / hw, r = dx * dx + Math.pow((fy - 14) / 11, 2); if (r < 1) return fy > 10 ? shaded(W.water[0], 0.55) : [38, 28, 66]; if (r < 1.35 && fy < 13) return paveC[3]; }
+            if (fy > 12) return shaded(W.water[1], 0.45);
+            if (fy === 12) return shaded(W.water[0], 0.6);
+            var c = laid(x, y, paveC, 6, 13, 79, false); return shaded(c, fy < 2 ? 0.55 : fy > 9 ? 0.52 : 0.3);
         }
         function sea(x, y, v, W, k) {
             var A = W.water, n = v + (noise(x / 7, y / 5, 151) - 0.5) * 0.12, far = patch(x, y, 155), t = n > 0.30 ? 3 : n > 0.10 ? 2 : far > 0.5 ? 1 : 0;
@@ -238,7 +260,7 @@ var PixelGround = (function () {
         (m.props || []).forEach(function (p) { if (still(p) && p.x > B.x0 - 6 && p.x < B.x1 + 5 && p.y > B.y0 - 2 && p.y < B.y1 + 6) Pixels.shadow(g, p.sprite, (p.x + (p.footprint || [1, 1])[0] / 2) * P, (p.y + 0.5) * P); });
         return { c: cv, foam: foam && foam.map(function (f) { var a = document.createElement('canvas'); a.width = a.height = SIZE; a.getContext('2d').putImageData(f, 0, 0); return a; }) };
     }
-    function still(p) { return !p.hideFlag && !p.doneFlag && p.kind !== 'cache' && p.sprite !== 'boatMabel'; }
+    function still(p) { return !p.hideFlag && !p.doneFlag && p.kind !== 'cache' && !/^(boatMabel|sailboat|fall)$/.test(p.sprite); }
 
     // Flowers in the meadows; stones and bits on the other worlds
     var PETALS = [['#fff6e6', '#ffcf4a'], ['#ff9fb4', '#fff1c4'], ['#ffd75e', '#e8863a'], ['#b9a2f5', '#fff1c4'], ['#ff7f6b', '#ffe08a']];

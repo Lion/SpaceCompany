@@ -39,7 +39,7 @@
             complete: function () {
                 SC.unlock('miner');
                 SC.say(FOREMAN, ['Nice haul! Swinging a pickaxe all day won\'t get us to space, though.',
-                    'I\'ve drawn up plans for a Miner. Open the Build menu and put one down anywhere on open ground.']);
+                    'I\'ve drawn up plans for a Miner. Open the Build menu and put one down on open ground. Anywhere inside our fence: the council was very clear about that.']);
             }
         },
         {
@@ -50,15 +50,15 @@
             complete: function () {
                 SC.unlock('lumber');
                 SC.say(FOREMAN, ['That\'s the spirit. It\'ll keep digging while you do other things.',
-                    'There are glittering crystals somewhere east of the valley. Gems. Bring back 10 and I\'ll have more designs for you.']);
+                    'There are glittering crystals at the far end of the site, out east. Gems. Bring back 10 and I\'ll have more designs for you.']);
             }
         },
         {
             title: 'Something shiny',
-            obj: function () { return 'Find the crystals east of the valley and collect 10 Gems. ' + upTo('gem', 10) + '/10.'; },
+            obj: function () { return 'Find the crystals at the east end of the launch site and collect 10 Gems. ' + upTo('gem', 10) + '/10.'; },
             progress: function () { return Math.min(10, have('gem')) / 10; },
             done: function () { return have('gem') >= 10; },
-            hint: 'The crystals are out east, past the rocks. Follow the path.',
+            hint: 'The crystals are out east, past the rocks. Follow the track to the end.',
             complete: function () {
                 SC.unlock('gemdrill'); SC.unlock('lab');
                 SC.say(FOREMAN, ['Gems! With these we can build a Lab.', 'Science is how we get out of this valley. Build one.']);
@@ -97,7 +97,7 @@
             done: function () { return stepsDone(this.list()) === 1; },
             hint: 'Woodburners need a steady supply of Wood, and Engines need Charcoal. Keep your Lumber Mills busy.',
             complete: function () {
-                SC.say(FOREMAN, ['We have power!', 'Remember that black sludge down on the south coast? Research Oil Processing and let\'s see what it\'s good for.']);
+                SC.say(FOREMAN, ['We have power!', 'Remember that black sludge at the south end of the site, by the sea? Research Oil Processing and let\'s see what it\'s good for.']);
             }
         },
         {
@@ -108,7 +108,7 @@
             obj: function () { return steps(this.list()) + (researched('oil') ? '<br>' + upTo('oil', 10) + '/10 Oil' : ''); },
             progress: function () { return stepsDone(this.list()); },
             done: function () { return stepsDone(this.list()) === 1; },
-            hint: 'The oil seeps are the black puddles along the south coast. Pumps have to sit right next to one.',
+            hint: 'The oil seeps are the black puddles at the south end of the launch site. Pumps have to sit right next to one.',
             complete: function () {
                 SC.say(FOREMAN, ['Oil! Now we can make real machines.', 'Research Resource Machines, then open any of your machines and upgrade it.']);
             }

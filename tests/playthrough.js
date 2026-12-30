@@ -128,7 +128,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   /* ---------- Exploring ---------- */
   const valley = await ev(() => { const m = SC.map(); return { W: m.W, H: m.H, lore: m.props.filter(p => p.kind === 'lore').length, caches: m.props.filter(p => p.kind === 'cache').length }; });
-  check(valley.W === 96 && valley.lore >= 4 && valley.caches >= 5, 'the valley is bigger, with landmarks and supply caches to find');
+  check(valley.W === 216 && valley.lore >= 4 && valley.caches >= 5, 'the valley is bigger, with landmarks and supply caches to find');
   const visit = async (kind) => {
     const pr = await ev((kind) => { const m = SC.map(), i = m.props.findIndex(p => p.kind === kind); return Object.assign({ i }, m.props[i]); }, kind);
     await tap(pr.x, pr.y);
@@ -140,6 +140,36 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await visit('lore');
   check(afterCache.n === 1 && afterCache.metal >= 20 && await ev(() => SC.discoveries()) === 2, 'opening a supply cache and reading a landmark count as discoveries');
   await ev(() => { const sp = SC.MAPS.earth.spawn; SC.S.player.x = (sp.x + 0.5) * 32; SC.S.player.y = (sp.y + 0.5) * 32; SC.S.res.metal = 0; SC.S.res.wood = 0; SC.S.res.gem = 0; SC.ui.dirtyResources = true; });
+
+  // Machines belong inside the launch site's fence, which is a good long walk from the village
+  const site = await ev(() => {
+    const m = SC.map(), s = m.site, sp = m.spawn, q = m.props.find(p => p.id === 'plaza'), keep = Object.assign({}, SC.S.player);
+    const inside = (x, y) => x >= s[0] && x <= s[2] && y >= s[1] && y <= s[3];
+    let ok = 0, wrong = 0, refused = 0;
+    for (let y = 0; y < m.H; y += 2) for (let x = 0; x < m.W; x += 2) { const p = SC.placeProblem('miner', x, y); if (p === null) { if (inside(x, y)) ok++; else wrong++; } else if (p === SC.OFF_SITE) refused++; }
+    const walk = SC.findPath(sp.x, sp.y, (x, y) => Math.abs(x - q.x) + Math.abs(y - q.y) < 4);
+    return { ok, wrong, refused, walk: walk && walk.length, sign: m.props.some(p => p.sprite === 'siteSign'), spawn: inside(sp.x, sp.y), stray: m.props.filter(p => /^h_/.test(p.sprite) && inside(p.x, p.y)).map(p => p.sprite).join() };
+  });
+  check(site.ok > 300 && !site.wrong && site.refused > 1000 && site.walk > 100 && site.sign && site.spawn && site.stray === 'h_workshop', 'machines can only go inside the signposted launch site, ' + site.walk + ' steps from the village square (' + site.ok + ' free spots sampled)');
+  // Everything a new company needs is inside the fence
+  const supplies = await ev(() => { const m = SC.map(), s = m.site, n = {}; m.nodes.forEach(q => { if (q.x >= s[0] && q.x <= s[2] && q.y >= s[1] && q.y <= s[3]) n[q.type] = (n[q.type] || 0) + 1; }); return n; });
+  check(supplies.tree >= 25 && supplies.rock >= 15 && supplies.crystal >= 10 && supplies.oil >= 5, 'the launch site has its own trees, rocks, crystals and oil (' + JSON.stringify(supplies) + ')');
+  // The bus runs once you've been to both stops; the smugglers' tunnel goes there and back
+  const stand = (id) => ev((id) => { const p = SC.map().props.find(p => p.id === id); SC.S.player.x = (p.x + 0.5) * 32; SC.S.player.y = (p.y + 1.5) * 32; SC.useProp(p, SC.map().props.indexOf(p)); }, id);
+  const at = () => ev(() => SC.playerTile());
+  await stand('site'); await closeDialogue(); await page.waitForTimeout(1200);
+  const noBus = await at();
+  await stand('village'); await closeDialogue(); await page.waitForTimeout(1300);
+  const bus = await at();
+  check(noBus.x > 140 && bus.x > 140, 'the bus only runs once you have found both stops, then takes you between them');
+  await stand('cellarDoor'); await closeDialogue(); await page.waitForTimeout(1300);
+  const cove = await at();
+  const back = await ev(() => { const p = SC.map().props.find(p => p.sprite === 'caveMouth'); SC.useProp(p, 0); });
+  await page.waitForTimeout(1300); const quay = await at();
+  check(cove.x < 25 && Math.abs(quay.x - 37) < 3 && Math.abs(quay.y - 63) < 3, 'a hidden tunnel leads from the west quay to a secret cove, and back');
+  const pace = await ev(() => { const m = SC.map(), k = JSON.stringify(SC.S.player), sp = (t) => { for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if (m.tiles[y][x] === t) { SC.S.player.x = (x + 0.5) * 32; SC.S.player.y = (y + 0.5) * 32; return SC.pace(); } }; const r = [sp(12), sp(3), sp(0)]; Object.assign(SC.S.player, JSON.parse(k)); return r; });
+  check(pace[0] > pace[2] && pace[1] > pace[2], 'streets and roads are quicker to walk than grass');
+  await ev(() => { const sp = SC.MAPS.earth.spawn; SC.S.player.x = (sp.x + 0.5) * 32; SC.S.player.y = (sp.y + 0.5) * 32; });
 
   // Harvest a tree by hand
   const tree = await ev(() => {
@@ -157,16 +187,17 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   const townReach = await ev(() => {
     // Citizens out for a stroll may stand in a gap for a moment: they don't count as blocking it
     const passing = (x, y) => { const e = SC.entityAt(x, y); return !!e && e.kind === 'npc' && !!e.npc.wander; };
-    const m = SC.map(), sp = m.spawn, W = m.W, seen = new Uint8Array(W * m.H), q = [sp.x + sp.y * W]; seen[q[0]] = 1;
+    const m = SC.map(), sp = m.spawn, W = m.W, seen = new Uint8Array(W * m.H), q = [sp.x + sp.y * W].concat(m.props.filter(p => p.kind === 'passage').map(p => p.to.x + p.to.y * W)); q.forEach(k => { seen[k] = 1; });
     while (q.length) { const c = q.pop(), x = c % W, y = (c / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = nx + ny * W; if (nx < 0 || ny < 0 || nx >= W || ny >= m.H || seen[k] || (SC.blocked(nx, ny) && !passing(nx, ny))) continue; seen[k] = 1; q.push(k); } }
     let streets = 0, cut = 0; for (let y = 0; y < m.H; y++) for (let x = 0; x < W; x++) if (m.tiles[y][x] === 12 && !SC.entityAt(x, y)) { streets++; if (!seen[x + y * W]) cut++; }
     const near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen[(x + dx) + (y + dy) * W]);
+    // (the smugglers' cove is only reached through its tunnel)
     const givers = m.npcs.filter(n => n.quests || n.trades).every(n => near(n.x, n.y));
     // Caches and landmarks tucked away in the town's nooks can be reached too
-    const T = m.town, secrets = m.props.filter(p => (p.kind === 'cache' || p.kind === 'lore') && p.x >= T.x0 && p.x < T.x0 + T.W && p.y >= T.y0 && p.y < T.y0 + T.H);
+    const V = m.village, secrets = m.props.filter(p => (p.kind === 'cache' || p.kind === 'lore') && p.x >= V[0] && p.x <= V[2] && p.y >= V[1] && p.y <= V[3]);
     return { streets, cut, givers, buildings: m.props.filter(p => p.tall).length, secrets: secrets.length, lost: secrets.filter(p => !near(p.x, p.y)).map(p => p.id || p.kind) };
   });
-  check(townReach.streets > 300 && townReach.cut === 0 && townReach.givers && townReach.buildings >= 20 && townReach.secrets >= 10 && !townReach.lost.length,
+  check(townReach.streets > 300 && townReach.cut === 0 && townReach.givers && townReach.buildings >= 40 && townReach.secrets >= 10 && !townReach.lost.length,
     'Hartley\'s streets, everyone with a job and every secret can be walked to from the farm (' + townReach.buildings + ' buildings, ' + townReach.streets + ' paved tiles, ' + townReach.secrets + ' caches and landmarks' + (townReach.lost.length ? '; cut off: ' + townReach.lost.join(', ') : '') + ')');
   const npcById = (id) => ev((id) => SC.map().npcs.find(n => n.id === id), id);
   const talkToNpc = async (id) => {
@@ -630,7 +661,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
       buildings: { earth: [{ type: 'miner', x: 26, y: 18, acc: 0 }], moon: [] }, nodes: { earth: [], moon: [] }, rocket: false, time: 10, savedAt: Date.now() }));
   });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
-  const mig = await ev(() => { const s = game.state(), sh = SC.data.maps.earth.shift; return { v: s.v === SC.SAVE_VERSION ? 'ok' : s.v, metal: s.res.metal, quest: s.quest, nodes: s.nodes.earth.length, expect: SC.MAPS.earth.nodes.length, tier: s.buildings.earth[0].tier, wh: s.unlocked.indexOf('warehouse') !== -1,
+  const mig = await ev(() => { const s = game.state(), E = SC.data.maps.earth, sh = { x: E.shift.x + E.moved.x, y: E.shift.y + E.moved.y }; return { v: s.v === SC.SAVE_VERSION ? 'ok' : s.v, metal: s.res.metal, quest: s.quest, nodes: s.nodes.earth.length, expect: SC.MAPS.earth.nodes.length, tier: s.buildings.earth[0].tier, wh: s.unlocked.indexOf('warehouse') !== -1,
     moved: s.buildings.earth[0].x === 26 + sh.x && s.buildings.earth[0].y === 18 + sh.y, skip: s.flags.prologueDone && s.map === 'earth' }; });
   check(mig.moved && mig.skip, 'old saves keep their buildings in place on the bigger map, and skip the office');
   check(mig.v === 'ok' && mig.metal >= 42 && mig.quest === 5 && mig.nodes === mig.expect && mig.tier === 0 && mig.wh, 'an old spike save is migrated into the Earth chapter');
@@ -672,6 +703,25 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
     return { clear, standing: SC.S.map === 'proxima' && !SC.blocked(p.x, p.y), v: SC.S.v === SC.SAVE_VERSION };
   });
   check(safe.clear && safe.standing && safe.v, 'after the towns were rebuilt, old machines and players inside them are moved somewhere safe');
+
+  // A save from before the big valley (version 13): machines go with the landing site, any that would be
+  // outside the fence are brought inside, and a lost cat is lost somewhere sensible again
+  await ev(() => {
+    SC.save(); window.removeEventListener('beforeunload', SC.save);
+    const s = JSON.parse(localStorage.getItem('spaceCompanyRpg')); s.v = 13; s.map = 'earth'; s.player = { x: 46.5 * 32, y: 38.5 * 32, dir: 'down' };
+    s.buildings.earth = [{ type: 'miner', x: 52, y: 41, acc: 0, tier: 1 }]; for (let y = 4; y < 68; y += 8) for (let x = 3; x < 92; x += 8) s.buildings.earth.push({ type: (x + y) % 3 ? 'lumber' : 'warehouse', x, y, acc: 0, tier: 0 });
+    s.found.earth = { 3: true }; s.side.biscuit = 'active'; s.sideData.biscuit = { item: { x: 5, y: 5 } }; delete s.flags.sq_biscuit;
+    localStorage.clear(); localStorage.setItem('spaceCompanyRpg', JSON.stringify(s));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1000);
+  const big = await ev(() => {
+    const m = SC.MAPS.earth, s = m.site, bs = SC.S.buildings.earth, used = {}, p = SC.playerTile(); let bad = 0, clash = 0;
+    bs.forEach(b => SC.footprint(b.type, b.x, b.y).forEach(t => { const k = t.x + ',' + t.y; if (used[k]) clash++; used[k] = 1;
+      if (t.x < s[0] || t.x > s[2] || t.y < s[1] || t.y > s[3] || !SC.walkableTile(m.tiles[t.y][t.x]) || m.props.some(q => !q.pass && q.kind !== 'rug' && t.x >= q.x && t.x < q.x + q.footprint[0] && t.y <= q.y && t.y > q.y - q.footprint[1])) bad++; }));
+    const cat = m.props.find(q => q.questId === 'biscuit');
+    return { n: bs.length, bad, clash, first: bs[0].x === 52 + SC.data.maps.earth.moved.x && bs[0].y === 41 + SC.data.maps.earth.moved.y, player: SC.S.map === 'earth' && !SC.blocked(p.x, p.y), found: !SC.S.found.earth, cat: !!cat && cat.x === 28, nodes: SC.S.nodes.earth.length === m.nodes.length, v: SC.S.v === SC.SAVE_VERSION };
+  });
+  check(big.n > 90 && !big.bad && !big.clash && big.first && big.player && big.found && big.cat && big.nodes && big.v, 'an older save moves all ' + big.n + ' of its machines inside the new launch site' + (big.bad || big.clash ? ': ' + JSON.stringify(big) : ''));
 
   // Wood being used and topped up at the same time still counts as a full store,
   // so raising the storage limit is possible (it used to hover at 49.9 for ever)

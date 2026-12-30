@@ -11,11 +11,11 @@ const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + (process.env.GAME || ROOT + '/index.html') + '?weather=';
 const SHOTS = {
   apartment: { map: 'apartment', x: 6, y: 5 }, station: { map: 'station', x: 11, y: 7 }, office: { map: 'office', x: 8, y: 7 },
-  market: { map: 'earth', x: 46, y: 18 }, night: { map: 'earth', x: 46, y: 18, t: 0.5 }, dusk: { map: 'earth', x: 46, y: 18, t: 0.33 },
-  hall: { map: 'earth', x: 48, y: 10 }, harbour: { map: 'earth', x: 23, y: 18 }, green: { map: 'earth', x: 46, y: 27 }, lane: { map: 'earth', x: 26, y: 29 },
-  light: { map: 'earth', x: 66, y: 9 }, farm: { map: 'earth', machines: ['miner', 'lumber', 'gemdrill', 'woodburner', 'engine', 'solar', 'battery', 'lab', 'warehouse', 'chemplant', 'pad'] },
+  market: { map: 'earth', x: 59, y: 50 }, night: { map: 'earth', x: 59, y: 50, t: 0.5 }, dusk: { map: 'earth', x: 59, y: 50, t: 0.33 },
+  hall: { map: 'earth', x: 69, y: 21 }, harbour: { map: 'earth', x: 40, y: 66 }, green: { map: 'earth', x: 46, y: 25 }, middle: { map: 'earth', x: 62, y: 37 }, pier: { map: 'earth', x: 62, y: 84 }, gate: { map: 'earth', x: 143, y: 92 }, crossroads: { map: 'earth', x: 136, y: 61 },
+  light: { map: 'earth', x: 92, y: 86 }, farm: { map: 'earth', machines: ['miner', 'lumber', 'gemdrill', 'woodburner', 'engine', 'solar', 'battery', 'lab', 'warehouse', 'chemplant', 'pad'] },
   farmnight: { map: 'earth', t: 0.5, machines: ['miner', 'lumber', 'gemdrill', 'woodburner', 'engine', 'solar', 'battery', 'lab', 'warehouse', 'chemplant', 'pad'] },
-  rain: { map: 'earth', x: 46, y: 27, weather: 'rain' },
+  rain: { map: 'earth', x: 62, y: 37, weather: 'rain' },
   moon: { map: 'moon', machines: ['excavator'] }, venus: { map: 'venus', machines: ['methanestation'] }, mars: { map: 'mars', machines: ['tidrill', 'smelter'] },
   belt: { map: 'belt', machines: ['astminer'] }, europa: { map: 'europa', machines: ['icedrill', 'skimmer'] }, titan: { map: 'titan', machines: ['heliumcollector', 'crusher'] },
   sol: { map: 'sol', machines: ['heater', 'dyson', 'amdrive', 'starforge', 'stargate'] },

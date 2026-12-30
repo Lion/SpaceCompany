@@ -10,15 +10,7 @@
     'use strict';
 
     var L = {
-        earth: [
-            { kind: 'lore', id: 'well', sprite: 'well', name: 'An old well', footprint: [2, 1],
-                lines: ['An old stone well. You drop a pebble in and count... seven seconds.', 'Somebody carved "G + M" into the stones. Your grandparents?'] },
-            { kind: 'lore', id: 'telescope', sprite: 'telescope', name: 'A rusty telescope',
-                lines: ['A rusty telescope on a tripod, pointed straight up.', 'Someone used to come out here to look at the stars. You take a look. The Moon looks close enough to touch.'] },
-            { kind: 'lore', id: 'satellite', sprite: 'satellite', name: 'A crashed satellite', footprint: [2, 1], reward: { metal: 25 },
-                lines: ['A crashed satellite, half buried in the dirt. "PROPERTY OF..." The rest is scorched off.', 'Its panels are cracked, but the frame is good Metal. You salvage what you can.'] },
-            { kind: 'cache', count: 5, sprite: 'crate', loot: { metal: 20, wood: 20, gem: 5 } }
-        ],
+        // (Earth's are placed by hand: see data/valley.js)
         moon: [
             { kind: 'lore', id: 'flag', sprite: 'flag', name: 'An old flag',
                 lines: ['A flag, bleached white by fifty years of sunlight.', 'Next to it is a single footprint that nobody has disturbed since.'] },

@@ -43,10 +43,17 @@
         return grid;
     }
 
+    // Which harvestable thing is on each tile (they never move)
+    function nodeGrid(m) {
+        if (!m._nodes) { m._nodes = {}; m.nodes.forEach(function (n, i) { m._nodes[n.y * m.W + n.x] = i; }); }
+        return m._nodes;
+    }
+
     SC.entityAt = function (x, y) {
         var m = SC.map();
-        var ns = S.nodes[S.map];
-        for (var i = 0; i < m.nodes.length; i++) if (m.nodes[i].x === x && m.nodes[i].y === y && !(ns[i] && ns[i].gone)) return { kind: 'node', i: i, x: x, y: y };
+        if (x < 0 || y < 0 || x >= m.W || y >= m.H) return null;
+        var ns = S.nodes[S.map], i = nodeGrid(m)[y * m.W + x];
+        if (i !== undefined && !(ns[i] && ns[i].gone)) return { kind: 'node', i: i, x: x, y: y };
         var bs = S.buildings[S.map];
         for (var j = 0; j < bs.length; j++) if (inFootprint(bs[j], x, y)) return { kind: 'building', b: bs[j], x: x, y: y };
         var ps = m.props || [], cell = propGrid(m)[y * m.W + x];
@@ -109,8 +116,8 @@
         var m = SC.map(), W = m.W, H = m.H;
         var prev = new Int32Array(W * H).fill(-1), seen = new Uint8Array(W * H), q = [sx + sy * W];
         seen[sx + sy * W] = 1;
-        while (q.length) {
-            var cur = q.shift(), x = cur % W, y = (cur / W) | 0;
+        for (var head = 0; head < q.length; head++) {
+            var cur = q[head], x = cur % W, y = (cur / W) | 0;
             if (goal(x, y)) {
                 var path = [];
                 while (cur !== sx + sy * W) { path.unshift({ x: cur % W, y: (cur / W) | 0 }); cur = prev[cur]; }
