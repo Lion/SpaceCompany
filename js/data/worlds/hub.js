@@ -6,7 +6,7 @@
 (function (SC) {
     'use strict';
     SC.world('hub', {
-        W: 110, H: 84, seed: 2020, civ: null, sheets: ['hub', 'hubtown', 'hubgrown', 'hubfolk'], music: 'city',
+        W: 110, H: 81, seed: 2020, civ: null, sheets: ['hub', 'hubtown', 'hubgrown', 'hubfolk'], music: 'city',
         spawn: [54, 67], lander: [54, 65],
         keep: [[0, 0, 109, 52], [0, 53, 37, 83], [71, 53, 109, 83]], keepText: 'Not on the concourse. There\'s a form, and a queue for the form',
         names: [{ x: 54, y: 65, name: 'Arrivals' }, { x: 54, y: 35, name: 'The Concourse' }, { x: 54, y: 16, name: 'The Steps' }, { x: 30, y: 16, name: 'The Barricades' }, { x: 78, y: 16, name: 'The Open Question' }, { x: 30, y: 46, name: 'Dividend Row' }, { x: 78, y: 46, name: 'The Back Stairs' }, { x: 96, y: 35, name: 'The Slow Garden' }, { x: 12, y: 35, name: 'The Gallery' }],
@@ -28,7 +28,7 @@
         ground: function (pen) {
             /* One body, grown in terraces: two rows of quarters to the north, the shops, the concourse, and two rows to the south. Three ways through: west, middle and east */
             pen.area('.', [[23, 7], [39, 7], [41, 5], [67, 5], [69, 7], [86, 7], [90, 11], [90, 27], [101, 28], [104, 31], [104, 37], [101, 40], [90, 41], [90, 52], [87, 55], [71, 55], [70, 53], [38, 53], [37, 55], [22, 55], [19, 52], [19, 41], [9, 40], [6, 37], [6, 31], [9, 28], [19, 27], [19, 11]], 0);
-            pen.area('.', [[39, 50], [69, 50], [70, 53], [70, 75], [67, 78], [41, 78], [38, 75], [38, 53]], 0);      // Arrivals
+            pen.area('.', [[39, 50], [69, 50], [70, 53], [70, 72], [67, 75], [41, 75], [38, 72], [38, 53]], 0);      // Arrivals
             pen.area('d', [[23, 9], [39, 9], [40, 11], [40, 24], [21, 24], [20, 22], [20, 11]], 0); pen.rect('d', 38, 24, 40, 28);
             pen.area('s', [[42, 7], [66, 7], [68, 9], [68, 24], [40, 24], [40, 9]], 0); pen.rect('s', 52, 24, 56, 28);
             pen.area(':', [[69, 9], [86, 9], [89, 12], [89, 22], [87, 24], [68, 24], [68, 11]], 0); pen.rect(':', 68, 24, 70, 28);
@@ -47,10 +47,11 @@
             [['prasnian', 54, 28], ['carnelian', 39, 31], ['hyacinite', 69, 31], ['kitrinos', 39, 37], ['moviton', 69, 37], ['nyx', 51, 45]].forEach(function (e) { put('rug_' + e[0], e[1], e[2], { kind: 'rug', pass: true }); [-1, 1].forEach(function (d) { put('std_' + e[0], e[1] + d, e[2] - 1, { pass: true }); }); });
 
             /* ---------- Arrivals ---------- */
-            put('hb_stargate', 52, 76, { fp: [5, 1], tall: true, label: 'Look', lines: ['Every Stargate in the galaxy comes out here. There\'s a brass plate: "PLEASE CHECK YOU HAVE ALL YOUR BELONGINGS, AND THAT THEY\'RE YOURS."'] });
-            each('ah_light', [[51, 52], [57, 52], [40, 60], [68, 60], [46, 75], [62, 75]]); look('ah_snail', 47, 52, [2, 1], ['A luggage snail. It\'s been to more planets than you have, and it\'s still not late, because nobody\'s ever dared to ask.']); put('ah_snail', 64, 53, { fp: [2, 1] });
+            put('ah_pad', 53, 65, { fp: [3, 1], kind: 'rug', pass: true }); look('ah_ship0', 41, 72, [3, 1], ['A ship made out of a shell and a sail. A note on it says "BACK SOON". There\'s a ticket on the note.']); look('ah_ship1', 65, 71, [2, 1], ['A seed, with its feet out. It\'s come a very long way to be planted, and it\'s looking round first.']); put('ah_ship1', 41, 59, { fp: [2, 1] });
+            put('hb_stargate', 52, 73, { fp: [5, 1], tall: true, label: 'Look', lines: ['Every Stargate in the galaxy comes out here. There\'s a brass plate: "PLEASE CHECK YOU HAVE ALL YOUR BELONGINGS, AND THAT THEY\'RE YOURS."'] });
+            each('ah_light', [[51, 52], [57, 52], [40, 60], [68, 60], [47, 73], [61, 73]]); look('ah_snail', 47, 52, [2, 1], ['A luggage snail. It\'s been to more planets than you have, and it\'s still not late, because nobody\'s ever dared to ask.']); put('ah_snail', 64, 53, { fp: [2, 1] });
             look('ah_board', 59, 50, [4, 1], ['"ALL FACTIONS: straight ahead. NYX, ENQUIRIES and LOST PROPERTY: on the left as you come in."', 'The bottom line says "GEESE (1): DELAYED".'], 'Read');
-            each('ah_seat', [[41, 53], [66, 56], [39, 66], [67, 66], [44, 50]], { fp: [2, 1] }); each('ah_pot', [[40, 56], [69, 63], [39, 71], [69, 71], [50, 49], [43, 52]]); each('ah_pods', [[41, 75], [43, 76], [67, 75], [65, 76], [68, 57], [40, 63]]); put('ah_vend', 46, 50); put('ah_stall', 41, 50, { fp: [3, 1] });
+            each('ah_seat', [[41, 53], [66, 56], [39, 66], [67, 66], [44, 53]], { fp: [2, 1] }); each('ah_pot', [[40, 56], [69, 63], [39, 69], [69, 70], [50, 49], [43, 52]]); each('ah_pods', [[44, 74], [64, 74], [68, 57], [40, 63], [69, 68]]); put('ah_vend', 46, 50); look('ah_stall1', 41, 50, [3, 1], ['"LAST HAT BEFORE HOME."']);
 
             /* ---------- The concourse: shops, shoulder to shoulder ---------- */
             put('ah_fountain', 52, 35, { fp: [5, 2], kind: 'lore', id: 'fountain', name: 'The Fountain of Accord', lines: ['Five jets of light, one for each of the factions. They were meant to go off together. Nobody would agree who went first.', 'So they take it in turns. It\'s the longest thing that\'s ever been agreed on here.'], reward: { exotic: 10 } });
@@ -77,7 +78,7 @@
                 ['ah_fireproof', 2, 'The Fireproof Room', ['A stone egg with a bucket outside, and another bucket, and a note: "OUT. WELL, NOT OUT OUT."']],
                 ['ah_coral0', 2, null, ['A notice: "THE LIFT IS RESTING." There\'s a small blanket on the lift.']],
                 ['ah_coral3', 2, null, ['Somebody\'s growing beans out of every window. It might be the beans who live here.']]]);
-            [[22, 34, ['Fruit, by the look of it. The fruit\'s looking back.']], [27, 34, ['"HATS. ONE SIZE. YOU MAY NEED TO CHANGE HEADS."']], [32, 34, ['A stall of ears. "TRY A PAIR." You can hear somebody trying a pair on the far side of the station.']], [42, 34, ['Second-hand moons, small. "NOT A TOY." Next to that: "ALSO TOYS."']], [61, 34, ['Bottled weather. The drizzle\'s from home. You\'d know it anywhere.']], [73, 34, ['Souvenirs. A tea towel of the station. It\'s a map. It\'s the only map. They\'ve sold the other one.']], [78, 34, ['"KNOTS. SOME ASSEMBLY REQUIRED." The knots are very good. Nobody\'s been able to buy one, because of the string.']], [83, 34, ['Pickled lightning. You\'re to eat it quickly, and not to be holding a spoon.']]].forEach(function (p) { look('ah_stall', p[0], p[1], [3, 1], p[2]); });
+            [[22, 34, ['Fruit, by the look of it. The fruit\'s looking back.']], [27, 34, ['"HATS. ONE SIZE. YOU MAY NEED TO CHANGE HEADS."']], [32, 34, ['A stall of ears. "TRY A PAIR." You can hear somebody trying a pair on the far side of the station.']], [42, 34, ['Second-hand moons, small. "NOT A TOY." Next to that: "ALSO TOYS."']], [61, 34, ['Bottled weather. The drizzle\'s from home. You\'d know it anywhere.']], [73, 34, ['Souvenirs. A tea towel of the station. It\'s a map. It\'s the only map. They\'ve sold the other one.']], [78, 34, ['"KNOTS. SOME ASSEMBLY REQUIRED." The knots are very good. Nobody\'s been able to buy one, because of the string.']], [83, 34, ['Pickled lightning. You\'re to eat it quickly, and not to be holding a spoon.']]].forEach(function (p, i) { look('ah_stall' + ['', '1', '3', '2', '2', '1', '3', ''][i], p[0], p[1], [3, 1], p[2]); });
             look('ah_board', 46, 34, [4, 1], ['DEPARTURES. "THE RIM: on time. THE CORE: by invitation. LEICESTER: gone."'], 'Read');
             each('ah_rope', [[44, 36], [47, 36], [44, 38], [47, 38]], { fp: [2, 1] }); each('ah_seat', [[25, 36], [30, 36], [35, 35], [58, 36], [65, 34], [76, 36], [81, 36], [86, 35]], { fp: [2, 1] }); each('ah_pot', [[21, 32], [26, 33], [31, 33], [36, 33], [41, 33], [60, 33], [65, 32], [72, 33], [77, 33], [82, 33], [87, 32], [23, 38], [34, 38], [74, 38], [85, 38], [61, 38]]);
             each('ah_light', [[25, 33], [30, 33], [35, 32], [21, 36], [28, 38], [42, 36], [50, 32], [58, 32], [64, 36], [66, 38], [72, 36], [76, 33], [81, 33], [86, 33], [79, 38], [88, 36]]); each('ah_snail', [[31, 38], [82, 38]], { fp: [2, 1] }); put('ah_vend', 37, 34); put('ah_vend', 71, 34); each('ah_pods', [[20, 34], [88, 33], [25, 38], [63, 38], [76, 38], [66, 36]]);
@@ -123,7 +124,7 @@
                 ['ah_carDen', 3, null, ['A hide with a map tattooed on it. It was somebody\'s idea of a holiday.']]]);
             look('ah_hidePosters', 32, 15, [3, 1], ['"WE WILL NOT BE QUITE." "DOWN WITH THE UMPIRE." "BRAED." They\'re all signed and numbered.']);
             look('hb_catapult', 28, 21, [3, 1], ['A siege catapult in slippers. It\'s loaded with a cushion. The cushion has a stamp on it: "RETURN TO SENDER, FOUR O\'CLOCK".']);
-            put('hb_brazier', 27, 16); each('ah_barricade', [[25, 24], [30, 24], [35, 24], [36, 16]], { fp: [3, 1] }); each('hb_crate', [[22, 15], [30, 15], [28, 19], [22, 23]]); each('ah_seat', [[24, 16], [29, 16]], { fp: [2, 1] }); each('ah_lampCar', [[21, 16], [31, 14], [39, 15], [24, 23], [34, 23], [38, 26], [40, 26]]); each('ah_pods', [[39, 19], [21, 24], [23, 24]]);
+            put('hb_brazier', 27, 16); each('ah_barricade', [[25, 24], [30, 24], [35, 24], [36, 16]], { fp: [3, 1] }); each('ah_pods', [[22, 15], [30, 15], [28, 19], [22, 23]]); each('ah_seat', [[24, 16], [29, 16]], { fp: [2, 1] }); each('ah_lampCar', [[21, 16], [31, 14], [39, 15], [24, 23], [34, 23], [38, 26], [40, 26]]); each('ah_pods', [[39, 19], [21, 24], [23, 24]]);
 
             /* ---------- The Open Question: the Hyacinite Congregation ---------- */
             row(68, 13, [
@@ -180,7 +181,7 @@
                 ['ah_movStack', 3, null, ['The Syndicate\'s head office, if anyone asks. If anyone asks, it isn\'t.']]]);
             put('hb_ordinary', 86, 43, { fp: [1, 1], tall: true, kind: 'lore', id: 'ordinary', name: 'A Perfectly Ordinary Door', lines: ['A door, in a frame, on its own. It\'s the only one of its kind on the station, and people come to look. There\'s nothing behind it. You walk all the way round to check.', 'From the inside, very faintly, somebody says "Come in!" And then, "Or don\'t. Either\'s fine. It\'s nice to be asked."'], reward: { antimatter: 10 } });
             look('hb_skiff', 77, 46, [3, 1], ['The fastest ship in the galaxy. On the dashboard, where the compass goes, there\'s a jam jar with a leaf in it.']); look('hb_turnips', 82, 45, [1, 1], ['A crate of turnips, hidden under a cloth. On the cloth: "NOT TURNIPS".']);
-            each('ah_pods', [[72, 45], [74, 46], [83, 46], [87, 46], [61, 46], [65, 46], [73, 53], [83, 53], [88, 49], [80, 53]]); each('hb_crate2', [[73, 45], [85, 46], [76, 53], [63, 47], [66, 45], [86, 53]]); each('ah_lampMov', [[76, 45], [84, 45], [67, 40], [71, 40], [59, 45], [64, 45], [71, 53], [78, 53], [85, 53], [70, 50]]); each('ah_seat', [[81, 46], [81, 53], [67, 46]], { fp: [2, 1] });
+            each('ah_pods', [[72, 45], [74, 46], [83, 46], [87, 46], [61, 46], [65, 46], [73, 53], [83, 53], [88, 49], [80, 53]]); each('ah_pods', [[73, 45], [85, 46], [76, 53], [63, 47], [66, 45], [86, 53]]); each('ah_lampMov', [[76, 45], [84, 45], [67, 40], [71, 40], [59, 45], [64, 45], [71, 53], [78, 53], [85, 53], [70, 50]]); each('ah_seat', [[81, 46], [81, 53], [67, 46]], { fp: [2, 1] });
 
             /* ---------- The Slow Garden, and the Gallery ---------- */
             put('ah_pond', 94, 35, { fp: [5, 2], label: 'Look', lines: ['A pond with the sky in it. Not this sky. It has more stars in it, and one of them\'s a fish.'] });
